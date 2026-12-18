@@ -18,7 +18,8 @@ class ScanStateTests(unittest.TestCase):
             self.assertEqual(restored["pending"], ["BigWorld"])
             self.assertEqual(restored["inspected"], ["sys"])
             fresh = load_or_create_state(path, ["sys", "BigWorld", "ResMgr"])
-            self.assertEqual(len(fresh["pending"]), 3)
+            self.assertEqual(fresh["pending"], ["BigWorld", "ResMgr"])
+            self.assertEqual(fresh["inspected"], ["sys"])
 
     def test_inconsistent_checkpoint_partition_is_rebuilt(self):
         with tempfile.TemporaryDirectory() as root:
