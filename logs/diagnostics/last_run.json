@@ -1,55 +1,55 @@
 {
-  "run_id": "b8b4646aa4f340a691fbb65f76333651",
+  "run_id": "469bbb701d89409eac298d995d756f96",
   "name": "Проверка Ollama и загруженных моделей...",
-  "started_utc": "2026-12-18T22:15:37.173+00:00",
+  "started_utc": "2026-12-18T22:44:46.431+00:00",
   "memory_start_bytes": null,
   "events": [
     {
-      "timestamp_utc": "2026-12-18T22:15:37.174+00:00",
+      "timestamp_utc": "2026-12-18T22:44:46.432+00:00",
       "event": "RUN_START",
-      "run_id": "b8b4646aa4f340a691fbb65f76333651",
+      "run_id": "469bbb701d89409eac298d995d756f96",
       "name": "Проверка Ollama и загруженных моделей...",
       "memory_bytes": null
     },
     {
-      "timestamp_utc": "2026-12-18T22:15:37.176+00:00",
+      "timestamp_utc": "2026-12-18T22:44:46.432+00:00",
       "event": "STAGE_START",
-      "run_id": "b8b4646aa4f340a691fbb65f76333651",
+      "run_id": "469bbb701d89409eac298d995d756f96",
       "stage": "background_task",
       "memory_bytes": null,
       "task": "Проверка Ollama и загруженных моделей..."
     },
     {
-      "timestamp_utc": "2026-12-18T22:15:37.260+00:00",
+      "timestamp_utc": "2026-12-18T22:44:46.489+00:00",
       "event": "STAGE_END",
-      "run_id": "b8b4646aa4f340a691fbb65f76333651",
+      "run_id": "469bbb701d89409eac298d995d756f96",
       "stage": "background_task",
-      "duration_sec": 0.0841,
+      "duration_sec": 0.0561,
       "memory_bytes": null,
       "memory_delta_bytes": null,
       "task": "Проверка Ollama и загруженных моделей..."
     },
     {
-      "timestamp_utc": "2026-12-18T22:15:37.273+00:00",
+      "timestamp_utc": "2026-12-18T22:44:46.505+00:00",
       "event": "RUN_END",
-      "run_id": "b8b4646aa4f340a691fbb65f76333651",
+      "run_id": "469bbb701d89409eac298d995d756f96",
       "status": "success",
-      "duration_sec": 0.0987,
-      "task_duration_sec": 0.088,
+      "duration_sec": 0.0736,
+      "task_duration_sec": 0.06,
       "cpu_seconds": null,
       "memory_bytes": null,
       "memory_delta_bytes": "unknown"
     }
   ],
   "status": "success",
-  "ended_utc": "2026-12-18T22:15:37.272+00:00",
-  "duration_sec": 0.0987,
+  "ended_utc": "2026-12-18T22:44:46.504+00:00",
+  "duration_sec": 0.0736,
   "cpu_seconds": null,
   "memory_end_bytes": null,
   "memory_delta_bytes": null,
   "summary": {
     "memory_bytes": null,
     "memory_delta_bytes": "unknown",
-    "task_duration_sec": 0.088
+    "task_duration_sec": 0.06
   }
 }
