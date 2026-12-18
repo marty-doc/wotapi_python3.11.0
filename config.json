@@ -39,7 +39,7 @@
     "parallel_repl_requests": 1,
     "ai_analysis_after_scan": true,
     "semantic_embedding_batch_size": 16,
-    "index_static_catalog_with_bge": true,
+    "index_static_catalog_with_bge": false,
     "max_autonomous_passes_per_click": 5,
     "max_shards_per_level": 2,
     "max_fact_shards": 2,

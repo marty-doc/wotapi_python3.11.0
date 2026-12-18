@@ -139,9 +139,20 @@ class KnowledgeEngine:
    key=hashlib.sha256((self.embedding_model+"\0"+doc).encode("utf-8")).hexdigest()
    if not self.db.execute("SELECT 1 FROM chunks WHERE id=?",(key,)).fetchone():
     pending.append(doc); keys.append(key)
+  total_batches=(len(pending)+15)//16
+  if pending:
+   self.log("BGE-M3: %d новых документов; %d запросов к Ollama; модель=%s."%
+            (len(pending),total_batches,self.embedding_model))
   for start in range(0,len(pending),16):
    docs,ids=pending[start:start+16],keys[start:start+16]
+   batch_no=start//16+1
+   batch_started=dt.datetime.now(dt.timezone.utc)
+   self.log("BGE_PROGRESS stage=embedding batch=%d/%d documents=%d/%d status=requesting"%
+            (batch_no,total_batches,start+len(docs),len(pending)))
    vectors=self.ollama.embed_many(self.embedding_model,docs)
+   elapsed=(dt.datetime.now(dt.timezone.utc)-batch_started).total_seconds()
+   self.log("BGE_PROGRESS stage=embedding batch=%d/%d status=response_received elapsed_sec=%.1f"%
+            (batch_no,total_batches,elapsed))
    for key,doc,vector in zip(ids,docs,vectors):
     try: blob,norm,dim=_vector_blob(vector)
     except (ValueError,TypeError,struct.error): continue

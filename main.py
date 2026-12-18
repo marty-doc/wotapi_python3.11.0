@@ -111,6 +111,13 @@ class WoTBrowserApp:
   def worker():
    import time
    started=time.perf_counter(); before=process_memory_bytes()
+   heartbeat_stop=threading.Event()
+   def heartbeat():
+    while not heartbeat_stop.wait(15):
+     self.log("TASK_HEARTBEAT name=%s elapsed_sec=%.1f worker_alive=true; текущая операция ещё не вернула управление."%
+              (label,time.perf_counter()-started))
+   heartbeat_thread=threading.Thread(target=heartbeat,name="wot-task-heartbeat",daemon=True)
+   heartbeat_thread.start()
    run_id=self.diagnostics.start_run(label)
    outcome="success"; summary={}
    self.log("TASK_START name=%s memory_bytes=%s run_id=%s"%(label,"unknown" if before is None else before,run_id))
@@ -133,6 +140,7 @@ class WoTBrowserApp:
     self._post_ui(lambda msg=message:self.status.set("Ошибка: "+msg))
     if level_id:self._post_ui(lambda:self._set_level_state(level_id,"Ошибка"))
    finally:
+    heartbeat_stop.set()
     self.diagnostics.finish_run(run_id,outcome,**summary)
     self._task_lock.release()
   try:threading.Thread(target=worker,name="wot-ai-task",daemon=True).start()
@@ -195,21 +203,28 @@ class WoTBrowserApp:
    self.log("REPL-исследование: автономные порции; статус %s; всего проверено модулей %d; осталось %d."%
     (result["status"],result["modules_inspected"],result["uninspected_modules"]))
    self.log("Базовое REPL-исследование: "+result["status"])
-   if self.config["research"].get("index_static_catalog_with_bge",True):
+   if self.config["research"].get("index_static_catalog_with_bge",False):
     try:
+     self.log("AI_STAGE_START name=bge_static_catalog_index")
      with self.diagnostics.stage("bge_static_catalog_index"):
       count=self.knowledge.index_reference_catalog(self.client_reference)
-     self.log("BGE-M3: новых статических документов отправлено на индексацию: %d"%count)
+     self.log("AI_STAGE_END name=bge_static_catalog_index new_documents=%d"%count)
     except Exception as exc:
-     self.log("STATIC CATALOG EMBEDDING WARNING: "+str(exc))
+     self.log("AI_STAGE_ERROR name=bge_static_catalog_index error=%s"%str(exc))
+   else:
+    self.log("AI_STAGE_SKIPPED name=bge_static_catalog_index reason=disabled_by_config; static catalog remains available for REPL-guided prioritization.")
    if self.config["research"].get("ai_analysis_after_scan",True):
     rows=self.store.recent(1000)
     try:
+     self.log("AI_STAGE_START name=qwen_analysis_and_embedding evidence_records=%d"%len(rows))
      with self.diagnostics.stage("qwen_analysis_and_embedding", evidence_count=len(rows)):
       ai=self.knowledge.analyze(rows)
-     self.log("Qwen/BGE-M3: chunks=%d, facts=%d, new embeddings=%d"%(ai["chunks"],ai["facts"],ai["embedded"]))
+     self.log("AI_STAGE_END name=qwen_analysis_and_embedding chunks=%d facts=%d new_embeddings=%d skipped_unchanged=%d"%
+      (ai["chunks"],ai["facts"],ai["embedded"],ai.get("skipped_unchanged",0)))
     except Exception as exc:
-     self.log("AI KNOWLEDGE WARNING: "+str(exc)+"; REPL evidence сохранены.")
+     self.log("AI_STAGE_ERROR name=qwen_analysis_and_embedding error=%s; REPL evidence сохранены."%str(exc))
+   else:
+    self.log("AI_STAGE_SKIPPED name=qwen_analysis_and_embedding reason=disabled_by_config; REPL evidence сохранены.")
    return "FULL SCAN завершён. Статус: %s. Всего модулей исследовано: %d. Отложено: %d. Для следующего ограниченного прохода запусти FULL SCAN ещё раз."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
   self._background("FULL SCAN: один ограниченный REPL discovery + Qwen analysis + BGE indexing...",work)
  def run_scan(self,key):
