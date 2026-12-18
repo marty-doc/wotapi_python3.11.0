@@ -1,0 +1,180 @@
+[2026-12-18T21:58:51+02:00] APP_BOOT python=3.11.0 platform=win32
+[2026-12-18T21:58:51+02:00] Приложение запущено. Хранилище: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\wotdata
+[2026-12-18T21:58:51+02:00] Каталог исходников WoT: не собран; модулей: 0
+[2026-12-18T21:58:51+02:00] Каталог исходников: catalog file not found: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\data\client_reference.json.gz
+[2026-12-18T21:58:53+02:00] TASK_START name=Проверка WoT REPL... memory_bytes=unknown run_id=7d7176cf1b3f4a02a2705e8956d73384
+[2026-12-18T21:58:53+02:00] REPL_START command_bytes=31
+[2026-12-18T21:58:53+02:00] REPL_END duration_sec=0.151 response_bytes=23 sequence=1
+[2026-12-18T21:58:53+02:00] REPL_START command_bytes=1421
+[2026-12-18T21:58:53+02:00] REPL_END duration_sec=0.115 response_bytes=8624 sequence=2
+[2026-12-18T21:58:53+02:00] REPL batch protocol probe: evidence saved (0.1 sec)
+[2026-12-18T21:58:53+02:00] REPL protocol verified: framed stdout, one-line Python batch and JSON marker.
+[2026-12-18T21:58:53+02:00] TASK_END name=Проверка WoT REPL... duration_sec=0.293 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-18T21:58:53+02:00] REPL готов: базовый обмен и batch JSON подтверждены; модуль sys доступен без вызова его функций.
+[2026-12-18T21:58:56+02:00] TASK_START name=Проверка Ollama и загруженных моделей... memory_bytes=unknown run_id=bee1bfd658e74512985b6741496d2277
+[2026-12-18T21:58:56+02:00] Ollama доступна. Модели: bge-m3:latest, qwen2.5-coder:3b
+[2026-12-18T21:58:56+02:00] Загружено в памяти Ollama: нет
+[2026-12-18T21:58:56+02:00] TASK_END name=Проверка Ollama и загруженных моделей... duration_sec=0.035 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-18T21:58:56+02:00] Проверка Ollama завершена.
+[2026-12-18T21:58:59+02:00] TASK_START name=FULL SCAN: один ограниченный REPL discovery + Qwen analysis + BGE indexing... memory_bytes=unknown run_id=2aa9e40ae2d54b0db298e6106e6021db
+[2026-12-18T21:58:59+02:00] Строю локальный каталог исходников из ZIP (код не извлекается и не исполняется)...
+[2026-12-18T21:59:05+02:00] CATALOG: Indexed 11980 client Python modules; skipped 304 entries.
+[2026-12-18T21:59:05+02:00] CATALOG: Roots: {"client": 10306, "client_common": 74, "common": 1600}
+[2026-12-18T21:59:05+02:00] CATALOG: Source ZIP SHA-256: 719f582c631b9650a0969f27155c217277676ed90b6510978dad581af6d670fd
+[2026-12-18T21:59:06+02:00] Каталог исходников готов: 11980 модулей; корни: {"client": 10306, "client_common": 74, "common": 1600}
+[2026-12-18T21:59:06+02:00] FULL SCAN: lvl1_executable
+[2026-12-18T21:59:06+02:00] REPL_START command_bytes=183
+[2026-12-18T21:59:06+02:00] REPL_END duration_sec=0.097 response_bytes=215 sequence=3
+[2026-12-18T21:59:06+02:00] lvl1_executable: evidence saved (0.1 sec)
+[2026-12-18T21:59:06+02:00] FULL SCAN: lvl2_native_engine
+[2026-12-18T21:59:06+02:00] REPL_START command_bytes=1064
+[2026-12-18T21:59:06+02:00] REPL_END duration_sec=0.100 response_bytes=80985 sequence=4
+[2026-12-18T21:59:06+02:00] lvl2_native_engine: evidence saved (0.1 sec)
+[2026-12-18T21:59:06+02:00] lvl2: structured native metadata saved for 6 modules.
+[2026-12-18T21:59:06+02:00] FULL SCAN: lvl3_python_runtime
+[2026-12-18T21:59:06+02:00] REPL_START command_bytes=282
+[2026-12-18T21:59:06+02:00] REPL_END duration_sec=0.061 response_bytes=3934 sequence=5
+[2026-12-18T21:59:06+02:00] lvl3_python_runtime: evidence saved (0.1 sec)
+[2026-12-18T21:59:06+02:00] FULL SCAN: lvl4_python_client
+[2026-12-18T21:59:06+02:00] REPL_START command_bytes=127
+[2026-12-18T21:59:06+02:00] REPL_END duration_sec=0.106 response_bytes=636812 sequence=6
+[2026-12-18T21:59:06+02:00] lvl4_python_client: evidence saved (0.1 sec)
+[2026-12-18T21:59:06+02:00] FULL SCAN: lvl5_data_resources
+[2026-12-18T21:59:06+02:00] REPL_START command_bytes=165
+[2026-12-18T21:59:06+02:00] REPL_END duration_sec=0.095 response_bytes=125 sequence=7
+[2026-12-18T21:59:06+02:00] lvl5_data_resources: evidence saved (0.1 sec)
+[2026-12-18T21:59:06+02:00] lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.
+[2026-12-18T21:59:07+02:00] FULL SCAN: dependency graph coverage 73.3% (9455/12896 live modules); ranking remains constrained to sys.modules.
+[2026-12-18T21:59:07+02:00] FULL SCAN: static source catalog has 11980 modules; used for ranking only.
+[2026-12-18T21:59:07+02:00] FULL SCAN: 12896 loaded module names observed; 12896 pending; 0 inspected in previous passes; this pass budget 200.
+[2026-12-18T22:00:27+02:00] AI planner returned no valid names after 80.0 sec; deterministic fallback is active.
+[2026-12-18T22:00:27+02:00] FULL SCAN: REPL batch 1 (8 modules)
+[2026-12-18T22:00:27+02:00] REPL_START command_bytes=1484
+[2026-12-18T22:00:27+02:00] REPL_END duration_sec=0.622 response_bytes=157001 sequence=8
+[2026-12-18T22:00:27+02:00] module batch 1: evidence saved (0.6 sec)
+[2026-12-18T22:00:27+02:00] FULL SCAN: structurally inspected 8 / 200 selected modules
+[2026-12-18T22:00:27+02:00] FULL SCAN: REPL batch 2 (8 modules)
+[2026-12-18T22:00:27+02:00] REPL_START command_bytes=1485
+[2026-12-18T22:00:28+02:00] REPL_END duration_sec=0.692 response_bytes=60463 sequence=9
+[2026-12-18T22:00:28+02:00] module batch 2: evidence saved (0.7 sec)
+[2026-12-18T22:00:28+02:00] FULL SCAN: structurally inspected 16 / 200 selected modules
+[2026-12-18T22:00:28+02:00] FULL SCAN: REPL batch 3 (8 modules)
+[2026-12-18T22:00:28+02:00] REPL_START command_bytes=1514
+[2026-12-18T22:00:30+02:00] REPL_END duration_sec=2.257 response_bytes=48777 sequence=10
+[2026-12-18T22:00:30+02:00] module batch 3: evidence saved (2.3 sec)
+[2026-12-18T22:00:30+02:00] FULL SCAN: structurally inspected 24 / 200 selected modules
+[2026-12-18T22:00:30+02:00] FULL SCAN: REPL batch 4 (8 modules)
+[2026-12-18T22:00:30+02:00] REPL_START command_bytes=1575
+[2026-12-18T22:00:31+02:00] REPL_END duration_sec=0.624 response_bytes=110482 sequence=11
+[2026-12-18T22:00:31+02:00] module batch 4: evidence saved (0.6 sec)
+[2026-12-18T22:00:31+02:00] FULL SCAN: structurally inspected 32 / 200 selected modules
+[2026-12-18T22:00:31+02:00] FULL SCAN: REPL batch 5 (8 modules)
+[2026-12-18T22:00:31+02:00] REPL_START command_bytes=1635
+[2026-12-18T22:00:31+02:00] REPL_END duration_sec=0.201 response_bytes=123075 sequence=12
+[2026-12-18T22:00:31+02:00] module batch 5: evidence saved (0.2 sec)
+[2026-12-18T22:00:31+02:00] FULL SCAN: structurally inspected 40 / 200 selected modules
+[2026-12-18T22:00:31+02:00] FULL SCAN: REPL batch 6 (8 modules)
+[2026-12-18T22:00:31+02:00] REPL_START command_bytes=1620
+[2026-12-18T22:00:31+02:00] REPL_END duration_sec=0.060 response_bytes=89700 sequence=13
+[2026-12-18T22:00:31+02:00] module batch 6: evidence saved (0.1 sec)
+[2026-12-18T22:00:32+02:00] FULL SCAN: structurally inspected 48 / 200 selected modules
+[2026-12-18T22:00:32+02:00] FULL SCAN: REPL batch 7 (8 modules)
+[2026-12-18T22:00:32+02:00] REPL_START command_bytes=1709
+[2026-12-18T22:00:32+02:00] REPL_END duration_sec=0.055 response_bytes=71260 sequence=14
+[2026-12-18T22:00:32+02:00] module batch 7: evidence saved (0.1 sec)
+[2026-12-18T22:00:32+02:00] FULL SCAN: structurally inspected 56 / 200 selected modules
+[2026-12-18T22:00:32+02:00] FULL SCAN: REPL batch 8 (8 modules)
+[2026-12-18T22:00:32+02:00] REPL_START command_bytes=1645
+[2026-12-18T22:00:32+02:00] REPL_END duration_sec=0.133 response_bytes=87095 sequence=15
+[2026-12-18T22:00:32+02:00] module batch 8: evidence saved (0.1 sec)
+[2026-12-18T22:00:32+02:00] FULL SCAN: structurally inspected 64 / 200 selected modules
+[2026-12-18T22:00:32+02:00] FULL SCAN: REPL batch 9 (8 modules)
+[2026-12-18T22:00:32+02:00] REPL_START command_bytes=1686
+[2026-12-18T22:00:32+02:00] REPL_END duration_sec=0.111 response_bytes=116206 sequence=16
+[2026-12-18T22:00:32+02:00] module batch 9: evidence saved (0.1 sec)
+[2026-12-18T22:00:32+02:00] FULL SCAN: structurally inspected 72 / 200 selected modules
+[2026-12-18T22:00:32+02:00] FULL SCAN: REPL batch 10 (8 modules)
+[2026-12-18T22:00:32+02:00] REPL_START command_bytes=1659
+[2026-12-18T22:00:32+02:00] REPL_END duration_sec=0.147 response_bytes=83508 sequence=17
+[2026-12-18T22:00:32+02:00] module batch 10: evidence saved (0.2 sec)
+[2026-12-18T22:00:32+02:00] FULL SCAN: structurally inspected 80 / 200 selected modules
+[2026-12-18T22:00:32+02:00] FULL SCAN: REPL batch 11 (8 modules)
+[2026-12-18T22:00:32+02:00] REPL_START command_bytes=1652
+[2026-12-18T22:00:32+02:00] REPL_END duration_sec=0.119 response_bytes=60637 sequence=18
+[2026-12-18T22:00:32+02:00] module batch 11: evidence saved (0.1 sec)
+[2026-12-18T22:00:32+02:00] FULL SCAN: structurally inspected 88 / 200 selected modules
+[2026-12-18T22:00:32+02:00] FULL SCAN: REPL batch 12 (8 modules)
+[2026-12-18T22:00:32+02:00] REPL_START command_bytes=1689
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.144 response_bytes=90522 sequence=19
+[2026-12-18T22:00:33+02:00] module batch 12: evidence saved (0.2 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 96 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 13 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1654
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.058 response_bytes=46510 sequence=20
+[2026-12-18T22:00:33+02:00] module batch 13: evidence saved (0.1 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 104 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 14 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1689
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.138 response_bytes=138051 sequence=21
+[2026-12-18T22:00:33+02:00] module batch 14: evidence saved (0.1 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 112 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 15 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1736
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.017 response_bytes=117023 sequence=22
+[2026-12-18T22:00:33+02:00] module batch 15: evidence saved (0.0 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 120 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 16 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1852
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.048 response_bytes=41964 sequence=23
+[2026-12-18T22:00:33+02:00] module batch 16: evidence saved (0.0 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 128 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 17 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1734
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.068 response_bytes=64363 sequence=24
+[2026-12-18T22:00:33+02:00] module batch 17: evidence saved (0.1 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 136 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 18 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1764
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.056 response_bytes=49217 sequence=25
+[2026-12-18T22:00:33+02:00] module batch 18: evidence saved (0.1 sec)
+[2026-12-18T22:00:33+02:00] FULL SCAN: structurally inspected 144 / 200 selected modules
+[2026-12-18T22:00:33+02:00] FULL SCAN: REPL batch 19 (8 modules)
+[2026-12-18T22:00:33+02:00] REPL_START command_bytes=1768
+[2026-12-18T22:00:33+02:00] REPL_END duration_sec=0.113 response_bytes=67539 sequence=26
+[2026-12-18T22:00:33+02:00] module batch 19: evidence saved (0.1 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 152 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN: REPL batch 20 (8 modules)
+[2026-12-18T22:00:34+02:00] REPL_START command_bytes=1672
+[2026-12-18T22:00:34+02:00] REPL_END duration_sec=0.019 response_bytes=90006 sequence=27
+[2026-12-18T22:00:34+02:00] module batch 20: evidence saved (0.0 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 160 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN: REPL batch 21 (8 modules)
+[2026-12-18T22:00:34+02:00] REPL_START command_bytes=1744
+[2026-12-18T22:00:34+02:00] REPL_END duration_sec=0.058 response_bytes=80265 sequence=28
+[2026-12-18T22:00:34+02:00] module batch 21: evidence saved (0.1 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 168 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN: REPL batch 22 (8 modules)
+[2026-12-18T22:00:34+02:00] REPL_START command_bytes=1709
+[2026-12-18T22:00:34+02:00] REPL_END duration_sec=0.116 response_bytes=83950 sequence=29
+[2026-12-18T22:00:34+02:00] module batch 22: evidence saved (0.1 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 176 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN: REPL batch 23 (8 modules)
+[2026-12-18T22:00:34+02:00] REPL_START command_bytes=1822
+[2026-12-18T22:00:34+02:00] REPL_END duration_sec=0.088 response_bytes=67570 sequence=30
+[2026-12-18T22:00:34+02:00] module batch 23: evidence saved (0.1 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 184 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN: REPL batch 24 (8 modules)
+[2026-12-18T22:00:34+02:00] REPL_START command_bytes=1688
+[2026-12-18T22:00:34+02:00] REPL_END duration_sec=0.151 response_bytes=91885 sequence=31
+[2026-12-18T22:00:34+02:00] module batch 24: evidence saved (0.2 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 192 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN: REPL batch 25 (8 modules)
+[2026-12-18T22:00:34+02:00] REPL_START command_bytes=1737
+[2026-12-18T22:00:34+02:00] REPL_END duration_sec=0.142 response_bytes=92589 sequence=32
+[2026-12-18T22:00:34+02:00] module batch 25: evidence saved (0.2 sec)
+[2026-12-18T22:00:34+02:00] FULL SCAN: structurally inspected 200 / 200 selected modules
+[2026-12-18T22:00:34+02:00] FULL SCAN bounded: 200/200 selected modules inspected; 0 unavailable; 12696 intentionally deferred; 25 batches; 88.9 sec
+[2026-12-18T22:00:34+02:00] REPL-исследование: один ограниченный проход; статус bounded; всего проверено модулей 200; осталось 12696.
+[2026-12-18T22:00:34+02:00] Базовое REPL-исследование: bounded
+[2026-12-18T22:00:35+02:00] BGE-M3: indexing 11980 static modules in 1498 compact documents.
+[2026-12-18T22:05:35+02:00] STATIC CATALOG EMBEDDING WARNING: timed out

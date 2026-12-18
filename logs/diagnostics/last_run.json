@@ -1,0 +1,55 @@
+{
+  "run_id": "bee1bfd658e74512985b6741496d2277",
+  "name": "Проверка Ollama и загруженных моделей...",
+  "started_utc": "2026-12-18T19:58:56.853+00:00",
+  "memory_start_bytes": null,
+  "events": [
+    {
+      "timestamp_utc": "2026-12-18T19:58:56.853+00:00",
+      "event": "RUN_START",
+      "run_id": "bee1bfd658e74512985b6741496d2277",
+      "name": "Проверка Ollama и загруженных моделей...",
+      "memory_bytes": null
+    },
+    {
+      "timestamp_utc": "2026-12-18T19:58:56.855+00:00",
+      "event": "STAGE_START",
+      "run_id": "bee1bfd658e74512985b6741496d2277",
+      "stage": "background_task",
+      "memory_bytes": null,
+      "task": "Проверка Ollama и загруженных моделей..."
+    },
+    {
+      "timestamp_utc": "2026-12-18T19:58:56.886+00:00",
+      "event": "STAGE_END",
+      "run_id": "bee1bfd658e74512985b6741496d2277",
+      "stage": "background_task",
+      "duration_sec": 0.0316,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "task": "Проверка Ollama и загруженных моделей..."
+    },
+    {
+      "timestamp_utc": "2026-12-18T19:58:56.891+00:00",
+      "event": "RUN_END",
+      "run_id": "bee1bfd658e74512985b6741496d2277",
+      "status": "success",
+      "duration_sec": 0.0371,
+      "task_duration_sec": 0.035,
+      "cpu_seconds": null,
+      "memory_bytes": null,
+      "memory_delta_bytes": "unknown"
+    }
+  ],
+  "status": "success",
+  "ended_utc": "2026-12-18T19:58:56.890+00:00",
+  "duration_sec": 0.0371,
+  "cpu_seconds": null,
+  "memory_end_bytes": null,
+  "memory_delta_bytes": null,
+  "summary": {
+    "memory_bytes": null,
+    "memory_delta_bytes": "unknown",
+    "task_duration_sec": 0.035
+  }
+}
