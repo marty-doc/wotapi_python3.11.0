@@ -1,0 +1,65 @@
+import unittest
+
+from ai_assistant.research_loop import (
+    BATCH_MARKER,
+    build_batch_source,
+    parse_batch,
+    parse_inventory,
+    parse_inventory_result,
+    prioritize_modules,
+)
+
+
+class ResearchLoopTests(unittest.TestCase):
+    def test_inventory_filters_invalid_and_duplicates(self):
+        raw = "{'loaded_module_names':['BigWorld','gui.mods','bad-name','BigWorld']}"
+        self.assertEqual(parse_inventory(raw), ["BigWorld", "gui.mods"])
+
+    def test_inventory_reports_truncation_and_total(self):
+        raw = "{'loaded_module_names':['zmod','BigWorld','ResMgr']}"
+        result = parse_inventory_result(raw, limit=2)
+        self.assertEqual(result["total_count"], 3)
+        self.assertTrue(result["truncated"])
+        self.assertEqual(result["names"], ["zmod", "BigWorld"])
+
+    def test_priority_places_engine_and_runtime_modules_first(self):
+        names = ["zmod", "gui.mods", "BigWorld", "sys", "ResMgr"]
+        ordered = prioritize_modules(names)
+        self.assertEqual(ordered[:3], ["BigWorld", "ResMgr", "sys"])
+        self.assertIn("gui.mods", ordered)
+
+    def test_batch_builder_is_single_line_and_safe(self):
+        source = build_batch_source(["BigWorld", "gui.mods"])
+        self.assertNotIn("\n", source)
+        self.assertIn("sys.modules.get(n)", source)
+        self.assertIn("types.ModuleType", source)
+        self.assertNotIn("m.__dict__", source)
+        self.assertIn("getattr(m,", source)
+        self.assertIn("if isinstance(m,types.ModuleType) else []", source)
+        self.assertIn("getattr(v,'__dict__',{})", source)
+        self.assertIn("getattr(v,'__bases__',())", source)
+        self.assertIn("getattr(v,'func_code',None)", source)
+        self.assertIn(BATCH_MARKER, source)
+        compile(source, "<generated-repl>", "exec")
+        with self.assertRaises(ValueError):
+            build_batch_source(["bad-name"])
+        with self.assertRaises(ValueError):
+            build_batch_source(["m%d" % n for n in range(9)])
+
+    def test_response_requires_explicit_marker_and_only_requested_names(self):
+        raw = BATCH_MARKER + '[{"module":"BigWorld","status":"ok","count":2,"symbols":["player"]},{"module":"fake","count":1}]'
+        rows = parse_batch(raw, ["BigWorld"])
+        self.assertEqual([r["module"] for r in rows], ["BigWorld"])
+        self.assertEqual(rows[0]["status"], "ok")
+        with self.assertRaises(ValueError):
+            parse_batch('[{"module":"BigWorld","status":"ok"}]', ["BigWorld"])
+
+    def test_missing_module_row_is_not_fabricated(self):
+        raw = BATCH_MARKER + '[{"module":"gui.mods","status":"missing","count":0,"symbols":[]}]'
+        rows = parse_batch(raw, ["gui.mods"])
+        self.assertEqual(rows[0]["status"], "missing")
+        self.assertEqual(rows[0]["count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

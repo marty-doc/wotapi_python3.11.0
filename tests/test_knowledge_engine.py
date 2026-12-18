@@ -1,0 +1,56 @@
+import json, sqlite3, tempfile, unittest
+from pathlib import Path
+from ai_assistant.knowledge_engine import KnowledgeEngine
+class FakeOllama:
+ def __init__(self):self.calls=0
+ def chat(self,*a,**k):
+  self.calls+=1
+  return json.dumps({"summary":"evidence","facts":[{"subject":"BigWorld","predicate":"exposes","object":"Player","evidence_ids":["ev1"],"confidence":"verified","rationale":"direct"}],"subsystems":["engine"],"hypotheses":[],"unknowns":[],"next_research_questions":["inspect"]})
+ def embed_many(self,m,docs):return [[1.0,0.0,0.0] for _ in docs]
+ def embed(self,m,doc):return [1.0,0.0,0.0]
+class Tests(unittest.TestCase):
+ def test_hybrid_float32_and_incremental(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir();ollama=FakeOllama()
+   e=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   rows=[{"id":"ev1","level":"lvl2_native_engine","source":"probe","response":"BigWorld exposes Player"}]
+   self.assertEqual(e.analyze(rows)["facts"],1)
+   self.assertEqual(e.db.execute("SELECT typeof(vector) FROM chunks").fetchone()[0],"blob")
+   found=e.search("BigWorld");self.assertEqual(found[0]["evidence_ids"],["ev1"])
+   self.assertEqual(e.analyze(rows)["skipped_unchanged"],1);self.assertEqual(ollama.calls,1);e.close()
+ def test_sqlite_index_can_be_used_by_serialized_worker_thread(self):
+  import threading
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir()
+   engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None)
+   errors=[]
+   worker=threading.Thread(target=lambda: self._capture_worker_error(engine,errors))
+   worker.start();worker.join()
+   self.assertEqual(errors,[])
+   engine.close()
+ def _capture_worker_error(self,engine,errors):
+  try: engine.symbols(limit=5)
+  except Exception as exc: errors.append(exc)
+ def test_legacy_vectors_migrate(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir();db=sqlite3.connect(str(root/"_index"/"semantic.sqlite3"))
+   db.execute("CREATE TABLE chunks(id TEXT PRIMARY KEY,content TEXT NOT NULL,vector TEXT NOT NULL,model TEXT NOT NULL,created_utc TEXT NOT NULL)")
+   db.execute("INSERT INTO chunks VALUES(?,?,?,?,?)",("old","text","[1.0,0.0]","bge","2026-01-01"));db.commit();db.close()
+   e=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None)
+   self.assertEqual(e.db.execute("SELECT typeof(vector),dimension FROM chunks").fetchone(),("blob",2));e.close()
+
+ def test_level_filter_and_zero_norm_guard(self):
+  from ai_assistant.knowledge_engine import _vector_blob
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); (root/"_index").mkdir(); engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None,semantic_candidate_limit=100)
+   rows=[{"id":"ev1","level":"lvl1_executable","source":"probe","response":"alpha executable"},
+         {"id":"ev2","level":"lvl2_native_engine","source":"probe","response":"beta native engine"}]
+   engine.analyze(rows)
+   one=engine.search("alpha",8,"lvl1_executable"); two=engine.search("alpha",8,"lvl2_native_engine")
+   self.assertTrue(one)
+   self.assertTrue(all("ev2" not in item["evidence_ids"] for item in one))
+   self.assertTrue(all("ev1" not in item["evidence_ids"] for item in two))
+   with self.assertRaises(ValueError): _vector_blob([0.0,0.0])
+   engine.close()
+
+if __name__=="__main__":unittest.main()

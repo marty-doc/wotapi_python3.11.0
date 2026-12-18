@@ -1,0 +1,94 @@
+import gzip
+import importlib.util
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parents[1] / "tools" / "build_client_reference.py"
+SPEC = importlib.util.spec_from_file_location("build_client_reference", TOOL)
+BUILDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BUILDER)
+
+
+class ClientReferenceBuilderTests(unittest.TestCase):
+    def test_builds_symbols_imports_and_reverse_edges_without_extracting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "client_reference.json.gz"
+            source = (
+                '"""Avatar module docs."""\n'
+                "import BigWorld\nfrom helpers import x\n"
+                "class Avatar(Base):\n"
+                '    """Avatar class docs."""\n'
+                "    def update(self, dt):\n"
+                '        """Update method docs."""\n'
+                "        pass\n"
+                "def create(vehicle_id):\n    pass\n"
+            )
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("scripts/client/Avatar.py", source)
+                z.writestr("scripts/client/helpers.py", "def helper():\n    pass\n")
+                z.writestr("scripts/common/__init__.py", "")
+            result = BUILDER.build(str(archive), str(output))
+            self.assertEqual(result["source_file_count"], 2)
+            with gzip.open(str(output), "rt", encoding="utf-8") as stream:
+                data = json.load(stream)
+            avatar = data["modules"]["Avatar"]
+            self.assertIn("BigWorld", avatar["imports"])
+            self.assertIn("helpers.x", avatar["imports"])
+            self.assertEqual(avatar["symbols"][0]["name"], "Avatar")
+            self.assertEqual(avatar["symbols"][0]["bases"], ["Base"])
+            self.assertEqual(avatar["symbols"][1]["name"], "update")
+            self.assertEqual(avatar["symbols"][1]["qualname"], "Avatar.update")
+            self.assertEqual(avatar["doc"], "Avatar module docs.")
+            self.assertEqual(avatar["symbols"][0]["doc"], "Avatar class docs.")
+            self.assertEqual(avatar["symbols"][1]["doc"], "Update method docs.")
+            self.assertEqual(data["modules"]["helpers"]["imported_by_count"], 1)
+            self.assertFalse((Path(tmp) / "scripts").exists())
+
+    def test_relative_imports_resolve_to_package_names(self):
+        imports = BUILDER._imports(
+            "from . import helpers\nfrom ..common import constants\n",
+            "gui.panels.main", False
+        )
+        self.assertIn("gui.panels.helpers", imports)
+        self.assertIn("gui.common", imports)
+        self.assertIn("gui.common.constants", imports)
+
+    def test_root_init_and_non_client_paths_are_excluded(self):
+        self.assertIsNone(BUILDER._module_name("scripts/client/__init__.py"))
+        self.assertIsNone(BUILDER._module_name("scripts/other/module.py"))
+
+
+    def test_supports_archive_root_layout_and_creates_output_parent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "generated" / "nested" / "catalog.json.gz"
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("client/Avatar.py", "class Avatar(object):\n    pass\n")
+                z.writestr("common/__init__.py", "")
+                z.writestr("../client/escape.py", "def unsafe():\n    pass\n")
+                z.writestr("client/__pycache__/bad.py", "def ignored():\n    pass\n")
+            result = BUILDER.build(archive, output)
+            self.assertIn("Avatar", result["modules"])
+            self.assertEqual(result["source_archive"]["size_bytes"], archive.stat().st_size)
+            self.assertTrue(output.is_file())
+            self.assertGreaterEqual(result["skipped_file_count"], 2)
+
+    def test_duplicate_module_paths_are_deterministic_and_archive_metadata_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "catalog.json.gz"
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("scripts/client/Duplicate.py", '"""first"""\\n')
+                z.writestr("client/Duplicate.py", '"""second"""\\n')
+            result = BUILDER.build(archive, output)
+            self.assertEqual(result["source_file_count"], 1)
+            self.assertEqual(result["modules"]["Duplicate"]["doc"], "second")
+            self.assertEqual(len(result["source_archive"]["sha256"]), 64)
+
+
+if __name__ == "__main__":
+    unittest.main()

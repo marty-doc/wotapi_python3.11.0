@@ -1,0 +1,125 @@
+"""Bounded, allowlisted REPL inspection helpers; model output is never executable."""
+from __future__ import annotations
+import ast, json, re, time
+_PART=re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+MAX_MODULES=20000
+MAX_MODULE_INSPECTIONS=200
+BATCH_SIZE=8
+MAX_SYMBOLS=80
+BATCH_MARKER="WOT_BATCH_JSON:"
+
+def valid_module_name(name):
+ return isinstance(name,str) and bool(name) and all(_PART.match(part) for part in name.split("."))
+def parse_inventory_result(response,limit=MAX_MODULES):
+ text=(response or "").strip()
+ if not text or text=="OK": raise ValueError("Empty module inventory response from REPL")
+ data=None; errors=[]
+ for parser in (json.loads,ast.literal_eval):
+  try: data=parser(text); break
+  except (SyntaxError,ValueError,TypeError) as exc: errors.append(str(exc))
+ if not isinstance(data,dict):
+  raise ValueError("Invalid module inventory response: "+"; ".join(errors)+"; raw response="+repr(text[:500]))
+ values=data.get("loaded_module_names")
+ if not isinstance(values,(list,tuple)): raise ValueError("Missing loaded_module_names in module inventory")
+ result=[]; seen=set()
+ for name in values:
+  if valid_module_name(name) and name not in seen: seen.add(name); result.append(name)
+ limit=max(1,int(limit)); total=len(result)
+ return {"names":result[:limit],"total_count":total,"truncated":total>limit,"limit":limit}
+def parse_inventory(response): return parse_inventory_result(response)["names"]
+def prioritize_modules(names):
+ exact=("BigWorld","ResMgr","Math","GUI","Keys","InputHandler","WorldEditor","Vehicle","Avatar","Account","PlayerEvents","sys","inspect","types","gc","traceback","dis","pydoc","logging","threading","weakref","collections","json","ast","pkgutil","code")
+ prefixes=("BigWorld.","ResMgr.","gui.","helpers.","vehicle.","account.","battle.","lobby.","messenger.","items.","constants.","debug.","PlayerEvents.")
+ ranks={name:i for i,name in enumerate(exact)}
+ def rank(name):
+  if name in ranks:return (0,ranks[name],name.lower())
+  if any(name.startswith(p) for p in prefixes):return (1,0,name.lower())
+  return (2,0,name.lower())
+ return sorted(set(n for n in names if valid_module_name(n)),key=rank)
+
+def build_batch_source(names):
+    """Build a Python 2.7-compatible expression-only inspection command."""
+    if not isinstance(names, (list, tuple)) or not names or len(names) > BATCH_SIZE:
+        raise ValueError("Invalid module batch size")
+    clean = []
+    for name in names:
+        if not valid_module_name(name):
+            raise ValueError("Unsafe module name")
+        if name not in clean:
+            clean.append(name)
+    literal = json.dumps(clean, ensure_ascii=True, separators=(",", ":"))
+    # Keep the payload expression-only: legacy REPL wrappers sometimes compile
+    # input in eval mode, where compound statements such as def are rejected.
+    return (
+        "import sys, types, json; "
+        "_wot_names=" + literal + "; "
+        "_wot_class_types=(type,getattr(types,'ClassType',type)); "
+        "_wot_pairs=[(n,sys.modules.get(n)) for n in _wot_names]; "
+        "_wot_rows=[{'module':n,"
+        "'status':('missing' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
+        "'count':(len(getattr(m,'__dict__',{}) or {}) if isinstance(m,types.ModuleType) else 0),"
+        "'symbols':(sorted([k for k in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(k,str)])[:%d] if isinstance(m,types.ModuleType) else []),"
+        "'details':[{'name':k,'kind':type(v).__name__,"
+        "'bases':([getattr(b,'__name__','?') for b in (getattr(v,'__bases__',()) or ())[:12]] if isinstance(v,_wot_class_types) else []),"
+        "'members':(sorted([x for x in (getattr(v,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:60] if isinstance(v,_wot_class_types) else []),"
+        "'argcount':(getattr(getattr(v,'func_code',None),'co_argcount',None) if isinstance(v,types.FunctionType) else None),"
+        "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else [])}"
+        " for k in (sorted([x for x in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:%d] if isinstance(m,types.ModuleType) else []) "
+        "for v in [(getattr(m,'__dict__',{}) or {}).get(k)] "
+        "if isinstance(m,types.ModuleType)]} for n,m in _wot_pairs]; "
+        "print('%s'+json.dumps(_wot_rows,ensure_ascii=True))"
+    ) % (MAX_SYMBOLS, MAX_SYMBOLS, BATCH_MARKER)
+
+def parse_batch(response,requested):
+ text=(response or "").strip()
+ if not text or text=="OK": raise ValueError("Empty module batch response from REPL")
+ marker_at=text.rfind(BATCH_MARKER)
+ if marker_at<0: raise ValueError("REPL output does not contain %s; raw response=%r"%(BATCH_MARKER,text[:800]))
+ payload=text[marker_at+len(BATCH_MARKER):].strip()
+ try: rows=json.loads(payload)
+ except (TypeError,ValueError) as exc: raise ValueError("Invalid JSON after %s: %s; raw response=%r"%(BATCH_MARKER,str(exc),payload[:800]))
+ if not isinstance(rows,list): raise ValueError("Module batch response is not a list")
+ allowed=set(requested); result=[]; seen=set()
+ for row in rows:
+  if not isinstance(row,dict):continue
+  name=row.get("module")
+  if not isinstance(name,str) or name not in allowed or name in seen:continue
+  seen.add(name); symbols=row.get("symbols",[])
+  if not isinstance(symbols,list):symbols=[]
+  details=row.get("details",[])
+  if not isinstance(details,list):details=[]
+  status=row.get("status","unavailable")
+  if status not in ("ok","missing","non_module"):status="unavailable"
+  try:count=max(0,int(row.get("count",0)))
+  except (TypeError,ValueError):count=0
+  result.append({"module":name,"status":status,"count":count,
+   "symbols":[x for x in symbols[:MAX_SYMBOLS] if isinstance(x,str)],
+   "details":[x for x in details[:MAX_SYMBOLS] if isinstance(x,dict)]})
+ return result
+
+def choose_batch(ollama,model,pending,log=None,catalog=None):
+ candidates=list(pending[:200])
+ if not candidates:return []
+ if ollama is None:return candidates[:BATCH_SIZE]
+ context = catalog.planner_context(candidates) if catalog is not None else candidates
+ prompt=("Choose up to %d exact module names from the observed allowlist. Return JSON object with key modules. "
+  "Use static source metadata only as a prioritization hint; live REPL must verify runtime claims. "
+  "Do not create code, commands or names. Prioritize engine/runtime/client API and highly connected modules.\n"%BATCH_SIZE+
+  json.dumps(context,ensure_ascii=True))
+ started=time.monotonic()
+ try:
+  raw=ollama.chat(model,"You are a planner. Select only names from the allowlist; never generate code.",prompt,format="json")
+  parsed=json.loads(raw); values=parsed.get("modules",[]) if isinstance(parsed,dict) else []
+  result=[]
+  for name in values:
+   if isinstance(name,str) and name in candidates and name not in result:result.append(name)
+   if len(result)==BATCH_SIZE:break
+  elapsed=time.monotonic()-started
+  if result:
+   if log:log("AI planner: selected %d/%d modules in %.1f sec; this planner is used once per FULL SCAN."%(len(result),BATCH_SIZE,elapsed))
+   return result
+  if log:log("AI planner returned no valid names after %.1f sec; deterministic fallback is active."%elapsed)
+ except Exception as exc:
+  elapsed=time.monotonic()-started
+  if log:log("AI planner failed after %.1f sec (%s); deterministic fallback is active."%(elapsed,str(exc)))
+ return candidates[:BATCH_SIZE]

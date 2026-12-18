@@ -1,0 +1,79 @@
+{
+  "application": {
+    "name": "WoT API Browser AI",
+    "version": "0.4.0",
+    "language": "ru"
+  },
+  "paths": {
+    "knowledge_root": "wotdata",
+    "log_root": "logs",
+    "client_reference_catalog": "data/client_reference.json.gz",
+    "client_source_archive": "reference/scripts.zip"
+  },
+  "repl": {
+    "host": "127.0.0.1",
+    "port": 2222,
+    "timeout_seconds": 120,
+    "connect_timeout_seconds": 5,
+    "max_command_bytes": 1048576,
+    "max_response_bytes": 16777216
+  },
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "chat_model": "qwen2.5-coder:3b",
+    "embedding_model": "bge-m3",
+    "timeout_seconds": 300,
+    "keep_alive": "10m",
+    "chat_options": {
+      "temperature": 0.1,
+      "num_ctx": 8192
+    }
+  },
+  "research": {
+    "max_file_bytes": 99000000,
+    "jsonl_shard_bytes": 48000000,
+    "max_evidence_preview_chars": 12000,
+    "read_only": true,
+    "allow_model_generated_repl_code": false,
+    "allow_discovered_callable_invocation": false,
+    "parallel_repl_requests": 1,
+    "ai_analysis_after_scan": true,
+    "semantic_embedding_batch_size": 16,
+    "index_static_catalog_with_bge": true,
+    "max_autonomous_passes_per_click": 1,
+    "max_shards_per_level": 2,
+    "max_fact_shards": 2,
+    "semantic_candidate_limit": 5000,
+    "hybrid_search": true,
+    "incremental_analysis": true,
+    "deduplicate_embedding_payloads": true,
+    "max_report_bytes": 5000000
+  },
+  "scan_levels": [
+    {
+      "id": "lvl1_executable",
+      "title": "Scan lvl1 — WorldOfTanks.exe",
+      "enabled": true
+    },
+    {
+      "id": "lvl2_native_engine",
+      "title": "Scan lvl2 — Native Engine / BigWorld Core",
+      "enabled": true
+    },
+    {
+      "id": "lvl3_python_runtime",
+      "title": "Scan lvl3 — Embedded Python Runtime",
+      "enabled": true
+    },
+    {
+      "id": "lvl4_python_client",
+      "title": "Scan lvl4 — Python Client",
+      "enabled": true
+    },
+    {
+      "id": "lvl5_data_resources",
+      "title": "Scan lvl5 — Data / Resources (metadata only)",
+      "enabled": true
+    }
+  ]
+}

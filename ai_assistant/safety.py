@@ -1,0 +1,43 @@
+"""Fixed reviewed REPL templates. Model-generated source is never executed."""
+from __future__ import annotations
+import hashlib
+
+# Python 2.7-compatible expression-only probe. It inspects loaded native module
+# dictionaries and class metadata; it never invokes an exported API.
+_NATIVE_ENGINE_PROBE = (
+    "import sys, types, json; "
+    "_wot_native_names=('BigWorld','ResMgr','Math','GUI','Keys','WorldEditor'); "
+    "_wot_classes=(type,getattr(types,'ClassType',type)); "
+    "_wot_modules=[(n,sys.modules.get(n)) for n in _wot_native_names]; "
+    "_wot_rows=[{'module':n,'loaded':isinstance(m,types.ModuleType),"
+    "'file':(getattr(m,'__file__',None) if isinstance(m,types.ModuleType) else None),"
+    "'doc':((getattr(m,'__doc__',None) or '')[:500] if isinstance(m,types.ModuleType) else ''),"
+    "'symbols':[{'name':k,'kind':type(m.__dict__.get(k)).__name__,"
+    "'callable':callable(m.__dict__.get(k)),"
+    "'bases':([getattr(b,'__name__','?') for b in m.__dict__.get(k).__bases__[:12]] "
+    "if isinstance(m.__dict__.get(k),_wot_classes) else []),"
+    "'members':(sorted([x for x in m.__dict__.get(k).__dict__.keys() if isinstance(x,(str,unicode))])[:60] "
+    "if isinstance(m.__dict__.get(k),_wot_classes) else [])} "
+    "for k in sorted([x for x in m.__dict__.keys() if isinstance(x,(str,unicode))])[:160]] "
+    "if isinstance(m,types.ModuleType) else []} for n,m in _wot_modules]; "
+    "print('WOT_NATIVE_JSON:'+json.dumps(_wot_rows,ensure_ascii=True))"
+)
+
+SCAN_TEMPLATES = {
+ "lvl1_executable": "import sys, os, platform; print(repr({'executable':sys.executable,'version':sys.version,'platform':platform.platform(),'prefix':sys.prefix,'argv0':(sys.argv[0] if sys.argv else '')}))",
+ "lvl2_native_engine": _NATIVE_ENGINE_PROBE,
+ "lvl3_python_runtime": "import sys; print(repr({'version':sys.version,'version_info':tuple(sys.version_info),'byteorder':sys.byteorder,'maxint':getattr(sys,'maxint',None),'prefix':sys.prefix,'exec_prefix':sys.exec_prefix,'path':list(sys.path),'builtin_names':list(getattr(sys,'builtin_module_names',()))}))",
+ "lvl4_python_client": "import sys; print(repr({'loaded_module_count':len(sys.modules),'loaded_module_names':sorted([n for n in sys.modules.keys()])}))",
+ "lvl5_data_resources": "import sys; print(repr({'vfs_probe':'not_started','resmgr_loaded':('ResMgr' in sys.modules),'note':'VFS traversal requires a separately reviewed bounded template'}))"
+}
+
+def get_scan_template(level_id):
+    if level_id not in SCAN_TEMPLATES: raise ValueError("Unknown scan level: " + str(level_id))
+    return SCAN_TEMPLATES[level_id]
+
+def validate_template(level_id, source):
+    if source != get_scan_template(level_id): raise ValueError("Source differs from reviewed template")
+    return True
+
+def evidence_id(level_id, source, response):
+    return hashlib.sha256("\0".join((level_id, source, response)).encode("utf-8", "replace")).hexdigest()

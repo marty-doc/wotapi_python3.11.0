@@ -1,0 +1,282 @@
+"""Build a bounded, non-executable index from the local decompiled WoT scripts ZIP.
+
+Usage: python tools/build_client_reference.py reference/scripts.zip data/client_reference.json.gz
+
+The ZIP is read in place. Source is never extracted, imported or executed.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import gzip
+import hashlib
+import json
+import os
+import re
+import zipfile
+from pathlib import Path
+
+IMPORT_RE = re.compile(r"^\s*(?:from\s+([.\w]+)\s+import\s+([^\n]+)|import\s+([^\n]+))", re.M)
+SYMBOL_RE = re.compile(r"^([ \t]*)(async\s+)?(def|class)\s+([A-Za-z_]\w*)\s*(\([^\n]*\))?", re.M)
+MAX_SOURCE_BYTES = 4 * 1024 * 1024
+MAX_IMPORTS = 160
+MAX_SYMBOLS = 180
+MAX_ARCHIVE_ENTRIES = 50000
+MAX_TOTAL_SOURCE_BYTES = 512 * 1024 * 1024
+MAX_COMPRESSION_RATIO = 1000
+
+
+def _safe_member_name(value):
+    name = value.replace("\\", "/")
+    if name.startswith("/") or re.match(r"^[A-Za-z]:", name):
+        return None
+    parts = name.split("/")
+    if any(part in ("", ".", "..") for part in parts[:-1]):
+        return None
+    return name
+
+
+def _module_name(path):
+    """Resolve common archive layouts without requiring extraction."""
+    safe = _safe_member_name(path)
+    if not safe or not safe.endswith(".py"):
+        return None
+    parts = safe.split("/")
+    if "__pycache__" in parts:
+        return None
+
+    prefixes = (
+        ("scripts", "client"), ("scripts", "common"),
+        ("scripts", "client_common"), ("client",),
+        ("common",), ("client_common",),
+    )
+    root = None
+    for prefix in prefixes:
+        if tuple(parts[:len(prefix)]) == prefix:
+            root = prefix[-1]
+            parts = parts[len(prefix):]
+            break
+    if root is None or not parts:
+        return None
+    parts[-1] = parts[-1][:-3]
+    if parts[-1] == "__init__":
+        parts.pop()
+    if not parts:
+        return None
+    if any(not re.match(r"^[A-Za-z_]\w*$", part) for part in parts):
+        return None
+    return ".".join(parts)
+
+
+def _imports(source, module_name=None, is_package=False):
+    result = set()
+    for match in IMPORT_RE.finditer(source):
+        from_name, from_items, direct_items = match.groups()
+        if from_name:
+            leading = len(from_name) - len(from_name.lstrip("."))
+            suffix = from_name[leading:]
+            if leading:
+                package = module_name if is_package else (module_name or "").rpartition(".")[0]
+                parts = [part for part in package.split(".") if part]
+                keep = max(0, len(parts) - (leading - 1))
+                base = parts[:keep] + ([part for part in suffix.split(".") if part] if suffix else [])
+                resolved = ".".join(base)
+            else:
+                resolved = from_name
+            if resolved:
+                result.add(resolved)
+            for item in (from_items or "").split(","):
+                item = item.strip().split(" as ", 1)[0].strip()
+                if item and re.match(r"^[A-Za-z_]\w*$", item) and resolved:
+                    result.add(resolved + "." + item)
+        else:
+            for item in (direct_items or "").split(","):
+                item = item.strip().split(" as ", 1)[0].strip()
+                if item and re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", item):
+                    result.add(item)
+    return sorted(result)[:MAX_IMPORTS]
+
+
+def _extract_docstring(lines, start_index):
+    index = start_index
+    while index < len(lines) and (not lines[index].strip() or lines[index].lstrip().startswith("#")):
+        index += 1
+    if index >= len(lines):
+        return ""
+    line = lines[index].strip()
+    for quote in ('"""', "'''", '"', "'"):
+        if line.startswith(quote):
+            body = line[len(quote):]
+            if len(quote) == 3:
+                if quote in body:
+                    body = body.split(quote, 1)[0]
+                else:
+                    chunks = [body]
+                    index += 1
+                    while index < len(lines) and len("\n".join(chunks)) < 1000:
+                        current = lines[index]
+                        if quote in current:
+                            chunks.append(current.split(quote, 1)[0])
+                            break
+                        chunks.append(current)
+                        index += 1
+                    body = "\n".join(chunks)
+            else:
+                body = body.rsplit(quote, 1)[0] if quote in body else body
+            return " ".join(body.strip().split())[:500]
+    return ""
+
+
+def _symbols(source):
+    result = []
+    class_stack = []
+    lines = source.splitlines()
+    for match in SYMBOL_RE.finditer(source):
+        indent, _async, kind, name, signature = match.groups()
+        depth = len(indent.expandtabs(4))
+        if depth > 4:
+            continue
+        while class_stack and class_stack[-1][0] >= depth:
+            class_stack.pop()
+        line_no = source.count("\n", 0, match.start()) + 1
+        item = {"kind": kind, "name": name, "line": line_no}
+        if kind == "class":
+            item["qualname"] = name
+            class_stack.append((depth, name))
+        elif class_stack:
+            item["owner"] = class_stack[-1][1]
+            item["qualname"] = class_stack[-1][1] + "." + name
+        doc = _extract_docstring(lines, line_no)
+        if doc:
+            item["doc"] = doc
+        if signature:
+            if kind == "class":
+                item["bases"] = [x.strip().split(".")[-1] for x in signature[1:-1].split(",") if x.strip()][:16]
+            else:
+                item["args"] = signature[1:-1][:320]
+        result.append(item)
+        if len(result) >= MAX_SYMBOLS:
+            break
+    return result
+
+
+def _archive_digest(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def build(zip_path, output):
+    zip_path = Path(zip_path)
+    output = Path(output)
+    modules = {}
+    reverse = collections.defaultdict(set)
+    roots = collections.Counter()
+    skipped = 0
+    total_source_bytes = 0
+    seen_entries = 0
+
+    with zipfile.ZipFile(str(zip_path)) as archive:
+        infos = sorted(archive.infolist(), key=lambda info: info.filename)
+        for info in infos:
+            if info.is_dir():
+                continue
+            seen_entries += 1
+            if seen_entries > MAX_ARCHIVE_ENTRIES:
+                raise ValueError("archive entry limit exceeded (%d)" % MAX_ARCHIVE_ENTRIES)
+            safe_name = _safe_member_name(info.filename)
+            if not safe_name:
+                skipped += 1
+                continue
+            module = _module_name(safe_name)
+            if not module:
+                skipped += 1
+                continue
+            if info.file_size > MAX_SOURCE_BYTES:
+                skipped += 1
+                continue
+            if info.compress_size and info.file_size / float(info.compress_size) > MAX_COMPRESSION_RATIO:
+                skipped += 1
+                continue
+            total_source_bytes += info.file_size
+            if total_source_bytes > MAX_TOTAL_SOURCE_BYTES:
+                raise ValueError("total source byte limit exceeded (%d)" % MAX_TOTAL_SOURCE_BYTES)
+            # Deterministic collision handling: first sorted archive path wins.
+            if module in modules:
+                skipped += 1
+                continue
+            raw = archive.read(info)
+            source = raw.decode("utf-8-sig", "replace")
+            is_package = safe_name.endswith("/__init__.py")
+            imports = _imports(source, module, is_package)
+            symbols = _symbols(source)
+            module_doc = _extract_docstring(source.splitlines(), 0)
+            root = safe_name.split("/")
+            if root[0] == "scripts":
+                rel = "/".join(root[1:])
+            else:
+                rel = safe_name
+            modules[module] = {
+                "path": rel,
+                "bytes": info.file_size,
+                "sha256": hashlib.sha256(raw).hexdigest()[:20],
+                "imports": imports,
+                "symbols": symbols,
+                "doc": module_doc,
+            }
+            roots[rel.split("/", 1)[0]] += 1
+            for dependency in imports:
+                reverse[dependency].add(module)
+
+    for name, item in modules.items():
+        item["imported_by_count"] = len(reverse.get(name, ()))
+        item["imported_by_sample"] = sorted(reverse.get(name, ()))[:12]
+
+    stat = zip_path.stat()
+    payload = {
+        "schema_version": 4,
+        "source_archive": {
+            "name": zip_path.name,
+            "size_bytes": stat.st_size,
+            "mtime_ns": stat.st_mtime_ns,
+            "sha256": _archive_digest(zip_path),
+        },
+        "source_file_count": len(modules),
+        "skipped_file_count": skipped,
+        "roots": dict(sorted(roots.items())),
+        "modules": dict(sorted(modules.items())),
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_name(output.name + ".tmp")
+    try:
+        with open(temporary, "wb") as target:
+            with gzip.GzipFile(fileobj=target, mode="wb", compresslevel=6, mtime=0) as stream:
+                stream.write(json.dumps(payload, ensure_ascii=True, sort_keys=True,
+                                        separators=(",", ":")).encode("utf-8"))
+            target.flush()
+            os.fsync(target.fileno())
+        os.replace(str(temporary), str(output))
+    finally:
+        try:
+            if temporary.exists():
+                temporary.unlink()
+        except OSError:
+            pass
+    return payload
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("zip", help="local decompiled source archive, normally reference/scripts.zip")
+    parser.add_argument("output", help="generated local gzip catalog")
+    args = parser.parse_args()
+    try:
+        result = build(args.zip, args.output)
+    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+        parser.exit(2, "Cannot build client reference catalog: %s\n" % exc)
+    print("Indexed %d client Python modules; skipped %d entries." %
+          (result["source_file_count"], result["skipped_file_count"]))
+    print("Roots: %s" % json.dumps(result["roots"], sort_keys=True))
+    print("Source ZIP SHA-256: %s" % result["source_archive"]["sha256"])

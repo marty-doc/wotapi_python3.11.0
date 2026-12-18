@@ -1,0 +1,119 @@
+# Последний диагностический запуск
+
+- ID: c5bca80c2a3747c59d43f175ac1d4945
+- Задача: FULL SCAN: один ограниченный REPL discovery + Qwen analysis + BGE indexing...
+- Статус: success
+- Начало (UTC): 2026-12-18T19:25:52.348+00:00
+- Завершение (UTC): 2026-12-18T19:39:56.119+00:00
+- Длительность: 843.772 сек.
+- RSS в начале: None
+- RSS в конце: None
+- Изменение RSS: None
+
+## Этапы
+- repl_probe — STAGE_END — 0.0577 сек.
+- evidence_persist — STAGE_END — 0.0022 сек.
+- scan_level — STAGE_END — 0.0673 сек.
+- repl_probe — STAGE_END — 0.0437 сек.
+- evidence_persist — STAGE_END — 0.0064 сек.
+- scan_level — STAGE_END — 0.0606 сек.
+- native_evidence_persist — STAGE_END — 0.0036 сек.
+- native_evidence_persist — STAGE_END — 0.0021 сек.
+- native_evidence_persist — STAGE_END — 0.0036 сек.
+- native_evidence_persist — STAGE_END — 0.002 сек.
+- native_evidence_persist — STAGE_END — 0.0019 сек.
+- native_evidence_persist — STAGE_END — 0.001 сек.
+- repl_probe — STAGE_END — 0.0597 сек.
+- evidence_persist — STAGE_END — 0.0148 сек.
+- scan_level — STAGE_END — 0.0785 сек.
+- repl_probe — STAGE_END — 0.1036 сек.
+- evidence_persist — STAGE_END — 0.0138 сек.
+- scan_level — STAGE_END — 0.122 сек.
+- repl_probe — STAGE_END — 0.0617 сек.
+- evidence_persist — STAGE_END — 0.0017 сек.
+- scan_level — STAGE_END — 0.0691 сек.
+- repl_probe — STAGE_END — 0.1124 сек.
+- evidence_persist — STAGE_END — 0.0051 сек.
+- module_batch — STAGE_END — 0.1221 сек.
+- repl_probe — STAGE_END — 0.1443 сек.
+- evidence_persist — STAGE_END — 0.0049 сек.
+- module_batch — STAGE_END — 0.1528 сек.
+- repl_probe — STAGE_END — 0.1467 сек.
+- evidence_persist — STAGE_END — 0.0044 сек.
+- module_batch — STAGE_END — 0.154 сек.
+- repl_probe — STAGE_END — 0.1526 сек.
+- evidence_persist — STAGE_END — 0.0046 сек.
+- module_batch — STAGE_END — 0.1602 сек.
+- repl_probe — STAGE_END — 0.1579 сек.
+- evidence_persist — STAGE_END — 0.0043 сек.
+- module_batch — STAGE_END — 0.165 сек.
+- repl_probe — STAGE_END — 0.2124 сек.
+- evidence_persist — STAGE_END — 0.0045 сек.
+- module_batch — STAGE_END — 0.2201 сек.
+- repl_probe — STAGE_END — 0.1571 сек.
+- evidence_persist — STAGE_END — 0.0073 сек.
+- module_batch — STAGE_END — 0.1677 сек.
+- repl_probe — STAGE_END — 0.1541 сек.
+- evidence_persist — STAGE_END — 0.004 сек.
+- module_batch — STAGE_END — 0.1611 сек.
+- repl_probe — STAGE_END — 0.1558 сек.
+- evidence_persist — STAGE_END — 0.0041 сек.
+- module_batch — STAGE_END — 0.1629 сек.
+- repl_probe — STAGE_END — 0.1565 сек.
+- evidence_persist — STAGE_END — 0.0039 сек.
+- module_batch — STAGE_END — 0.1633 сек.
+- repl_probe — STAGE_END — 0.1616 сек.
+- evidence_persist — STAGE_END — 0.0041 сек.
+- module_batch — STAGE_END — 0.1685 сек.
+- repl_probe — STAGE_END — 0.148 сек.
+- evidence_persist — STAGE_END — 0.0039 сек.
+- module_batch — STAGE_END — 0.1549 сек.
+- repl_probe — STAGE_END — 0.1567 сек.
+- evidence_persist — STAGE_END — 0.0049 сек.
+- module_batch — STAGE_END — 0.1647 сек.
+- repl_probe — STAGE_END — 0.1585 сек.
+- evidence_persist — STAGE_END — 0.0038 сек.
+- module_batch — STAGE_END — 0.1658 сек.
+- repl_probe — STAGE_END — 0.1574 сек.
+- evidence_persist — STAGE_END — 0.0068 сек.
+- module_batch — STAGE_END — 0.1671 сек.
+- repl_probe — STAGE_END — 0.1594 сек.
+- evidence_persist — STAGE_END — 0.0034 сек.
+- module_batch — STAGE_END — 0.1656 сек.
+- repl_probe — STAGE_END — 0.1499 сек.
+- evidence_persist — STAGE_END — 0.0039 сек.
+- module_batch — STAGE_END — 0.1572 сек.
+- repl_probe — STAGE_END — 0.1637 сек.
+- evidence_persist — STAGE_END — 0.0041 сек.
+- module_batch — STAGE_END — 0.1711 сек.
+- repl_probe — STAGE_END — 0.1558 сек.
+- evidence_persist — STAGE_END — 0.0041 сек.
+- module_batch — STAGE_END — 0.1632 сек.
+- repl_probe — STAGE_END — 0.1502 сек.
+- evidence_persist — STAGE_END — 0.0037 сек.
+- module_batch — STAGE_END — 0.157 сек.
+- repl_probe — STAGE_END — 0.1575 сек.
+- evidence_persist — STAGE_END — 0.004 сек.
+- module_batch — STAGE_END — 0.1647 сек.
+- repl_probe — STAGE_END — 0.1527 сек.
+- evidence_persist — STAGE_END — 0.0048 сек.
+- module_batch — STAGE_END — 0.1609 сек.
+- repl_probe — STAGE_END — 0.1579 сек.
+- evidence_persist — STAGE_END — 0.007 сек.
+- module_batch — STAGE_END — 0.168 сек.
+- repl_probe — STAGE_END — 0.1568 сек.
+- evidence_persist — STAGE_END — 0.0042 сек.
+- module_batch — STAGE_END — 0.1641 сек.
+- repl_probe — STAGE_END — 0.1547 сек.
+- evidence_persist — STAGE_END — 0.004 сек.
+- module_batch — STAGE_END — 0.1617 сек.
+- bge_static_catalog_index — STAGE_ERROR — 300.4842 сек.
+- qwen_analysis_and_embedding — STAGE_ERROR — 411.137 сек.
+- background_task — STAGE_END — 843.76 сек.
+
+## Итог
+
+{
+  "memory_bytes": null,
+  "memory_delta_bytes": "unknown"
+}

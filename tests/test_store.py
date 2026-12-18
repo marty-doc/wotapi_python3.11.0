@@ -1,0 +1,104 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from ai_assistant.store import EvidenceStore
+
+
+class EvidenceStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "wotdata"
+        self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
+
+    def tearDown(self):
+        try:
+            self.store.close()
+        except Exception:
+            pass
+        self.temp.cleanup()
+
+    def test_add_and_duplicate_do_not_append_twice(self):
+        first = self.store.add("same-id", "lvl1_executable", "print(1)", "ok")
+        second = self.store.add("same-id", "lvl1_executable", "print(1)", "ok")
+        self.assertEqual(first["file_path"], second["file_path"])
+        self.assertEqual(len(self.store.recent(10)), 1)
+        lines = Path(first["file_path"]).read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(json.loads(lines[0])["id"], "same-id")
+
+    def test_shards_rotate_without_overwriting_previous_files(self):
+        store = EvidenceStore(self.root / "rotation", max_file_bytes=4096,
+                              shard_bytes=300, max_shards_per_level=2)
+        for index in range(2):
+            store.add("id-%d" % index, "lvl2_native_engine",
+                      "source-%d" % index, "x" * 70)
+        folder = self.root / "rotation" / "lvl2_native_engine"
+        shards = sorted(folder.glob("evidence_*.jsonl"))
+        self.assertEqual(len(shards), 2)
+        self.assertEqual(len({p.name for p in shards}), len(shards))
+        self.assertEqual(len(store.recent(20)), 2)
+        store.close()
+
+    def test_manifest_is_written_and_stats_are_bounded_metadata(self):
+        self.store.add("manifest-id", "lvl3_python_runtime", "probe", "ok")
+        stats = self.store.stats()
+        self.assertEqual(stats["records"], 1)
+        self.assertEqual(stats["levels"]["lvl3_python_runtime"]["files"], 1)
+        self.store.close()
+        manifest = json.loads((self.root / "_index" / "storage_manifest.json").read_text())
+        self.assertEqual(manifest["version"], 1)
+        self.assertTrue(manifest["shards"])
+
+    def test_recovery_replays_jsonl_tail_after_uncheckpointed_append(self):
+        record = {"id": "recovered", "level": "lvl4_python_client",
+                  "created_utc": "2026-01-01T00:00:00+00:00",
+                  "source": "recovery-test", "response": "saved"}
+        path = self.root / "lvl4_python_client" / "evidence_000001.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+        self.store.close()
+        self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
+        rows = self.store.recent(10, "lvl4_python_client")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], "recovered")
+
+    def test_deleted_sqlite_index_is_rebuilt_from_jsonl(self):
+        self.store.add("rebuild-me", "lvl5_data_resources", "probe", "metadata")
+        self.store.close()
+        db_path = self.root / "_index" / "knowledge.sqlite3"
+        for suffix in ("", "-wal", "-shm"):
+            candidate = Path(str(db_path) + suffix)
+            if candidate.exists():
+                candidate.unlink()
+        self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
+        self.assertEqual(self.store.recent(10)[0]["id"], "rebuild-me")
+
+
+    def test_segment_count_is_hard_bounded(self):
+        store = EvidenceStore(self.root / "bounded", max_file_bytes=4096,
+                              shard_bytes=512, max_shards_per_level=1)
+        store.add("one", "lvl1_executable", "probe", "x" * 90)
+        with self.assertRaisesRegex(RuntimeError, "Knowledge capacity reached"):
+            store.add("two", "lvl1_executable", "probe", "y" * 90)
+        files = list((self.root / "bounded" / "lvl1_executable").glob("evidence_*.jsonl"))
+        self.assertEqual(len(files), 1)
+        self.assertEqual(len(store.recent(10)), 1)
+        store.close()
+
+    def test_record_larger_than_target_segment_is_rejected(self):
+        store = EvidenceStore(self.root / "oversized", max_file_bytes=4096,
+                              shard_bytes=128, max_shards_per_level=1)
+        with self.assertRaisesRegex(ValueError, "segment target"):
+            store.add("large", "lvl1_executable", "probe", "x" * 500)
+        self.assertEqual(store.stats()["records"], 0)
+        store.close()
+
+    def test_invalid_level_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.store.add("bad", "lvl0", "x", "y")
+
+
+if __name__ == "__main__":
+    unittest.main()

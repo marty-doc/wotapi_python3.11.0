@@ -1,0 +1,282 @@
+from __future__ import annotations
+import json
+import threading
+import subprocess
+import traceback
+from ai_assistant.runtime_guard import validate_runtime
+from ai_assistant.file_logger import FileLogger
+from ai_assistant.diagnostics import process_memory_bytes
+from ai_assistant.run_diagnostics import DiagnosticManager
+import sys
+import tkinter as tk
+from tkinter import ttk
+from pathlib import Path
+from ai_assistant.repl_client import REPLClient
+from ai_assistant.ollama_client import OllamaClient
+from ai_assistant.store import EvidenceStore
+from ai_assistant.scanner import ScanCoordinator
+from ai_assistant.knowledge_engine import KnowledgeEngine
+from ai_assistant.client_reference import ClientReferenceCatalog
+
+BASE=Path(__file__).resolve().parent
+
+class WoTBrowserApp:
+ def __init__(self,root):
+  self.root=root; self._closing=False; self._task_lock=threading.Lock()
+  self.file_logger=FileLogger(BASE/"log.txt")
+  self.diagnostics=DiagnosticManager(BASE/"logs",self.log)
+  self._level_progress={}; self._level_status={}
+  root.title("WoT API Browser — Python 3.11 AI Scanner"); root.geometry("1040x740")
+  self.config=json.loads((BASE/"config.json").read_text(encoding="utf-8"))
+  rc,oc,sc=self.config["repl"],self.config["ollama"],self.config["research"]
+  self.repl=REPLClient(rc["host"],rc["port"],rc["timeout_seconds"],rc["connect_timeout_seconds"],rc["max_command_bytes"],rc["max_response_bytes"])
+  self.ollama=OllamaClient(oc["base_url"],oc["timeout_seconds"])
+  self.store=EvidenceStore(BASE/self.config["paths"]["knowledge_root"],sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_shards_per_level"])
+  reference_path=BASE/self.config["paths"].get("client_reference_catalog","data/client_reference.json.gz")
+  archive_path=BASE/self.config["paths"].get("client_source_archive","reference/scripts.zip")
+  self.client_reference=ClientReferenceCatalog(reference_path,archive_path)
+  self.repl.set_observer(self._log_repl_telemetry)
+  self.scanner=ScanCoordinator(self.repl,self.store,self.log,self.client_reference)
+  self.scanner.set_diagnostics(self.diagnostics)
+  self.knowledge=KnowledgeEngine(self.store.root,self.ollama,oc["chat_model"],oc["embedding_model"],self.log,sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_fact_shards"],sc["max_report_bytes"],
+  sc.get("semantic_candidate_limit",5000),sc.get("hybrid_search",True))
+  self._build(); root.protocol("WM_DELETE_WINDOW",self.close)
+
+ def _build(self):
+  outer=ttk.Frame(self.root,padding=12); outer.pack(fill="both",expand=True)
+  ttk.Label(outer,text="WoT API Browser — автономный ИИ-исследователь",font=("Segoe UI",16,"bold")).pack(anchor="w")
+  ttk.Label(outer,text="Python 3.11 x64 • Qwen2.5-Coder 3B • BGE-M3 • Read-only REPL").pack(anchor="w",pady=(2,12))
+  conn=ttk.LabelFrame(outer,text="Подключения и автономное исследование",padding=8); conn.pack(fill="x")
+  ttk.Button(conn,text="Проверить WoT REPL",command=self.test_repl).pack(side="left",padx=4)
+  ttk.Button(conn,text="FULL SCAN — исследовать и построить базу знаний",command=self.run_full_scan).pack(side="left",padx=4)
+  ttk.Button(conn,text="Проверить Ollama / модели",command=self.test_ollama).pack(side="left",padx=4)
+  scans=ttk.LabelFrame(outer,text="Исследование — пять уровней",padding=8); scans.pack(fill="x",pady=8)
+  for item in self.config["scan_levels"]:
+   row=ttk.Frame(scans); row.pack(fill="x",pady=3)
+   ttk.Label(row,text=item["title"],width=54).pack(side="left")
+   ttk.Button(row,text="Запустить",command=lambda key=item["id"]:self.run_scan(key),
+    state=("normal" if item.get("enabled",True) else "disabled")).pack(side="left",padx=(0,8))
+   progress=ttk.Progressbar(row,mode="indeterminate",length=115); progress.pack(side="left",padx=(0,8))
+   state=tk.StringVar(value="Ожидание"); ttk.Label(row,textvariable=state,width=18).pack(side="left")
+   self._level_progress[item["id"]]=progress; self._level_status[item["id"]]=state
+  ttk.Label(scans,text="REPL выполняется последовательно. ИИ анализирует доказательства; его вывод не исполняется.").pack(anchor="w",pady=(8,0))
+  ai=ttk.LabelFrame(outer,text="Семантический поиск и ИИ-анализ",padding=8); ai.pack(fill="x",pady=8)
+  self.question=tk.StringVar(value="Какие подсистемы и API подтверждены последними исследованиями?")
+  ttk.Entry(ai,textvariable=self.question).pack(side="left",fill="x",expand=True,padx=(0,6))
+  ttk.Button(ai,text="Найти и анализировать",command=self.analyze).pack(side="left")
+  self.search_level=tk.StringVar(value="Все уровни")
+  ttk.Combobox(ai,textvariable=self.search_level,state="readonly",width=24,
+   values=["Все уровни"]+[x["id"] for x in self.config["scan_levels"]]).pack(side="left",padx=6)
+  nav=ttk.Frame(outer); nav.pack(fill="x",pady=(0,6))
+  ttk.Button(nav,text="Состояние хранилища",command=self.show_storage_status).pack(side="left",padx=3)
+  ttk.Button(nav,text="Каталог символов",command=self.show_symbol_catalog).pack(side="left",padx=3)
+  self.status=tk.StringVar(value="Готово. Сначала проверь подключения.")
+  ttk.Label(outer,textvariable=self.status).pack(anchor="w",pady=(8,4))
+  self.output=tk.Text(outer,wrap="word",height=20,state="disabled",font=("Consolas",9)); self.output.pack(fill="both",expand=True)
+  self.log("Приложение запущено. Хранилище: "+str(self.store.root))
+  ref=self.client_reference.summary()
+  self.log("Каталог исходников WoT: %s; модулей: %d"%("доступен" if ref["available"] else "не собран",ref["module_count"]))
+  if ref.get("error"):self.log("Каталог исходников: "+ref["error"])
+
+ def _post_ui(self,callback):
+  if self._closing:return
+  try:self.root.after(0,callback)
+  except tk.TclError:pass
+ def log(self,message):
+  formatted=self.file_logger.write(message)
+  def append():
+   if self._closing:return
+   try:
+    self.output.configure(state="normal"); self.output.insert("end",formatted+"\n")
+    self.output.see("end"); self.output.configure(state="disabled")
+   except tk.TclError:pass
+  if threading.current_thread() is threading.main_thread():append()
+  else:self._post_ui(append)
+ def _log_repl_telemetry(self,event,details):
+  fields=" ".join("%s=%s"%(key,value) for key,value in sorted(details.items()))
+  self.log("REPL_%s %s"%(event,fields))
+
+ def _set_level_state(self,key,state,running=False):
+  if key not in self._level_status:return
+  self._level_status[key].set(state); bar=self._level_progress[key]
+  bar.start(12) if running else bar.stop()
+ def _background(self,label,callback,level_id=None):
+  if self._closing:return
+  if not self._task_lock.acquire(False):
+   self.status.set("Другая задача уже выполняется.")
+   if level_id:self._set_level_state(level_id,"Занято")
+   return
+  self.status.set(label)
+  if level_id:self._set_level_state(level_id,"Выполняется",True)
+  def worker():
+   import time
+   started=time.perf_counter(); before=process_memory_bytes()
+   run_id=self.diagnostics.start_run(label)
+   outcome="success"; summary={}
+   self.log("TASK_START name=%s memory_bytes=%s run_id=%s"%(label,"unknown" if before is None else before,run_id))
+   try:
+    with self.diagnostics.stage("background_task", task=label):
+     result=callback()
+    elapsed=time.perf_counter()-started; after=process_memory_bytes()
+    delta="unknown" if before is None or after is None else str(after-before)
+    summary={"duration_sec":round(elapsed,3),"memory_bytes":after,"memory_delta_bytes":delta}
+    self.log("TASK_END name=%s duration_sec=%.3f memory_bytes=%s memory_delta_bytes=%s"%(label,elapsed,"unknown" if after is None else after,delta))
+    self._post_ui(lambda:self.status.set("Готово"))
+    if level_id:self._post_ui(lambda:self._set_level_state(level_id,"Готово"))
+    if result:self.log(result)
+   except Exception as exc:
+    outcome="error"
+    summary={"error_type":type(exc).__name__,"error":str(exc)[:1000]}
+    elapsed=time.perf_counter()-started; after=process_memory_bytes()
+    self.log("TASK_ERROR name=%s duration_sec=%.3f memory_bytes=%s"%(label,elapsed,"unknown" if after is None else after))
+    message=str(exc); self.log("ОШИБКА: "+message+"\n"+traceback.format_exc())
+    self._post_ui(lambda msg=message:self.status.set("Ошибка: "+msg))
+    if level_id:self._post_ui(lambda:self._set_level_state(level_id,"Ошибка"))
+   finally:
+    self.diagnostics.finish_run(run_id,outcome,**summary)
+    self._task_lock.release()
+  try:threading.Thread(target=worker,name="wot-ai-task",daemon=True).start()
+  except RuntimeError:
+   self._task_lock.release()
+   if level_id:self._set_level_state(level_id,"Не запущено")
+   raise
+ def test_repl(self):self._background("Проверка WoT REPL...",self.scanner.test_connection)
+ def test_ollama(self):
+  def check():
+   data=self.ollama.tags(); names=sorted(x.get("name","") for x in data.get("models",[]) if isinstance(x,dict))
+   running=self.ollama.running().get("models",[])
+   self.log("Ollama доступна. Модели: "+(", ".join(names) or "не найдены"))
+   self.log("Загружено в памяти Ollama: "+(", ".join(x.get("name","") for x in running) or "нет"))
+   return "Проверка Ollama завершена."
+  self._background("Проверка Ollama и загруженных моделей...",check)
+ def _ensure_client_reference_catalog(self):
+  paths=self.config.get("paths",{})
+  archive=BASE/paths.get("client_source_archive","reference/scripts.zip")
+  output=BASE/paths.get("client_reference_catalog","data/client_reference.json.gz")
+  if self.client_reference.available and self.client_reference.is_current():
+   self.log("Локальный каталог scripts.zip актуален; повторная индексация не требуется.")
+   return
+  if self.client_reference.available:
+   self.log("Локальный scripts.zip изменился; пересобираю производный каталог.")
+  if not archive.is_file():
+   self.log("Каталог исходников не собран: архив не найден (%s). FULL SCAN продолжится без статического каталога."%archive)
+   return
+  builder=BASE/"tools"/"build_client_reference.py"
+  if not builder.is_file():
+   self.log("Каталог исходников не собран: отсутствует безопасный builder (%s)."%builder)
+   return
+  output.parent.mkdir(parents=True,exist_ok=True)
+  self.log("Строю локальный каталог исходников из ZIP (код не извлекается и не исполняется)...")
+  try:
+   completed=subprocess.run([sys.executable,str(builder),str(archive),str(output)],
+    stdout=subprocess.PIPE,stderr=subprocess.STDOUT,universal_newlines=True,
+    timeout=900,check=False)
+   if completed.stdout:
+    for line in completed.stdout.splitlines():self.log("CATALOG: "+line)
+   if completed.returncode:
+    self.log("CATALOG WARNING: builder завершился с кодом %d; продолжаю без каталога."%completed.returncode)
+    return
+   catalog=ClientReferenceCatalog(output,archive)
+   if not catalog.available:
+    self.log("CATALOG WARNING: созданный каталог не загрузился: "+str(catalog.error))
+    return
+   self.client_reference=catalog
+   self.scanner.catalog=catalog
+   summary=catalog.summary()
+   self.log("Каталог исходников готов: %d модулей; корни: %s"%(summary["module_count"],json.dumps(summary["roots"],ensure_ascii=True)))
+  except Exception as exc:
+   self.log("CATALOG WARNING: не удалось построить каталог (%s); FULL SCAN продолжится без него."%str(exc))
+
+ def run_full_scan(self):
+  def work():
+   self._ensure_client_reference_catalog()
+   model=self.config["ollama"]["chat_model"]
+   result=self.scanner.full_scan(self.ollama,model)
+   self.log("REPL-исследование: один ограниченный проход; статус %s; всего проверено модулей %d; осталось %d."%
+    (result["status"],result["modules_inspected"],result["uninspected_modules"]))
+   self.log("Базовое REPL-исследование: "+result["status"])
+   if self.config["research"].get("index_static_catalog_with_bge",True):
+    try:
+     with self.diagnostics.stage("bge_static_catalog_index"):
+      count=self.knowledge.index_reference_catalog(self.client_reference)
+     self.log("BGE-M3: новых статических документов отправлено на индексацию: %d"%count)
+    except Exception as exc:
+     self.log("STATIC CATALOG EMBEDDING WARNING: "+str(exc))
+   if self.config["research"].get("ai_analysis_after_scan",True):
+    rows=self.store.recent(1000)
+    try:
+     with self.diagnostics.stage("qwen_analysis_and_embedding", evidence_count=len(rows)):
+      ai=self.knowledge.analyze(rows)
+     self.log("Qwen/BGE-M3: chunks=%d, facts=%d, new embeddings=%d"%(ai["chunks"],ai["facts"],ai["embedded"]))
+    except Exception as exc:
+     self.log("AI KNOWLEDGE WARNING: "+str(exc)+"; REPL evidence сохранены.")
+   return "FULL SCAN завершён. Статус: %s. Всего модулей исследовано: %d. Отложено: %d. Для следующего ограниченного прохода запусти FULL SCAN ещё раз."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
+  self._background("FULL SCAN: один ограниченный REPL discovery + Qwen analysis + BGE indexing...",work)
+ def run_scan(self,key):
+  self._background("Сканирование "+key+"...",lambda:self.scanner.scan_level(key),level_id=key)
+ def analyze(self):
+  question=self.question.get().strip()
+  selected=self.search_level.get()
+  def work():
+   with self.diagnostics.stage("hybrid_retrieval", level=selected):
+    matches=self.knowledge.search(question,8,None if selected=="Все уровни" else selected)
+   context=[{"score":round(x["score"],4),"evidence":x["content"][:3500]} for x in matches]
+   rows=self.store.recent(30,level=None if selected=="Все уровни" else selected)
+   if not rows and not context:return "Нет сохранённых доказательств."
+   prompt=("Вопрос: "+question+"\nСемантически найденные доказательства:\n"+
+    json.dumps(context,ensure_ascii=False)+"\nПоследние наблюдения:\n"+
+    json.dumps([{"id":r["id"],"level":r["level"],"source":r["source"],"response":r["response"][:2000]} for r in rows],ensure_ascii=False)+
+    "\nРаздели подтверждённые факты, гипотезы и пробелы. Всегда указывай evidence IDs. Не создавай команды или исполняемый код.")
+   with self.diagnostics.stage("qwen_answer_generation"):
+    answer=self.ollama.chat(self.config["ollama"]["chat_model"],
+     "Ты аналитик архитектуры WoT. Используй только предоставленные доказательства; не выдумывай.",
+     prompt,options=self.config["ollama"].get("chat_options"))
+   self.log("ИИ-анализ с BGE retrieval:\n"+answer); return "Семантический поиск и ИИ-анализ завершены."
+  self._background("BGE-M3 ищет контекст; Qwen анализирует доказательства...",work)
+ def show_storage_status(self):
+  def work():
+   stats=self.store.stats()
+   lines=["ХРАНИЛИЩЕ: "+str(self.store.root),"Всего записей: %d"%stats["records"],
+    "Уникальных содержимых: %d"%stats["unique_contents"],"Общий объём: %d байт"%stats["total_bytes"],""]
+   for level,data in sorted(stats["levels"].items()):
+    lines.append("%s — %d сегм.; %d байт"%(level,data["files"],data["bytes"]))
+   self.log("\n".join(lines))
+   return "Сводка хранилища готова."
+  self._background("Чтение статистики хранилища...",work)
+ def show_symbol_catalog(self):
+  def work():
+   rows=self.knowledge.symbols(limit=250)
+   self.log("КАТАЛОГ СИМВОЛОВ (%d):"%len(rows))
+   for row in rows: self.log("%s — %s; evidence=%d"%(row["name"],row["kind"],row["evidence_count"]))
+   return "Каталог символов: показано %d записей."%len(rows)
+  self._background("Чтение каталога символов...",work)
+ def close(self):
+  if self._closing:return
+  self._closing=True; self._finish_close()
+ def _finish_close(self):
+  if not self._task_lock.acquire(False):
+   try:self.root.after(150,self._finish_close)
+   except tk.TclError:pass
+   return
+  self._task_lock.release()
+  try:
+   self.repl.close(); self.knowledge.close(); self.store.close()
+  finally:self.root.destroy()
+def main():
+ boot_logger=FileLogger(BASE/"log.txt")
+ def report_exception(kind,value,tb):
+  boot_logger.write("UNHANDLED_EXCEPTION %s: %s\\n%s"%(getattr(kind,"__name__",str(kind)),value,"".join(traceback.format_exception(kind,value,tb))))
+ sys.excepthook=report_exception
+ if hasattr(threading,"excepthook"):
+  def thread_exception(args):
+   report_exception(args.exc_type,args.exc_value,args.exc_traceback)
+   boot_logger.write("THREAD_EXCEPTION thread=%s"%getattr(args.thread,"name","unknown"))
+  threading.excepthook=thread_exception
+ boot_logger.write("APP_BOOT python=%s platform=%s"%(sys.version.split()[0],sys.platform))
+ try:
+  validate_runtime()
+  root=tk.Tk(); WoTBrowserApp(root); root.mainloop()
+ except Exception as exc:
+  boot_logger.write("APP_FATAL: %s\\n%s"%(exc,traceback.format_exc()))
+  raise
+if __name__=="__main__":main()

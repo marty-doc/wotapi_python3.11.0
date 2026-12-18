@@ -1,0 +1,137 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from ai_assistant.research_loop import BATCH_MARKER
+from ai_assistant.safety import get_scan_template
+from ai_assistant.scanner import ScanCoordinator
+
+
+class FakeRepl:
+    def __init__(self):
+        self.sources = []
+
+    def test_connection(self):
+        return "WOT_REPL_CONNECTION_OK"
+
+    def request(self, source):
+        self.sources.append(source)
+        if source == get_scan_template("lvl4_python_client"):
+            return repr({"loaded_module_names": ["BigWorld", "gui.mods", "sample"]})
+        if "_wot_names=" in source:
+            start = source.split("_wot_names=", 1)[1].split(";", 1)[0]
+            names = json.loads(start)
+            return BATCH_MARKER + json.dumps([
+                {"module": name, "status": "ok", "count": 1, "symbols": ["ready"]}
+                for name in names
+            ])
+        return "baseline-ok"
+
+
+class FakeStore:
+    def __init__(self):
+        self.rows = []
+
+    def add(self, *args):
+        self.rows.append(args)
+
+
+class FakeOllama:
+    def __init__(self):
+        self.chat_calls = 0
+
+    def tags(self):
+        return {"models": [{"name": "qwen2.5-coder:3b"}]}
+
+    def chat(self, model, system, prompt, format=None):
+        self.chat_calls += 1
+        candidates = json.loads(prompt.split("\n", 1)[1])
+        return json.dumps({"modules": candidates[:2]})
+
+
+class BrokenOllama:
+    def tags(self):
+        raise RuntimeError("offline")
+
+
+class FullScanTests(unittest.TestCase):
+    def test_connection_validates_real_batch_contract(self):
+        repl, store = FakeRepl(), FakeStore()
+        message = ScanCoordinator(repl, store, lambda _message: None).test_connection()
+        self.assertIn("batch JSON", message)
+        self.assertEqual(len(store.rows), 1)
+        self.assertIn("_wot_names=", repl.sources[0])
+
+    def test_full_scan_runs_five_levels_and_inspects_selected_modules(self):
+        repl, store, messages = FakeRepl(), FakeStore(), []
+        scanner = ScanCoordinator(repl, store, messages.append)
+        planner = FakeOllama()
+        result = scanner.full_scan(planner, "qwen2.5-coder:3b")
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["modules_discovered"], 3)
+        self.assertEqual(result["modules_inspected"], 3)
+        self.assertEqual(result["module_batches"], 2)
+        self.assertEqual(planner.chat_calls, 1)
+        self.assertTrue(any("planner is used once" in message for message in messages))
+        self.assertEqual(len(repl.sources), 7)
+        self.assertEqual(len(store.rows), 10)
+
+    def test_full_scan_falls_back_when_ollama_is_offline(self):
+        repl, store = FakeRepl(), FakeStore()
+        result = ScanCoordinator(repl, store, lambda _message: None).full_scan(
+            BrokenOllama(), "qwen2.5-coder:3b"
+        )
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["modules_inspected"], 3)
+        self.assertEqual(result["module_batches"], 1)
+
+    def test_missing_batch_rows_remain_pending_for_next_scan(self):
+        class PersistentStore(FakeStore):
+            def __init__(self, root):
+                super().__init__()
+                self.root = Path(root)
+
+        class PartialRepl(FakeRepl):
+            def __init__(self):
+                super().__init__()
+                self.partial = True
+
+            def request(self, source):
+                if "_wot_names=" in source and self.partial:
+                    self.partial = False
+                    start = source.split("_wot_names=", 1)[1].split(";", 1)[0]
+                    names = json.loads(start)
+                    return BATCH_MARKER + json.dumps([
+                        {"module": names[0], "status": "ok", "count": 1,
+                         "symbols": ["ready"]}
+                    ])
+                return super().request(source)
+
+        with tempfile.TemporaryDirectory() as root:
+            repl = PartialRepl()
+            store = PersistentStore(root)
+            scanner = ScanCoordinator(repl, store, lambda _message: None)
+            first = scanner.full_scan(FakeOllama(), "qwen2.5-coder:3b")
+            self.assertEqual(first["status"], "bounded")
+            self.assertEqual(first["uninspected_modules"], 2)
+            second = scanner.full_scan(FakeOllama(), "qwen2.5-coder:3b")
+            self.assertEqual(second["status"], "complete")
+            self.assertEqual(second["modules_inspected"], 3)
+
+    def test_empty_repl_output_is_not_saved_as_evidence(self):
+        class EmptyRepl(FakeRepl):
+            def request(self, source):
+                if source == get_scan_template("lvl1_executable"):
+                    return "OK\n"
+                return super().request(source)
+
+        store = FakeStore()
+        scanner = ScanCoordinator(EmptyRepl(), store, lambda _message: None)
+        with self.assertRaises(RuntimeError):
+            scanner.scan_level("lvl1_executable")
+        self.assertEqual(store.rows, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
