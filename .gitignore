@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local WoT client sources and generated catalog
+/reference/scripts.zip
+/reference/**/*.zip
+/data/client_reference.json.gz
+/data/*.tmp
+
+# Runtime knowledge store, SQLite indexes and scan checkpoints
+/wotdata/
+/data/*.sqlite
+/data/*.sqlite3
+/data/*.sqlite3-*
+
+# Logs and diagnostics
+/logs/
+/log.txt
+*.log
+
+# Local environment / editor
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
