@@ -72,3 +72,12 @@ The authoritative storage rules, record semantics, confidence labels, quotas and
 The application enforces a 99,000,000-byte hard per-file ceiling, a 48,000,000-byte JSONL target, at most two evidence segments per each of five levels, at most two fact segments per active generation and a 5,000,000-byte Markdown report. This is a finite budget: when it is full, the application stops adding records and preserves all existing evidence. It never creates unlimited shards or silently deletes old data.
 
 Use `tools/export_knowledge.py` to validate and assemble a fixed GitHub-friendly snapshot. It excludes all local indexes and caches, validates JSONL and checksums, and refuses to exceed the quotas. The export is intentionally not an automatic Git commit.
+
+
+## Live discovery beyond sys.modules
+
+The lvl4 REPL probe inventories import candidates through pkgutil.iter_modules over configured sys.path entries and __path__ values of packages that are already loaded. It also records built-in module names and importer metadata. This is discovery only: it does not import candidates, execute source files, or claim that a candidate is usable in the running client. Candidate records are stored separately from runtime inspection evidence.
+
+Only names actually present in sys.modules enter the structural module-inspection queue. Unloaded candidates remain explicitly unverified; importing every candidate would execute arbitrary initialization code and can alter the game client. The probe is incremental and read-only, but cannot enumerate native internals or resource namespaces that the running client does not expose through these Python discovery interfaces.
+
+A FULL SCAN now allows up to five bounded passes of 200 module inspections per click (up to 1,000 loaded modules), preserving the queue between clicks. When the live inventory changes, checkpoint reconciliation preserves classifications for surviving names and queues only new names; removed names leave the active queue without deleting their evidence.

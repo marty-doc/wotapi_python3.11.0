@@ -118,7 +118,7 @@ class ScanCoordinator:
             )
             return None
 
-    def full_scan(self, ollama, model):
+    def full_scan(self, ollama, model, max_passes=5):
         if not self._lock.acquire(False):
             raise RuntimeError("A scan is already active; REPL work is serialized")
         started = time.monotonic()
@@ -164,6 +164,25 @@ class ScanCoordinator:
                     inventory_response = response
 
             inventory = parse_inventory_result(inventory_response or "")
+            discovered = inventory.get("discovered_names", [])
+            discovery_payload = {
+                "source": "live-repl-import-discovery",
+                "scope": "sys.path and paths of already-loaded packages",
+                "loaded_count": inventory["total_count"],
+                "candidate_count": inventory.get("discovered_total_count", 0),
+                "candidates": inventory.get("module_candidates", []),
+                "candidate_names": discovered,
+                "imports_performed": False,
+                "runtime_verified": False,
+            }
+            import json
+            discovery_source = "runtime-module-discovery"
+            discovery_response = json.dumps(discovery_payload, ensure_ascii=True, sort_keys=True)
+            self.store.add(evidence_id("lvl4_python_client", discovery_source, discovery_response),
+                           "lvl4_python_client", discovery_source, discovery_response)
+            result["modules_discovered_unloaded"] = len(set(discovered) - set(inventory["names"]))
+            self.log("FULL SCAN: discovered %d unloaded candidates through REPL; recorded as unverified without importing."
+                     % result["modules_discovered_unloaded"])
             result["modules_total_observed"] = inventory["total_count"]
             result["modules_inventory_truncated"] = inventory["truncated"]
             ordered = rank_observed_modules(inventory["names"], self.catalog)
@@ -201,13 +220,14 @@ class ScanCoordinator:
             unavailable = set(state["unavailable"])
             result["modules_inspected"] = len(inspected)
             result["modules_unavailable"] = len(unavailable)
-            run_budget = min(MAX_MODULE_INSPECTIONS, len(pending))
+            max_passes = max(1, min(20, int(max_passes)))
+            run_budget = min(MAX_MODULE_INSPECTIONS * max_passes, len(pending))
             result["modules_discovered"] = len(ordered)
             result["modules_scheduled"] = run_budget
             self.log(
                 "FULL SCAN: %d loaded module names observed; %d pending; "
                 "%d inspected in previous passes; this pass budget %d."
-                % (inventory["total_count"], len(pending), len(inspected), run_budget)
+                % (inventory["total_count"], len(pending), len(inspected), run_budget, max_passes)
             )
             processed_this_run = 0
             # Qwen's planner is deliberately called once per FULL SCAN. Its first
@@ -217,7 +237,8 @@ class ScanCoordinator:
             planner_available = planner is not None
 
             while pending and processed_this_run < run_budget:
-                candidates = pending[:MAX_MODULE_INSPECTIONS]
+                candidates = pending[:min(MAX_MODULE_INSPECTIONS,
+                                          run_budget - processed_this_run)]
                 active_planner = planner if planner_available else None
                 batch = choose_batch(active_planner, model, candidates, self.log, self.catalog)
                 planner_available = False

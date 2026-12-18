@@ -13,38 +13,39 @@ def inventory_fingerprint(names):
 
 
 def load_or_create_state(path, names):
+    """Reconcile changed inventories without discarding prior completed work."""
     path = Path(path)
     fingerprint = inventory_fingerprint(names)
+    inventory = set(names)
     if path.exists():
         try:
             with path.open("r", encoding="utf-8") as stream:
-                state = json.load(stream)
-            if state.get("inventory_fingerprint") == fingerprint:
-                pending = state.get("pending", [])
-                inspected = state.get("inspected", [])
-                unavailable = state.get("unavailable", [])
-                inventory = set(names)
-                groups = (pending, inspected, unavailable)
-                flattened = [item for group in groups for item in group]
-                valid_groups = (
-                    all(isinstance(value, list) for value in groups) and
-                    all(isinstance(x, str) for x in flattened) and
-                    len(flattened) == len(set(flattened)) and
-                    set(flattened) == inventory
-                )
-                if valid_groups:
-                    return {
-                        "inventory_fingerprint": fingerprint,
-                        "pending": pending, "inspected": inspected,
-                        "unavailable": unavailable,
-                        "completed": bool(state.get("completed", False)),
-                    }
+                old = json.load(stream)
+            groups = [old.get("pending", []), old.get("inspected", []),
+                      old.get("unavailable", [])]
+            flattened = [item for group in groups for item in group]
+            valid = (all(isinstance(group, list) for group in groups) and
+                     all(isinstance(item, str) for item in flattened) and
+                     len(flattened) == len(set(flattened)))
+            if valid:
+                old_pending, old_inspected, old_unavailable = [set(x) for x in groups]
+                known = old_pending | old_inspected | old_unavailable
+                pending = (old_pending & inventory) | (inventory - known)
+                inspected = old_inspected & inventory
+                unavailable = old_unavailable & inventory
+                return {
+                    "inventory_fingerprint": fingerprint,
+                    "pending": sorted(pending), "inspected": sorted(inspected),
+                    "unavailable": sorted(unavailable), "completed": not pending,
+                    "previous_inventory_fingerprint": old.get("inventory_fingerprint"),
+                    "inventory_reconciled": old.get("inventory_fingerprint") != fingerprint,
+                }
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     return {
-        "inventory_fingerprint": fingerprint,
-        "pending": list(names), "inspected": [], "unavailable": [],
-        "completed": False,
+        "inventory_fingerprint": fingerprint, "pending": sorted(inventory),
+        "inspected": [], "unavailable": [], "completed": False,
+        "inventory_reconciled": False,
     }
 
 

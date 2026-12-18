@@ -191,8 +191,8 @@ class WoTBrowserApp:
   def work():
    self._ensure_client_reference_catalog()
    model=self.config["ollama"]["chat_model"]
-   result=self.scanner.full_scan(self.ollama,model)
-   self.log("REPL-исследование: один ограниченный проход; статус %s; всего проверено модулей %d; осталось %d."%
+   result=self.scanner.full_scan(self.ollama,model,self.config['research'].get('max_autonomous_passes_per_click',5))
+   self.log("REPL-исследование: автономные порции; статус %s; всего проверено модулей %d; осталось %d."%
     (result["status"],result["modules_inspected"],result["uninspected_modules"]))
    self.log("Базовое REPL-исследование: "+result["status"])
    if self.config["research"].get("index_static_catalog_with_bge",True):

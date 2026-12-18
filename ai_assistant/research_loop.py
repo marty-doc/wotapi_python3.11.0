@@ -25,7 +25,14 @@ def parse_inventory_result(response,limit=MAX_MODULES):
  for name in values:
   if valid_module_name(name) and name not in seen: seen.add(name); result.append(name)
  limit=max(1,int(limit)); total=len(result)
- return {"names":result[:limit],"total_count":total,"truncated":total>limit,"limit":limit}
+ discovered = []
+ for name in data.get("discovered_module_names", []):
+  if valid_module_name(name) and name not in discovered: discovered.append(name)
+ candidates = data.get("module_candidates", [])
+ if not isinstance(candidates, list): candidates = []
+ return {"names":result[:limit],"total_count":total,"truncated":total>limit,"limit":limit,
+  "discovered_names":discovered[:limit],"discovered_total_count":len(discovered),
+  "discovery_truncated":len(discovered)>limit,"module_candidates":candidates[:limit]}
 def parse_inventory(response): return parse_inventory_result(response)["names"]
 def prioritize_modules(names):
  exact=("BigWorld","ResMgr","Math","GUI","Keys","InputHandler","WorldEditor","Vehicle","Avatar","Account","PlayerEvents","sys","inspect","types","gc","traceback","dis","pydoc","logging","threading","weakref","collections","json","ast","pkgutil","code")
