@@ -226,7 +226,7 @@ class ScanCoordinator:
             result["modules_scheduled"] = run_budget
             self.log(
                 "FULL SCAN: %d loaded module names observed; %d pending; "
-                "%d inspected in previous passes; this pass budget %d."
+                "%d inspected in previous passes; autonomous budget %d (%d bounded passes)."
                 % (inventory["total_count"], len(pending), len(inspected), run_budget, max_passes)
             )
             processed_this_run = 0
