@@ -1,0 +1,6 @@
+# Embedded file name: grinch/scripts/client/GrinchFairplayVehicleBattleStatsComponent.py
+from __future__ import absolute_import
+from FairplayVehicleBattleStatsComponent import FairplayVehicleBattleStatsComponent
+
+class GrinchFairplayVehicleBattleStatsComponent(FairplayVehicleBattleStatsComponent):
+    pass

@@ -1,0 +1,4 @@
+# Embedded file name: one_time_gift/scripts/client/one_time_gift/gui/impl/gen/__init__.py
+from __future__ import absolute_import
+from .resources import R
+__all__ = ('R',)

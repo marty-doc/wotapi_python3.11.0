@@ -1,0 +1,3 @@
+# Embedded file name: comp7/scripts/client/comp7/constants.py
+from __future__ import absolute_import
+COMP7_SEASON_MODIFIERS_DOMAIN = 'comp7SeasonModifiers'
