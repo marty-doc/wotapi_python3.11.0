@@ -92,14 +92,16 @@ The lists are persisted as separate evidence records with explicit source labels
 
 ## Expanded passive runtime introspection
 
-The reviewed lvl2 probe now records bounded module and class metadata for the
+The reviewed lvl2 probe records bounded module and class metadata for the
 already-loaded native-facing allowlist (BigWorld, ResMgr, Math, GUI, Keys and
-WorldEditor): exported symbol types, callable documentation, direct bases,
+WorldEditor). In addition, the lvl4 structural pass records class MRO and
+bounded member metadata for classes in each inspected loaded module: exported symbol types, callable documentation, direct bases,
 MRO, class member types/docs, and property getter/setter presence and accessor
 types/docs. It never calls a method or property accessor.
 
 The lvl4 module batch distinguishes Python `types.FunctionType` objects from
-native callables. For Python functions it records bounded code-object metadata:
+native callables and records bounded class member/descriptor metadata without
+calling getters or setters. For Python functions it records bounded code-object metadata:
 argument names, `co_filename`, `co_firstlineno`, referenced names, local/free/
 cell variable names, flags, local count, stack size and bytecode length. These
 are metadata observations, not execution or a semantic disassembly.
