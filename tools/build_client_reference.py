@@ -181,10 +181,15 @@ def _directory_resource_inventory(roots):
     counts = collections.Counter()
     visited = 0
     total_bytes = 0
+    fingerprints = []
     for root_value in roots or []:
         root = Path(root_value).expanduser()
         if not root.is_dir():
+            fingerprints.append({"root": str(root.resolve()), "available": False,
+                                 "file_count": 0, "fingerprint": None})
             continue
+        root_digest = hashlib.sha256()
+        root_file_count = 0
         for current, dirs, files in os.walk(str(root), followlinks=False):
             dirs[:] = sorted(
                 name for name in dirs
@@ -199,10 +204,13 @@ def _directory_resource_inventory(roots):
                 if visited > MAX_ARCHIVE_ENTRIES:
                     return resources, dict(sorted(counts.items())), visited - 1
                 try:
-                    size = path.stat().st_size
+                    stat = path.stat()
+                    size = stat.st_size
                     relative = path.relative_to(root).as_posix()
                 except OSError:
                     continue
+                root_digest.update(("%s\\0%d\\0%d\\n" % (relative, size, getattr(stat, "st_mtime_ns", int(stat.st_mtime * 1000000000)))).encode("utf-8", "replace"))
+                root_file_count += 1
                 suffix = path.suffix.lower()
                 item = {
                     "path": relative,
@@ -235,7 +243,11 @@ def _directory_resource_inventory(roots):
                     item["inventory_error"] = "size_or_total_hash_budget_exceeded"
                 resources.append(item)
                 counts[item["extension"]] += 1
-    return resources, dict(sorted(counts.items())), visited
+        fingerprints.append({
+            "root": str(root.resolve()), "available": True,
+            "file_count": root_file_count, "fingerprint": root_digest.hexdigest(),
+        })
+    return resources, dict(sorted(counts.items())), visited, fingerprints
 
 
 def build(zip_path, output, resource_roots=None):
@@ -345,7 +357,7 @@ def build(zip_path, output, resource_roots=None):
         item["imported_by_count"] = len(reverse.get(name, ()))
         item["imported_by_sample"] = sorted(reverse.get(name, ()))[:12]
 
-    directory_resources, directory_counts, directory_seen = _directory_resource_inventory(resource_roots)
+    directory_resources, directory_counts, directory_seen, directory_sources = _directory_resource_inventory(resource_roots)
     resources.extend(directory_resources)
     for extension, count in directory_counts.items():
         resource_counts[extension] += count
@@ -365,6 +377,7 @@ def build(zip_path, output, resource_roots=None):
         "resource_extension_counts": dict(sorted(resource_counts.items())),
         "directory_resource_count": len(directory_resources),
         "directory_resource_files_seen": directory_seen,
+        "directory_sources": directory_sources,
         "resources": resources,
         "roots": dict(sorted(roots.items())),
         "modules": dict(sorted(modules.items())),
