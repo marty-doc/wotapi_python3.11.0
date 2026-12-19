@@ -18,14 +18,26 @@ class ClientReferenceCatalog:
         self.source_archive = Path(source_archive) if source_archive else None
         self.data = {}
         self.modules = {}
+        self.resources = []
+        self.resources_by_extension = {}
         self.available = False
         self.error = None
         try:
             with gzip.open(self.path, "rt", encoding="utf-8") as stream:
                 self.data = json.load(stream)
             self.modules = self.data.get("modules", {})
+            self.resources = self.data.get("resources", [])
             if not isinstance(self.modules, dict):
                 raise ValueError("catalog modules must be an object")
+            if not isinstance(self.resources, list):
+                raise ValueError("catalog resources must be an array")
+            grouped = {}
+            for item in self.resources:
+                if not isinstance(item, dict):
+                    continue
+                extension = str(item.get("extension", "[unknown]"))
+                grouped[extension] = grouped.get(extension, 0) + 1
+            self.resources_by_extension = dict(sorted(grouped.items()))
             if self.source_archive is not None and not self.is_current():
                 self.error = "catalog is stale relative to reference/scripts.zip"
                 self.modules = {}
@@ -105,6 +117,8 @@ class ClientReferenceCatalog:
             "available": self.available,
             "module_count": len(self.modules),
             "source_file_count": self.data.get("source_file_count", 0),
+            "resource_count": len(self.resources),
+            "resource_extension_counts": self.resources_by_extension,
             "roots": self.data.get("roots", {}),
             "source_archive": self.data.get("source_archive", {}),
             "error": self.error,
