@@ -57,8 +57,8 @@ def build_import_source(name):
         "eval(compile(_wot_program,'<wot-controlled-import>','exec')); "
         "_wot_after=set(sys.modules.keys()); "
         "_wot_row={'module':_wot_target,'status':_wot_status,"
-        "'error':_wot_error[:2000],"
-        "'newly_loaded':sorted([n for n in (_wot_after-_wot_before) if isinstance(n,(str,unicode))])[:2000],"
+        "'error':_wot_error,"
+        "'newly_loaded':sorted([n for n in (_wot_after-_wot_before) if isinstance(n,(str,unicode))]),"
         "'loaded':(_wot_target in sys.modules)}; "
         "print('" + IMPORT_MARKER + "'+json.dumps(_wot_row,ensure_ascii=True))"
     )
@@ -92,7 +92,7 @@ def parse_import_result(response, requested):
         "module": requested,
         "status": status,
         "loaded": bool(row.get("loaded", False)),
-        "error": str(row.get("error", ""))[:2000],
-        "newly_loaded": merge_candidate_names(loaded)[:2000],
+        "error": str(row.get("error", "")),
+        "newly_loaded": merge_candidate_names(loaded),
         "method": "live-repl-single-module-import",
     }
