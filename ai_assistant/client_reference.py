@@ -135,6 +135,11 @@ class ClientReferenceCatalog:
                 "module": name, "path": item.get("path"),
                 "description": item.get("doc", ""),
                 "imports": item.get("imports", [])[:32],
+                "symbol_count": item.get("symbol_count", len(item.get("symbols", []))),
+                "class_count": item.get("class_count", 0),
+                "function_count": item.get("function_count", 0),
+                "api_metadata": item.get("api_metadata", {}),
+                "constants": item.get("constants", [])[:32],
                 "symbols": [
                     {
                         "kind": x.get("kind"),
@@ -154,6 +159,10 @@ class ClientReferenceCatalog:
         return {
             "available": self.available,
             "module_count": len(self.modules),
+            "schema_version": self.data.get("schema_version", 0),
+            "source_file_count": self.data.get("source_file_count", 0),
+            "symbol_count": sum(int(item.get("symbol_count", len(item.get("symbols", []))))
+                                for item in self.modules.values() if isinstance(item, dict)),
             "source_file_count": self.data.get("source_file_count", 0),
             "resource_count": len(self.resources),
             "resource_extension_counts": self.resources_by_extension,
