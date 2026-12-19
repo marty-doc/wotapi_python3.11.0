@@ -53,7 +53,7 @@ class NativeEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_native_probe("WOT_NATIVE_JSON:{broken")
 
-    def test_duplicate_and_untrusted_symbols_are_bounded(self):
+    def test_duplicate_symbols_are_deduplicated_without_truncating_metadata(self):
         payload = [
             {"module": "GUI", "loaded": True,
              "symbols": [{"name": "x", "members": ["m" * 500] * 100}]},
@@ -61,8 +61,8 @@ class NativeEvidenceTests(unittest.TestCase):
         ]
         row = parse_native_probe("WOT_NATIVE_JSON:" + json.dumps(payload))[0]
         self.assertEqual(len(row["symbols"]), 1)
-        self.assertLessEqual(len(row["symbols"][0]["members"]), 60)
-        self.assertLessEqual(len(row["symbols"][0]["members"][0]), 200)
+        self.assertEqual(len(row["symbols"][0]["members"]), 100)
+        self.assertEqual(len(row["symbols"][0]["members"][0]), 500)
 
 
 if __name__ == "__main__":
