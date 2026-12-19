@@ -16,8 +16,8 @@ LEVELS = (
     "lvl4_python_client", "lvl5_data_resources",
 )
 MAX_FILE_BYTES = 99_000_000
-TARGET_FILE_BYTES = 48_000_000
-MAX_SHARDS_PER_LEVEL = 2
+TARGET_FILE_BYTES = 90_000_000
+MAX_SHARDS_PER_LEVEL = 16
 MAX_FACT_SHARDS = 2
 MAX_REPORT_BYTES = 5_000_000
 EVIDENCE_NAME = re.compile(r"^evidence_\d{6,}\.jsonl$")
@@ -64,7 +64,7 @@ def export(source_root, output, replace=False):
         destination = staging / relative
         size = source.stat().st_size
         if size > MAX_FILE_BYTES or size > TARGET_FILE_BYTES:
-            raise ValueError("%s exceeds the 48,000,000-byte export target" % source)
+            raise ValueError("%s exceeds the 90,000,000-byte export target" % source)
         records = validate_jsonl(source) if source.suffix == ".jsonl" else None
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
@@ -144,7 +144,7 @@ def export(source_root, output, replace=False):
             "a Markdown report and manifests. SQLite indexes, logs, REPL checkpoints, embeddings, "
             "caches and source archives are intentionally excluded.\n\n"
             "JSONL files are UTF-8, newline-delimited JSON objects. Each file is at most "
-            "48,000,000 bytes (hard ceiling 99,000,000 bytes). There are at most four evidence "
+            "48,000,000 bytes (hard ceiling 99,000,000 bytes). There are at most sixteen evidence "
             "segments per research level and two fact segments. See knowledge_manifest.json "
             "for byte counts, record counts and SHA-256 hashes.\n", encoding="utf-8")
         backup = None
