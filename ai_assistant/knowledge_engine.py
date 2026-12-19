@@ -239,8 +239,21 @@ class KnowledgeEngine:
   finally:
    evidence_db.close()
   facts=self._repl_only_facts(self.fact_store.read_all())
+  def iter_observations():
+   evidence_db=sqlite3.connect(str(self.root/"_index"/"knowledge.sqlite3"),timeout=30)
+   try:
+    cursor=evidence_db.cursor()
+    # Stream transcripts one at a time; the evidence set can exceed a gigabyte.
+    for key,level,source,response in cursor.execute(
+        "SELECT id,level,source,response FROM evidence "
+        "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
+        "ORDER BY level,source"):
+     yield {"id":key,"level":level,"source":source,"response":response}
+   finally:
+    evidence_db.close()
   result=export_readable_knowledge(self.root,facts,
-                                   evidence_levels=evidence_levels,log=self.log)
+                                   evidence_levels=evidence_levels,
+                                   observations=iter_observations(),log=self.log)
   self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
            (result["files"],result["topics"],result["directory"]))
   return result
