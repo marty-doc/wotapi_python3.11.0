@@ -13,8 +13,8 @@ LEVELS = {"lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
           "lvl4_python_client", "lvl5_data_resources"}
 _PATTERN = re.compile(r"^evidence_(\d{6,})\.jsonl$")
 HARD_FILE_LIMIT = 99_000_000
-DEFAULT_SHARD_BYTES = 48_000_000
-DEFAULT_MAX_SHARDS_PER_LEVEL = 2
+DEFAULT_SHARD_BYTES = 90_000_000
+DEFAULT_MAX_SHARDS_PER_LEVEL = 16
 MANIFEST_VERSION = 1
 _COLUMNS = {"id", "level", "created_utc", "source", "content_hash",
             "file_path", "byte_offset", "byte_length"}
@@ -28,7 +28,7 @@ class EvidenceStore:
         self.root = Path(root).resolve()
         self.max_file_bytes = min(int(max_file_bytes), HARD_FILE_LIMIT)
         self.shard_bytes = min(int(shard_bytes), self.max_file_bytes)
-        self.max_shards_per_level = max(1, min(int(max_shards_per_level), 2))
+        self.max_shards_per_level = max(1, min(int(max_shards_per_level), 64))
         if self.max_file_bytes <= 0 or self.shard_bytes <= 0:
             raise ValueError("Evidence storage limits must be positive")
         self._lock = threading.RLock()
