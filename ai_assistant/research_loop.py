@@ -74,6 +74,21 @@ def build_batch_source(names):
         "'details':[{'name':k,'kind':type(v).__name__,"
         "'bases':([getattr(b,'__name__','?') for b in (getattr(v,'__bases__',()) or ())[:12]] if isinstance(v,_wot_class_types) else []),"
         "'members':(sorted([x for x in (getattr(v,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:60] if isinstance(v,_wot_class_types) else []),"
+        "'mro':([getattr(c,'__name__','?') for c in getattr(v,'__mro__',())[:16]] if isinstance(v,_wot_class_types) else []),"
+        "'doc':((getattr(v,'__doc__',None) or '')[:400] if callable(v) else ''),"
+        "'member_details':[{'name':mk,'kind':type(mv).__name__,'callable':callable(mv),"
+        "'doc':((getattr(mv,'__doc__',None) or '')[:200] if callable(mv) else ''),"
+        "'is_property':isinstance(mv,property),"
+        "'getter':(bool(getattr(mv,'fget',None)) if isinstance(mv,property) else False),"
+        "'setter':(bool(getattr(mv,'fset',None)) if isinstance(mv,property) else False),"
+        "'getter_type':(type(getattr(mv,'fget',None)).__name__ if isinstance(mv,property) and getattr(mv,'fget',None) is not None else None),"
+        "'setter_type':(type(getattr(mv,'fset',None)).__name__ if isinstance(mv,property) and getattr(mv,'fset',None) is not None else None),"
+        "'filename':(getattr(getattr(mv,'func_code',None),'co_filename',None) if isinstance(mv,types.FunctionType) else None),"
+        "'firstlineno':(getattr(getattr(mv,'func_code',None),'co_firstlineno',None) if isinstance(mv,types.FunctionType) else None),"
+        "'argcount':(getattr(getattr(mv,'func_code',None),'co_argcount',None) if isinstance(mv,types.FunctionType) else None),"
+        "'args':(list(getattr(getattr(mv,'func_code',None),'co_varnames',())[:getattr(getattr(mv,'func_code',None),'co_argcount',0)]) if isinstance(mv,types.FunctionType) else [])} "
+        "for mk in (sorted([x for x in (getattr(v,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:40] if isinstance(v,_wot_class_types) else []) "
+        "for mv in [(getattr(v,'__dict__',{}) or {}).get(mk)]],"
         "'argcount':(getattr(getattr(v,'func_code',None),'co_argcount',None) if isinstance(v,types.FunctionType) else None),"
         "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else []),'filename':(getattr(getattr(v,'func_code',None),'co_filename',None) if isinstance(v,types.FunctionType) else None),'firstlineno':(getattr(getattr(v,'func_code',None),'co_firstlineno',None) if isinstance(v,types.FunctionType) else None),'code_names':(list(getattr(getattr(v,'func_code',None),'co_names',())[:80]) if isinstance(v,types.FunctionType) else []),'code_varnames':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:80]) if isinstance(v,types.FunctionType) else []),'code_freevars':(list(getattr(getattr(v,'func_code',None),'co_freevars',())[:40]) if isinstance(v,types.FunctionType) else []),'code_cellvars':(list(getattr(getattr(v,'func_code',None),'co_cellvars',())[:40]) if isinstance(v,types.FunctionType) else []),'code_flags':(getattr(getattr(v,'func_code',None),'co_flags',None) if isinstance(v,types.FunctionType) else None),'code_nlocals':(getattr(getattr(v,'func_code',None),'co_nlocals',None) if isinstance(v,types.FunctionType) else None),'code_stacksize':(getattr(getattr(v,'func_code',None),'co_stacksize',None) if isinstance(v,types.FunctionType) else None),'bytecode_length':(len(getattr(getattr(v,'func_code',None),'co_code','')) if isinstance(v,types.FunctionType) else None),'doc':((getattr(v,'__doc__',None) or '')[:400] if isinstance(v,types.FunctionType) else '')}"
         " for k in (sorted([x for x in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:%d] if isinstance(m,types.ModuleType) else []) "
@@ -118,6 +133,25 @@ def parse_batch(response,requested):
     value=item.get(key)
     if isinstance(value,list):
      detail[key]=[x[:200] for x in value[:80] if isinstance(x,str)]
+   children=item.get("member_details",[])
+   if isinstance(children,list):
+    safe_children=[]
+    for child in children[:40]:
+     if not isinstance(child,dict) or not isinstance(child.get("name"),str):continue
+     clean={"name":child["name"][:200],"kind":str(child.get("kind",""))[:80],
+      "callable":bool(child.get("callable",False)),
+      "is_property":bool(child.get("is_property",False)),
+      "getter":bool(child.get("getter",False)),"setter":bool(child.get("setter",False)),
+      "doc":str(child.get("doc",""))[:200],
+      "getter_type":str(child.get("getter_type") or "")[:80],
+      "setter_type":str(child.get("setter_type") or "")[:80]}
+     if isinstance(child.get("filename"),str):clean["filename"]=child["filename"][:1000]
+     for key in ("firstlineno","argcount"):
+      if isinstance(child.get(key),int):clean[key]=child[key]
+     args=child.get("args",[])
+     if isinstance(args,list):clean["args"]=[x[:200] for x in args[:40] if isinstance(x,str)]
+     safe_children.append(clean)
+    detail["member_details"]=safe_children
    safe_details.append(detail)
   result.append({"module":name,"status":status,"count":count,
    "symbols":[x[:200] for x in symbols[:MAX_SYMBOLS] if isinstance(x,str)],
