@@ -141,6 +141,30 @@ class FullScanTests(unittest.TestCase):
             scanner.scan_level("lvl1_executable")
         self.assertEqual(store.rows, [])
 
+    def test_full_scan_persists_separate_builtin_loaded_and_overlap_inventories(self):
+        class InventoryRepl(FakeRepl):
+            def request(self, source):
+                if source == get_scan_template("lvl3_python_runtime"):
+                    return repr({"builtin_names": ["BigWorld", "Math", "sys"]})
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"loaded_module_names": ["BigWorld", "gui.mods", "sys"]})
+                return super().request(source)
+
+        store = FakeStore()
+        result = ScanCoordinator(InventoryRepl(), store, lambda _message: None).full_scan(
+            None, "qwen2.5-coder:3b"
+        )
+        self.assertEqual(result["builtin_modules_total"], 3)
+        self.assertEqual(result["sys_modules_total"], 3)
+        self.assertEqual(result["builtin_loaded_overlap"], 2)
+        sources = dict((row[2], row[3]) for row in store.rows)
+        self.assertEqual(json.loads(sources["sys.builtin_module_names"])["modules"],
+                         ["BigWorld", "Math", "sys"])
+        self.assertEqual(json.loads(sources["sys.modules"])["modules"],
+                         ["BigWorld", "gui.mods", "sys"])
+        self.assertEqual(json.loads(sources["builtin-sys.modules-overlap"])["modules"],
+                         ["BigWorld", "sys"])
+
 
 if __name__ == "__main__":
     unittest.main()
