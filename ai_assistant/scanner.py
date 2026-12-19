@@ -346,6 +346,7 @@ class ScanCoordinator:
                 if level == "lvl4_python_client":
                     inventory_response = response
 
+            self._check_cancel()
             inventory = parse_inventory_result(inventory_response or "")
             try:
                 builtin_names = parse_builtin_module_names(runtime_response or "")
@@ -444,7 +445,8 @@ class ScanCoordinator:
                 result["controlled_imports"] = {
                     "attempted": total_attempted, "imported": total_imported,
                     "failed": total_failed, "remaining": len(unloaded_candidates),
-                    "newly_loaded": sorted(attempted_this_run),
+                    "attempted_candidates": sorted(attempted_this_run),
+                    "newly_loaded": sorted(set(name for summary in import_summaries for name in summary.get("newly_loaded", []))),
                     "waves": len(import_summaries),
                 }
                 result["modules_discovered_unloaded"] = len(
