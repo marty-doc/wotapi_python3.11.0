@@ -84,12 +84,20 @@ class ScanCoordinator:
         """Resolve Python function co_filename values against local reference sources."""
         module_name = row.get("module", "")
         for detail in row.get("details", []):
-            if not isinstance(detail, dict) or detail.get("kind") != "function":
+            if not isinstance(detail, dict):
                 continue
-            self._save_resolved_python_source(
-                module_name, detail.get("name"), detail.get("filename"),
-                detail.get("firstlineno"),
-            )
+            if detail.get("kind") == "function":
+                self._save_resolved_python_source(
+                    module_name, detail.get("name"), detail.get("filename"),
+                    detail.get("firstlineno"),
+                )
+            for member in detail.get("member_details", []):
+                if isinstance(member, dict) and member.get("kind") == "function":
+                    self._save_resolved_python_source(
+                        module_name, "%s.%s" % (detail.get("name", "class"),
+                                                member.get("name", "member")),
+                        member.get("filename"), member.get("firstlineno"),
+                    )
 
     def _save_native_evidence(self, response):
         """Persist validated per-module rows alongside the original REPL transcript."""
