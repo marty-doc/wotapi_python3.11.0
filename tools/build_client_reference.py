@@ -265,42 +265,43 @@ def build(zip_path, output, resource_roots=None):
                 continue
             module = _module_name(safe_name)
             suffix = Path(safe_name).suffix.lower()
-            if info.file_size > MAX_RESOURCE_BYTES:
-                skipped += 1
-                continue
-            if info.compress_size and info.file_size / float(info.compress_size) > MAX_COMPRESSION_RATIO:
-                skipped += 1
-                continue
-            total_resource_bytes += info.file_size
-            if total_resource_bytes > MAX_RESOURCE_TOTAL_BYTES:
-                raise ValueError("total resource byte limit exceeded (%d)" % MAX_RESOURCE_TOTAL_BYTES)
-            # Metadata is collected for every safe entry, including non-Python assets.
-            digest = hashlib.sha256()
-            preview = b""
-            with archive.open(info, "r") as resource_stream:
-                remaining = info.file_size
-                while remaining:
-                    chunk = resource_stream.read(min(1024 * 1024, remaining))
-                    if not chunk:
-                        break
-                    digest.update(chunk)
-                    if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
-                        preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
-                    remaining -= len(chunk)
             resource = {
                 "path": safe_name,
                 "extension": suffix or "[no extension]",
                 "bytes": info.file_size,
-                "sha256": digest.hexdigest()[:20],
+                "sha256": None,
                 "container": zip_path.name,
                 "classification": "text" if suffix in TEXT_EXTENSIONS else "binary_or_unknown",
             }
-            if suffix in TEXT_EXTENSIONS and preview:
-                decoded = preview.decode("utf-8-sig", "replace")
-                controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
-                if controls < max(1, len(decoded) // 100):
-                    resource["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
-                    resource["preview_truncated"] = info.file_size > len(preview)
+            compression_ratio = (info.file_size / float(info.compress_size)
+                                 if info.compress_size else 0.0)
+            if info.file_size > MAX_RESOURCE_BYTES:
+                resource["inventory_status"] = "metadata_only_file_size_limit"
+            elif compression_ratio > MAX_COMPRESSION_RATIO:
+                resource["inventory_status"] = "metadata_only_compression_ratio_limit"
+            elif total_resource_bytes + info.file_size > MAX_RESOURCE_TOTAL_BYTES:
+                resource["inventory_status"] = "metadata_only_total_hash_budget"
+            else:
+                total_resource_bytes += info.file_size
+                digest = hashlib.sha256()
+                preview = b""
+                with archive.open(info, "r") as resource_stream:
+                    remaining = info.file_size
+                    while remaining:
+                        chunk = resource_stream.read(min(1024 * 1024, remaining))
+                        if not chunk:
+                            break
+                        digest.update(chunk)
+                        if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
+                            preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
+                        remaining -= len(chunk)
+                resource["sha256"] = digest.hexdigest()[:20]
+                if suffix in TEXT_EXTENSIONS and preview:
+                    decoded = preview.decode("utf-8-sig", "replace")
+                    controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
+                    if controls < max(1, len(decoded) // 100):
+                        resource["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
+                        resource["preview_truncated"] = info.file_size > len(preview)
             resources.append(resource)
             resource_counts[resource["extension"]] += 1
             if not module:
