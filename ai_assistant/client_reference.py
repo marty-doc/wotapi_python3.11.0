@@ -12,7 +12,7 @@ import json
 import os
 from pathlib import Path
 
-CATALOG_SCHEMA_VERSION = 6
+CATALOG_SCHEMA_VERSION = 7
 
 
 class ClientReferenceCatalog:
@@ -143,6 +143,7 @@ class ClientReferenceCatalog:
                 "class_count": item.get("class_count", 0),
                 "function_count": item.get("function_count", 0),
                 "api_metadata": item.get("api_metadata", {}),
+                "contract_metadata": item.get("contract_metadata", {}),
                 "constants": item.get("constants", [])[:32],
                 "class_attributes": item.get("class_attributes", [])[:48],
                 "symbols": [
@@ -180,6 +181,16 @@ class ClientReferenceCatalog:
                                   for item in self.modules.values() if isinstance(item, dict)),
             "constant_count": sum(len(item.get("constants", []))
                                   for item in self.modules.values() if isinstance(item, dict)),
+            "enum_count": sum(len(item.get("contract_metadata", {}).get("enums", []))
+                              for item in self.modules.values() if isinstance(item, dict)),
+            "schema_count": sum(len(item.get("contract_metadata", {}).get("schemas", []))
+                                for item in self.modules.values() if isinstance(item, dict)),
+            "descriptor_count": sum(len(item.get("contract_metadata", {}).get("descriptors", []))
+                                    for item in self.modules.values() if isinstance(item, dict)),
+            "command_map_count": sum(len(item.get("contract_metadata", {}).get("command_maps", []))
+                                     for item in self.modules.values() if isinstance(item, dict)),
+            "request_class_count": sum(len(item.get("contract_metadata", {}).get("request_classes", []))
+                                       for item in self.modules.values() if isinstance(item, dict)),
             "resource_count": len(self.resources),
             "resource_extension_counts": self.resources_by_extension,
             "roots": self.data.get("roots", {}),
