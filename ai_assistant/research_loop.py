@@ -36,9 +36,9 @@ def parse_inventory_result(response,limit=MAX_MODULES):
  return {"names":result if limit is None else result[:limit],"total_count":total,"truncated":(limit is not None and total>limit),"limit":limit,
   "builtin_names":builtin[:limit],"builtin_total_count":len(builtin),
   "builtin_field_present":("builtin_module_names" in data or "builtin_names" in data),
-  "builtin_truncated":len(builtin)>limit,
+  "builtin_truncated":(limit is not None and len(builtin)>limit),
   "discovered_names":discovered[:limit],"discovered_total_count":len(discovered),
-  "discovery_truncated":len(discovered)>limit,"module_candidates":candidates[:limit]}
+  "discovery_truncated":(limit is not None and len(discovered)>limit),"module_candidates":candidates[:limit]}
 def parse_inventory(response): return parse_inventory_result(response)["names"]
 def prioritize_modules(names):
  exact=("BigWorld","ResMgr","Math","GUI","Keys","InputHandler","WorldEditor","Vehicle","Avatar","Account","PlayerEvents","sys","inspect","types","gc","traceback","dis","pydoc","logging","threading","weakref","collections","json","ast","pkgutil","code")
