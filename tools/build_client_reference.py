@@ -736,7 +736,7 @@ def _static_contract_metadata(source, symbols, class_attributes, constants):
         re.findall(r"\b(?:EVENT_[A-Z0-9_]+|ON_[A-Z0-9_]+|[A-Z][A-Z0-9_]*_EVENT)\b", source)
     ))
     event_calls = sorted(set(re.findall(
-        r"\b([A-Za-z_]\w*(?:subscribe|unsubscribe|addListener|removeListener|register|dispatch|fire|notify)[A-Za-z_]*)\s*\(",
+        r"\b(?:[A-Za-z_]\w*\.)*([A-Za-z_]\w*(?:subscribe|unsubscribe|addListener|removeListener|register|dispatch|fire|notify)[A-Za-z_]*)\s*\(",
         source, re.I
     )))
     request_classes = []
