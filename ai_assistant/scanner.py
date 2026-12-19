@@ -97,27 +97,19 @@ class ScanCoordinator:
             )
 
     def _flush_python_source_evidence(self, module_name):
+        """Discard source-derived hints after using them; they are not REPL evidence."""
         entries = self._source_resolution_pending.pop(module_name, [])
         omitted = self._source_resolution_omitted.pop(module_name, 0)
-        if not entries and not omitted:
-            return
-        # Keep each aggregate record comfortably below the 99 MB hard file cap.
-        payload_data = {"module": module_name, "entries": [], "omitted_count": omitted}
-        for entry in entries:
-            payload_data["entries"].append(entry)
-            candidate = json.dumps(payload_data, ensure_ascii=True, sort_keys=True)
-            if len(candidate.encode("utf-8")) > 400000:
-                payload_data["entries"].pop()
-                payload_data["omitted_count"] += 1
-        payload = json.dumps(payload_data, ensure_ascii=True, sort_keys=True)
-        source = "python-source-module:" + str(module_name)
-        self.store.add(
-            evidence_id("lvl4_python_client", source, payload),
-            "lvl4_python_client", source, payload,
-        )
-        self.log("SOURCE REFERENCE MODULE: %s; saved=%d; omitted=%d" % (
-            module_name, len(payload_data["entries"]), payload_data["omitted_count"]
-        ))
+        if entries or omitted:
+            statuses = {}
+            for entry in entries:
+                status = entry.get("result", {}).get("status", "unknown")
+                statuses[status] = statuses.get(status, 0) + 1
+            self.log("SOURCE REFERENCE HINTS: %s; in-memory matches=%d; omitted=%d; "
+                     "statuses=%s; source text was not added to wotdata." % (
+                         module_name, len(entries), omitted,
+                         json.dumps(statuses, sort_keys=True)
+                     ))
 
     def _save_python_source_evidence(self, row):
         """Resolve Python function co_filename values and save one module record."""
@@ -473,11 +465,12 @@ class ScanCoordinator:
             )
             if self.catalog is not None and self.catalog.available:
                 summary = self.catalog.summary()
-                ref_source = "static-client-reference-catalog"
-                ref_response = __import__("json").dumps(summary, ensure_ascii=True, sort_keys=True)
-                self.store.add(evidence_id("lvl4_python_client", ref_source, ref_response),
-                               "lvl4_python_client", ref_source, ref_response)
-                self.log("FULL SCAN: static reference catalog modules=%d; resources=%d; extensions=%s; used only as local hints, not runtime proof." % (summary["module_count"], summary.get("resource_count", 0), json.dumps(summary.get("resource_extension_counts", {}), sort_keys=True)))
+                self.log("FULL SCAN: static reference hints available: modules=%d; symbols=%d; "
+                         "schemas=%d; enums=%d; descriptors=%d. These values are not "
+                         "evidence and are not written to wotdata." % (
+                             summary["module_count"], summary.get("symbol_count", 0),
+                             summary.get("schema_count", 0), summary.get("enum_count", 0),
+                             summary.get("descriptor_count", 0)))
             elif self.catalog is not None:
                 self.log("FULL SCAN: source catalog unavailable: " + str(self.catalog.error))
             store_root = getattr(self.store, "root", None)
@@ -520,12 +513,6 @@ class ScanCoordinator:
                 if not batch:
                     break
                 batch_no = result["module_batches"] + 1
-                if self.catalog is not None and self.catalog.available:
-                    catalog_context = self.catalog.planner_context(batch)
-                    context_source = "catalog-context:batch-%d" % batch_no
-                    context_response = json.dumps(catalog_context, ensure_ascii=True, sort_keys=True)
-                    self.store.add(evidence_id("lvl4_python_client", context_source, context_response),
-                                   "lvl4_python_client", context_source, context_response)
                 self.log(
                     "FULL SCAN: REPL batch %d (%d modules)"
                     % (batch_no, len(batch))
