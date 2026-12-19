@@ -157,3 +157,12 @@ automatically rebuilt from the configured source archive. Planner context
 includes the new metadata but remains bounded; the full catalog remains the
 durable local reference. Static declarations remain separate from live REPL
 observations and cannot authorize imports or game API calls.
+
+## Evidence boundary
+
+This catalog is not a knowledge base. Its schema-7 data is local scanner
+metadata only. It can rank modules already reported by the live REPL and guide
+which runtime surfaces to inspect next. None of its module names, imports,
+signatures, class attributes, Enum values, schemas, event names, command maps,
+source snippets or resource metadata may be written into `wotdata` or indexed
+by BGE/Qwen. A hint becomes evidence only after an independent REPL response.
