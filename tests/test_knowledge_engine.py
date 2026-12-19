@@ -25,7 +25,7 @@ class Tests(unittest.TestCase):
    store=EvidenceStore(root/"wotdata")
    for index in range(3):
     store.add("ev%d"%index,"lvl2_native_engine","probe","BigWorld exposes API%d"%index)
-   engine=KnowledgeEngine(root/"ai",FakeOllama(),"qwen","bge",lambda x:None)
+   engine=KnowledgeEngine(root/"wotdata",FakeOllama(),"qwen","bge",lambda x:None)
    first=engine.analyze_next_page(store,2)
    self.assertEqual(first["processed"],2)
    self.assertFalse(first["done"])
