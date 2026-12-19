@@ -405,7 +405,7 @@ def _source_api_metadata(source, symbols):
         try:
             field_values = ast.literal_eval(field_expression)
         except (ValueError, SyntaxError, TypeError):
-            field_values = field_expression.strip("[]()'\\"").replace(",", " ").split()
+            field_values = field_expression.strip("[]()'\"").replace(",", " ").split()
         if isinstance(field_values, str):
             field_values = re.split(r"[\s,]+", field_values.strip())
         if isinstance(field_values, (list, tuple)):
