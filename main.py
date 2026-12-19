@@ -54,6 +54,8 @@ class WoTBrowserApp:
   conn=ttk.LabelFrame(outer,text="Подключения и автономное исследование",padding=8); conn.pack(fill="x")
   ttk.Button(conn,text="Проверить WoT REPL",command=self.test_repl).pack(side="left",padx=4)
   ttk.Button(conn,text="FULL SCAN — исследовать и построить базу знаний",command=self.run_full_scan).pack(side="left",padx=4)
+  self.stop_button=ttk.Button(conn,text="Stop Scan",command=self.stop_scan,state="disabled")
+  self.stop_button.pack(side="left",padx=4)
   ttk.Button(conn,text="Проверить Ollama / модели",command=self.test_ollama).pack(side="left",padx=4)
   scans=ttk.LabelFrame(outer,text="Исследование — пять уровней",padding=8); scans.pack(fill="x",pady=8)
   for item in self.config["scan_levels"]:
@@ -108,13 +110,25 @@ class WoTBrowserApp:
   if key not in self._level_status:return
   self._level_status[key].set(state); bar=self._level_progress[key]
   bar.start(12) if running else bar.stop()
- def _background(self,label,callback,level_id=None):
+ def stop_scan(self):
+  event=getattr(self,"_active_cancel_event",None)
+  if event is not None:
+   event.set()
+   self.status.set("Остановка запрошена — ожидаю завершения текущей REPL-команды...")
+   self.log("STOP_SCAN_REQUESTED: текущая REPL-команда будет сохранена; новые команды не отправляются.")
+   self.stop_button.configure(state="disabled")
+ def _background(self,label,callback,level_id=None,cancellable=False):
   if self._closing:return
   if not self._task_lock.acquire(False):
    self.status.set("Другая задача уже выполняется.")
    if level_id:self._set_level_state(level_id,"Занято")
    return
   self.status.set(label)
+  cancel_event=threading.Event() if cancellable else None
+  if cancellable:
+   self._active_cancel_event=cancel_event
+   self.scanner.set_cancel_event(cancel_event)
+   self.stop_button.configure(state="normal")
   if level_id:self._set_level_state(level_id,"Выполняется",True)
   def worker():
    import time
@@ -136,8 +150,9 @@ class WoTBrowserApp:
     delta="unknown" if before is None or after is None else str(after-before)
     summary={"duration_sec":round(elapsed,3),"memory_bytes":after,"memory_delta_bytes":delta}
     self.log("TASK_END name=%s duration_sec=%.3f memory_bytes=%s memory_delta_bytes=%s"%(label,elapsed,"unknown" if after is None else after,delta))
-    self._post_ui(lambda:self.status.set("Готово"))
-    if level_id:self._post_ui(lambda:self._set_level_state(level_id,"Готово"))
+    stopped=(cancel_event is not None and cancel_event.is_set()) or (isinstance(result,str) and result.startswith("Остановлено"))
+    self._post_ui(lambda:self.status.set("Остановлено" if stopped else "Готово"))
+    if level_id:self._post_ui(lambda:self._set_level_state(level_id,"Остановлено" if stopped else "Готово"))
     if result:self.log(result)
    except Exception as exc:
     outcome="error"
@@ -150,9 +165,17 @@ class WoTBrowserApp:
    finally:
     heartbeat_stop.set()
     self.diagnostics.finish_run(run_id,outcome,**summary)
+    if cancellable:
+     self.scanner.set_cancel_event(None)
+     self._active_cancel_event=None
+     self._post_ui(lambda:self.stop_button.configure(state="disabled"))
     self._task_lock.release()
   try:threading.Thread(target=worker,name="wot-ai-task",daemon=True).start()
   except RuntimeError:
+   if cancellable:
+    self.scanner.set_cancel_event(None)
+    self._active_cancel_event=None
+    self.stop_button.configure(state="disabled")
    self._task_lock.release()
    if level_id:self._set_level_state(level_id,"Не запущено")
    raise
@@ -247,10 +270,12 @@ class WoTBrowserApp:
     self.log("AI_STAGE_END name=readable_knowledge_export")
    except Exception as exc:
     self.log("AI_STAGE_ERROR name=readable_knowledge_export error=%s; REPL evidence и факты сохранены."%str(exc))
-   return "FULL SCAN завершён. Статус: %s. Всего модулей исследовано: %d. Отложено: %d. Для следующего ограниченного прохода запусти FULL SCAN ещё раз."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
-  self._background("FULL SCAN: ограниченное REPL discovery и сохранение доказательств...",work)
+   if result["status"]=="stopped":
+    return "Остановлено. Полученные данные сохранены; при следующем запуске сканер продолжит с последней контрольной точки. Исследовано модулей: %d; осталось: %d."%(result["modules_inspected"],result["uninspected_modules"])
+   return "FULL SCAN завершён. Статус: %s. Исследовано модулей: %d. Осталось: %d."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
+  self._background("FULL SCAN: полное REPL discovery и сохранение доказательств...",work,cancellable=True)
  def run_scan(self,key):
-  self._background("Сканирование "+key+"...",lambda:self.scanner.scan_level(key),level_id=key)
+  self._background("Сканирование "+key+"...",lambda:self.scanner.scan_level(key),level_id=key,cancellable=True)
  def run_analysis_batch(self):
   batch_size=self.config["research"].get("ai_analysis_batch_records",25)
   def work():

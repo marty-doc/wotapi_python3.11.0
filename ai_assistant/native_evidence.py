@@ -9,10 +9,10 @@ ALLOWED_MODULES = frozenset(
 )
 
 
-def _strings(value, limit):
+def _strings(value, limit=None):
     if not isinstance(value, list):
         return []
-    return [item[:200] for item in value[:limit] if isinstance(item, str)]
+    return [item for item in value if isinstance(item, str)]
 
 
 def parse_native_probe(response):
@@ -40,15 +40,15 @@ def parse_native_probe(response):
         symbols = []
         raw_symbols = item.get("symbols", [])
         if isinstance(raw_symbols, list):
-            for symbol in raw_symbols[:160]:
+            for symbol in raw_symbols:
                 if not isinstance(symbol, dict):
                     continue
                 symbol_name = symbol.get("name")
                 if not isinstance(symbol_name, str):
                     continue
                 symbols.append({
-                    "name": symbol_name[:200],
-                    "kind": str(symbol.get("kind", ""))[:80],
+                    "name": symbol_name,
+                    "kind": str(symbol.get("kind", "")),
                     "callable": bool(symbol.get("callable", False)),
                     "bases": _strings(symbol.get("bases", []), 12),
                     "members": _strings(symbol.get("members", []), 60),
@@ -59,23 +59,23 @@ def parse_native_probe(response):
                                 for entry in item.get("symbols", [])
                                 if isinstance(entry, dict) and entry.get("name") == symbol["name"]), [])
             if isinstance(raw_details, list):
-                for member in raw_details[:40]:
+                for member in raw_details:
                     if not isinstance(member, dict) or not isinstance(member.get("name"), str):
                         continue
                     member_details.append({
                         "owner": symbol["name"],
-                        "name": member["name"][:200],
-                        "kind": str(member.get("kind", ""))[:80],
+                        "name": member["name"],
+                        "kind": str(member.get("kind", "")),
                         "callable": bool(member.get("callable", False)),
-                        "doc": str(member.get("doc", ""))[:240],
+                        "doc": str(member.get("doc", "")),
                         "is_property": bool(member.get("is_property", False)),
                         "getter": bool(member.get("getter", False)),
                         "setter": bool(member.get("setter", False)),
-                        "getter_type": str(member.get("getter_type") or "")[:80],
-                        "setter_type": str(member.get("setter_type") or "")[:80],
-                        "getter_doc": str(member.get("getter_doc", ""))[:240],
-                        "setter_doc": str(member.get("setter_doc", ""))[:240],
-                        "filename": str(member.get("filename") or "")[:1000],
+                        "getter_type": str(member.get("getter_type") or ""),
+                        "setter_type": str(member.get("setter_type") or ""),
+                        "getter_doc": str(member.get("getter_doc", "")),
+                        "setter_doc": str(member.get("setter_doc", "")),
+                        "filename": str(member.get("filename") or ""),
                         "firstlineno": member.get("firstlineno"),
                         "code_names": _strings(member.get("code_names", []), 80),
                         "code_flags": member.get("code_flags"),
@@ -84,9 +84,9 @@ def parse_native_probe(response):
         for symbol in symbols:
             raw_symbol = next((entry for entry in item.get("symbols", [])
                                if isinstance(entry, dict) and entry.get("name") == symbol["name"]), {})
-            symbol["doc"] = str(raw_symbol.get("doc", ""))[:400]
+            symbol["doc"] = str(raw_symbol.get("doc", ""))
             symbol["mro"] = _strings(raw_symbol.get("mro", []), 16)
-            symbol["filename"] = str(raw_symbol.get("filename") or "")[:1000]
+            symbol["filename"] = str(raw_symbol.get("filename") or "")
             symbol["firstlineno"] = raw_symbol.get("firstlineno")
             symbol["argcount"] = raw_symbol.get("argcount")
             symbol["args"] = _strings(raw_symbol.get("args", []), 32)
@@ -96,11 +96,11 @@ def parse_native_probe(response):
         result.append({
             "module": name,
             "loaded": bool(item.get("loaded", False)),
-            "file": (item.get("file")[:1000]
+            "file": (item.get("file")
                      if isinstance(item.get("file"), str) else None),
-            "doc": (item.get("doc")[:500]
+            "doc": (item.get("doc")
                     if isinstance(item.get("doc"), str) else ""),
             "symbols": symbols,
-            "member_details": member_details[:2000],
+            "member_details": member_details,
         })
     return result

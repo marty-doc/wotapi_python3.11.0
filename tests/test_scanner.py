@@ -1,5 +1,6 @@
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -229,6 +230,48 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(json.loads(sources["builtin-sys.modules-overlap"])["modules"],
                          ["BigWorld", "sys"])
 
+
+
+    def test_full_scan_drains_more_than_old_per_click_limit(self):
+        names = ["module_%04d" % index for index in range(1005)]
+
+        class LargeInventoryRepl(FakeRepl):
+            def request(self, source):
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": [],
+                                 "loaded_module_names": names})
+                return super().request(source)
+
+        result = ScanCoordinator(
+            LargeInventoryRepl(), FakeStore(), lambda _message: None
+        ).full_scan(None, "qwen2.5-coder:3b", max_passes=1)
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["modules_inspected"], len(names))
+        self.assertEqual(result["uninspected_modules"], 0)
+
+    def test_stop_scan_finishes_current_batch_and_keeps_checkpoint(self):
+        event = threading.Event()
+
+        class StopAfterFirstBatchRepl(FakeRepl):
+            def request(self, source):
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": [],
+                                 "loaded_module_names": ["module_%02d" % n for n in range(20)]})
+
+                response = super().request(source)
+                if "_wot_names=" in source:
+                    event.set()
+                return response
+
+        scanner = ScanCoordinator(
+            StopAfterFirstBatchRepl(), FakeStore(), lambda _message: None
+        )
+        scanner.set_cancel_event(event)
+        result = scanner.full_scan(None, "qwen2.5-coder:3b")
+        self.assertEqual(result["status"], "stopped")
+        self.assertEqual(result["modules_inspected"], 8)
+        self.assertEqual(result["uninspected_modules"], 12)
+        self.assertIsNotNone(scanner._memory_checkpoint)
 
 if __name__ == "__main__":
     unittest.main()

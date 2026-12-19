@@ -1,27 +1,43 @@
-# Controlled import discovery
+# Full Scan coverage and Stop Scan
 
-FULL SCAN first inventories modules already present in `sys.modules` and
-candidates visible through the client's import paths. Those are different facts:
-a discovered filename is not proof that the module can be imported.
+A Full Scan click now drains the complete pending live-module inventory instead of
+stopping after a fixed number of passes or a fixed per-click module budget. Module
+inspection remains serialized through the WoT REPL in batches of eight. A failed
+batch is isolated into smaller requests, and a module that cannot tolerate deep
+descriptor inspection receives the existing shallow fallback rather than stopping
+the remaining queue.
 
-Controlled import is opt-in through `research.controlled_imports_enabled`.
-When enabled, the scanner attempts one validated candidate per REPL request,
-records success or the exact import error, and continues after failures.
-The REPL command is a fixed Python 2.7-compatible wrapper; module names are
-quoted data, not executable model output. The wrapper does not call exported
-module functions or inspect game objects by invoking them.
+The lvl4 inventory walks every path currently visible in `sys.path` and the
+`__path__` values of loaded packages; the former 512-path and 20,000-candidate
+truncations are removed. Newly imported packages trigger another inventory refresh.
+Controlled imports continue in waves until no additional candidates are discovered
+or every currently discovered candidate has been attempted. Results and import
+statuses are checkpointed so a later Full Scan can retry failures and continue
+pending module inspection.
 
-After the import pass, the scanner refreshes the runtime inventory. This
-captures modules loaded as import side effects and leaves them queued for normal
-module inspection on a subsequent FULL SCAN. The import queue and statuses are
-checkpointed under `wotdata/_index/import_discovery_state.json`.
+The **Stop Scan** button requests cooperative cancellation. The current REPL
+request is allowed to return and its response is persisted; no new REPL command is
+sent after the next cancellation boundary. The pending/inspected/unavailable state
+is saved before the scan exits. The REPL request timeout remains the maximum wait
+for a command already in progress.
 
-Imports can still have side effects or block inside the game client. Therefore
-the default is disabled, the per-click budget is bounded, and the REPL timeout
-remains the hard request timeout. Enable only when the client is in a suitable
-state. A failed import is not proof that a module does not exist; it may require
-a different client state or dependencies and failed imports are eligible for retry on a later FULL SCAN.
+## Deliberate safety and storage boundaries
 
-Static source catalogs and `sys.path` enumeration are discovery hints. Only a
-successful live import is marked runtime-verified. `sys.builtin_module_names`
-is not treated as a complete native/C++ module inventory.
+This removes arbitrary scan-count and per-click limits, not the protections that
+keep the client and knowledge store usable:
+
+- REPL requests remain serialized; batch size stays at eight modules.
+- Only validated module names discovered from the live runtime/import paths are
+  passed to a fixed Python 2.7 import wrapper. No model-generated source is run.
+- Imports may execute module initialization code and can have game-client side
+  effects; no exported game API callable is invoked by the scanner.
+- A 64 MiB maximum REPL response and the 99 MB per-file knowledge limit remain.
+  JSONL shards remain below 99 MB, and evidence is checkpointed incrementally.
+- Resource research remains metadata-only: this change does not traverse the
+  virtual file system or read arbitrary game resources.
+- Static source files are discovery hints, not proof that a module is loaded or
+  that an API exists in the running client.
+
+Controlled imports are enabled by default for Full Scan in this configuration.
+Set `research.controlled_imports_enabled=false` to disable imports while retaining
+complete inspection of modules already loaded in the WoT runtime.
