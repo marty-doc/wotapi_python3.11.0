@@ -1,8 +1,11 @@
 # Decompiled WoT client reference
 
-The only decompiled client source input is the user-provided local archive
-`reference/scripts.zip`. The archive is not committed to Git and is never
-extracted, imported or executed.
+Decompiled client source can be supplied either as an extracted local tree under
+`reference/` (for example `reference/scripts/common/bwdeprecations.py`) or as the
+optional user-provided archive `reference/scripts.zip`. These local sources are
+not committed to Git and are never imported or executed. The extracted tree is
+searched directly by the runtime source resolver; the ZIP remains the input for
+the richer static module/import catalog.
 
 ## Local setup
 
@@ -36,3 +39,21 @@ claims must be confirmed by the serialized, read-only REPL. If
 `reference/scripts.zip` is missing, invalid or cannot be indexed, the
 application logs a warning and continues live REPL research without static
 source hints.
+
+
+## Resolving live Python source locations
+
+The live REPL batch captures Python 2.7 function metadata including
+`func_code.co_filename`, `co_firstlineno`, argument names and referenced code
+names. The Python 3.11 application resolves those paths against the configured
+`paths.client_source_roots` (default: `["reference"]`). For example,
+`scripts/common/bwdeprecations.py` resolves to
+`reference/scripts/common/bwdeprecations.py`.
+
+Resolution prefers the exact relative path, then a unique indexed path or
+basename. Ambiguous matches are recorded as ambiguous rather than guessed.
+Matched files are read with size limits; only the matching function definition
+is attached to the evidence record, along with the absolute local path and
+SHA-256. No source is imported, compiled or executed. A recorded path that
+does not exist relative to the game's current working directory is not treated
+as proof that the source is missing from the local reference tree.
