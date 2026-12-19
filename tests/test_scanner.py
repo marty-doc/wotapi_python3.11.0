@@ -84,7 +84,7 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(planner.chat_calls, 1)
         self.assertTrue(any("planner is used once" in message for message in messages))
         self.assertEqual(len(repl.sources), 7)
-        self.assertEqual(len(store.rows), 11)  # includes separate live-discovery evidence
+        self.assertEqual(len(store.rows), 14)  # includes three separate module inventory records
 
     def test_full_scan_falls_back_when_ollama_is_offline(self):
         repl, store = FakeRepl(), FakeStore()

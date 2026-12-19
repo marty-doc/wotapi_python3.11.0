@@ -10,6 +10,7 @@ from .scan_state import inventory_fingerprint, load_or_create_state, save_state
 from .safety import get_scan_template, validate_template, evidence_id
 from .discovery import rank_observed_modules, graph_summary
 from .native_evidence import parse_native_probe
+from .module_inventory import build_module_inventories, parse_builtin_module_names
 from .research_loop import (
     MAX_MODULE_INSPECTIONS,
     build_batch_source,
@@ -142,6 +143,7 @@ class ScanCoordinator:
         try:
             planner = self._planner_if_available(ollama, model)
             inventory_response = None
+            runtime_response = None
             levels = (
                 "lvl1_executable",
                 "lvl2_native_engine",
@@ -163,10 +165,28 @@ class ScanCoordinator:
                 if level == "lvl5_data_resources":
                     self.log("lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.")
                 result["levels_completed"].append(level)
+                if level == "lvl3_python_runtime":
+                    runtime_response = response
                 if level == "lvl4_python_client":
                     inventory_response = response
 
             inventory = parse_inventory_result(inventory_response or "")
+            builtin_names = parse_builtin_module_names(runtime_response or "")
+            module_inventories = build_module_inventories(builtin_names, inventory["names"])
+            builtin_payload = json.dumps(module_inventories["builtin"], ensure_ascii=True, sort_keys=True)
+            loaded_payload = json.dumps(module_inventories["loaded"], ensure_ascii=True, sort_keys=True)
+            overlap_payload = json.dumps(module_inventories["overlap"], ensure_ascii=True, sort_keys=True)
+            self.store.add(evidence_id("lvl2_native_engine", "sys.builtin_module_names", builtin_payload),
+                           "lvl2_native_engine", "sys.builtin_module_names", builtin_payload)
+            self.store.add(evidence_id("lvl3_python_runtime", "sys.modules", loaded_payload),
+                           "lvl3_python_runtime", "sys.modules", loaded_payload)
+            self.store.add(evidence_id("lvl3_python_runtime", "builtin-sys.modules-overlap", overlap_payload),
+                           "lvl3_python_runtime", "builtin-sys.modules-overlap", overlap_payload)
+            result["builtin_modules_total"] = len(module_inventories["builtin"]["modules"])
+            result["sys_modules_total"] = len(module_inventories["loaded"]["modules"])
+            result["builtin_loaded_overlap"] = len(module_inventories["overlap"]["modules"])
+            self.log("FULL SCAN INVENTORY: sys.builtin_module_names=%d; sys.modules=%d; overlap=%d. Inventories remain separate; builtin does not by itself prove C++."
+                     % (result["builtin_modules_total"], result["sys_modules_total"], result["builtin_loaded_overlap"]))
             builtin_names = inventory.get("builtin_names", [])
             loaded_names = inventory.get("names", [])
             overlap_names = sorted(set(builtin_names).intersection(set(loaded_names)))

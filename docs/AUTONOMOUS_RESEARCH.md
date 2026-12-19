@@ -81,3 +81,10 @@ The lvl4 REPL probe inventories import candidates through pkgutil.iter_modules o
 Only names actually present in sys.modules enter the structural module-inspection queue. Unloaded candidates remain explicitly unverified; importing every candidate would execute arbitrary initialization code and can alter the game client. The probe is incremental and read-only, but cannot enumerate native internals or resource namespaces that the running client does not expose through these Python discovery interfaces.
 
 A FULL SCAN now allows up to five bounded passes of 200 module inspections per click (up to 1,000 loaded modules), preserving the queue between clicks. When the live inventory changes, checkpoint reconciliation preserves classifications for surviving names and queues only new names; removed names leave the active queue without deleting their evidence.
+
+
+## Separate builtin and loaded-module inventories
+
+FULL SCAN stores three distinct runtime-derived views. The lvl2_native_engine evidence source sys.builtin_module_names records names registered as builtin modules; this is not blanket proof that every entry is implemented in C++. The lvl3_python_runtime evidence source sys.modules records names actually present in the live interpreter module cache. A third lvl3_python_runtime record, builtin-sys.modules-overlap, records their intersection and builtin-only/loaded-only counts.
+
+The lists are persisted as separate evidence records with explicit source labels and are never merged. The existing read-only lvl3/lvl4 probes are reused: no imports are performed and no module callables are invoked. The structural inspection queue remains limited to names observed in sys.modules. Native implementation and behavior require separate evidence.
