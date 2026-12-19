@@ -80,8 +80,10 @@ class WoTBrowserApp:
   self.output=tk.Text(outer,wrap="word",height=20,state="disabled",font=("Consolas",9)); self.output.pack(fill="both",expand=True)
   self.log("Приложение запущено. Хранилище: "+str(self.store.root))
   ref=self.client_reference.summary()
-  self.log("Каталог исходников WoT: %s; модулей: %d"%("доступен" if ref["available"] else "не собран",ref["module_count"]))
-  if ref.get("error"):self.log("Каталог исходников: "+ref["error"])
+  self.log("Каталог исходников ZIP: %s; модулей: %d"%("доступен" if ref["available"] else "не собран",ref["module_count"]))
+  if ref.get("error"):self.log("Каталог ZIP: "+ref["error"])
+  source_roots=[str(p) for p in self.source_resolver.roots if p.is_dir()]
+  self.log("Локальные исходники для разрешения co_filename: "+(", ".join(source_roots) if source_roots else "папка reference пока не найдена"))
 
  def _post_ui(self,callback):
   if self._closing:return
@@ -172,7 +174,9 @@ class WoTBrowserApp:
   if self.client_reference.available:
    self.log("Локальный scripts.zip изменился; пересобираю производный каталог.")
   if not archive.is_file():
-   self.log("Каталог исходников не собран: архив не найден (%s). FULL SCAN продолжится без статического каталога."%archive)
+   roots=[str(p) for p in self.source_resolver.roots if p.is_dir()]
+   self.log("ZIP-каталог не собран: архив не найден (%s). Прямое разрешение REPL co_filename продолжает работать по корням: %s."%
+    (archive, ", ".join(roots) if roots else "нет доступных reference roots"))
    return
   builder=BASE/"tools"/"build_client_reference.py"
   if not builder.is_file():
