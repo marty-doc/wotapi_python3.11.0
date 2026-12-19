@@ -24,7 +24,8 @@ def parse_inventory_result(response,limit=MAX_MODULES):
  result=[]; seen=set()
  for name in values:
   if valid_module_name(name) and name not in seen: seen.add(name); result.append(name)
- total=len(result)\n if limit is not None: limit=max(1,int(limit))
+ total=len(result)
+ if limit is not None: limit=max(1,int(limit))
  discovered = []
  for name in data.get("discovered_module_names", []):
   if valid_module_name(name) and name not in discovered: discovered.append(name)
