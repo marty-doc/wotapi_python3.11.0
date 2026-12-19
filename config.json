@@ -8,7 +8,8 @@
     "knowledge_root": "wotdata",
     "log_root": "logs",
     "client_reference_catalog": "data/client_reference.json.gz",
-    "client_source_archive": "reference/scripts.zip"
+    "client_source_archive": "reference/scripts.zip",
+    "client_source_roots": ["reference"]
   },
   "repl": {
     "host": "127.0.0.1",
@@ -31,6 +32,8 @@
   },
   "research": {
     "max_file_bytes": 99000000,
+    "max_source_file_bytes": 4194304,
+    "max_source_index_files": 50000,
     "jsonl_shard_bytes": 48000000,
     "max_evidence_preview_chars": 12000,
     "read_only": true,
