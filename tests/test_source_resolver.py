@@ -12,8 +12,8 @@ class SourceReferenceResolverTests(unittest.TestCase):
             target = root / "scripts" / "common" / "bwdeprecations.py"
             target.parent.mkdir(parents=True)
             target.write_text(
-                "def before():\\n    pass\\n\\n"
-                "def MouseTargettingMatrix():\\n    return 1\\n",
+                "def before():\n    pass\n\n"
+                "def MouseTargettingMatrix():\n    return 1\n",
                 encoding="utf-8",
             )
             resolver = SourceReferenceResolver(root)
@@ -32,7 +32,7 @@ class SourceReferenceResolverTests(unittest.TestCase):
             root = Path(tmp) / "reference"
             target = root / "scripts" / "common" / "bwdeprecations.py"
             target.parent.mkdir(parents=True)
-            target.write_text("def stime():\\n    return 0\\n", encoding="utf-8")
+            target.write_text("def stime():\n    return 0\n", encoding="utf-8")
             result = SourceReferenceResolver(root).resolve(
                 "C:/game/scripts/common/bwdeprecations.py", "stime", 1
             )
@@ -44,7 +44,7 @@ class SourceReferenceResolverTests(unittest.TestCase):
             for folder in ("scripts/common", "scripts/client"):
                 target = root / folder / "same.py"
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text("def f():\\n    pass\\n", encoding="utf-8")
+                target.write_text("def f():\n    pass\n", encoding="utf-8")
             result = SourceReferenceResolver(root).resolve("other/same.py", "f")
             self.assertEqual(result["status"], "ambiguous")
 
