@@ -75,7 +75,7 @@ def build_batch_source(names):
         "'bases':([getattr(b,'__name__','?') for b in (getattr(v,'__bases__',()) or ())[:12]] if isinstance(v,_wot_class_types) else []),"
         "'members':(sorted([x for x in (getattr(v,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:60] if isinstance(v,_wot_class_types) else []),"
         "'argcount':(getattr(getattr(v,'func_code',None),'co_argcount',None) if isinstance(v,types.FunctionType) else None),"
-        "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else []),'filename':(getattr(getattr(v,'func_code',None),'co_filename',None) if isinstance(v,types.FunctionType) else None),'firstlineno':(getattr(getattr(v,'func_code',None),'co_firstlineno',None) if isinstance(v,types.FunctionType) else None),'code_names':(list(getattr(getattr(v,'func_code',None),'co_names',())[:80]) if isinstance(v,types.FunctionType) else [])}"
+        "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else []),'filename':(getattr(getattr(v,'func_code',None),'co_filename',None) if isinstance(v,types.FunctionType) else None),'firstlineno':(getattr(getattr(v,'func_code',None),'co_firstlineno',None) if isinstance(v,types.FunctionType) else None),'code_names':(list(getattr(getattr(v,'func_code',None),'co_names',())[:80]) if isinstance(v,types.FunctionType) else []),'code_varnames':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:80]) if isinstance(v,types.FunctionType) else []),'code_freevars':(list(getattr(getattr(v,'func_code',None),'co_freevars',())[:40]) if isinstance(v,types.FunctionType) else []),'code_cellvars':(list(getattr(getattr(v,'func_code',None),'co_cellvars',())[:40]) if isinstance(v,types.FunctionType) else []),'code_flags':(getattr(getattr(v,'func_code',None),'co_flags',None) if isinstance(v,types.FunctionType) else None),'code_nlocals':(getattr(getattr(v,'func_code',None),'co_nlocals',None) if isinstance(v,types.FunctionType) else None),'code_stacksize':(getattr(getattr(v,'func_code',None),'co_stacksize',None) if isinstance(v,types.FunctionType) else None),'bytecode_length':(len(getattr(getattr(v,'func_code',None),'co_code','')) if isinstance(v,types.FunctionType) else None),'doc':((getattr(v,'__doc__',None) or '')[:400] if isinstance(v,types.FunctionType) else '')}"
         " for k in (sorted([x for x in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:%d] if isinstance(m,types.ModuleType) else []) "
         "for v in [(getattr(m,'__dict__',{}) or {}).get(k)] "
         "if isinstance(m,types.ModuleType)]} for n,m in _wot_pairs]; "
@@ -108,13 +108,13 @@ def parse_batch(response,requested):
   for item in details[:MAX_SYMBOLS]:
    if not isinstance(item,dict):continue
    detail={}
-   for key in ("name","kind","filename"):
+   for key in ("name","kind","filename","doc"):
     value=item.get(key)
     if isinstance(value,str):detail[key]=value[:1000]
-   for key in ("argcount","firstlineno"):
+   for key in ("argcount","firstlineno","code_flags","code_nlocals","code_stacksize","bytecode_length"):
     value=item.get(key)
     if isinstance(value,int):detail[key]=value
-   for key in ("args","code_names","bases","members"):
+   for key in ("args","code_names","code_varnames","code_freevars","code_cellvars","bases","members"):
     value=item.get(key)
     if isinstance(value,list):
      detail[key]=[x[:200] for x in value[:80] if isinstance(x,str)]
