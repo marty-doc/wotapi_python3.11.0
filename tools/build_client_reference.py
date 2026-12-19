@@ -484,7 +484,7 @@ def _class_attributes(source, symbols):
                 cursor += 1
                 continue
             name, expression = match.groups()
-            if name.startswith("__") and name.endswith("__"):
+            if name.startswith("__") and name.endswith("__") and name not in ("__slots__", "__annotations__"):
                 cursor += 1
                 continue
             start_line = cursor
