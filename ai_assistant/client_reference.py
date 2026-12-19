@@ -40,7 +40,7 @@ class ClientReferenceCatalog:
                 extension = str(item.get("extension", "[unknown]"))
                 grouped[extension] = grouped.get(extension, 0) + 1
             self.resources_by_extension = dict(sorted(grouped.items()))
-            if self.source_archive is not None and not self.is_current():
+            if (self.source_archive is not None or self.source_roots) and not self.is_current():
                 self.error = "catalog is stale relative to configured reference sources"
                 self.modules = {}
                 self.resources = []
