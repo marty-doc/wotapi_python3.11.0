@@ -19,7 +19,7 @@
     "timeout_seconds": 120,
     "connect_timeout_seconds": 5,
     "max_command_bytes": 1048576,
-    "max_response_bytes": 16777216
+    "max_response_bytes": 67108864
   },
   "ollama": {
     "base_url": "http://127.0.0.1:11434",
@@ -46,7 +46,7 @@
     "ai_analysis_batch_records": 25,
     "semantic_embedding_batch_size": 16,
     "index_static_catalog_with_bge": false,
-    "max_autonomous_passes_per_click": 5,
+    "max_autonomous_passes_per_click": 0,
     "max_shards_per_level": 16,
     "max_fact_shards": 2,
     "semantic_candidate_limit": 5000,
@@ -54,8 +54,8 @@
     "incremental_analysis": true,
     "deduplicate_embedding_payloads": true,
     "max_report_bytes": 5000000,
-    "controlled_imports_enabled": false,
-    "max_controlled_imports_per_click": 50,
+    "controlled_imports_enabled": true,
+    "max_controlled_imports_per_click": 0,
     "refresh_inventory_after_import": true
   },
   "scan_levels": [
