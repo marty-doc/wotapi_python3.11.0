@@ -146,8 +146,11 @@ class SourceReferenceResolver:
                 keys.append("/".join(parts[parts.index("scripts"):]).lower())
             for key in keys:
                 candidates.extend(self._index.get(key, []))
-                candidates.extend(self._index.get(Path(key).name.lower(), []))
             candidates = list(dict.fromkeys(candidates))
+            if not candidates:
+                for key in keys:
+                    candidates.extend(self._index.get(Path(key).name.lower(), []))
+                candidates = list(dict.fromkeys(candidates))
             match_kind = "indexed_path"
         if len(candidates) != 1:
             return {
