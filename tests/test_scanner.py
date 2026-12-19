@@ -18,7 +18,8 @@ class FakeRepl:
     def request(self, source):
         self.sources.append(source)
         if source == get_scan_template("lvl4_python_client"):
-            return repr({"loaded_module_names": ["BigWorld", "gui.mods", "sample"]})
+            return repr({"builtin_module_names": ["BigWorld", "Math"],
+                         "loaded_module_names": ["BigWorld", "gui.mods", "sample"]})
         if "_wot_names=" in source:
             start = source.split("_wot_names=", 1)[1].split(";", 1)[0]
             names = json.loads(start)
@@ -69,6 +70,14 @@ class FullScanTests(unittest.TestCase):
         planner = FakeOllama()
         result = scanner.full_scan(planner, "qwen2.5-coder:3b")
         self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["builtin_modules_total"], 2)
+        self.assertEqual(result["loaded_modules_total"], 3)
+        self.assertEqual(result["builtin_loaded_overlap"], 1)
+        inventories = [row for row in store.rows if str(row[2]).startswith("module-inventory:")]
+        self.assertEqual(len(inventories), 3)
+        inventory_payloads = [json.loads(row[3]) for row in inventories]
+        self.assertEqual({row["inventory"] for row in inventory_payloads},
+                         {"builtin_module_names", "sys_modules", "builtin_loaded_overlap"})
         self.assertEqual(result["modules_discovered"], 3)
         self.assertEqual(result["modules_inspected"], 3)
         self.assertEqual(result["module_batches"], 2)

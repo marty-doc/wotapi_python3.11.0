@@ -22,6 +22,14 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertTrue(result["truncated"])
         self.assertEqual(result["names"], ["zmod", "BigWorld"])
 
+    def test_inventory_keeps_builtin_and_loaded_names_separate(self):
+        raw = "{'builtin_module_names':['BigWorld','Math','_native'], 'loaded_module_names':['BigWorld','sys','gui.mods']}"
+        result = parse_inventory_result(raw)
+        self.assertEqual(result["builtin_names"], ["BigWorld", "Math", "_native"])
+        self.assertEqual(result["names"], ["BigWorld", "sys", "gui.mods"])
+        self.assertEqual(result["builtin_total_count"], 3)
+        self.assertEqual(result["total_count"], 3)
+
     def test_priority_places_engine_and_runtime_modules_first(self):
         names = ["zmod", "gui.mods", "BigWorld", "sys", "ResMgr"]
         ordered = prioritize_modules(names)

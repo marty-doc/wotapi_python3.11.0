@@ -30,7 +30,12 @@ def parse_inventory_result(response,limit=MAX_MODULES):
   if valid_module_name(name) and name not in discovered: discovered.append(name)
  candidates = data.get("module_candidates", [])
  if not isinstance(candidates, list): candidates = []
+ builtin = []
+ for name in data.get("builtin_module_names", []):
+  if valid_module_name(name) and name not in builtin: builtin.append(name)
  return {"names":result[:limit],"total_count":total,"truncated":total>limit,"limit":limit,
+  "builtin_names":builtin[:limit],"builtin_total_count":len(builtin),
+  "builtin_truncated":len(builtin)>limit,
   "discovered_names":discovered[:limit],"discovered_total_count":len(discovered),
   "discovery_truncated":len(discovered)>limit,"module_candidates":candidates[:limit]}
 def parse_inventory(response): return parse_inventory_result(response)["names"]
