@@ -24,12 +24,17 @@ from .research_loop import (
 )
 
 
+class ScanCancelled(Exception):
+    """Raised at a REPL transaction boundary when the user stops a scan."""
+
+
 class ScanCoordinator:
     def __init__(self, repl, store, log=print, catalog=None, source_resolver=None):
         self.repl, self.store, self.log = repl, store, log
         self.catalog = catalog
         self.source_resolver = source_resolver
         self._lock = threading.Lock()
+        self._cancel_event = None
         self._memory_checkpoint = None
         self.diagnostics = None
         self._source_resolution_count = 0
@@ -40,7 +45,15 @@ class ScanCoordinator:
     def set_diagnostics(self, diagnostics):
         self.diagnostics = diagnostics
 
+    def set_cancel_event(self, event):
+        self._cancel_event = event
+
+    def _check_cancel(self):
+        if self._cancel_event is not None and self._cancel_event.is_set():
+            raise ScanCancelled("Stopped by user at a safe REPL boundary")
+
     def _execute(self, level, source, label):
+        self._check_cancel()
         started = time.monotonic()
         if self.diagnostics is not None:
             with self.diagnostics.stage("repl_probe", level=level, label=label,
@@ -176,6 +189,9 @@ class ScanCoordinator:
             if level_id == "lvl5_data_resources":
                 self.log("lvl5 scope: read-only ResMgr API surface captured; no imports, callable invocations, VFS traversal or resource reads were performed.")
             return response
+        except ScanCancelled:
+            self.log("SCAN STOPPED: остановлено до следующей REPL-команды.")
+            return "Остановлено пользователем."
         finally:
             self._lock.release()
 
@@ -219,17 +235,20 @@ class ScanCoordinator:
             name for name in merge_candidate_names(candidates)
             if name not in attempted or attempted[name].get("status") != "imported"
         ]
-        budget = max(0, min(500, int(max_imports)))
+        budget = len(queue) if max_imports is None or int(max_imports) <= 0 else int(max_imports)
         self.log("IMPORT DISCOVERY: %d candidates; %d already attempted; budget=%d."
                  % (len(queue), len(attempted), budget))
         imported = failed = 0
         for index, name in enumerate(queue[:budget]):
+            self._check_cancel()
             label = "controlled import %d/%d: %s" % (index + 1, min(len(queue), budget), name)
             try:
                 response = self._execute(
                     "lvl4_python_client", build_import_source(name), label
                 )
                 row = parse_import_result(response, name)
+            except ScanCancelled:
+                raise
             except Exception as exc:
                 row = {
                     "module": name, "status": "protocol_error",
@@ -302,6 +321,7 @@ class ScanCoordinator:
                 "lvl5_data_resources",
             )
             for level in levels:
+                self._check_cancel()
                 source = get_scan_template(level)
                 validate_template(level, source)
                 self.log("FULL SCAN: " + level)
@@ -381,6 +401,7 @@ class ScanCoordinator:
                 import_summary = self._run_controlled_imports(
                     unloaded_candidates, max_controlled_imports, import_state_path
                 )
+                self._check_cancel()
                 result["controlled_imports"] = import_summary
                 if refresh_inventory and import_summary["attempted"]:
                     self.log("IMPORT DISCOVERY: refreshing sys.modules and candidate inventory.")
@@ -450,8 +471,9 @@ class ScanCoordinator:
             unavailable = set(state["unavailable"])
             result["modules_inspected"] = len(inspected)
             result["modules_unavailable"] = len(unavailable)
-            max_passes = max(1, min(20, int(max_passes)))
-            run_budget = min(MAX_MODULE_INSPECTIONS * max_passes, len(pending))
+            # A Full Scan click drains the entire pending inventory. Bounded
+            # REPL batches and transaction-boundary cancellation protect the client.
+            run_budget = len(pending)
             result["modules_discovered"] = len(ordered)
             result["modules_scheduled"] = run_budget
             self.log(
@@ -464,8 +486,8 @@ class ScanCoordinator:
             # is allowed inside the REPL scan loop.
 
             while pending and processed_this_run < run_budget:
-                candidates = pending[:min(MAX_MODULE_INSPECTIONS,
-                                          run_budget - processed_this_run)]
+                self._check_cancel()
+                candidates = pending
                 batch = choose_batch(None, model, candidates, self.log, self.catalog)
                 if not batch:
                     break
@@ -483,6 +505,7 @@ class ScanCoordinator:
 
                 def inspect_isolated(names):
                     """Retry failed batches by halves; one bad C-extension module must not abort Full Scan."""
+                    self._check_cancel()
                     source = build_batch_source(names)
                     label = "module batch %d (%d modules)" % (batch_no, len(names))
                     try:
@@ -503,6 +526,8 @@ class ScanCoordinator:
                                 for name in missing_names
                             }
                         return parsed, {}
+                    except ScanCancelled:
+                        raise
                     except Exception as exc:
                         if len(names) > 1:
                             midpoint = max(1, len(names) // 2)
@@ -626,6 +651,24 @@ class ScanCoordinator:
                     result["elapsed_seconds"],
                 )
             )
+            return result
+        except ScanCancelled as exc:
+            result["status"] = "stopped"
+            result["elapsed_seconds"] = round(time.monotonic() - started, 1)
+            if "pending" in locals() and "state" in locals():
+                state["pending"] = pending
+                state["inspected"] = sorted(inspected)
+                state["unavailable"] = sorted(unavailable)
+                state["completed"] = False
+                if "state_path" in locals() and state_path is not None:
+                    save_state(state_path, state)
+                else:
+                    self._memory_checkpoint = state
+                result["modules_inspected"] = len(inspected)
+                result["modules_unavailable"] = len(unavailable)
+                result["uninspected_modules"] = len(pending)
+            self.log("FULL SCAN STOPPED: checkpoint saved; inspected=%d pending=%d." %
+                     (result["modules_inspected"], result["uninspected_modules"]))
             return result
         except Exception as exc:
             result["status"] = "failed"
