@@ -186,9 +186,8 @@ class KnowledgeEngine:
   """Keep only facts whose evidence IDs resolve to admissible live-REPL rows."""
   evidence_path=self.root/"_index"/"knowledge.sqlite3"
   if not evidence_path.is_file():
-   # Standalone/test deployments may keep evidence in a separate root.
-   # The desktop app always points KnowledgeEngine at EvidenceStore.root.
-   return list(facts)
+   self.log("KNOWLEDGE POLICY: no evidence index available; facts cannot be provenance-verified and are excluded.")
+   return []
   try:
    evidence_db=sqlite3.connect(str(evidence_path),timeout=10)
    try:
@@ -197,8 +196,8 @@ class KnowledgeEngine:
     evidence_db.close()
   except sqlite3.Error as exc:
    self.log("KNOWLEDGE POLICY WARNING: cannot verify fact provenance (%s); "
-            "existing facts are left unchanged."%str(exc)[:240])
-   return list(facts)
+            "facts are excluded from active knowledge."%str(exc)[:240])
+   return []
   allowed=set(key for key,source in rows if not is_reference_only_source(source))
   result=[]
   for fact in facts:
