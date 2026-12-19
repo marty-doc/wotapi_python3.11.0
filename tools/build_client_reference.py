@@ -813,7 +813,7 @@ def build(zip_path, output, resource_roots=None):
 
     stat = zip_path.stat()
     payload = {
-        "schema_version": 5,
+        "schema_version": 6,
         "source_archive": {
             "name": zip_path.name,
             "size_bytes": stat.st_size,

@@ -12,6 +12,8 @@ import json
 import os
 from pathlib import Path
 
+CATALOG_SCHEMA_VERSION = 6
+
 
 class ClientReferenceCatalog:
     def __init__(self, path, source_archive=None, source_roots=None):
@@ -83,6 +85,8 @@ class ClientReferenceCatalog:
     def is_current(self):
         """Compare the generated index with every configured local reference input."""
         try:
+            if (self.source_archive is not None or self.source_roots) and self.data.get("schema_version") != CATALOG_SCHEMA_VERSION:
+                return False
             if self.source_archive is not None:
                 stat = self.source_archive.stat()
                 source = self.data.get("source_archive", {})

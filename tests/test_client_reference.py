@@ -48,6 +48,7 @@ class ClientReferenceTests(unittest.TestCase):
             source.write_text("<layout/>", encoding="utf-8")
             path = Path(tmp) / "catalog.json.gz"
             payload = {
+                "schema_version": 6,
                 "modules": {},
                 "resources": [{"path": "layout.xml", "extension": ".xml", "bytes": 9}],
                 "directory_sources": [ClientReferenceCatalog._root_fingerprint(root)],
@@ -57,6 +58,29 @@ class ClientReferenceTests(unittest.TestCase):
             self.assertTrue(ClientReferenceCatalog(path, source_roots=[root]).available)
             source.write_text("<layout changed='yes'/>", encoding="utf-8")
             stale = ClientReferenceCatalog(path, source_roots=[root])
+            self.assertFalse(stale.available)
+            self.assertIn("stale", stale.error)
+
+    def test_old_catalog_schema_is_rejected_for_configured_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "scripts.zip"
+            archive.write_bytes(b"archive")
+            stat = archive.stat()
+            path = root / "catalog.json.gz"
+            payload = {
+                "schema_version": 5,
+                "source_archive": {
+                    "size_bytes": stat.st_size,
+                    "mtime_ns": stat.st_mtime_ns,
+                    "sha256": hashlib.sha256(b"archive").hexdigest(),
+                },
+                "modules": {},
+                "resources": [],
+            }
+            with gzip.open(path, "wt", encoding="utf-8") as stream:
+                json.dump(payload, stream)
+            stale = ClientReferenceCatalog(path, archive)
             self.assertFalse(stale.available)
             self.assertIn("stale", stale.error)
 
@@ -73,6 +97,7 @@ class ClientReferenceTests(unittest.TestCase):
             stat = archive.stat()
             path = root / "catalog.json.gz"
             payload = {
+                "schema_version": 6,
                 "source_archive": {"size_bytes": stat.st_size, "mtime_ns": stat.st_mtime_ns, "sha256": hashlib.sha256(b"first").hexdigest()},
                 "source_file_count": 1,
                 "modules": {"Avatar": {"path": "client/Avatar.py"}},
