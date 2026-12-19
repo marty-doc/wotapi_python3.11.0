@@ -87,8 +87,8 @@ class ScanCoordinator:
         self._source_resolution_count += 1
         self._source_resolution_status[status] = self._source_resolution_status.get(status, 0) + 1
         bucket = self._source_resolution_pending.setdefault(module_name, [])
-        # A module-level evidence record is capped to prevent pathological modules
-        # from consuming the entire knowledge store. Omitted items are counted.
+        # Keep source-reference matches bounded in memory; they are never persisted.
+        # Omitted items are counted for diagnostics.
         if len(bucket) < 250:
             bucket.append({"symbol": symbol_name or "unknown", "result": result})
         else:
@@ -112,7 +112,7 @@ class ScanCoordinator:
                      ))
 
     def _save_python_source_evidence(self, row):
-        """Resolve Python function co_filename values and save one module record."""
+        """Resolve Python function co_filename values as temporary source hints only."""
         module_name = row.get("module", "")
         for detail in row.get("details", []):
             if not isinstance(detail, dict):
