@@ -2,8 +2,8 @@
 from __future__ import annotations
 import ast, json, re, time
 _PART=re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-MAX_MODULES=20000
-MAX_MODULE_INSPECTIONS=200
+MAX_MODULES=None
+MAX_MODULE_INSPECTIONS=None
 BATCH_SIZE=8
 MAX_SYMBOLS=80
 BATCH_MARKER="WOT_BATCH_JSON:"
@@ -24,7 +24,7 @@ def parse_inventory_result(response,limit=MAX_MODULES):
  result=[]; seen=set()
  for name in values:
   if valid_module_name(name) and name not in seen: seen.add(name); result.append(name)
- limit=max(1,int(limit)); total=len(result)
+ total=len(result)\n if limit is not None: limit=max(1,int(limit))
  discovered = []
  for name in data.get("discovered_module_names", []):
   if valid_module_name(name) and name not in discovered: discovered.append(name)
@@ -33,7 +33,7 @@ def parse_inventory_result(response,limit=MAX_MODULES):
  builtin = []
  for name in data.get("builtin_module_names", []):
   if valid_module_name(name) and name not in builtin: builtin.append(name)
- return {"names":result[:limit],"total_count":total,"truncated":total>limit,"limit":limit,
+ return {"names":result if limit is None else result[:limit],"total_count":total,"truncated":(limit is not None and total>limit),"limit":limit,
   "builtin_names":builtin[:limit],"builtin_total_count":len(builtin),
   "builtin_field_present":("builtin_module_names" in data or "builtin_names" in data),
   "builtin_truncated":len(builtin)>limit,
@@ -71,7 +71,7 @@ def build_batch_source(names):
         "_wot_rows=[{'module':n,"
         "'status':('missing' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
         "'count':(len(getattr(m,'__dict__',{}) or {}) if isinstance(m,types.ModuleType) else 0),"
-        "'symbols':(sorted([k for k in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(k,str)])[:%d] if isinstance(m,types.ModuleType) else []),"
+        "'symbols':(sorted([k for k in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(k,str)])[:] if isinstance(m,types.ModuleType) else []),"
         "'details':[{'name':k,'kind':type(v).__name__,"
         "'bases':([getattr(b,'__name__','?') for b in (getattr(v,'__bases__',()) or ())[:12]] if isinstance(v,_wot_class_types) else []),"
         "'members':(sorted([x for x in (getattr(v,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:60] if isinstance(v,_wot_class_types) else []),"
@@ -92,11 +92,11 @@ def build_batch_source(names):
         "for mv in [(getattr(v,'__dict__',{}) or {}).get(mk)]],"
         "'argcount':(getattr(getattr(v,'func_code',None),'co_argcount',None) if isinstance(v,types.FunctionType) else None),"
         "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else []),'filename':(getattr(getattr(v,'func_code',None),'co_filename',None) if isinstance(v,types.FunctionType) else None),'firstlineno':(getattr(getattr(v,'func_code',None),'co_firstlineno',None) if isinstance(v,types.FunctionType) else None),'code_names':(list(getattr(getattr(v,'func_code',None),'co_names',())[:80]) if isinstance(v,types.FunctionType) else []),'code_varnames':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:80]) if isinstance(v,types.FunctionType) else []),'code_freevars':(list(getattr(getattr(v,'func_code',None),'co_freevars',())[:40]) if isinstance(v,types.FunctionType) else []),'code_cellvars':(list(getattr(getattr(v,'func_code',None),'co_cellvars',())[:40]) if isinstance(v,types.FunctionType) else []),'code_flags':(getattr(getattr(v,'func_code',None),'co_flags',None) if isinstance(v,types.FunctionType) else None),'code_nlocals':(getattr(getattr(v,'func_code',None),'co_nlocals',None) if isinstance(v,types.FunctionType) else None),'code_stacksize':(getattr(getattr(v,'func_code',None),'co_stacksize',None) if isinstance(v,types.FunctionType) else None),'bytecode_length':(len(getattr(getattr(v,'func_code',None),'co_code','')) if isinstance(v,types.FunctionType) else None),'doc':((getattr(v,'__doc__',None) or '')[:400] if isinstance(v,types.FunctionType) else '')}"
-        " for k in (sorted([x for x in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:%d] if isinstance(m,types.ModuleType) else []) "
+        " for k in (sorted([x for x in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:] if isinstance(m,types.ModuleType) else []) "
         "for v in [(getattr(m,'__dict__',{}) or {}).get(k)] "
         "if isinstance(m,types.ModuleType)]} for n,m in _wot_pairs]; "
         "print('%s'+json.dumps(_wot_rows,ensure_ascii=True))"
-    ) % (MAX_SYMBOLS, MAX_SYMBOLS, BATCH_MARKER)
+    ) % BATCH_MARKER
 
 def build_shallow_batch_source(names):
     """Build a Python 2.7 module inventory without class/member introspection."""
@@ -116,10 +116,10 @@ def build_shallow_batch_source(names):
         "_wot_rows=[{'module':n,"
         "'status':('missing' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
         "'count':(len(dir(m)) if isinstance(m,types.ModuleType) else 0),"
-        "'symbols':(sorted([k for k in dir(m) if isinstance(k,str)])[:%d] if isinstance(m,types.ModuleType) else []),"
+        "'symbols':(sorted([k for k in dir(m) if isinstance(k,str)])[:] if isinstance(m,types.ModuleType) else []),"
         "'details':[]} for n in _wot_names for m in [sys.modules.get(n)]]; "
         "print('%s'+json.dumps(_wot_rows,ensure_ascii=True))"
-    ) % (MAX_SYMBOLS, BATCH_MARKER)
+    ) % BATCH_MARKER
 
 
 def parse_batch(response,requested):
@@ -145,7 +145,7 @@ def parse_batch(response,requested):
   try:count=max(0,int(row.get("count",0)))
   except (TypeError,ValueError):count=0
   safe_details=[]
-  for item in details[:MAX_SYMBOLS]:
+  for item in details:
    if not isinstance(item,dict):continue
    detail={}
    for key in ("name","kind","filename","doc"):
@@ -157,13 +157,13 @@ def parse_batch(response,requested):
    for key in ("args","code_names","code_varnames","code_freevars","code_cellvars","bases","members","mro"):
     value=item.get(key)
     if isinstance(value,list):
-     detail[key]=[x[:200] for x in value[:80] if isinstance(x,str)]
+     detail[key]=[x[:200] for x in value if isinstance(x,str)]
    children=item.get("member_details",[])
    if isinstance(children,list):
     safe_children=[]
     for child in children[:40]:
      if not isinstance(child,dict) or not isinstance(child.get("name"),str):continue
-     clean={"name":child["name"][:200],"kind":str(child.get("kind",""))[:80],
+     clean={"name":child["name"],"kind":str(child.get("kind",""))[:80],
       "callable":bool(child.get("callable",False)),
       "is_property":bool(child.get("is_property",False)),
       "getter":bool(child.get("getter",False)),"setter":bool(child.get("setter",False)),
@@ -174,12 +174,12 @@ def parse_batch(response,requested):
      for key in ("firstlineno","argcount"):
       if isinstance(child.get(key),int):clean[key]=child[key]
      args=child.get("args",[])
-     if isinstance(args,list):clean["args"]=[x[:200] for x in args[:40] if isinstance(x,str)]
+     if isinstance(args,list):clean["args"]=[x[:200] for x in args if isinstance(x,str)]
      safe_children.append(clean)
     detail["member_details"]=safe_children
    safe_details.append(detail)
   safe_row={"module":name,"status":status,"count":count,
-   "symbols":[x[:200] for x in symbols[:MAX_SYMBOLS] if isinstance(x,str)],
+   "symbols":[x[:200] for x in symbols if isinstance(x,str)],
    "details":safe_details}
   if status=="inspection_error":
    error=row.get("error")
@@ -188,7 +188,7 @@ def parse_batch(response,requested):
  return result
 
 def choose_batch(ollama,model,pending,log=None,catalog=None):
- candidates=list(pending[:200])
+ candidates=list(pending)
  if not candidates:return []
  if ollama is None:return candidates[:BATCH_SIZE]
  context = catalog.planner_context(candidates) if catalog is not None else candidates
