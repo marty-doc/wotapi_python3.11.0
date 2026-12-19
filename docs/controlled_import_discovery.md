@@ -41,3 +41,13 @@ keep the client and knowledge store usable:
 Controlled imports are enabled by default for Full Scan in this configuration.
 Set `research.controlled_imports_enabled=false` to disable imports while retaining
 complete inspection of modules already loaded in the WoT runtime.
+
+
+## Evidence shard growth
+
+A configured `research.max_shards_per_level` value of `0` means unlimited
+shard count. Each individual JSONL file remains capped by the existing 99 MB hard
+limit and the configured shard target (90 MB by default). This avoids an arbitrary
+aggregate capacity ceiling while keeping files independently portable and below
+GitHub's per-file size limit. Positive values remain available for deployments
+that intentionally want a finite shard count.
