@@ -10,6 +10,7 @@ import struct
 from pathlib import Path
 from .knowledge_quality import validate_fact, merge_fact_records
 from .fact_store import FactStore
+from .knowledge_view import export_readable_knowledge
 
 ANALYSIS_SCHEMA = {"type": "object", "properties": {
  "summary": {"type": "string"},
@@ -182,6 +183,19 @@ class KnowledgeEngine:
    documents.append("STATIC_WOT_CLIENT_CATALOG\n"+json.dumps(group,ensure_ascii=True,separators=(",",":")))
   self.log("BGE-M3: indexing %d static modules in %d compact documents."%(len(names),len(documents)))
   return self._embed_new(documents)
+
+ def export_readable(self):
+  """Publish editable per-level JSON documents linked to original evidence IDs."""
+  evidence_db=sqlite3.connect(str(self.root/"_index"/"knowledge.sqlite3"),timeout=30)
+  try:
+   evidence_levels=dict(evidence_db.execute("SELECT id,level FROM evidence"))
+  finally:
+   evidence_db.close()
+  result=export_readable_knowledge(self.root,self.fact_store.read_all(),
+                                   evidence_levels=evidence_levels,log=self.log)
+  self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
+           (result["files"],result["topics"],result["directory"]))
+  return result
 
  def analyze(self,rows):
   if not rows:
