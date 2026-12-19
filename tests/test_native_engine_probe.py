@@ -17,6 +17,7 @@ class NativeEngineProbeTests(unittest.TestCase):
         self.assertIn("'setter_type'", source)
         self.assertIn("'mro'", source)
         self.assertIn("'co_filename'", source)
+        self.assertIn("'co_code'", source)
         self.assertNotIn("BigWorld.player(", source)
         self.assertNotIn("openSection(", source)
         self.assertTrue(validate_template("lvl2_native_engine", source))
