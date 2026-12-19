@@ -16,7 +16,7 @@ MAX_EXTRACT_CHARS = 16000
 
 
 def _normalise(value):
-    value = str(value or "").replace("\\\\", "/").strip()
+    value = str(value or "").replace("\\", "/").strip()
     value = re.sub(r"/+", "/", value)
     while value.startswith("./"):
         value = value[2:]
@@ -32,15 +32,12 @@ def _safe_relative(value):
 
 
 def _extract_definition(source, symbol, line_hint=None):
-    if not symbol or not re.match(r"^[A-Za-z_]\\w*$", str(symbol)):
+    if not symbol or not re.match(r"^[A-Za-z_]\w*$", str(symbol)):
         return None
     lines = source.splitlines()
-    pattern = re.compile(r"^([ \\t]*)(?:async\\s+)?def\\s+" +
-                         re.escape(str(symbol)) + r"\\s*\\(")
-    matches = []
-    for index, line in enumerate(lines):
-        if pattern.match(line):
-            matches.append(index)
+    pattern = re.compile(r"^([ \t]*)(?:async\s+)?def\s+" +
+                         re.escape(str(symbol)) + r"\s*\(")
+    matches = [index for index, line in enumerate(lines) if pattern.match(line)]
     if not matches:
         return None
     if line_hint:
@@ -50,7 +47,7 @@ def _extract_definition(source, symbol, line_hint=None):
             start = matches[0]
     else:
         start = matches[0]
-    indent = len(lines[start]) - len(lines[start].lstrip(" \\t"))
+    indent = len(lines[start]) - len(lines[start].lstrip(" \t"))
     block_start = start
     while block_start > 0:
         previous = lines[block_start - 1]
@@ -65,11 +62,11 @@ def _extract_definition(source, symbol, line_hint=None):
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        current_indent = len(line) - len(line.lstrip(" \\t"))
+        current_indent = len(line) - len(line.lstrip(" \t"))
         if current_indent <= indent:
             end = index
             break
-    snippet = "\\n".join(lines[block_start:end]).rstrip()
+    snippet = "\n".join(lines[block_start:end]).rstrip()
     return snippet[:MAX_EXTRACT_CHARS] if snippet else None
 
 
