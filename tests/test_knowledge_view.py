@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ai_assistant.knowledge_view import export_readable_knowledge
+import ai_assistant.knowledge_view as knowledge_view\nfrom ai_assistant.knowledge_view import export_readable_knowledge
 
 
 class ReadableKnowledgeTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class ReadableKnowledgeTests(unittest.TestCase):
                 "confidence": "verified", "rationale": "Наблюдалось в REPL",
                 "evidence_ids": ["evidence-1"]
             }]
-            result = export_readable_knowledge(root, facts)
+            result = export_readable_knowledge(root, facts, evidence_levels={"evidence-1": "lvl2_native_engine"})
             self.assertEqual(result["files"], 5)
             data = json.loads(path.read_text(encoding="utf-8"))
             topic = next(x for x in data["topics"] if x["id"] == "bigworld_camera")
@@ -47,7 +47,7 @@ class ReadableKnowledgeTests(unittest.TestCase):
 
     def test_empty_export_still_creates_five_stable_documents(self):
         with tempfile.TemporaryDirectory() as temp:
-            result = export_readable_knowledge(temp, [])
+            result = export_readable_knowledge(temp, [], evidence_levels={})
             self.assertEqual(result["files"], 5)
             for level in ("lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
                           "lvl4_python_client", "lvl5_data_resources"):
