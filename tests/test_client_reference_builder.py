@@ -188,6 +188,33 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             prop = next(item for item in example["symbols"] if item["name"] == "value")
             self.assertTrue(prop["is_property"])
 
+    def test_extracts_class_constants_and_multiline_field_registries(self):
+        source = (
+            "class Status(object):\n"
+            "    READY = 1\n"
+            "    LABEL = 'ready'\n"
+            "\n"
+            "class VehicleSchema(object):\n"
+            "    fields = OrderedDict([\n"
+            "        ('name', String(required=True)),\n"
+            "        ('level', Integer(default=1)),\n"
+            "    ])\n"
+            "    __slots__ = ('name', 'level')\n"
+            "    def validate(self, value):\n"
+            "        local_value = 5\n"
+        )
+        symbols = BUILDER._symbols(source)
+        attributes = BUILDER._class_attributes(source, symbols)
+        ready = next(item for item in attributes if item["name"] == "READY")
+        self.assertEqual(ready["literal_value"], 1)
+        fields = next(item for item in attributes if item["name"] == "fields")
+        self.assertEqual(fields["classification"], "field_registry")
+        self.assertEqual(fields["field_names"], ["name", "level"])
+        self.assertIn("String(required=True)", fields["expression"])
+        slots = next(item for item in attributes if item["name"] == "__slots__")
+        self.assertEqual(slots["literal_value"], ("name", "level"))
+        self.assertFalse(any(item["name"] == "local_value" for item in attributes))
+
     def test_tokenizer_keeps_python27_only_syntax(self):
         source = "def legacy(value=1L):\\n    exec code in globals()\\n"
         symbols = BUILDER._symbols(source)
