@@ -317,9 +317,18 @@ class EvidenceStore:
     def stats(self):
         result = {"records": 0, "unique_contents": 0, "total_bytes": 0, "levels": {}}
         with self._lock:
-            result["records"] = self.db.execute("SELECT COUNT(*) FROM evidence").fetchone()[0]
+            excluded = ("static-client-reference-catalog", "catalog-context:%",
+                        "python-source-module:%")
+            result["stored_records_total"] = self.db.execute(
+                "SELECT COUNT(*) FROM evidence").fetchone()[0]
+            result["reference_only_records"] = self.db.execute(
+                "SELECT COUNT(*) FROM evidence WHERE source=? OR source LIKE ? OR source LIKE ?",
+                excluded).fetchone()[0]
+            result["records"] = result["stored_records_total"] - result["reference_only_records"]
             result["unique_contents"] = self.db.execute(
-                "SELECT COUNT(DISTINCT content_hash) FROM evidence").fetchone()[0]
+                "SELECT COUNT(DISTINCT content_hash) FROM evidence "
+                "WHERE source<>? AND source NOT LIKE ? AND source NOT LIKE ?",
+                excluded).fetchone()[0]
             for level in sorted(LEVELS):
                 files = list((self.root / level).glob("evidence_*.jsonl"))
                 size = sum(p.stat().st_size for p in files)
