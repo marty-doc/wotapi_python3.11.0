@@ -97,7 +97,7 @@ class ClientReferenceTests(unittest.TestCase):
             stat = archive.stat()
             path = root / "catalog.json.gz"
             payload = {
-                "schema_version": 6,
+                "schema_version": 7,
                 "source_archive": {"size_bytes": stat.st_size, "mtime_ns": stat.st_mtime_ns, "sha256": hashlib.sha256(b"first").hexdigest()},
                 "source_file_count": 1,
                 "modules": {"Avatar": {"path": "client/Avatar.py"}},
