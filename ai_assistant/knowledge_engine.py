@@ -239,8 +239,18 @@ class KnowledgeEngine:
   finally:
    evidence_db.close()
   facts=self._repl_only_facts(self.fact_store.read_all())
+  observations=[]
+  cursor=evidence_db.cursor()
+  # Iterate one row at a time: full REPL transcripts can be large, and only
+  # compact module summaries are copied into the readable JSON documents.
+  for key,level,source,response in cursor.execute(
+      "SELECT id,level,source,response FROM evidence "
+      "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
+      "ORDER BY level,source"):
+   observations.append({"id":key,"level":level,"source":source,"response":response})
   result=export_readable_knowledge(self.root,facts,
-                                   evidence_levels=evidence_levels,log=self.log)
+                                   evidence_levels=evidence_levels,
+                                   observations=observations,log=self.log)
   self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
            (result["files"],result["topics"],result["directory"]))
   return result
