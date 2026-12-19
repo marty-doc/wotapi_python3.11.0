@@ -129,7 +129,7 @@ def parse_batch(response,requested):
    for key in ("argcount","firstlineno","code_flags","code_nlocals","code_stacksize","bytecode_length"):
     value=item.get(key)
     if isinstance(value,int):detail[key]=value
-   for key in ("args","code_names","code_varnames","code_freevars","code_cellvars","bases","members"):
+   for key in ("args","code_names","code_varnames","code_freevars","code_cellvars","bases","members","mro"):
     value=item.get(key)
     if isinstance(value,list):
      detail[key]=[x[:200] for x in value[:80] if isinstance(x,str)]
