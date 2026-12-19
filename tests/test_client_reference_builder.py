@@ -170,6 +170,7 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             self.assertEqual(multi["parameters"][3]["kind"], "var_keyword")
             self.assertIn("inspect", example["api_metadata"]["inspect_apis"])
             self.assertEqual(example["api_metadata"]["namedtuple_factory_calls"], 1)
+            self.assertEqual(example["api_metadata"]["namedtuple_definitions"][0]["fields"], ["left", "right"])
             self.assertIn("<I", example["api_metadata"]["struct_format_strings"])
             self.assertEqual(example["constants"][0]["literal_value"], 123)
             prop = next(item for item in example["symbols"] if item["name"] == "value")
