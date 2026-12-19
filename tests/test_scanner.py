@@ -73,11 +73,14 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(result["builtin_modules_total"], 2)
         self.assertEqual(result["loaded_modules_total"], 3)
         self.assertEqual(result["builtin_loaded_overlap"], 1)
-        inventories = [row for row in store.rows if str(row[2]).startswith("module-inventory:")]
+        inventories = [row for row in store.rows
+                       if row[2] in ("sys.builtin_module_names", "sys.modules",
+                                     "builtin-sys.modules-overlap")]
         self.assertEqual(len(inventories), 3)
         inventory_payloads = [json.loads(row[3]) for row in inventories]
-        self.assertEqual({row["inventory"] for row in inventory_payloads},
-                         {"builtin_module_names", "sys_modules", "builtin_loaded_overlap"})
+        self.assertEqual({row["source"] for row in inventory_payloads},
+                         {"sys.builtin_module_names", "sys.modules",
+                          "intersection(sys.builtin_module_names, sys.modules)"})
         self.assertEqual(result["modules_discovered"], 3)
         self.assertEqual(result["modules_inspected"], 3)
         self.assertEqual(result["module_batches"], 2)
