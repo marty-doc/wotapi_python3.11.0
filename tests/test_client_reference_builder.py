@@ -265,8 +265,8 @@ class ClientReferenceBuilderTests(unittest.TestCase):
         self.assertEqual([x["factory"] for x in metadata["serialization_fields"]],
                          ["strField", "intField"])
         self.assertEqual(metadata["descriptors"][0]["protocol"],
-                         [{"method": "__get__", "signature": "def __get__(self, instance, owner):", "line": 16},
-                          {"method": "__set__", "signature": "def __set__(self, instance, value):", "line": 17}])
+                         [{"method": "__get__", "signature": "def __get__(self, instance, owner):", "line": 13},
+                          {"method": "__set__", "signature": "def __set__(self, instance, value):", "line": 14}])
         self.assertEqual(metadata["request_classes"][0]["name"], "VehicleRequester")
         self.assertEqual(metadata["request_methods"][0]["name"], "request_vehicle")
         self.assertEqual(metadata["command_maps"][0]["entry_count"], 2)
