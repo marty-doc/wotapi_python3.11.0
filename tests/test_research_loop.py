@@ -63,7 +63,7 @@ class ResearchLoopTests(unittest.TestCase):
             parse_batch('[{"module":"BigWorld","status":"ok"}]', ["BigWorld"])
 
     def test_batch_preserves_bounded_python_function_source_metadata(self):
-        raw = BATCH_MARKER + '[{"module":"BigWorld","status":"ok","count":1,"symbols":["stime"],"details":[{"name":"stime","kind":"function","filename":"scripts/common/bwdeprecations.py","firstlineno":22,"argcount":0,"args":[],"code_names":["time"]}]}]'
+        raw = BATCH_MARKER + '[{"module":"BigWorld","status":"ok","count":1,"symbols":["stime"],"details":[{"name":"stime","kind":"function","filename":"scripts/common/bwdeprecations.py","firstlineno":22,"argcount":0,"args":[],"code_names":["time"],"code_varnames":[],"bytecode_length":0}]}]'
         row = parse_batch(raw, ["BigWorld"])[0]
         detail = row["details"][0]
         self.assertEqual(detail["filename"], "scripts/common/bwdeprecations.py")
