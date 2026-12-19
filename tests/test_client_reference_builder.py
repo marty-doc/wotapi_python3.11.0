@@ -227,5 +227,52 @@ class ClientReferenceBuilderTests(unittest.TestCase):
         imports = BUILDER._imports(source)
         self.assertEqual(len(imports), 175)
 
+
+    def test_extracts_enums_serialization_commands_events_requests_and_descriptors(self):
+        source = (
+            "from enum import Enum, IntFlag\n"
+            "class Status(Enum):\n"
+            "    READY = 1\n"
+            "    FAILED = 2\n"
+            "class AccessFlags(IntFlag):\n"
+            "    READ = 1\n"
+            "    WRITE = 2\n"
+            "class VehicleSchema(object):\n"
+            "    fields = OrderedDict([\n"
+            "        ('name', strField(required=True)),\n"
+            "        ('level', intField(default=1)),\n"
+            "    ])\n"
+            "class AutoProperty(object):\n"
+            "    def __get__(self, instance, owner): pass\n"
+            "    def __set__(self, instance, value): pass\n"
+            "class VehicleRequester(object):\n"
+            "    def request_vehicle(self, vehicle_id, callback=None): pass\n"
+            "PLAYER_CMD_NAMES = {1: 'MOVE', 2: 'FIRE'}\n"
+            "EVENT_VEHICLE_CREATED = 'vehicle_created'\n"
+            "events.subscribe('vehicle_created', callback)\n"
+        )
+        symbols = BUILDER._symbols(source)
+        attrs = BUILDER._class_attributes(source, symbols)
+        constants = BUILDER._module_constants(source)
+        metadata = BUILDER._static_contract_metadata(source, symbols, attrs, constants)
+        enums = {item["name"]: item for item in metadata["enums"]}
+        self.assertEqual(enums["Status"]["kind"], "enum")
+        self.assertEqual([x["name"] for x in enums["Status"]["members"]], ["READY", "FAILED"])
+        self.assertEqual(enums["AccessFlags"]["kind"], "flag")
+        self.assertEqual(metadata["schemas"][0]["name"], "VehicleSchema")
+        self.assertEqual(metadata["schemas"][0]["declarations"][0]["field_names"],
+                         ["name", "level"])
+        self.assertEqual([x["factory"] for x in metadata["serialization_fields"]],
+                         ["strField", "intField"])
+        self.assertEqual(metadata["descriptors"][0]["protocol"],
+                         [{"method": "__get__", "signature": "def __get__(self, instance, owner):", "line": 14},
+                          {"method": "__set__", "signature": "def __set__(self, instance, value):", "line": 15}])
+        self.assertEqual(metadata["request_classes"][0]["name"], "VehicleRequester")
+        self.assertEqual(metadata["request_methods"][0]["name"], "request_vehicle")
+        self.assertEqual(metadata["command_maps"][0]["entry_count"], 2)
+        self.assertEqual(metadata["event_names"], ["EVENT_VEHICLE_CREATED"])
+        self.assertIn("subscribe", metadata["event_api_symbols"])
+        self.assertTrue(any(x["kind"] == "inherits" for x in metadata["relation_hints"]))
+
 if __name__ == "__main__":
     unittest.main()

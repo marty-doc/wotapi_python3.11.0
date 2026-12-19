@@ -607,6 +607,182 @@ def _source_api_metadata(source, symbols):
     }
 
 
+
+def _static_contract_metadata(source, symbols, class_attributes, constants):
+    """Extract declarative WoT contracts without evaluating source expressions."""
+    classes = [item for item in symbols if item.get("kind") == "class"]
+    attrs_by_owner = collections.defaultdict(list)
+    for item in class_attributes:
+        attrs_by_owner[item.get("owner")].append(item)
+
+    enums = []
+    descriptors = []
+    schemas = []
+    for cls in classes:
+        bases = cls.get("bases", [])
+        base_text = " ".join(bases)
+        is_enum = bool(re.search(r"\b(?:Enum|IntEnum|Flag|IntFlag)\b", base_text))
+        members = []
+        for attr in attrs_by_owner.get(cls.get("qualname"), []):
+            if attr.get("name", "").startswith("_"):
+                continue
+            if attr.get("classification") == "class_constant_or_enum_member":
+                members.append({
+                    "name": attr.get("name"), "expression": attr.get("expression"),
+                    "literal_value": attr.get("literal_value"),
+                    "line": attr.get("line"),
+                })
+        if is_enum or (members and re.search(r"(?:Enum|Status|State|Flags?)$", cls.get("name", ""))):
+            enums.append({
+                "name": cls.get("qualname"), "bases": bases,
+                "kind": ("flag" if re.search(r"\b(?:Flag|IntFlag)\b", base_text)
+                         or "FLAG" in cls.get("name", "").upper() else
+                         "enum" if is_enum else "enum_like"),
+                "members": members,
+                "source_line": cls.get("line"),
+            })
+        protocol = [method for method in symbols
+                    if method.get("owner") == cls.get("qualname")
+                    and method.get("name") in ("__get__", "__set__", "__delete__", "__set_name__")]
+        if protocol:
+            descriptors.append({
+                "name": cls.get("qualname"), "bases": bases,
+                "protocol": [{"method": x.get("name"), "signature": x.get("signature"),
+                              "line": x.get("line")} for x in protocol],
+            })
+        field_attrs = [x for x in attrs_by_owner.get(cls.get("qualname"), [])
+                       if x.get("classification") == "field_registry" or x.get("name") in
+                       ("fields", "FIELDS", "_fields", "__slots__")]
+        if field_attrs or re.search(r"(?:Schema|Model|Serializable|Component|Params)$", cls.get("name", "")):
+            schemas.append({
+                "name": cls.get("qualname"), "bases": bases,
+                "declarations": [{
+                    "name": x.get("name"), "expression": x.get("expression"),
+                    "field_names": x.get("field_names", []),
+                    "literal_value": x.get("literal_value"), "line": x.get("line"),
+                } for x in field_attrs],
+            })
+
+    serialization_fields = []
+    factory_pattern = re.compile(
+        r"\b([A-Za-z_]\w*(?:Field|field))\s*\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)?)\)"
+    )
+    for match in factory_pattern.finditer(source):
+        name = match.group(1)
+        if not re.search(r"(?:Field|field)$", name):
+            continue
+        expr = match.group(2).strip()
+        serialization_fields.append({
+            "factory": name, "arguments": expr[:500],
+            "line": source.count("\n", 0, match.start()) + 1,
+        })
+
+    model_field_types = sorted(set(re.findall(
+        r"\b(?:Boolean|String|Number|Integer|Float|DateTime|Url|StrictEnum|IntEnum|StrEnum|Nested|List|Dict|Vector[234])\s*\(",
+        source
+    )))
+    serializer_pairs = []
+    serializer_names = sorted(set(re.findall(
+        r"\b([A-Za-z_]\w*(?:Serializer|Deserializer|serializer|deserializer))\b", source
+    )))
+    for name in serializer_names:
+        serializer_pairs.append(name)
+
+    command_maps = []
+    # Literal dictionaries only: ast.literal_eval never executes expressions.
+    for match in re.finditer(r"(?m)^\s*([A-Z][A-Z0-9_]*(?:NAMES|COMMANDS|IDS|MAP))\s*=\s*(\{)", source):
+        start = match.start(2)
+        depth = 0
+        quote = None
+        escaped = False
+        end = None
+        for pos in range(start, min(len(source), start + 200000)):
+            ch = source[pos]
+            if quote:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = None
+                continue
+            if ch in ("'", '"'):
+                quote = ch
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end = pos + 1
+                    break
+        if end is None:
+            continue
+        expression = source[start:end]
+        try:
+            value = ast.literal_eval(expression)
+        except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            continue
+        if isinstance(value, dict) and len(value) <= 20000:
+            pairs = []
+            for key, val in value.items():
+                if isinstance(key, (str, int)) and isinstance(val, (str, int)):
+                    pairs.append({"key": key, "value": val})
+            command_maps.append({
+                "name": match.group(1), "line": source.count("\n", 0, match.start()) + 1,
+                "entry_count": len(value), "literal_pairs": pairs[:5000],
+            })
+
+    event_names = sorted(set(
+        re.findall(r"\b(?:EVENT_[A-Z0-9_]+|ON_[A-Z0-9_]+|[A-Z][A-Z0-9_]*_EVENT)\b", source)
+    ))
+    event_call_names = re.findall(r"\b(?:[A-Za-z_]\w*\.)*([A-Za-z_]\w*)\s*\(", source)
+    event_calls = sorted(set(name for name in event_call_names if any(
+        token in name.lower() for token in
+        ("subscribe", "unsubscribe", "listener", "register", "dispatch", "fire", "notify")
+    )))
+    request_classes = []
+    request_methods = []
+    for cls in classes:
+        name = cls.get("name", "")
+        if re.search(r"(?:Requester|Request|Accessor|Service|Gateway|Provider)$", name):
+            request_classes.append({"name": cls.get("qualname"), "bases": cls.get("bases", [])})
+    for item in symbols:
+        name = item.get("name", "")
+        if item.get("kind") == "def" and re.search(
+                r"(?:request|send|fetch|query|update|create|delete|cancel|subscribe)", name, re.I):
+            request_methods.append({
+                "owner": item.get("owner"), "name": name,
+                "signature": item.get("signature"), "line": item.get("line"),
+            })
+
+    relation_hints = []
+    for item in symbols:
+        for base in item.get("bases", []):
+            relation_hints.append({"kind": "inherits", "source": item.get("qualname"),
+                                   "target": base, "line": item.get("line")})
+        for decorator in item.get("decorators", []):
+            relation_hints.append({"kind": "decorated_by", "source": item.get("qualname"),
+                                   "target": decorator.lstrip("@"), "line": item.get("line")})
+    for item in class_attributes:
+        if item.get("classification") == "field_registry":
+            relation_hints.append({"kind": "declares_fields", "source": item.get("owner"),
+                                   "target": item.get("field_names", []), "line": item.get("line")})
+
+    return {
+        "enums": enums,
+        "serialization_fields": serialization_fields,
+        "model_field_types": model_field_types,
+        "schemas": schemas,
+        "serializer_symbols": serializer_pairs,
+        "command_maps": command_maps,
+        "event_names": event_names,
+        "event_api_symbols": event_calls,
+        "request_classes": request_classes,
+        "request_methods": request_methods,
+        "descriptors": descriptors,
+        "relation_hints": relation_hints,
+    }
+
 def _archive_digest(path):
     digest = hashlib.sha256()
     with open(path, "rb") as stream:
@@ -778,6 +954,7 @@ def build(zip_path, output, resource_roots=None):
             constants = _module_constants(source)
             class_attributes = _class_attributes(source, symbols)
             api_metadata = _source_api_metadata(source, symbols)
+            contract_metadata = _static_contract_metadata(source, symbols, class_attributes, constants)
             module_doc = _extract_docstring(source.splitlines(), 0)
             root = safe_name.split("/")
             if root[0] == "scripts":
@@ -793,6 +970,7 @@ def build(zip_path, output, resource_roots=None):
                 "constants": constants,
                 "class_attributes": class_attributes,
                 "api_metadata": api_metadata,
+                "contract_metadata": contract_metadata,
                 "symbol_count": len(symbols),
                 "class_count": sum(1 for item in symbols if item.get("kind") == "class"),
                 "function_count": sum(1 for item in symbols if item.get("kind") == "def"),
@@ -813,7 +991,7 @@ def build(zip_path, output, resource_roots=None):
 
     stat = zip_path.stat()
     payload = {
-        "schema_version": 6,
+        "schema_version": 7,
         "source_archive": {
             "name": zip_path.name,
             "size_bytes": stat.st_size,
