@@ -17,6 +17,7 @@ from ai_assistant.store import EvidenceStore
 from ai_assistant.scanner import ScanCoordinator
 from ai_assistant.knowledge_engine import KnowledgeEngine
 from ai_assistant.client_reference import ClientReferenceCatalog
+from ai_assistant.source_resolver import SourceReferenceResolver
 
 BASE=Path(__file__).resolve().parent
 
@@ -35,8 +36,12 @@ class WoTBrowserApp:
   reference_path=BASE/self.config["paths"].get("client_reference_catalog","data/client_reference.json.gz")
   archive_path=BASE/self.config["paths"].get("client_source_archive","reference/scripts.zip")
   self.client_reference=ClientReferenceCatalog(reference_path,archive_path)
+  source_roots=self.config.get("paths",{}).get("client_source_roots",["reference"])
+  self.source_resolver=SourceReferenceResolver([BASE/p for p in source_roots],
+   sc.get("max_source_file_bytes",4194304),sc.get("max_source_index_files",50000))
   self.repl.set_observer(self._log_repl_telemetry)
-  self.scanner=ScanCoordinator(self.repl,self.store,self.log,self.client_reference)
+  self.scanner=ScanCoordinator(self.repl,self.store,self.log,self.client_reference,
+   source_resolver=self.source_resolver)
   self.scanner.set_diagnostics(self.diagnostics)
   self.knowledge=KnowledgeEngine(self.store.root,self.ollama,oc["chat_model"],oc["embedding_model"],self.log,sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_fact_shards"],sc["max_report_bytes"],
   sc.get("semantic_candidate_limit",5000),sc.get("hybrid_search",True))
