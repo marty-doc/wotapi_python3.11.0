@@ -255,7 +255,7 @@ class ScanCoordinator:
             self.log("FULL SCAN INVENTORY: sys.builtin_module_names=%d; sys.modules=%d; overlap=%d. Inventories remain separate; builtin does not by itself prove C++."
                      % (result["builtin_modules_total"], result["sys_modules_total"], result["builtin_loaded_overlap"]))
             loaded_names = inventory.get("names", [])
-            overlap_names = module_inventories["overlap"]["modules"]
+            result["loaded_modules_total"] = len(module_inventories["loaded"]["modules"])
             # The three canonical inventory records above are the sole durable
             # representations; do not append a second duplicate set.
             discovered = inventory.get("discovered_names", [])
