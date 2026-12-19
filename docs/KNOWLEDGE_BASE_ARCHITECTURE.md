@@ -3,6 +3,7 @@
 Version: 1.2
 
 - UTF-8 JSONL is the canonical durable source for evidence and facts.
+- The only admissible knowledge evidence is a response actually returned by the live WoT REPL. Static archives, decompiled source text, source catalogs, generated prompts and AI guesses are not evidence.
 - SQLite is a rebuildable local index, not a second payload store.
 - Evidence IDs remain stable; equal content may share embeddings but not observation identity.
 - BGE vectors use little-endian float32 BLOBs with dimension and norm metadata.
@@ -71,3 +72,25 @@ available or callable in the live client.
 Run py -3.11 tools\inspect_knowledge.py --root wotdata for a read-only integrity
 and capacity report. It streams JSONL files and reports per-level counts, sizes, hashes
 and malformed records. It never repairs or deletes source evidence.
+
+
+## Strict REPL-only evidence boundary
+
+`scripts.zip` and extracted source roots are advisory scanner inputs only.
+They may be used to rank names already observed in the live REPL, resolve
+`co_filename` paths in memory, and help the scanner choose what to inspect.
+They must never be written to the evidence JSONL, embedded into semantic
+search, analyzed into facts, or exported as knowledge.
+
+The evidence store rejects the legacy static-only source labels
+`static-client-reference-catalog`, `catalog-context:*` and
+`python-source-module:*`. Historical rows with those labels are retained in
+their original JSONL shards for audit/no-loss purposes, but normal evidence
+reads and incremental analysis exclude them. Legacy semantic chunks beginning
+with `STATIC_WOT_CLIENT_CATALOG` are removed from the active semantic index
+when it opens; original evidence JSONL is not modified.
+
+A static symbol or declaration is only a research hint. It becomes knowledge
+only after a fresh REPL response independently exposes or confirms it. Store
+the exact REPL response and its request provenance; retain confidence and
+unknown status where REPL cannot confirm a hint.
