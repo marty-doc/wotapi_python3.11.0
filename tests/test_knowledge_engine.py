@@ -104,7 +104,7 @@ class Tests(unittest.TestCase):
    legacy={"id":"static-ev","level":"lvl4_python_client",
            "created_utc":"2026-12-18T00:00:00+00:00",
            "source":"python-source-module:Avatar","response":"def move(): pass"}
-   with path.open("a",encoding="utf-8") as stream: stream.write(json.dumps(legacy)+"\\n")
+   with path.open("a",encoding="utf-8") as stream: stream.write(json.dumps(legacy)+"\n")
    store.close()
    store=EvidenceStore(root)
    engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None)
