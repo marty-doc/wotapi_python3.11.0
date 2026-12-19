@@ -1,6 +1,7 @@
 """Export extracted facts into compact, human-editable per-level JSON files."""
 from __future__ import annotations
 
+import ast
 import datetime as dt
 import json
 import re
@@ -55,7 +56,7 @@ def _merge_manual(old, fresh):
     return result
 
 
-def export_readable_knowledge(root, facts, evidence_levels=None, log=lambda _message: None):
+def export_readable_knowledge(root, facts, evidence_levels=None, observations=None, log=lambda _message: None):
     """Write five stable JSON documents; never create one file per symbol."""
     root = Path(root)
     output = root / "knowledge"
@@ -87,6 +88,89 @@ def export_readable_knowledge(root, facts, evidence_levels=None, log=lambda _mes
                 "rationale": str(fact.get("rationale", "")),
                 "evidence_ids": evidence_ids,
             })
+
+    # Runtime module observations are compact indexes over original REPL
+    # evidence. The complete transcripts remain in JSONL and are never copied
+    # into these editable documents.
+    for observation in observations or []:
+        if not isinstance(observation, dict):
+            continue
+        level = observation.get("level")
+        source = observation.get("source", "")
+        evidence_id = observation.get("id")
+        response = observation.get("response", "")
+        if level not in LEVELS or not isinstance(evidence_id, str):
+            continue
+        module_name = ""
+        runtime = {}
+        if isinstance(source, str) and source.startswith("module-inspection:"):
+            try:
+                row = ast.literal_eval(response)
+            except (ValueError, SyntaxError, TypeError):
+                continue
+            if not isinstance(row, dict):
+                continue
+            module_name = row.get("module", "")
+            symbols = row.get("symbols", [])
+            if not isinstance(symbols, list):
+                symbols = []
+            symbols = [name for name in symbols if isinstance(name, str)]
+            runtime = {
+                "kind": "python_module_inspection",
+                "status": str(row.get("status", "unknown")),
+                "symbol_count": max(0, int(row.get("count", len(symbols)) or 0)),
+                "symbols_preview": symbols[:100],
+                "symbols_preview_truncated": len(symbols) > 100,
+                "detail_count": len(row.get("details", []))
+                    if isinstance(row.get("details", []), list) else 0,
+                "inspection_depth": str(row.get("inspection_depth", "deep")),
+                "evidence_ids": [evidence_id],
+            }
+            if row.get("inspection_warning"):
+                runtime["inspection_warning"] = str(row["inspection_warning"])[:500]
+            if row.get("error"):
+                runtime["error"] = str(row["error"])[:1000]
+        elif isinstance(source, str) and source.startswith("native-module:"):
+            try:
+                row = json.loads(response)
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(row, dict):
+                continue
+            module_name = row.get("module", source.split(":", 1)[1])
+            symbols = row.get("symbols", [])
+            names = []
+            if isinstance(symbols, list):
+                for item in symbols:
+                    if isinstance(item, dict) and isinstance(item.get("name"), str):
+                        names.append(item["name"])
+            runtime = {
+                "kind": "native_api_surface",
+                "symbol_count": len(symbols) if isinstance(symbols, list) else 0,
+                "symbols_preview": names[:100],
+                "symbols_preview_truncated": len(names) > 100,
+                "evidence_ids": [evidence_id],
+            }
+        else:
+            continue
+        if not isinstance(module_name, str) or not module_name.strip():
+            continue
+        key = _slug(module_name)
+        node = grouped[level].setdefault(key, {
+            "id": key, "title": module_name, "description": "",
+            "summary": "", "tags": [], "questions": [], "facts": [],
+            "runtime_observations": [],
+        })
+        existing = node.setdefault("runtime_observations", [])
+        marker = runtime.get("kind")
+        prior = next((item for item in existing
+                      if isinstance(item, dict) and item.get("kind") == marker), None)
+        if prior is None:
+            existing.append(runtime)
+        else:
+            ids = list(dict.fromkeys(prior.get("evidence_ids", []) + [evidence_id]))
+            prior.update(runtime)
+            prior["evidence_ids"] = ids
 
     written = []
     for level, (title, description) in LEVELS.items():
@@ -138,11 +222,11 @@ def export_readable_knowledge(root, facts, evidence_levels=None, log=lambda _mes
 
 ## Структура статьи
 
-Каждый элемент `topics` имеет стабильный `id`, заголовок, описание, краткое резюме, теги, вопросы и атомарные факты. Дополнительные пояснения человека хранятся в `notes`, примеры — в `code_examples`, связи — в `related_ids`.
+Каждый элемент `topics` имеет стабильный `id`, заголовок, описание, краткое резюме, теги, вопросы, атомарные факты и (когда доступно) `runtime_observations` — компактный указатель на результаты исследования модулей через REPL. Дополнительные пояснения человека хранятся в `notes`, примеры — в `code_examples`, связи — в `related_ids`.
 
 ## Обновление после сканирования
 
-Full Scan обновляет автоматически полученные `facts`, но сохраняет вручную написанные `title`, `description`, `summary`, `tags`, `aliases`, `questions`, `notes`, `code_examples` и `related_ids`. Статьи, созданные вручную и ещё не найденные сканером, также сохраняются.
+Full Scan обновляет `runtime_observations` из сохранённых ответов REPL и автоматически полученные `facts`, но сохраняет вручную написанные `title`, `description`, `summary`, `tags`, `aliases`, `questions`, `notes`, `code_examples` и `related_ids`. Статьи, созданные вручную и ещё не найденные сканером, также сохраняются.
 
 Исходные доказательства остаются в соответствующих JSONL-файлах уровней. В фактах поле `evidence_ids` связывает вывод с исходными наблюдениями. Уровень достоверности: `verified`, `supported`, `hypothesis` или `unknown`.
 
