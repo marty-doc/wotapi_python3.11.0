@@ -32,6 +32,17 @@ qualified class methods, bases, signatures, hashes and reverse-import counts.
 Unsafe paths, oversized entries, excessive compression ratios and duplicate
 module names are skipped or rejected within explicit resource limits.
 
+The catalog also records direct class-body assignments without executing them.
+This includes literal class constants and enum-like members, `__slots__`,
+annotation declarations, and declarative field registries such as
+`SerializableComponent.fields` or schema `OrderedDict` definitions. For
+field registries it retains the field names and original expressions (for
+example `String(required=True)` or `Integer(default=1)`) so the research
+planner can distinguish field names, field factories and default/validation
+configuration. These expressions are evidence, not evaluated values; aliases,
+dynamic factories and conditional declarations may require live REPL
+confirmation.
+
 The catalog is used only as static guidance: it can rank module names already
 observed in the live client's `sys.modules` and provide bounded source context
 to Qwen. It cannot authorize imports, calls or generated REPL code. Runtime
