@@ -363,7 +363,7 @@ def _module_constants(source):
         expression = match.group(3).strip()
         if not expression or len(expression) > 1000:
             continue
-        row = {"name": match.group(2), "line": source.count("\n", 0, match.start()) + 1,
+                "line": source.count("\n", 0, match.start()) + 1,
                "expression": expression}
         try:
             value = ast.literal_eval(expression)
@@ -407,13 +407,13 @@ def _source_api_metadata(source, symbols):
         except (ValueError, SyntaxError, TypeError):
             field_values = field_expression.strip("[]()'\\"").replace(",", " ").split()
         if isinstance(field_values, str):
-            field_values = re.split(r"[\\s,]+", field_values.strip())
+            field_values = re.split(r"[\s,]+", field_values.strip())
         if isinstance(field_values, (list, tuple)):
             namedtuple_definitions.append({
                 "variable": match.group(1),
                 "type_name": match.group(3),
                 "fields": [str(value) for value in field_values],
-                "line": source.count("\\n", 0, match.start()) + 1,
+                "line": source.count("\n", 0, match.start()) + 1,
             })
     struct_formats = []
     for match in re.finditer(
