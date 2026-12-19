@@ -13,14 +13,17 @@ import hashlib
 import json
 import os
 import re
+import io
+import ast
+import tokenize
 import zipfile
 from pathlib import Path
 
 IMPORT_RE = re.compile(r"^\s*(?:from\s+([.\w]+)\s+import\s+([^\n]+)|import\s+([^\n]+))", re.M)
 SYMBOL_RE = re.compile(r"^([ \t]*)(async\s+)?(def|class)\s+([A-Za-z_]\w*)\s*(\([^\n]*\))?", re.M)
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
-MAX_IMPORTS = 160
-MAX_SYMBOLS = 180
+MAX_IMPORTS = None
+MAX_SYMBOLS = None
 MAX_ARCHIVE_ENTRIES = 50000
 MAX_TOTAL_SOURCE_BYTES = 512 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 1000
@@ -77,31 +80,107 @@ def _module_name(path):
 
 def _imports(source, module_name=None, is_package=False):
     result = set()
-    for match in IMPORT_RE.finditer(source):
-        from_name, from_items, direct_items = match.groups()
-        if from_name:
-            leading = len(from_name) - len(from_name.lstrip("."))
-            suffix = from_name[leading:]
-            if leading:
-                package = module_name if is_package else (module_name or "").rpartition(".")[0]
-                parts = [part for part in package.split(".") if part]
-                keep = max(0, len(parts) - (leading - 1))
-                base = parts[:keep] + ([part for part in suffix.split(".") if part] if suffix else [])
-                resolved = ".".join(base)
+
+    def resolve_from_name(from_name):
+        leading = len(from_name) - len(from_name.lstrip("."))
+        suffix = from_name[leading:]
+        if leading:
+            package = module_name if is_package else (module_name or "").rpartition(".")[0]
+            parts = [part for part in package.split(".") if part]
+            keep = max(0, len(parts) - (leading - 1))
+            base = parts[:keep] + ([part for part in suffix.split(".") if part] if suffix else [])
+            return ".".join(base)
+        return from_name
+
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+        ignored = (tokenize.NL, tokenize.NEWLINE, tokenize.INDENT,
+                   tokenize.DEDENT, tokenize.COMMENT, tokenize.ENDMARKER)
+        skip_import = set()
+        for index, item in enumerate(tokens):
+            if item.type != tokenize.NAME or item.string not in ("from", "import"):
+                continue
+            if index in skip_import:
+                continue
+            if item.string == "from":
+                depth = 0
+                import_index = None
+                for cursor in range(index + 1, len(tokens)):
+                    current = tokens[cursor]
+                    if current.type == tokenize.OP:
+                        if current.string in ("(", "[", "{"):
+                            depth += 1
+                        elif current.string in (")", "]", "}"):
+                            depth = max(0, depth - 1)
+                    if depth == 0 and current.type == tokenize.NAME and current.string == "import":
+                        import_index = cursor
+                        break
+                    if depth == 0 and current.type == tokenize.NEWLINE:
+                        break
+                if import_index is None:
+                    continue
+                from_name = "".join(
+                    part.string for part in tokens[index + 1:import_index]
+                    if part.type not in ignored
+                )
+                resolved = resolve_from_name(from_name)
+                if resolved:
+                    result.add(resolved)
+                names = tokens[import_index + 1:]
+                skip_import.add(import_index)
             else:
-                resolved = from_name
-            if resolved:
-                result.add(resolved)
-            for item in (from_items or "").split(","):
-                item = item.strip().split(" as ", 1)[0].strip()
-                if item and re.match(r"^[A-Za-z_]\w*$", item) and resolved:
-                    result.add(resolved + "." + item)
-        else:
-            for item in (direct_items or "").split(","):
-                item = item.strip().split(" as ", 1)[0].strip()
-                if item and re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", item):
-                    result.add(item)
-    return sorted(result)[:MAX_IMPORTS]
+                resolved = None
+                names = tokens[index + 1:]
+
+            depth = 0
+            end_index = len(names)
+            for cursor, current in enumerate(names):
+                if current.type == tokenize.OP:
+                    if current.string in ("(", "[", "{"):
+                        depth += 1
+                    elif current.string in (")", "]", "}"):
+                        depth = max(0, depth - 1)
+                if current.type == tokenize.NEWLINE and depth == 0:
+                    end_index = cursor
+                    break
+            names = [part for part in names[:end_index] if part.type not in ignored]
+            if len(names) >= 2 and names[0].type == tokenize.OP and names[0].string == "(" \
+                    and names[-1].type == tokenize.OP and names[-1].string == ")":
+                names = names[1:-1]
+            for group in _split_token_groups(names):
+                group = [part for part in group
+                         if not (part.type == tokenize.OP and part.string in ("(", ")"))]
+                if not group or (group[0].type == tokenize.OP and group[0].string == "*"):
+                    continue
+                alias_index = next((n for n, part in enumerate(group)
+                                    if part.type == tokenize.NAME and part.string == "as"), len(group))
+                imported = "".join(part.string for part in group[:alias_index])
+                if not imported:
+                    continue
+                if resolved is not None:
+                    if re.match(r"^[A-Za-z_]\w*$", imported):
+                        result.add(resolved + "." + imported)
+                elif re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", imported):
+                    result.add(imported)
+        return sorted(result)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        # Keep a best-effort path for malformed source; this is static metadata only.
+        for match in IMPORT_RE.finditer(source):
+            from_name, from_items, direct_items = match.groups()
+            if from_name:
+                resolved = resolve_from_name(from_name)
+                if resolved:
+                    result.add(resolved)
+                for item in (from_items or "").split(","):
+                    item = item.strip().strip("() ").split(" as ", 1)[0].strip()
+                    if item and re.match(r"^[A-Za-z_]\w*$", item) and resolved:
+                        result.add(resolved + "." + item)
+            else:
+                for item in (direct_items or "").split(","):
+                    item = item.strip().split(" as ", 1)[0].strip()
+                    if item and re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", item):
+                        result.add(item)
+        return sorted(result)
 
 
 def _extract_docstring(lines, start_index):
@@ -134,37 +213,308 @@ def _extract_docstring(lines, start_index):
     return ""
 
 
+def _token_text(source, token_info):
+    lines = source.splitlines(True)
+    (start_line, start_col), (end_line, end_col) = token_info
+    if start_line == end_line:
+        return lines[start_line - 1][start_col:end_col]
+    return (lines[start_line - 1][start_col:] +
+            "".join(lines[start_line:end_line - 1]) +
+            lines[end_line - 1][:end_col])
+
+
+def _split_token_groups(tokens):
+    groups, current = [], []
+    depth = 0
+    for item in tokens:
+        if item.type == tokenize.OP:
+            if item.string in ("(", "[", "{"):
+                depth += 1
+            elif item.string in (")", "]", "}"):
+                depth = max(0, depth - 1)
+            elif item.string == "," and depth == 0:
+                if current:
+                    groups.append(current)
+                current = []
+                continue
+        current.append(item)
+    if current:
+        groups.append(current)
+    return groups
+
+
+def _parameter_metadata(source, tokens):
+    result = []
+    for group in _split_token_groups(tokens):
+        group = [item for item in group if item.type not in (
+            tokenize.NL, tokenize.NEWLINE, tokenize.INDENT,
+            tokenize.DEDENT, tokenize.COMMENT,
+        )]
+        if not group:
+            continue
+        raw = _token_text(source, (group[0].start, group[-1].end)).strip()
+        if not raw or raw == "/":
+            continue
+        depth = 0
+        equal_at = colon_at = None
+        for index, item in enumerate(group):
+            if item.type == tokenize.OP:
+                if item.string in ("(", "[", "{"):
+                    depth += 1
+                elif item.string in (")", "]", "}"):
+                    depth = max(0, depth - 1)
+                elif depth == 0 and item.string == "=" and equal_at is None:
+                    equal_at = index
+                elif depth == 0 and item.string == ":" and colon_at is None:
+                    colon_at = index
+        star_count = 2 if group[0].type == tokenize.OP and group[0].string == "**" else 0
+        if star_count == 0:
+            for part in group:
+                if part.type == tokenize.OP and part.string == "*":
+                    star_count += 1
+                else:
+                    break
+        kind = "var_keyword" if star_count >= 2 else (
+            "var_positional" if star_count == 1 else "positional_or_keyword"
+        )
+        name_token = next((item for item in group
+                           if item.type == tokenize.NAME and item.string not in ("None",)), None)
+        name = name_token.string if name_token else raw
+        if equal_at is not None:
+            default = _token_text(source, (group[equal_at + 1].start, group[-1].end)).strip()
+        else:
+            default = None
+        if colon_at is not None:
+            stop = equal_at if equal_at is not None else len(group)
+            annotation = _token_text(source, (group[colon_at + 1].start,
+                                               group[stop - 1].end)).strip() if colon_at + 1 < stop else ""
+        else:
+            annotation = None
+        result.append({
+            "name": name, "kind": kind, "default": default,
+            "annotation": annotation, "raw": raw,
+        })
+    return result
+
+
 def _symbols(source):
+    """Extract complete declaration headers from Python 2/3 source without executing it."""
+    lines = source.splitlines()
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        tokens = []
     result = []
     class_stack = []
-    lines = source.splitlines()
-    for match in SYMBOL_RE.finditer(source):
-        indent, _async, kind, name, signature = match.groups()
-        depth = len(indent.expandtabs(4))
-        if depth > 4:
+    ignored = (tokenize.NL, tokenize.NEWLINE, tokenize.INDENT,
+               tokenize.DEDENT, tokenize.COMMENT, tokenize.ENDMARKER)
+    for index, item in enumerate(tokens):
+        if item.type != tokenize.NAME or item.string not in ("def", "class"):
             continue
-        while class_stack and class_stack[-1][0] >= depth:
+        name_index = index + 1
+        while name_index < len(tokens) and tokens[name_index].type in ignored:
+            name_index += 1
+        if name_index >= len(tokens) or tokens[name_index].type != tokenize.NAME:
+            continue
+        name = tokens[name_index].string
+        header_end = None
+        paren = bracket = brace = 0
+        open_index = close_index = None
+        for cursor in range(name_index + 1, len(tokens)):
+            current = tokens[cursor]
+            if current.type == tokenize.OP:
+                value = current.string
+                if value == "(":
+                    if paren == 0 and bracket == 0 and brace == 0 and open_index is None:
+                        open_index = cursor
+                    paren += 1
+                elif value == ")":
+                    paren = max(0, paren - 1)
+                    if paren == 0 and open_index is not None and close_index is None:
+                        close_index = cursor
+                elif value == "[":
+                    bracket += 1
+                elif value == "]":
+                    bracket = max(0, bracket - 1)
+                elif value == "{":
+                    brace += 1
+                elif value == "}":
+                    brace = max(0, brace - 1)
+                elif value == ":" and paren == 0 and bracket == 0 and brace == 0:
+                    header_end = cursor
+                    break
+        if header_end is None:
+            continue
+        indent = len(lines[item.start[0] - 1]) - len(lines[item.start[0] - 1].lstrip(" \t"))
+        while class_stack and class_stack[-1][0] >= indent:
             class_stack.pop()
-        line_no = source.count("\n", 0, match.start()) + 1
-        item = {"kind": kind, "name": name, "line": line_no}
-        if kind == "class":
-            item["qualname"] = name
-            class_stack.append((depth, name))
-        elif class_stack:
-            item["owner"] = class_stack[-1][1]
-            item["qualname"] = class_stack[-1][1] + "." + name
-        doc = _extract_docstring(lines, line_no)
-        if doc:
-            item["doc"] = doc
-        if signature:
-            if kind == "class":
-                item["bases"] = [x.strip().split(".")[-1] for x in signature[1:-1].split(",") if x.strip()][:16]
-            else:
-                item["args"] = signature[1:-1][:320]
-        result.append(item)
-        if len(result) >= MAX_SYMBOLS:
+        end_token = tokens[header_end]
+        header = _token_text(source, (item.start, end_token.end)).strip()
+        symbol = {
+            "kind": item.string,
+            "name": name,
+            "line": item.start[0],
+            "end_line": end_token.end[0],
+            "signature": header,
+        }
+        parent = class_stack[-1][1] if class_stack and indent > class_stack[-1][0] else None
+        if parent:
+            symbol["owner"] = parent
+            symbol["qualname"] = parent + "." + name
+        else:
+            symbol["qualname"] = name
+        decorator_lines = []
+        cursor_line = item.start[0] - 2
+        while cursor_line >= 0:
+            candidate = lines[cursor_line]
+            stripped = candidate.lstrip(" \t")
+            candidate_indent = len(candidate) - len(stripped)
+            if candidate_indent == indent and stripped.startswith("@"):
+                decorator_lines.insert(0, stripped.rstrip())
+                cursor_line -= 1
+                continue
             break
+        if decorator_lines:
+            symbol["decorators"] = decorator_lines
+            symbol["is_property"] = any(
+                value == "@property" or value.endswith(".setter") or value.endswith(".getter")
+                for value in decorator_lines
+            )
+        if item.string == "class":
+            if open_index is not None and close_index is not None and close_index < header_end:
+                symbol["bases"] = [
+                    _token_text(source, (group[0].start, group[-1].end)).strip()
+                    for group in _split_token_groups(tokens[open_index + 1:close_index])
+                ]
+            else:
+                symbol["bases"] = []
+            class_stack.append((indent, symbol["qualname"]))
+        elif open_index is not None and close_index is not None and close_index < header_end:
+            params = tokens[open_index + 1:close_index]
+            symbol["args"] = _token_text(source, (params[0].start, params[-1].end)).strip() if params else ""
+            symbol["parameters"] = _parameter_metadata(source, params)
+            symbol["argument_names"] = [entry["name"] for entry in symbol["parameters"]]
+            trailing = tokens[close_index + 1:header_end]
+            if trailing:
+                return_text = _token_text(source, (trailing[0].start, trailing[-1].end)).strip()
+                if return_text.startswith("->"):
+                    symbol["return_annotation"] = return_text[2:].strip()
+        doc = _extract_docstring(lines, end_token.end[0])
+        if doc:
+            symbol["doc"] = doc
+        result.append(symbol)
+    # Keep a conservative fallback for damaged/tokenization-hostile files.
+    if not result:
+        class_stack = []
+        for match in SYMBOL_RE.finditer(source):
+            indent, _async, kind, name, signature = match.groups()
+            depth = len(indent.expandtabs(4))
+            if depth > 4:
+                continue
+            while class_stack and class_stack[-1][0] >= depth:
+                class_stack.pop()
+            line_no = source.count("\n", 0, match.start()) + 1
+            item = {"kind": kind, "name": name, "line": line_no}
+            if kind == "class":
+                item["qualname"] = name
+                item["bases"] = [x.strip() for x in (signature or "")[1:-1].split(",") if x.strip()]
+                class_stack.append((depth, name))
+            elif class_stack:
+                item["owner"] = class_stack[-1][1]
+                item["qualname"] = class_stack[-1][1] + "." + name
+            if signature:
+                item["args"] = signature[1:-1]
+            doc = _extract_docstring(lines, line_no)
+            if doc:
+                item["doc"] = doc
+            result.append(item)
     return result
+
+
+def _module_constants(source):
+    """Capture uppercase constants and their literal/type hints without evaluation."""
+    result = []
+    pattern = re.compile(r"^([ \t]*)([A-Z][A-Z0-9_]*)[ \t]*=[ \t]*(.+)$", re.M)
+    for match in pattern.finditer(source):
+        expression = match.group(3).strip()
+        if not expression or len(expression) > 1000:
+            continue
+        row = {"name": match.group(2), "line": source.count("\n", 0, match.start()) + 1,
+               "expression": expression}
+        try:
+            value = ast.literal_eval(expression)
+            row["literal_type"] = type(value).__name__
+            if isinstance(value, (str, int, float, bool, type(None))):
+                row["literal_value"] = value
+            elif isinstance(value, (tuple, list)) and len(value) <= 64:
+                row["literal_value"] = value
+        except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            row["literal_type"] = "expression"
+        result.append(row)
+    return result
+
+
+def _source_api_metadata(source, symbols):
+    """Summarize reflection, descriptors, serialization and binary format hints."""
+    inspect_names = set(re.findall(
+        r"\binspect\.([A-Za-z_]\w*)\s*\(", source
+    ))
+    inspect_names.update(re.findall(
+        r"^\s*from\s+inspect\s+import\s+([A-Za-z_]\w*)", source, re.M
+    ))
+    if re.search(r"^\s*import\s+inspect\b", source, re.M):
+        inspect_names.add("inspect")
+    descriptor_methods = sorted(set(
+        symbol.get("name") for symbol in symbols
+        if symbol.get("name") in ("__get__", "__set__", "__delete__", "__set_name__")
+    ))
+    property_names = sorted(set(
+        symbol.get("name") for symbol in symbols if symbol.get("is_property")
+    ))
+    namedtuple_calls = len(re.findall(r"\bnamedtuple\s*\(", source))
+    namedtuple_definitions = []
+    namedtuple_pattern = re.compile(
+        r"""(?m)^\s*([A-Za-z_]\w*)\s*=\s*(?:collections\.)?namedtuple\s*\(\s*(['"])(.*?)\2\s*,\s*(\[[^\]]*\]|\([^)]*\)|(['"])[^'"]*\5)"""
+    )
+    for match in namedtuple_pattern.finditer(source):
+        field_expression = match.group(4)
+        try:
+            field_values = ast.literal_eval(field_expression)
+        except (ValueError, SyntaxError, TypeError):
+            field_values = field_expression.strip("[]()'\"").replace(",", " ").split()
+        if isinstance(field_values, str):
+            field_values = re.split(r"[\s,]+", field_values.strip())
+        if isinstance(field_values, (list, tuple)):
+            namedtuple_definitions.append({
+                "variable": match.group(1),
+                "type_name": match.group(3),
+                "fields": [str(value) for value in field_values],
+                "line": source.count("\n", 0, match.start()) + 1,
+            })
+    struct_formats = []
+    for match in re.finditer(
+        r"\bstruct\.(?:pack|unpack|unpack_from|calcsize|Struct)\s*\(\s*(['\"])(.*?)\1",
+        source, re.S
+    ):
+        value = match.group(2)
+        if value not in struct_formats:
+            struct_formats.append(value)
+    schema_classes = sorted(set(
+        symbol.get("name") for symbol in symbols
+        if symbol.get("kind") == "class" and re.search(
+            r"(?:Schema|Model|Config|Params|Request|Response|Data|Info|Descriptor|Command|Event|Component|Type)$",
+            symbol.get("name", "")
+        )
+    ))
+    return {
+        "inspect_apis": sorted(inspect_names),
+        "descriptor_protocol_methods": descriptor_methods,
+        "property_declarations": property_names,
+        "namedtuple_factory_calls": namedtuple_calls,
+        "namedtuple_definitions": namedtuple_definitions,
+        "struct_format_strings": struct_formats,
+        "schema_like_classes": schema_classes,
+    }
 
 
 def _archive_digest(path):
@@ -335,6 +685,8 @@ def build(zip_path, output, resource_roots=None):
             is_package = safe_name.endswith("/__init__.py")
             imports = _imports(source, module, is_package)
             symbols = _symbols(source)
+            constants = _module_constants(source)
+            api_metadata = _source_api_metadata(source, symbols)
             module_doc = _extract_docstring(source.splitlines(), 0)
             root = safe_name.split("/")
             if root[0] == "scripts":
@@ -347,6 +699,11 @@ def build(zip_path, output, resource_roots=None):
                 "sha256": hashlib.sha256(raw).hexdigest()[:20],
                 "imports": imports,
                 "symbols": symbols,
+                "constants": constants,
+                "api_metadata": api_metadata,
+                "symbol_count": len(symbols),
+                "class_count": sum(1 for item in symbols if item.get("kind") == "class"),
+                "function_count": sum(1 for item in symbols if item.get("kind") == "def"),
                 "doc": module_doc,
             }
             roots[rel.split("/", 1)[0]] += 1
@@ -364,7 +721,7 @@ def build(zip_path, output, resource_roots=None):
 
     stat = zip_path.stat()
     payload = {
-        "schema_version": 4,
+        "schema_version": 5,
         "source_archive": {
             "name": zip_path.name,
             "size_bytes": stat.st_size,

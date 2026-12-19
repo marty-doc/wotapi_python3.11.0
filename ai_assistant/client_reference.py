@@ -135,13 +135,24 @@ class ClientReferenceCatalog:
                 "module": name, "path": item.get("path"),
                 "description": item.get("doc", ""),
                 "imports": item.get("imports", [])[:32],
+                "symbol_count": item.get("symbol_count", len(item.get("symbols", []))),
+                "class_count": item.get("class_count", 0),
+                "function_count": item.get("function_count", 0),
+                "api_metadata": item.get("api_metadata", {}),
+                "constants": item.get("constants", [])[:32],
                 "symbols": [
                     {
                         "kind": x.get("kind"),
                         "name": x.get("name"),
                         "qualname": x.get("qualname"),
                         "bases": x.get("bases", [])[:8],
-                        "args": x.get("args", "")[:160],
+                        "args": x.get("args", "")[:320],
+                        "signature": x.get("signature", "")[:800],
+                        "argument_names": x.get("argument_names", [])[:32],
+                        "parameters": x.get("parameters", [])[:32],
+                        "return_annotation": x.get("return_annotation"),
+                        "decorators": x.get("decorators", []),
+                        "owner": x.get("owner"),
                         "doc": x.get("doc", "")[:240],
                     }
                     for x in item.get("symbols", [])[:24]
@@ -154,7 +165,16 @@ class ClientReferenceCatalog:
         return {
             "available": self.available,
             "module_count": len(self.modules),
+            "schema_version": self.data.get("schema_version", 0),
             "source_file_count": self.data.get("source_file_count", 0),
+            "symbol_count": sum(int(item.get("symbol_count", len(item.get("symbols", []))))
+                                for item in self.modules.values() if isinstance(item, dict)),
+            "class_count": sum(int(item.get("class_count", 0))
+                               for item in self.modules.values() if isinstance(item, dict)),
+            "function_count": sum(int(item.get("function_count", 0))
+                                  for item in self.modules.values() if isinstance(item, dict)),
+            "constant_count": sum(len(item.get("constants", []))
+                                  for item in self.modules.values() if isinstance(item, dict)),
             "resource_count": len(self.resources),
             "resource_extension_counts": self.resources_by_extension,
             "roots": self.data.get("roots", {}),

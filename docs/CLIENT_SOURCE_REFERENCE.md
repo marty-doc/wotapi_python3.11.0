@@ -57,3 +57,61 @@ is attached to the evidence record, along with the absolute local path and
 SHA-256. No source is imported, compiled or executed. A recorded path that
 does not exist relative to the game's current working directory is not treated
 as proof that the source is missing from the local reference tree.
+
+
+## Static declaration extraction (catalog schema 5)
+
+The catalog now keeps every discovered declaration in each accepted source file;
+the former 180-symbol per-module cap is removed. Imports are no longer cut off at
+160 entries. Declaration rows retain the complete multi-line header, qualified
+name, class bases, decorators, docstring, argument names, positional/variadic
+kind, defaults and annotations when present. Module constants retain their
+source expression and a literal value/type when it can be safely parsed with
+`ast.literal_eval`; expressions are never evaluated.
+
+Additional metadata summarizes:
+- reflection APIs referenced by the source (`inspect.signature`,
+  `getargspec`, `getmembers`, etc.);
+- descriptor protocol methods and property declarations;
+- namedtuple factory use;
+- struct/binary format strings;
+- schema-like classes (models, configs, commands, events, components and types).
+
+This is lexical/static evidence, not runtime proof. The parser tokenizes source
+without importing, compiling or executing it. Damaged files fall back to the
+legacy declaration matcher and remain identifiable by their original path and
+hash. AI prompt context remains intentionally bounded; the durable catalog is
+not truncated to the prompt window.
+
+## Common and client_common findings
+
+The current Library archive inspected during this analysis contains 14,440 ZIP
+entries: 12,225 Python files under `scripts/client`, 1,901 under
+`scripts/common`, and 75 under `scripts/client_common`. The common/client_common
+trees expose particularly useful shared contracts:
+
+- `client_common/client_request_lib/requester.py`: `Requester`, accessor
+  classes, `RequestDescriptor.__get__`, callback wrapping and the
+  `BigworldCallbackMutator` metaclass. This provides concrete descriptor,
+  metaclass, callback, and request-signature examples.
+- `client_common/components_base/auto_properties.py` and
+  `component_descriptor.py`: `__get__`, `__set__`, typed/link descriptors,
+  field names and component registration semantics.
+- `common/serialization`, `serializable_types`, `dict2model`, and
+  `game_params_common`: field definitions, model construction, binary/XML
+  serialization and shared data contracts.
+- `common/AccountCommands.py`, `arena_commands_data.py`, and
+  `chat_commands_consts.py`: command identifiers, request IDs, namedtuple
+  payloads and chat marker enumerations.
+- `common/visual_script`: metaclass-collected struct fields, enum values,
+  slot types and conversion methods.
+- `common/Lib/inspect.py`: the bundled Python 2.7 inspect implementation,
+  including `getmembers`, `classify_class_attrs`, `getmro`, `getargs` and
+  `getargspec`.
+
+The bundled inspect implementation is a reference for Python 2.7 code-object
+metadata, not a reason to call every inspect helper blindly. In particular,
+`getmembers` resolves attributes with `getattr`, which can execute descriptor
+logic. The live scanner should prefer safe direct namespace reads and isolate
+descriptor inspection; only explicitly approved, non-invoking metadata probes
+should run through REPL.

@@ -105,6 +105,18 @@ class ClientReferenceBuilderTests(unittest.TestCase):
         self.assertIn("gui.common", imports)
         self.assertIn("gui.common.constants", imports)
 
+    def test_parses_multiline_imports_and_aliases(self):
+        imports = BUILDER._imports(
+            "from .subpackage import (\n    helper,\n    model as Model,\n)\n"
+            "import os, sys\n",
+            "client.gui.main", False
+        )
+        self.assertIn("client.gui.subpackage", imports)
+        self.assertIn("client.gui.subpackage.helper", imports)
+        self.assertIn("client.gui.subpackage.model", imports)
+        self.assertIn("os", imports)
+        self.assertIn("sys", imports)
+
     def test_root_init_and_non_client_paths_are_excluded(self):
         self.assertIsNone(BUILDER._module_name("scripts/client/__init__.py"))
         self.assertIsNone(BUILDER._module_name("scripts/other/module.py"))
@@ -137,6 +149,56 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             self.assertEqual(result["modules"]["Duplicate"]["doc"], "second")
             self.assertEqual(len(result["source_archive"]["sha256"]), 64)
 
+
+
+    def test_keeps_all_symbols_and_extracts_multiline_parameters_and_api_hints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "catalog.json.gz"
+            methods = "".join(
+                "    def method_%03d(self, value=None):\n        pass\n" % index
+                for index in range(190)
+            )
+            source = (
+                "import inspect\nimport struct\nfrom collections import namedtuple\n"
+                "MAX_VALUE = 123\n"
+                "Pair = namedtuple('Pair', ('left', 'right'))\n"
+                "class Example(Base):\n"
+                "    @property\n"
+                "    def value(self):\n        return 1\n"
+                + methods +
+                "def multi_line(\n    first,\n    second=3,\n    *args,\n    **kwargs\n):\n"
+                "    return struct.unpack_from('<I', b'\\x00\\x00\\x00\\x00')\n"
+            )
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("scripts/common/Example.py", source)
+            result = BUILDER.build(archive, output)
+            example = result["modules"]["Example"]
+            self.assertGreater(len(example["symbols"]), 180)
+            multi = next(item for item in example["symbols"] if item["name"] == "multi_line")
+            self.assertIn("second=3", multi["signature"])
+            self.assertEqual(multi["argument_names"], ["first", "second", "args", "kwargs"])
+            self.assertEqual(multi["parameters"][2]["kind"], "var_positional")
+            self.assertEqual(multi["parameters"][3]["kind"], "var_keyword")
+            self.assertIn("inspect", example["api_metadata"]["inspect_apis"])
+            self.assertEqual(example["api_metadata"]["namedtuple_factory_calls"], 1)
+            self.assertEqual(example["api_metadata"]["namedtuple_definitions"][0]["fields"], ["left", "right"])
+            self.assertIn("<I", example["api_metadata"]["struct_format_strings"])
+            self.assertEqual(example["constants"][0]["literal_value"], 123)
+            prop = next(item for item in example["symbols"] if item["name"] == "value")
+            self.assertTrue(prop["is_property"])
+
+    def test_tokenizer_keeps_python27_only_syntax(self):
+        source = "def legacy(value=1L):\\n    exec code in globals()\\n"
+        symbols = BUILDER._symbols(source)
+        self.assertEqual(len(symbols), 1)
+        self.assertEqual(symbols[0]["name"], "legacy")
+        self.assertIn("1L", symbols[0]["signature"])
+
+    def test_import_inventory_is_not_truncated_at_old_limit(self):
+        source = "".join("import module_%03d\n" % index for index in range(175))
+        imports = BUILDER._imports(source)
+        self.assertEqual(len(imports), 175)
 
 if __name__ == "__main__":
     unittest.main()
