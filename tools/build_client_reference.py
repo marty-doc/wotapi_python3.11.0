@@ -454,6 +454,96 @@ def _module_constants(source):
     return result
 
 
+def _class_attributes(source, symbols):
+    """Extract direct class-body assignments without importing or evaluating source."""
+    lines = source.splitlines()
+    result = []
+    class_symbols = [item for item in symbols if item.get("kind") == "class"]
+    for class_item in class_symbols:
+        line_index = int(class_item.get("line", 1)) - 1
+        if line_index < 0 or line_index >= len(lines):
+            continue
+        class_line = lines[line_index]
+        class_indent = len(class_line) - len(class_line.lstrip(" \t"))
+        body_indent = class_indent + 4
+        cursor = line_index + 1
+        while cursor < len(lines):
+            line = lines[cursor]
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                cursor += 1
+                continue
+            indent = len(line) - len(line.lstrip(" \t"))
+            if indent <= class_indent:
+                break
+            if indent != body_indent:
+                cursor += 1
+                continue
+            match = re.match(r"^[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*(.*)$", line)
+            if not match:
+                cursor += 1
+                continue
+            name, expression = match.groups()
+            if name.startswith("__") and name.endswith("__") and name not in ("__slots__", "__annotations__", "__metaclass__"):
+                cursor += 1
+                continue
+            start_line = cursor
+            parts = [expression]
+            cursor += 1
+            # Tokenize the accumulated expression to find unfinished delimiters.
+            while cursor < len(lines):
+                try:
+                    expr_tokens = tokenize.generate_tokens(io.StringIO("\n".join(parts) + "\n").readline)
+                    depth = 0
+                    for token in expr_tokens:
+                        if token.type == tokenize.OP:
+                            if token.string in ("(", "[", "{"):
+                                depth += 1
+                            elif token.string in (")", "]", "}"):
+                                depth = max(0, depth - 1)
+                    if depth <= 0 and not parts[-1].rstrip().endswith("\\"):
+                        break
+                except (tokenize.TokenError, IndentationError, SyntaxError):
+                    pass
+                next_line = lines[cursor]
+                next_stripped = next_line.strip()
+                if not next_stripped:
+                    cursor += 1
+                    continue
+                next_indent = len(next_line) - len(next_line.lstrip(" \t"))
+                if next_indent <= class_indent:
+                    break
+                parts.append(next_stripped)
+                cursor += 1
+            expression = "\n".join(parts).strip()
+            row = {
+                "owner": class_item.get("qualname", class_item.get("name")),
+                "name": name,
+                "line": start_line + 1,
+                "expression": expression[:2000],
+            }
+            try:
+                value = ast.literal_eval(expression)
+                row["literal_type"] = type(value).__name__
+                if isinstance(value, (str, int, float, bool, type(None))):
+                    row["literal_value"] = value
+                elif isinstance(value, (tuple, list)) and len(value) <= 64:
+                    row["literal_value"] = value
+            except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+                row["literal_type"] = "expression"
+            if name in ("fields", "_fields", "FIELDS") or "OrderedDict" in expression:
+                field_names = re.findall(r"""[(,]\s*(['"])([A-Za-z_]\w*)\1\s*,""", expression)
+                if field_names:
+                    row["field_names"] = list(dict.fromkeys(item[1] for item in field_names))
+                    row["classification"] = "field_registry"
+            elif name.isupper():
+                row["classification"] = "class_constant_or_enum_member"
+            else:
+                row["classification"] = "class_attribute"
+            result.append(row)
+    return result
+
+
 def _source_api_metadata(source, symbols):
     """Summarize reflection, descriptors, serialization and binary format hints."""
     inspect_names = set(re.findall(
@@ -686,6 +776,7 @@ def build(zip_path, output, resource_roots=None):
             imports = _imports(source, module, is_package)
             symbols = _symbols(source)
             constants = _module_constants(source)
+            class_attributes = _class_attributes(source, symbols)
             api_metadata = _source_api_metadata(source, symbols)
             module_doc = _extract_docstring(source.splitlines(), 0)
             root = safe_name.split("/")
@@ -700,6 +791,7 @@ def build(zip_path, output, resource_roots=None):
                 "imports": imports,
                 "symbols": symbols,
                 "constants": constants,
+                "class_attributes": class_attributes,
                 "api_metadata": api_metadata,
                 "symbol_count": len(symbols),
                 "class_count": sum(1 for item in symbols if item.get("kind") == "class"),

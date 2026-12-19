@@ -140,6 +140,7 @@ class ClientReferenceCatalog:
                 "function_count": item.get("function_count", 0),
                 "api_metadata": item.get("api_metadata", {}),
                 "constants": item.get("constants", [])[:32],
+                "class_attributes": item.get("class_attributes", [])[:48],
                 "symbols": [
                     {
                         "kind": x.get("kind"),
