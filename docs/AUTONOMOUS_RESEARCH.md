@@ -11,7 +11,7 @@ Files:
 - wotdata/ai_knowledge/research_report.md
 - wotdata/_index/semantic.sqlite3
 
-Model output is untrusted data. Suggested questions are recorded, not executed. The REPL command registry remains locally authored. No arbitrary code, imports of discovered client modules, callable invocation, descriptor access, client state changes or VFS traversal are enabled.
+Model output is untrusted data. Suggested questions are recorded, not executed. The REPL command registry remains locally authored. No model-generated code, imports of discovered client modules, callable invocation, property getter/setter invocation, client state changes or VFS traversal are enabled. Fixed probes may read class dictionaries, MRO, callable documentation and descriptor metadata without executing accessors.
 
 This is the first autonomous knowledge-processing layer, not a claim that native C++ internals or every client API have been discovered.
 
@@ -88,3 +88,30 @@ A FULL SCAN now allows up to five bounded passes of 200 module inspections per c
 FULL SCAN stores three distinct runtime-derived views. The lvl2_native_engine evidence source sys.builtin_module_names records names registered as builtin modules; this is not blanket proof that every entry is implemented in C++. The lvl3_python_runtime evidence source sys.modules records names actually present in the live interpreter module cache. A third lvl3_python_runtime record, builtin-sys.modules-overlap, records their intersection and builtin-only/loaded-only counts.
 
 The lists are persisted as separate evidence records with explicit source labels and are never merged. The existing read-only lvl3/lvl4 probes are reused: no imports are performed and no module callables are invoked. The structural inspection queue remains limited to names observed in sys.modules. Native implementation and behavior require separate evidence.
+
+
+## Expanded passive runtime introspection
+
+The reviewed lvl2 probe now records bounded module and class metadata for the
+already-loaded native-facing allowlist (BigWorld, ResMgr, Math, GUI, Keys and
+WorldEditor): exported symbol types, callable documentation, direct bases,
+MRO, class member types/docs, and property getter/setter presence and accessor
+types/docs. It never calls a method or property accessor.
+
+The lvl4 module batch distinguishes Python `types.FunctionType` objects from
+native callables. For Python functions it records bounded code-object metadata:
+argument names, `co_filename`, `co_firstlineno`, referenced names, local/free/
+cell variable names, flags, local count, stack size and bytecode length. These
+are metadata observations, not execution or a semantic disassembly.
+
+When a Python function has a source filename, the application resolves it
+against `paths.client_source_roots` (default `reference/`). A successful
+match stores the file path, SHA-256 and bounded definition text as separate
+lvl4 evidence. Absolute game paths and relative paths such as
+`scripts/common/bwdeprecations.py` are normalized to the local reference
+tree. Ambiguous basename matches are never guessed. Source files are read
+only and are not imported, compiled or executed.
+
+These mechanisms complement, rather than replace, the five-level hierarchy.
+The native allowlist is deliberately bounded; additional module families and
+resource metadata need separately reviewed probes and explicit limits.
