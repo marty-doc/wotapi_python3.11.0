@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from ai_assistant.client_reference import ClientReferenceCatalog
+from ai_assistant.client_reference import ClientReferenceCatalog, _bounded_contract_context
 
 class ClientReferenceTests(unittest.TestCase):
     def test_load_and_rank_only_known_names(self):
@@ -110,6 +110,20 @@ class ClientReferenceTests(unittest.TestCase):
             self.assertFalse(stale.available)
             self.assertEqual(stale.modules, {})
             self.assertIn("stale", stale.error)
+
+
+    def test_planner_contract_context_is_bounded_by_category(self):
+        payload = {
+            "enums": [{"name": "State", "members": [{"name": str(i)} for i in range(100)]}],
+            "command_maps": [{"name": "COMMANDS",
+                              "literal_pairs": [{"key": i, "value": i} for i in range(100)]}],
+            "relation_hints": [{"source": str(i)} for i in range(100)],
+        }
+        bounded = _bounded_contract_context(payload)
+        self.assertEqual(len(bounded["enums"]), 1)
+        self.assertEqual(len(bounded["enums"][0]["members"]), 24)
+        self.assertEqual(len(bounded["command_maps"][0]["literal_pairs"]), 32)
+        self.assertEqual(len(bounded["relation_hints"]), 32)
 
 
 if __name__ == "__main__":
