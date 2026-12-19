@@ -293,7 +293,7 @@ class ScanCoordinator:
                 ref_response = __import__("json").dumps(summary, ensure_ascii=True, sort_keys=True)
                 self.store.add(evidence_id("lvl4_python_client", ref_source, ref_response),
                                "lvl4_python_client", ref_source, ref_response)
-                self.log("FULL SCAN: static source catalog has %d modules; used for ranking only." % summary["module_count"])
+                self.log("FULL SCAN: static reference catalog modules=%d; resources=%d; extensions=%s; used only as local hints, not runtime proof." % (summary["module_count"], summary.get("resource_count", 0), json.dumps(summary.get("resource_extension_counts", {}), sort_keys=True)))
             elif self.catalog is not None:
                 self.log("FULL SCAN: source catalog unavailable: " + str(self.catalog.error))
             store_root = getattr(self.store, "root", None)
@@ -424,6 +424,11 @@ class ScanCoordinator:
             else:
                 result["status"] = "complete"
 
+            if self._source_resolution_count:
+                self.log("SOURCE REFERENCE FINAL SUMMARY: resolved=%d statuses=%s" % (
+                    self._source_resolution_count,
+                    json.dumps(self._source_resolution_status, sort_keys=True),
+                ))
             self.log(
                 "FULL SCAN %s: this_run=%d/%d; cumulative_inspected=%d; "
                 "unavailable=%d; pending=%d; batches=%d; %.1f sec"
