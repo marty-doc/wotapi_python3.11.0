@@ -4,7 +4,7 @@
     "level": "lvl1_executable",
     "title": "Исполняемый файл",
     "description": "WorldOfTanks.exe, процесс и загрузка клиента.",
-    "updated_at": "2026-12-19T09:53:31+00:00",
+    "updated_at": "2026-12-19T10:39:38+00:00",
     "generated_by": "WoT API Browser",
     "editing_note": "Можно редактировать title, description, summary, tags, aliases, questions, notes, code_examples и related_ids. Не удаляйте evidence_ids у подтверждённых фактов."
   },

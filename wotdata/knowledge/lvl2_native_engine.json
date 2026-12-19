@@ -4,7 +4,7 @@
     "level": "lvl2_native_engine",
     "title": "Нативное ядро и BigWorld",
     "description": "Нативные модули, классы, методы, свойства и descriptors.",
-    "updated_at": "2026-12-19T09:53:31+00:00",
+    "updated_at": "2026-12-19T10:39:38+00:00",
     "generated_by": "WoT API Browser",
     "editing_note": "Можно редактировать title, description, summary, tags, aliases, questions, notes, code_examples и related_ids. Не удаляйте evidence_ids у подтверждённых фактов."
   },
