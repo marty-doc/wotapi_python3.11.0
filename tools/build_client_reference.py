@@ -24,6 +24,13 @@ MAX_SYMBOLS = 180
 MAX_ARCHIVE_ENTRIES = 50000
 MAX_TOTAL_SOURCE_BYTES = 512 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 1000
+MAX_RESOURCE_BYTES = 4 * 1024 * 1024
+MAX_RESOURCE_TOTAL_BYTES = 512 * 1024 * 1024
+MAX_TEXT_PREVIEW_BYTES = 64 * 1024
+MAX_TEXT_PREVIEW_CHARS = 4000
+TEXT_EXTENSIONS = {".xml", ".json", ".jsonl", ".ini", ".cfg", ".conf",
+                   ".yaml", ".yml", ".csv", ".txt", ".def", ".py",
+                   ".html", ".css", ".js", ".as", ".gui", ".visual"}
 
 
 def _safe_member_name(value):
@@ -176,6 +183,9 @@ def build(zip_path, output):
     roots = collections.Counter()
     skipped = 0
     total_source_bytes = 0
+    resources = []
+    resource_counts = collections.Counter()
+    total_resource_bytes = 0
     seen_entries = 0
 
     with zipfile.ZipFile(str(zip_path)) as archive:
@@ -191,13 +201,48 @@ def build(zip_path, output):
                 skipped += 1
                 continue
             module = _module_name(safe_name)
-            if not module:
-                skipped += 1
-                continue
-            if info.file_size > MAX_SOURCE_BYTES:
+            suffix = Path(safe_name).suffix.lower()
+            if info.file_size > MAX_RESOURCE_BYTES:
                 skipped += 1
                 continue
             if info.compress_size and info.file_size / float(info.compress_size) > MAX_COMPRESSION_RATIO:
+                skipped += 1
+                continue
+            total_resource_bytes += info.file_size
+            if total_resource_bytes > MAX_RESOURCE_TOTAL_BYTES:
+                raise ValueError("total resource byte limit exceeded (%d)" % MAX_RESOURCE_TOTAL_BYTES)
+            # Metadata is collected for every safe entry, including non-Python assets.
+            digest = hashlib.sha256()
+            preview = b""
+            with archive.open(info, "r") as resource_stream:
+                remaining = info.file_size
+                while remaining:
+                    chunk = resource_stream.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+                    if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
+                        preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
+                    remaining -= len(chunk)
+            resource = {
+                "path": safe_name,
+                "extension": suffix or "[no extension]",
+                "bytes": info.file_size,
+                "sha256": digest.hexdigest()[:20],
+                "container": zip_path.name,
+                "classification": "text" if suffix in TEXT_EXTENSIONS else "binary_or_unknown",
+            }
+            if suffix in TEXT_EXTENSIONS and preview:
+                decoded = preview.decode("utf-8-sig", "replace")
+                controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
+                if controls < max(1, len(decoded) // 100):
+                    resource["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
+                    resource["preview_truncated"] = info.file_size > len(preview)
+            resources.append(resource)
+            resource_counts[resource["extension"]] += 1
+            if not module:
+                continue
+            if info.file_size > MAX_SOURCE_BYTES:
                 skipped += 1
                 continue
             total_source_bytes += info.file_size
@@ -245,6 +290,9 @@ def build(zip_path, output):
         },
         "source_file_count": len(modules),
         "skipped_file_count": skipped,
+        "resource_count": len(resources),
+        "resource_extension_counts": dict(sorted(resource_counts.items())),
+        "resources": resources,
         "roots": dict(sorted(roots.items())),
         "modules": dict(sorted(modules.items())),
     }
@@ -276,7 +324,7 @@ if __name__ == "__main__":
         result = build(args.zip, args.output)
     except (OSError, ValueError, zipfile.BadZipFile) as exc:
         parser.exit(2, "Cannot build client reference catalog: %s\n" % exc)
-    print("Indexed %d client Python modules; skipped %d entries." %
-          (result["source_file_count"], result["skipped_file_count"]))
+    print("Indexed %d client Python modules and %d resource entries; skipped %d entries." %
+          (result["source_file_count"], result["resource_count"], result["skipped_file_count"]))
     print("Roots: %s" % json.dumps(result["roots"], sort_keys=True))
     print("Source ZIP SHA-256: %s" % result["source_archive"]["sha256"])
