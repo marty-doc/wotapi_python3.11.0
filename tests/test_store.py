@@ -30,7 +30,7 @@ class EvidenceStoreTests(unittest.TestCase):
 
     def test_shards_rotate_without_overwriting_previous_files(self):
         store = EvidenceStore(self.root / "rotation", max_file_bytes=4096,
-                              shard_bytes=300, max_shards_per_level=2)
+                              shard_bytes=300, max_shards_per_level=4)
         for index in range(2):
             store.add("id-%d" % index, "lvl2_native_engine",
                       "source-%d" % index, "x" * 70)
