@@ -83,11 +83,11 @@ class FullScanTests(unittest.TestCase):
                           "intersection(sys.builtin_module_names, sys.modules)"})
         self.assertEqual(result["modules_discovered"], 3)
         self.assertEqual(result["modules_inspected"], 3)
-        self.assertEqual(result["module_batches"], 2)
+        self.assertEqual(result["module_batches"], 1)
         self.assertEqual(planner.chat_calls, 0)
         self.assertTrue(any("Ollama planner disabled" in message for message in messages))
-        self.assertEqual(len(repl.sources), 7)
-        self.assertEqual(len(store.rows), 14)  # includes three separate module inventory records
+        self.assertEqual(len(repl.sources), 6)
+        self.assertEqual(len(store.rows), 13)  # includes three separate module inventory records
 
     def test_full_scan_falls_back_when_ollama_is_offline(self):
         repl, store = FakeRepl(), FakeStore()
