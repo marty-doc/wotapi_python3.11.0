@@ -143,10 +143,11 @@ class FullScanTests(unittest.TestCase):
                 if "_wot_names=" in source:
                     start = source.split("_wot_names=", 1)[1].split(";", 1)[0]
                     names = json.loads(start)
-                    if "badmodule" in names:
+                    if "badmodule" in names and "_wot_shallow=True" not in source:
                         raise RuntimeError("TypeError: member_descriptor has no __getitem__")
                     return BATCH_MARKER + json.dumps([
-                        {"module": name, "status": "ok", "count": 1, "symbols": ["ready"]}
+                        {"module": name, "status": "ok", "count": 1,
+                         "symbols": ["ready"], "details": []}
                         for name in names
                     ])
                 return "baseline-ok"
@@ -155,13 +156,13 @@ class FullScanTests(unittest.TestCase):
         result = ScanCoordinator(repl, store, lambda _message: None).full_scan(
             None, "qwen2.5-coder:3b"
         )
-        self.assertEqual(result["status"], "partial")
-        self.assertEqual(result["modules_inspected"], 2)
-        self.assertEqual(result["modules_unavailable"], 1)
-        self.assertTrue(any("badmodule" in error for error in result["errors"]))
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["modules_inspected"], 3)
+        self.assertEqual(result["modules_unavailable"], 0)
+        self.assertFalse(result["errors"])
         evidence = [row for row in store.rows if row[2] == "module-inspection:badmodule"]
         self.assertEqual(len(evidence), 1)
-        self.assertIn("inspection_error", evidence[0][3])
+        self.assertIn("inspection_depth': 'shallow'", evidence[0][3])
         self.assertIn("member_descriptor", evidence[0][3])
 
     def test_python_wrapper_source_resolution_is_persisted_as_lvl4_evidence(self):

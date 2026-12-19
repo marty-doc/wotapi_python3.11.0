@@ -15,6 +15,7 @@ from .module_inventory import build_module_inventories, parse_builtin_module_nam
 from .research_loop import (
     MAX_MODULE_INSPECTIONS,
     build_batch_source,
+    build_shallow_batch_source,
     choose_batch,
     parse_batch,
     parse_inventory_result,
@@ -404,7 +405,31 @@ class ScanCoordinator:
                             left_rows.extend(right_rows)
                             left_errors.update(right_errors)
                             return left_rows, left_errors
-                        return [], {names[0]: str(exc)[:2000]}
+                        # Some WoT C-extension classes expose unusual descriptors
+                        # that break deep member introspection. Retry the single module
+                        # with a deliberately shallow, side-effect-free inventory.
+                        try:
+                            shallow_source = build_shallow_batch_source(names)
+                            shallow_label = label + " shallow fallback"
+                            if self.diagnostics is not None:
+                                with self.diagnostics.stage("module_batch_shallow",
+                                                            batch=batch_no, module=names[0]):
+                                    shallow_response = self._execute(
+                                        "lvl4_python_client", shallow_source, shallow_label
+                                    )
+                            else:
+                                shallow_response = self._execute(
+                                    "lvl4_python_client", shallow_source, shallow_label
+                                )
+                            shallow_rows = parse_batch(shallow_response, names)
+                            for shallow_row in shallow_rows:
+                                shallow_row["inspection_depth"] = "shallow"
+                                shallow_row["inspection_warning"] = str(exc)[:500]
+                            self.log("FULL SCAN: deep inspection failed for %s; shallow inventory saved."
+                                     % names[0])
+                            return shallow_rows, {}
+                        except Exception as fallback_exc:
+                            return [], {names[0]: str(fallback_exc)[:2000]}
 
                 rows, isolated_errors = inspect_isolated(batch)
                 for failed_name, failure_text in sorted(isolated_errors.items()):
