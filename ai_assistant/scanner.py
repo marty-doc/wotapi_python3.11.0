@@ -233,6 +233,8 @@ class ScanCoordinator:
                 # Older bridge/test transcripts may expose the same inventory
                 # in the lvl4 record. Prefer lvl3 when present; fall back only
                 # to the explicit builtin_module_names field already returned.
+                if not inventory.get("builtin_field_present", False):
+                    raise
                 builtin_names = inventory.get("builtin_names", [])
                 if not isinstance(builtin_names, list):
                     raise
