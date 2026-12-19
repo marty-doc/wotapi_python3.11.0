@@ -5945,3 +5945,378 @@
 [2026-12-19T12:07:14+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\ai_assistant\store.py", line 198, in _next_shard
 [2026-12-19T12:07:14+02:00]     raise RuntimeError("Knowledge capacity reached for %s: %d segments x %d bytes. "
 [2026-12-19T12:07:14+02:00] RuntimeError: Knowledge capacity reached for lvl4_python_client: 2 segments x 48000000 bytes. Export or explicitly curate/archive old evidence; no evidence was deleted.
+[2026-12-19T12:17:30+02:00] APP_BOOT python=3.11.0 platform=win32
+[2026-12-19T12:17:32+02:00] Приложение запущено. Хранилище: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\wotdata
+[2026-12-19T12:17:32+02:00] Каталог исходников ZIP: доступен; модулей: 11980
+[2026-12-19T12:17:32+02:00] Локальные исходники для разрешения co_filename: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\reference
+[2026-12-19T12:17:35+02:00] TASK_START name=Проверка WoT REPL... memory_bytes=unknown run_id=7c9d8ac752b64226ab7a2346ab420237
+[2026-12-19T12:17:35+02:00] REPL_START command_bytes=31
+[2026-12-19T12:17:35+02:00] REPL_END duration_sec=0.045 response_bytes=23 sequence=1
+[2026-12-19T12:17:35+02:00] REPL_START command_bytes=4248
+[2026-12-19T12:17:35+02:00] REPL_END duration_sec=0.119 response_bytes=25848 sequence=2
+[2026-12-19T12:17:35+02:00] REPL batch protocol probe: evidence saved (0.1 sec)
+[2026-12-19T12:17:35+02:00] REPL protocol verified: framed stdout, one-line Python batch and JSON marker.
+[2026-12-19T12:17:35+02:00] TASK_END name=Проверка WoT REPL... duration_sec=0.188 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-19T12:17:35+02:00] REPL готов: базовый обмен и batch JSON подтверждены; модуль sys доступен без вызова его функций.
+[2026-12-19T12:17:36+02:00] TASK_START name=Проверка Ollama и загруженных моделей... memory_bytes=unknown run_id=a413a3bce93d47a7ae6b214d8d93bcff
+[2026-12-19T12:17:36+02:00] Ollama доступна. Модели: bge-m3:latest, qwen2.5-coder:3b
+[2026-12-19T12:17:36+02:00] Загружено в памяти Ollama: нет
+[2026-12-19T12:17:36+02:00] TASK_END name=Проверка Ollama и загруженных моделей... duration_sec=0.032 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-19T12:17:36+02:00] Проверка Ollama завершена.
+[2026-12-19T12:17:38+02:00] TASK_START name=FULL SCAN: ограниченное REPL discovery и сохранение доказательств... memory_bytes=unknown run_id=bf23ed3ebf0846df86fff00f4e2b57da
+[2026-12-19T12:17:39+02:00] Локальный каталог scripts.zip актуален; повторная индексация не требуется.
+[2026-12-19T12:17:39+02:00] FULL SCAN: deterministic module order; Ollama planner disabled.
+[2026-12-19T12:17:39+02:00] FULL SCAN: lvl1_executable
+[2026-12-19T12:17:39+02:00] REPL_START command_bytes=183
+[2026-12-19T12:17:39+02:00] REPL_END duration_sec=0.050 response_bytes=215 sequence=3
+[2026-12-19T12:17:39+02:00] lvl1_executable: evidence saved (0.0 sec)
+[2026-12-19T12:17:39+02:00] FULL SCAN: lvl2_native_engine
+[2026-12-19T12:17:39+02:00] REPL_START command_bytes=3706
+[2026-12-19T12:17:39+02:00] REPL_END duration_sec=0.173 response_bytes=926769 sequence=4
+[2026-12-19T12:17:39+02:00] lvl2_native_engine: evidence saved (0.2 sec)
+[2026-12-19T12:17:39+02:00] SOURCE REFERENCE MODULE: BigWorld; saved=1; omitted=0
+[2026-12-19T12:17:40+02:00] lvl2: structured native metadata saved for 6 modules.
+[2026-12-19T12:17:40+02:00] FULL SCAN: lvl3_python_runtime
+[2026-12-19T12:17:40+02:00] REPL_START command_bytes=282
+[2026-12-19T12:17:40+02:00] REPL_END duration_sec=0.068 response_bytes=3934 sequence=5
+[2026-12-19T12:17:40+02:00] lvl3_python_runtime: evidence saved (0.1 sec)
+[2026-12-19T12:17:40+02:00] FULL SCAN: lvl4_python_client
+[2026-12-19T12:17:40+02:00] REPL_START command_bytes=1147
+[2026-12-19T12:17:40+02:00] REPL_END duration_sec=0.178 response_bytes=627730 sequence=6
+[2026-12-19T12:17:40+02:00] lvl4_python_client: evidence saved (0.2 sec)
+[2026-12-19T12:17:40+02:00] FULL SCAN: lvl5_data_resources
+[2026-12-19T12:17:40+02:00] REPL_START command_bytes=972
+[2026-12-19T12:17:40+02:00] REPL_END duration_sec=0.177 response_bytes=10194 sequence=7
+[2026-12-19T12:17:40+02:00] lvl5_data_resources: evidence saved (0.2 sec)
+[2026-12-19T12:17:40+02:00] lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.
+[2026-12-19T12:17:40+02:00] FULL SCAN INVENTORY: sys.builtin_module_names=142; sys.modules=12695; overlap=120. Inventories remain separate; builtin does not by itself prove C++.
+[2026-12-19T12:17:40+02:00] FULL SCAN: discovered 22 unloaded candidates through REPL; recorded as unverified without importing.
+[2026-12-19T12:17:40+02:00] FULL SCAN: dependency graph coverage 73.0% (9268/12695 live modules); ranking remains constrained to sys.modules.
+[2026-12-19T12:17:40+02:00] FULL SCAN: static reference catalog modules=11980; resources=24570; extensions={".py": 24568, ".zip": 1, "[no extension]": 1}; used only as local hints, not runtime proof.
+[2026-12-19T12:17:41+02:00] FULL SCAN: 12695 loaded module names observed; 11543 pending; 1080 inspected in previous passes; autonomous budget 1000 (5 bounded passes).
+[2026-12-19T12:17:41+02:00] FULL SCAN: REPL batch 1 (8 modules)
+[2026-12-19T12:17:41+02:00] REPL_START command_bytes=4718
+[2026-12-19T12:17:41+02:00] REPL_END duration_sec=0.087 response_bytes=688933 sequence=8
+[2026-12-19T12:17:41+02:00] module batch 1: evidence saved (0.1 sec)
+[2026-12-19T12:17:41+02:00] SOURCE REFERENCE MODULE: advent_calendar.gui.feature.processor; saved=16; omitted=0
+[2026-12-19T12:17:41+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.battle_result_view.battle_result_view; saved=250; omitted=78
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.battle_royale_hangar_view; saved=220; omitted=0
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.bonus_packer; saved=99; omitted=0
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.event_banner; saved=54; omitted=0
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.mode_selector.items.battle_royale_mode_selector_item; saved=59; omitted=0
+[2026-12-19T12:17:42+02:00] FULL SCAN_PROGRESS run=8/1000 cumulative_inspected=1088 pending=11535 unavailable=72 batch=1
+[2026-12-19T12:17:42+02:00] FULL SCAN: REPL batch 2 (8 modules)
+[2026-12-19T12:17:42+02:00] REPL_START command_bytes=4784
+[2026-12-19T12:17:42+02:00] REPL_END duration_sec=0.033 response_bytes=352789 sequence=9
+[2026-12-19T12:17:42+02:00] module batch 2: evidence saved (0.0 sec)
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.pre_battle; saved=157; omitted=0
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.alert_message_presenter; saved=96; omitted=0
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.battle_royale_event_presenter; saved=94; omitted=0
+[2026-12-19T12:17:42+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.battle_royale_platoon_presenter; saved=50; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.battle_type_selector_presenter; saved=69; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.header_presenter; saved=65; omitted=0
+[2026-12-19T12:17:43+02:00] FULL SCAN_PROGRESS run=16/1000 cumulative_inspected=1096 pending=11527 unavailable=72 batch=2
+[2026-12-19T12:17:43+02:00] FULL SCAN: REPL batch 3 (8 modules)
+[2026-12-19T12:17:43+02:00] REPL_START command_bytes=4849
+[2026-12-19T12:17:43+02:00] REPL_END duration_sec=0.170 response_bytes=480275 sequence=10
+[2026-12-19T12:17:43+02:00] module batch 3: evidence saved (0.2 sec)
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.loadout_panel_presenter.battle_royale_loadout_presenter; saved=87; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.loadout_panel_presenter.commander_presenter; saved=87; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.loadout_panel_presenter.loadout_panel_presenter; saved=41; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.vehicle_filters_presenter; saved=49; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.presenters.vehicles_inventory_presenter; saved=114; omitted=0
+[2026-12-19T12:17:43+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.progression_main_view; saved=75; omitted=0
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.progression_view; saved=147; omitted=0
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.quests_packer; saved=79; omitted=0
+[2026-12-19T12:17:44+02:00] FULL SCAN_PROGRESS run=24/1000 cumulative_inspected=1104 pending=11519 unavailable=72 batch=3
+[2026-12-19T12:17:44+02:00] FULL SCAN: REPL batch 4 (8 modules)
+[2026-12-19T12:17:44+02:00] REPL_START command_bytes=4806
+[2026-12-19T12:17:44+02:00] REPL_END duration_sec=0.150 response_bytes=245341 sequence=11
+[2026-12-19T12:17:44+02:00] module batch 4: evidence saved (0.2 sec)
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.st_patrick_banner; saved=41; omitted=0
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.states; saved=99; omitted=0
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.user_missions.hangar_widget.overlap_ctrl; saved=18; omitted=0
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.user_missions.hangar_widget.presenters.event_shop_presenter; saved=72; omitted=0
+[2026-12-19T12:17:44+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.user_missions.hangar_widget.presenters.progression_presenter; saved=68; omitted=0
+[2026-12-19T12:17:44+02:00] FULL SCAN_PROGRESS run=32/1000 cumulative_inspected=1112 pending=11511 unavailable=72 batch=4
+[2026-12-19T12:17:44+02:00] FULL SCAN: REPL batch 5 (8 modules)
+[2026-12-19T12:17:44+02:00] REPL_START command_bytes=4759
+[2026-12-19T12:17:45+02:00] REPL_END duration_sec=0.121 response_bytes=432517 sequence=12
+[2026-12-19T12:17:45+02:00] module batch 5: evidence saved (0.1 sec)
+[2026-12-19T12:17:45+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.user_missions.hangar_widget.presenters.quests_presenter; saved=187; omitted=0
+[2026-12-19T12:17:45+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.impl.lobby.views.user_missions.hangar_widget.presenters.user_missions_presenter; saved=83; omitted=0
+[2026-12-19T12:17:45+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control; saved=73; omitted=0
+[2026-12-19T12:17:50+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.pre_queue.actions_validator; saved=49; omitted=0
+[2026-12-19T12:17:50+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.pre_queue.entity; saved=108; omitted=0
+[2026-12-19T12:17:50+02:00] FULL SCAN_PROGRESS run=40/1000 cumulative_inspected=1120 pending=11503 unavailable=72 batch=5
+[2026-12-19T12:17:50+02:00] FULL SCAN: REPL batch 6 (8 modules)
+[2026-12-19T12:17:50+02:00] REPL_START command_bytes=4760
+[2026-12-19T12:17:50+02:00] REPL_END duration_sec=0.142 response_bytes=259064 sequence=13
+[2026-12-19T12:17:50+02:00] module batch 6: evidence saved (0.1 sec)
+[2026-12-19T12:17:50+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.pre_queue.permissions; saved=31; omitted=0
+[2026-12-19T12:17:50+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.pre_queue.vehicles_watcher; saved=47; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.scheduler; saved=34; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.squad.action_handler; saved=19; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.squad.actions_validator; saved=52; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.regular.squad.entity; saved=78; omitted=0
+[2026-12-19T12:17:51+02:00] FULL SCAN_PROGRESS run=48/1000 cumulative_inspected=1128 pending=11495 unavailable=72 batch=6
+[2026-12-19T12:17:51+02:00] FULL SCAN: REPL batch 7 (8 modules)
+[2026-12-19T12:17:51+02:00] REPL_START command_bytes=4755
+[2026-12-19T12:17:51+02:00] REPL_END duration_sec=0.072 response_bytes=151012 sequence=14
+[2026-12-19T12:17:51+02:00] module batch 7: evidence saved (0.1 sec)
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.tournament.legacy.entity; saved=20; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.tournament.pre_queue.action_validator; saved=19; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.tournament.pre_queue.entity; saved=80; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.entities.tournament.pre_queue.permissions; saved=4; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.prb_control.storages.battle_royale_storage; saved=8; omitted=0
+[2026-12-19T12:17:51+02:00] FULL SCAN_PROGRESS run=56/1000 cumulative_inspected=1136 pending=11487 unavailable=72 batch=7
+[2026-12-19T12:17:51+02:00] FULL SCAN: REPL batch 8 (8 modules)
+[2026-12-19T12:17:51+02:00] REPL_START command_bytes=4528
+[2026-12-19T12:17:51+02:00] REPL_END duration_sec=0.122 response_bytes=111309 sequence=15
+[2026-12-19T12:17:51+02:00] module batch 8: evidence saved (0.1 sec)
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.royale_models; saved=38; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.shared.event_dispatcher; saved=25; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.shared.events; saved=1; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.shared.tooltips.helper; saved=38; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.gui.sounds_constants; saved=5; omitted=0
+[2026-12-19T12:17:51+02:00] SOURCE REFERENCE MODULE: battle_royale.input_profiles; saved=6; omitted=0
+[2026-12-19T12:17:51+02:00] FULL SCAN_PROGRESS run=64/1000 cumulative_inspected=1144 pending=11479 unavailable=72 batch=8
+[2026-12-19T12:17:51+02:00] FULL SCAN: REPL batch 9 (8 modules)
+[2026-12-19T12:17:51+02:00] REPL_START command_bytes=4537
+[2026-12-19T12:17:51+02:00] REPL_END duration_sec=0.031 response_bytes=136788 sequence=16
+[2026-12-19T12:17:51+02:00] module batch 9: evidence saved (0.0 sec)
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.mechanics.death_zones; saved=28; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.messenger.formatters; saved=6; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.messenger.formatters.service_channel; saved=48; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.notification; saved=3; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.notification.actions_handlers; saved=5; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.notification.decorators; saved=20; omitted=0
+[2026-12-19T12:17:52+02:00] FULL SCAN_PROGRESS run=72/1000 cumulative_inspected=1152 pending=11471 unavailable=72 batch=9
+[2026-12-19T12:17:52+02:00] FULL SCAN: REPL batch 10 (8 modules)
+[2026-12-19T12:17:52+02:00] REPL_START command_bytes=4514
+[2026-12-19T12:17:52+02:00] REPL_END duration_sec=0.149 response_bytes=414954 sequence=17
+[2026-12-19T12:17:52+02:00] module batch 10: evidence saved (0.2 sec)
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale.skeletons.game_controller; saved=19; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale_artefacts; saved=106; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale_client_cgf_module; saved=92; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale_client_common.SpawnKeyPointTeamInfoBase; saved=8; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battle_royale_common; saved=27; omitted=0
+[2026-12-19T12:17:52+02:00] FULL SCAN_PROGRESS run=80/1000 cumulative_inspected=1160 pending=11463 unavailable=72 batch=10
+[2026-12-19T12:17:52+02:00] FULL SCAN: REPL batch 11 (8 modules)
+[2026-12-19T12:17:52+02:00] REPL_START command_bytes=4502
+[2026-12-19T12:17:52+02:00] REPL_END duration_sec=0.123 response_bytes=301526 sequence=18
+[2026-12-19T12:17:52+02:00] module batch 11: evidence saved (0.1 sec)
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battleground; saved=1; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battleground.BorderVisual; saved=24; omitted=0
+[2026-12-19T12:17:52+02:00] SOURCE REFERENCE MODULE: battleground.airdrops; saved=56; omitted=0
+[2026-12-19T12:17:53+02:00] TASK_HEARTBEAT name=FULL SCAN: ограниченное REPL discovery и сохранение доказательств... elapsed_sec=15.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.berserker_effect; saved=89; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.bot_drop_object; saved=67; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.component_loading; saved=23; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.components; saved=75; omitted=0
+[2026-12-19T12:17:53+02:00] FULL SCAN_PROGRESS run=88/1000 cumulative_inspected=1168 pending=11455 unavailable=72 batch=11
+[2026-12-19T12:17:53+02:00] FULL SCAN: REPL batch 12 (8 modules)
+[2026-12-19T12:17:53+02:00] REPL_START command_bytes=4504
+[2026-12-19T12:17:53+02:00] REPL_END duration_sec=0.114 response_bytes=478670 sequence=19
+[2026-12-19T12:17:53+02:00] module batch 12: evidence saved (0.1 sec)
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.iself_assembler; saved=1; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.kill_cam_visuals; saved=29; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.location_point_manager; saved=86; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.loot_drop_object; saved=133; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.loot_object; saved=37; omitted=0
+[2026-12-19T12:17:53+02:00] SOURCE REFERENCE MODULE: battleground.mines_object; saved=83; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: battleground.simulated_scene; saved=130; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: battleground.simulation_movement_tracker; saved=34; omitted=0
+[2026-12-19T12:17:54+02:00] FULL SCAN_PROGRESS run=96/1000 cumulative_inspected=1176 pending=11447 unavailable=72 batch=12
+[2026-12-19T12:17:54+02:00] FULL SCAN: REPL batch 13 (8 modules)
+[2026-12-19T12:17:54+02:00] REPL_START command_bytes=4383
+[2026-12-19T12:17:54+02:00] REPL_END duration_sec=0.045 response_bytes=222756 sequence=20
+[2026-12-19T12:17:54+02:00] module batch 13: evidence saved (0.1 sec)
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: bit_coder; saved=4; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: bitstring; saved=145; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: blueprints; saved=13; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: blueprints.BlueprintTypes; saved=1; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: blueprints.FragmentLayouts; saved=32; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: blueprints.FragmentTypes; saved=39; omitted=0
+[2026-12-19T12:17:54+02:00] FULL SCAN_PROGRESS run=104/1000 cumulative_inspected=1184 pending=11439 unavailable=72 batch=13
+[2026-12-19T12:17:54+02:00] FULL SCAN: REPL batch 14 (8 modules)
+[2026-12-19T12:17:54+02:00] REPL_START command_bytes=4361
+[2026-12-19T12:17:54+02:00] REPL_END duration_sec=0.155 response_bytes=304381 sequence=21
+[2026-12-19T12:17:54+02:00] module batch 14: evidence saved (0.2 sec)
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: bonus_caps_config; saved=4; omitted=0
+[2026-12-19T12:17:54+02:00] SOURCE REFERENCE MODULE: bonus_caps_overrides; saved=3; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: bonus_readers; saved=117; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: builtins; saved=34; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: bw_site; saved=19; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: bwdebug; saved=12; omitted=0
+[2026-12-19T12:17:55+02:00] FULL SCAN_PROGRESS run=112/1000 cumulative_inspected=1190 pending=11431 unavailable=74 batch=14
+[2026-12-19T12:17:55+02:00] FULL SCAN: REPL batch 15 (8 modules)
+[2026-12-19T12:17:55+02:00] REPL_START command_bytes=4333
+[2026-12-19T12:17:55+02:00] REPL_END duration_sec=0.052 response_bytes=114693 sequence=22
+[2026-12-19T12:17:55+02:00] module batch 15: evidence saved (0.1 sec)
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: bwdeprecations; saved=2; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: bwpydevd; saved=4; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cPickle; saved=2; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cache; saved=9; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: calendar; saved=59; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cbor; saved=15; omitted=0
+[2026-12-19T12:17:55+02:00] FULL SCAN_PROGRESS run=120/1000 cumulative_inspected=1198 pending=11423 unavailable=74 batch=15
+[2026-12-19T12:17:55+02:00] FULL SCAN: REPL batch 16 (8 modules)
+[2026-12-19T12:17:55+02:00] REPL_START command_bytes=4356
+[2026-12-19T12:17:55+02:00] REPL_END duration_sec=0.036 response_bytes=56137 sequence=23
+[2026-12-19T12:17:55+02:00] module batch 16: evidence saved (0.0 sec)
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cbor.cbor; saved=30; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cbor.tagmap; saved=16; omitted=0
+[2026-12-19T12:17:55+02:00] FULL SCAN_PROGRESS run=128/1000 cumulative_inspected=1201 pending=11415 unavailable=79 batch=16
+[2026-12-19T12:17:55+02:00] FULL SCAN: REPL batch 17 (8 modules)
+[2026-12-19T12:17:55+02:00] REPL_START command_bytes=4491
+[2026-12-19T12:17:55+02:00] REPL_END duration_sec=0.099 response_bytes=91267 sequence=24
+[2026-12-19T12:17:55+02:00] module batch 17: evidence saved (0.1 sec)
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_client_common.game_object_holder; saved=3; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_client_common.prefab_loader; saved=11; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_common.cgf_helpers; saved=32; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_components.accuracy_stacks_manager; saved=15; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_components.arena_camera_manager; saved=5; omitted=0
+[2026-12-19T12:17:55+02:00] FULL SCAN_PROGRESS run=136/1000 cumulative_inspected=1209 pending=11407 unavailable=79 batch=17
+[2026-12-19T12:17:55+02:00] FULL SCAN: REPL batch 18 (8 modules)
+[2026-12-19T12:17:55+02:00] REPL_START command_bytes=4573
+[2026-12-19T12:17:55+02:00] REPL_END duration_sec=0.075 response_bytes=527763 sequence=25
+[2026-12-19T12:17:55+02:00] module batch 18: evidence saved (0.1 sec)
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_components.armor_inspector_component; saved=46; omitted=0
+[2026-12-19T12:17:55+02:00] SOURCE REFERENCE MODULE: cgf_components.attack_artillery_fort_components; saved=34; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.audition_component_2d; saved=30; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.cgf_client_module; saved=230; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.client_worlds_helpers; saved=4; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.color_blind_component; saved=29; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.crest_moving_effects_component; saved=26; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.crest_moving_manager; saved=9; omitted=0
+[2026-12-19T12:17:56+02:00] FULL SCAN_PROGRESS run=144/1000 cumulative_inspected=1217 pending=11399 unavailable=79 batch=18
+[2026-12-19T12:17:56+02:00] FULL SCAN: REPL batch 19 (8 modules)
+[2026-12-19T12:17:56+02:00] REPL_START command_bytes=4551
+[2026-12-19T12:17:56+02:00] REPL_END duration_sec=0.063 response_bytes=387604 sequence=26
+[2026-12-19T12:17:56+02:00] module batch 19: evidence saved (0.1 sec)
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.gun_audition_component; saved=31; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.hangar_camera_manager; saved=120; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.highlight_component; saved=16; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.hover_component; saved=29; omitted=0
+[2026-12-19T12:17:56+02:00] SOURCE REFERENCE MODULE: cgf_components.hover_group_components; saved=14; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.marker_component; saved=84; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.mechanic_components.bustle_feed; saved=21; omitted=0
+[2026-12-19T12:17:57+02:00] FULL SCAN_PROGRESS run=152/1000 cumulative_inspected=1225 pending=11391 unavailable=79 batch=19
+[2026-12-19T12:17:57+02:00] FULL SCAN: REPL batch 20 (8 modules)
+[2026-12-19T12:17:57+02:00] REPL_START command_bytes=4664
+[2026-12-19T12:17:57+02:00] REPL_END duration_sec=0.124 response_bytes=259504 sequence=27
+[2026-12-19T12:17:57+02:00] module batch 20: evidence saved (0.1 sec)
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.mechanic_components.cyclic_rocket.accelerator_status_tracker; saved=27; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.mechanic_components.cyclic_rocket.nozzle_controller; saved=27; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.mechanic_components.cyclic_rocket.staged_jet_boosters; saved=15; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.on_click_components; saved=73; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.on_death_components; saved=7; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.on_player_in_zone_manager; saved=66; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.on_shot_components; saved=6; omitted=0
+[2026-12-19T12:17:57+02:00] FULL SCAN_PROGRESS run=160/1000 cumulative_inspected=1233 pending=11383 unavailable=79 batch=20
+[2026-12-19T12:17:57+02:00] FULL SCAN: REPL batch 21 (8 modules)
+[2026-12-19T12:17:57+02:00] REPL_START command_bytes=4563
+[2026-12-19T12:17:57+02:00] REPL_END duration_sec=0.109 response_bytes=243694 sequence=28
+[2026-12-19T12:17:57+02:00] module batch 21: evidence saved (0.1 sec)
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.pbs_components; saved=5; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.pm30_hangar_components; saved=22; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.power_mode_components; saved=19; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.prefab_path_component; saved=6; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.rechargeable_nitro_components; saved=22; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.rocket_acceleration_component; saved=20; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.rtpc_component_manager; saved=61; omitted=0
+[2026-12-19T12:17:57+02:00] SOURCE REFERENCE MODULE: cgf_components.sequence_components; saved=1; omitted=0
+[2026-12-19T12:17:57+02:00] FULL SCAN_PROGRESS run=168/1000 cumulative_inspected=1241 pending=11375 unavailable=79 batch=21
+[2026-12-19T12:17:57+02:00] FULL SCAN: REPL batch 22 (8 modules)
+[2026-12-19T12:17:57+02:00] REPL_START command_bytes=4591
+[2026-12-19T12:17:58+02:00] REPL_END duration_sec=0.110 response_bytes=223379 sequence=29
+[2026-12-19T12:17:58+02:00] module batch 22: evidence saved (0.1 sec)
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.serial_number_component; saved=12; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.shot_color_transmission_component; saved=6; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.stats_display_components; saved=66; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.target_designator_manager; saved=36; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.temperature_gun_rtpc_component; saved=22; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.trigger_vse_component; saved=8; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.vehicle_as_polyline_target_rule; saved=31; omitted=0
+[2026-12-19T12:17:58+02:00] FULL SCAN_PROGRESS run=176/1000 cumulative_inspected=1249 pending=11367 unavailable=79 batch=22
+[2026-12-19T12:17:58+02:00] FULL SCAN: REPL batch 23 (8 modules)
+[2026-12-19T12:17:58+02:00] REPL_START command_bytes=4595
+[2026-12-19T12:17:58+02:00] REPL_END duration_sec=0.085 response_bytes=404582 sequence=30
+[2026-12-19T12:17:58+02:00] module batch 23: evidence saved (0.1 sec)
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.vehicle_components.avatar_attached_vehicle_watcher; saved=50; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.vehicle_components.nitro; saved=60; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.vehicle_health_observer_manager; saved=32; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.vehicle_mechanics_components; saved=7; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.visual_effect_component_manager; saved=20; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components.zone_components; saved=86; omitted=0
+[2026-12-19T12:17:58+02:00] SOURCE REFERENCE MODULE: cgf_components_common.cgf_common_module; saved=10; omitted=0
+[2026-12-19T12:17:58+02:00] FULL SCAN_PROGRESS run=184/1000 cumulative_inspected=1257 pending=11359 unavailable=79 batch=23
+[2026-12-19T12:17:58+02:00] FULL SCAN: REPL batch 24 (8 modules)
+[2026-12-19T12:17:58+02:00] REPL_START command_bytes=4617
+[2026-12-19T12:17:58+02:00] REPL_END duration_sec=0.115 response_bytes=122706 sequence=31
+[2026-12-19T12:17:59+02:00] module batch 24: evidence saved (0.1 sec)
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.managers.state_managers; saved=5; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.material_component; saved=6; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.sequence_components; saved=10; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.state_components; saved=6; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.vehicle_components; saved=8; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.vehicle_mechanics.crest_moving_sequence_params_component; saved=6; omitted=0
+[2026-12-19T12:17:59+02:00] FULL SCAN_PROGRESS run=192/1000 cumulative_inspected=1265 pending=11351 unavailable=79 batch=24
+[2026-12-19T12:17:59+02:00] FULL SCAN: REPL batch 25 (8 modules)
+[2026-12-19T12:17:59+02:00] REPL_START command_bytes=4520
+[2026-12-19T12:17:59+02:00] REPL_END duration_sec=0.093 response_bytes=51796 sequence=32
+[2026-12-19T12:17:59+02:00] module batch 25: evidence saved (0.1 sec)
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.vehicle_mechanics.staged_jet_boosters; saved=5; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_components_common.vehicle_mechanics.stationary_reload_sequence_params_component; saved=6; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_demo.test_replicable; saved=5; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_events.gun_events; saved=5; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_events.mechanics_events; saved=1; omitted=0
+[2026-12-19T12:17:59+02:00] FULL SCAN_PROGRESS run=200/1000 cumulative_inspected=1273 pending=11343 unavailable=79 batch=25
+[2026-12-19T12:17:59+02:00] FULL SCAN: REPL batch 26 (8 modules)
+[2026-12-19T12:17:59+02:00] REPL_START command_bytes=4432
+[2026-12-19T12:17:59+02:00] REPL_END duration_sec=0.115 response_bytes=86006 sequence=33
+[2026-12-19T12:17:59+02:00] module batch 26: evidence saved (0.1 sec)
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_events.shot_event; saved=1; omitted=0
+[2026-12-19T12:17:59+02:00] SOURCE REFERENCE MODULE: cgf_script.entity_dyn_components; saved=2; omitted=0
+[2026-12-19T12:17:59+02:00] FULL SCAN_PROGRESS run=208/1000 cumulative_inspected=1281 pending=11335 unavailable=79 batch=26
+[2026-12-19T12:17:59+02:00] FULL SCAN: REPL batch 27 (8 modules)
+[2026-12-19T12:17:59+02:00] REPL_START command_bytes=4425
+[2026-12-19T12:17:59+02:00] REPL_ERROR detail=REPL command failed: Traceback (most recent call last):
+[2026-12-19T12:17:59+02:00]   File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code
+[2026-12-19T12:17:59+02:00]     exec code in _repl, _repl
+[2026-12-19T12:17:59+02:00]   File "<tcp-repl>", line 1, in <module>
+[2026-12-19T12:17:59+02:00] TypeError: 'member_desc duration_sec=0.043 error=REPLError
+[2026-12-19T12:17:59+02:00] FULL SCAN FAILED: REPL command failed: Traceback (most recent call last):
+[2026-12-19T12:17:59+02:00]   File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code
+[2026-12-19T12:17:59+02:00]     exec code in _repl, _repl
+[2026-12-19T12:17:59+02:00]   File "<tcp-repl>", line 1, in <module>
+[2026-12-19T12:17:59+02:00] TypeError: 'member_descriptor' object has no attribute '__getitem__'
+[2026-12-19T12:17:59+02:00] TASK_ERROR name=FULL SCAN: ограниченное REPL discovery и сохранение доказательств... duration_sec=21.525 memory_bytes=unknown
+[2026-12-19T12:17:59+02:00] ОШИБКА: REPL command failed: Traceback (most recent call last):
+[2026-12-19T12:17:59+02:00]   File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code
+[2026-12-19T12:17:59+02:00]     exec code in _repl, _repl
+[2026-12-19T12:17:59+02:00]   File "<tcp-repl>", line 1, in <module>
+[2026-12-19T12:17:59+02:00] TypeError: 'member_descriptor' object has no attribute '__getitem__'
+[2026-12-19T12:17:59+02:00] 
+[2026-12-19T12:17:59+02:00] Traceback (most recent call last):
+[2026-12-19T12:17:59+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\main.py", line 134, in worker
+[2026-12-19T12:17:59+02:00]     result=callback()
+[2026-12-19T12:17:59+02:00]            ^^^^^^^^^^
+[2026-12-19T12:17:59+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\main.py", line 212, in work
+[2026-12-19T12:17:59+02:00]     result=self.scanner.full_scan(self.ollama,model,self.config['research'].get('max_autonomous_passes_per_click',5))
+[2026-12-19T12:17:59+02:00]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-19T12:17:59+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\ai_assistant\scanner.py", line 378, in full_scan
+[2026-12-19T12:17:59+02:00]     response = self._execute(
+[2026-12-19T12:17:59+02:00]                ^^^^^^^^^^^^^^
+[2026-12-19T12:17:59+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\ai_assistant\scanner.py", line 46, in _execute
+[2026-12-19T12:17:59+02:00]     response = self.repl.request(source)
+[2026-12-19T12:17:59+02:00]                ^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-19T12:17:59+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\ai_assistant\repl_client.py", line 163, in request
+[2026-12-19T12:17:59+02:00]     raise REPLError("REPL command failed: " + detail[:4000])
+[2026-12-19T12:17:59+02:00] ai_assistant.repl_client.REPLError: REPL command failed: Traceback (most recent call last):
+[2026-12-19T12:17:59+02:00]   File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code
+[2026-12-19T12:17:59+02:00]     exec code in _repl, _repl
+[2026-12-19T12:17:59+02:00]   File "<tcp-repl>", line 1, in <module>
+[2026-12-19T12:17:59+02:00] TypeError: 'member_descriptor' object has no attribute '__getitem__'
+[2026-12-19T12:17:59+02:00] 

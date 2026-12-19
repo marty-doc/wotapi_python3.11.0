@@ -1,42 +1,122 @@
 # Последний диагностический запуск
 
-- ID: 834fc042fe23462e867c01bcc4a1486d
+- ID: bf23ed3ebf0846df86fff00f4e2b57da
 - Задача: FULL SCAN: ограниченное REPL discovery и сохранение доказательств...
 - Статус: error
-- Начало (UTC): 2026-12-19T10:04:12.231+00:00
-- Завершение (UTC): 2026-12-19T10:07:14.906+00:00
-- Длительность: 182.675 сек.
+- Начало (UTC): 2026-12-19T10:17:38.037+00:00
+- Завершение (UTC): 2026-12-19T10:17:59.572+00:00
+- Длительность: 21.535 сек.
 - RSS в начале: None
 - RSS в конце: None
 - Изменение RSS: None
 
 ## Этапы
-- repl_probe — STAGE_END — 0.0861 сек.
-- evidence_persist — STAGE_END — 0.0012 сек.
-- scan_level — STAGE_END — 0.0927 сек.
+- repl_probe — STAGE_END — 0.0513 сек.
+- evidence_persist — STAGE_END — 0.0009 сек.
+- scan_level — STAGE_END — 0.0569 сек.
+- repl_probe — STAGE_END — 0.1744 сек.
+- evidence_persist — STAGE_END — 0.018 сек.
+- scan_level — STAGE_END — 0.196 сек.
+- native_evidence_persist — STAGE_END — 0.0081 сек.
+- native_evidence_persist — STAGE_END — 0.0019 сек.
+- native_evidence_persist — STAGE_END — 0.0039 сек.
+- native_evidence_persist — STAGE_END — 0.0044 сек.
+- native_evidence_persist — STAGE_END — 0.0014 сек.
+- native_evidence_persist — STAGE_END — 0.0009 сек.
+- repl_probe — STAGE_END — 0.0699 сек.
+- evidence_persist — STAGE_END — 0.0009 сек.
+- scan_level — STAGE_END — 0.0752 сек.
+- repl_probe — STAGE_END — 0.1789 сек.
+- evidence_persist — STAGE_END — 0.0127 сек.
+- scan_level — STAGE_END — 0.1952 сек.
+- repl_probe — STAGE_END — 0.1787 сек.
+- evidence_persist — STAGE_END — 0.001 сек.
+- scan_level — STAGE_END — 0.1836 сек.
+- repl_probe — STAGE_END — 0.0884 сек.
+- evidence_persist — STAGE_END — 0.0151 сек.
+- module_batch — STAGE_END — 0.1066 сек.
+- repl_probe — STAGE_END — 0.035 сек.
+- evidence_persist — STAGE_END — 0.0088 сек.
+- module_batch — STAGE_END — 0.0468 сек.
+- repl_probe — STAGE_END — 0.1709 сек.
+- evidence_persist — STAGE_END — 0.0097 сек.
+- module_batch — STAGE_END — 0.1837 сек.
+- repl_probe — STAGE_END — 0.1515 сек.
+- evidence_persist — STAGE_END — 0.0076 сек.
+- module_batch — STAGE_END — 0.1623 сек.
+- repl_probe — STAGE_END — 0.1221 сек.
+- evidence_persist — STAGE_END — 0.0105 сек.
+- module_batch — STAGE_END — 0.1358 сек.
+- repl_probe — STAGE_END — 0.1435 сек.
+- evidence_persist — STAGE_END — 0.0077 сек.
+- module_batch — STAGE_END — 0.1546 сек.
+- repl_probe — STAGE_END — 0.0731 сек.
+- evidence_persist — STAGE_END — 0.0066 сек.
+- module_batch — STAGE_END — 0.0829 сек.
+- repl_probe — STAGE_END — 0.124 сек.
+- evidence_persist — STAGE_END — 0.0061 сек.
+- module_batch — STAGE_END — 0.1334 сек.
+- repl_probe — STAGE_END — 0.0323 сек.
+- evidence_persist — STAGE_END — 0.0057 сек.
+- module_batch — STAGE_END — 0.041 сек.
+- repl_probe — STAGE_END — 0.1506 сек.
+- evidence_persist — STAGE_END — 0.0092 сек.
+- module_batch — STAGE_END — 0.1628 сек.
+- repl_probe — STAGE_END — 0.1248 сек.
+- evidence_persist — STAGE_END — 0.0077 сек.
+- module_batch — STAGE_END — 0.1354 сек.
+- repl_probe — STAGE_END — 0.1151 сек.
+- evidence_persist — STAGE_END — 0.0093 сек.
+- module_batch — STAGE_END — 0.1271 сек.
+- repl_probe — STAGE_END — 0.048 сек.
+- evidence_persist — STAGE_END — 0.0138 сек.
+- module_batch — STAGE_END — 0.0683 сек.
+- repl_probe — STAGE_END — 0.1562 сек.
+- evidence_persist — STAGE_END — 0.0082 сек.
+- module_batch — STAGE_END — 0.1673 сек.
+- repl_probe — STAGE_END — 0.0541 сек.
+- evidence_persist — STAGE_END — 0.0059 сек.
+- module_batch — STAGE_END — 0.0629 сек.
+- repl_probe — STAGE_END — 0.0377 сек.
+- evidence_persist — STAGE_END — 0.0048 сек.
+- module_batch — STAGE_END — 0.0458 сек.
+- repl_probe — STAGE_END — 0.1001 сек.
+- evidence_persist — STAGE_END — 0.0053 сек.
+- module_batch — STAGE_END — 0.1081 сек.
+- repl_probe — STAGE_END — 0.0765 сек.
+- evidence_persist — STAGE_END — 0.0107 сек.
+- module_batch — STAGE_END — 0.0903 сек.
+- repl_probe — STAGE_END — 0.0649 сек.
+- evidence_persist — STAGE_END — 0.0084 сек.
+- module_batch — STAGE_END — 0.0766 сек.
+- repl_probe — STAGE_END — 0.1249 сек.
+- evidence_persist — STAGE_END — 0.0075 сек.
+- module_batch — STAGE_END — 0.1352 сек.
+- repl_probe — STAGE_END — 0.1107 сек.
+- evidence_persist — STAGE_END — 0.0068 сек.
+- module_batch — STAGE_END — 0.1209 сек.
 - repl_probe — STAGE_END — 0.1115 сек.
-- evidence_persist — STAGE_END — 0.0179 сек.
-- scan_level — STAGE_END — 0.1328 сек.
-- native_evidence_persist — STAGE_END — 0.0076 сек.
-- native_evidence_persist — STAGE_END — 0.0015 сек.
-- native_evidence_persist — STAGE_END — 0.0043 сек.
-- native_evidence_persist — STAGE_END — 0.0045 сек.
-- native_evidence_persist — STAGE_END — 0.0016 сек.
-- native_evidence_persist — STAGE_END — 0.0008 сек.
-- repl_probe — STAGE_END — 0.0298 сек.
-- evidence_persist — STAGE_END — 0.0025 сек.
-- scan_level — STAGE_END — 0.0408 сек.
-- repl_probe — STAGE_END — 0.1759 сек.
-- evidence_persist — STAGE_END — 0.0086 сек.
-- scan_level — STAGE_END — 0.188 сек.
-- repl_probe — STAGE_END — 0.1848 сек.
-- evidence_persist — STAGE_END — 0.0013 сек.
-- scan_level — STAGE_END — 0.1901 сек.
-- background_task — STAGE_ERROR — 182.5923 сек.
+- evidence_persist — STAGE_END — 0.0069 сек.
+- module_batch — STAGE_END — 0.1212 сек.
+- repl_probe — STAGE_END — 0.0862 сек.
+- evidence_persist — STAGE_END — 0.0089 сек.
+- module_batch — STAGE_END — 0.0982 сек.
+- repl_probe — STAGE_END — 0.1164 сек.
+- evidence_persist — STAGE_END — 0.0049 сек.
+- module_batch — STAGE_END — 0.1241 сек.
+- repl_probe — STAGE_END — 0.0951 сек.
+- evidence_persist — STAGE_END — 0.0048 сек.
+- module_batch — STAGE_END — 0.1034 сек.
+- repl_probe — STAGE_END — 0.117 сек.
+- evidence_persist — STAGE_END — 0.0043 сек.
+- module_batch — STAGE_END — 0.1245 сек.
+- repl_probe — STAGE_ERROR — 0.0448 сек.
+- module_batch — STAGE_ERROR — 0.0571 сек.
+- background_task — STAGE_ERROR — 21.5189 сек.
 
 ## Итог
 
 {
-  "error_type": "RuntimeError",
-  "error": "Knowledge capacity reached for lvl4_python_client: 2 segments x 48000000 bytes. Export or explicitly curate/archive old evidence; no evidence was deleted."
+  "error_type": "REPLError",
+  "error": "REPL command failed: Traceback (most recent call last):\n  File \"C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py\", line 459, in execute_code\n    exec code in _repl, _repl\n  File \"<tcp-repl>\", line 1, in <module>\nTypeError: 'member_descriptor' object has no attribute '__getitem__'\n"
 }
