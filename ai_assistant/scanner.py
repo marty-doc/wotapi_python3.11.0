@@ -360,7 +360,6 @@ class ScanCoordinator:
                 batch = choose_batch(None, model, candidates, self.log, self.catalog)
                 if not batch:
                     break
-                source = build_batch_source(batch)
                 batch_no = result["module_batches"] + 1
                 if self.catalog is not None and self.catalog.available:
                     catalog_context = self.catalog.planner_context(batch)
@@ -372,17 +371,51 @@ class ScanCoordinator:
                     "FULL SCAN: REPL batch %d (%d modules)"
                     % (batch_no, len(batch))
                 )
-                if self.diagnostics is not None:
-                    with self.diagnostics.stage("module_batch", batch=batch_no,
-                                                module_count=len(batch)):
-                        response = self._execute(
-                            "lvl4_python_client", source, "module batch %d" % batch_no
-                        )
-                else:
-                    response = self._execute(
-                        "lvl4_python_client", source, "module batch %d" % batch_no
-                    )
-                rows = parse_batch(response, batch)
+
+                def inspect_isolated(names):
+                    """Retry failed batches by halves; one bad C-extension module must not abort Full Scan."""
+                    source = build_batch_source(names)
+                    label = "module batch %d (%d modules)" % (batch_no, len(names))
+                    try:
+                        if self.diagnostics is not None:
+                            with self.diagnostics.stage("module_batch", batch=batch_no,
+                                                        module_count=len(names), label=label):
+                                response = self._execute("lvl4_python_client", source, label)
+                        else:
+                            response = self._execute("lvl4_python_client", source, label)
+                        parsed = parse_batch(response, names)
+                        returned_names = set(row["module"] for row in parsed)
+                        missing_names = [name for name in names if name not in returned_names]
+                        if missing_names and len(names) > 1:
+                            raise ValueError("REPL omitted module rows: " + ", ".join(missing_names))
+                        if missing_names:
+                            return parsed, {
+                                name: "REPL returned no row for this module"
+                                for name in missing_names
+                            }
+                        return parsed, {}
+                    except Exception as exc:
+                        if len(names) > 1:
+                            midpoint = max(1, len(names) // 2)
+                            self.log("FULL SCAN: batch failed (%s); isolating %d modules into smaller REPL requests."
+                                     % (str(exc)[:240], len(names)))
+                            left_rows, left_errors = inspect_isolated(names[:midpoint])
+                            right_rows, right_errors = inspect_isolated(names[midpoint:])
+                            left_rows.extend(right_rows)
+                            left_errors.update(right_errors)
+                            return left_rows, left_errors
+                        return [], {names[0]: str(exc)[:2000]}
+
+                rows, isolated_errors = inspect_isolated(batch)
+                for failed_name, failure_text in sorted(isolated_errors.items()):
+                    rows.append({
+                        "module": failed_name, "status": "inspection_error",
+                        "count": 0, "symbols": [], "details": [],
+                        "error": failure_text,
+                    })
+                    result["errors"].append("Module %s: %s" % (failed_name, failure_text[:300]))
+                    self.log("FULL SCAN: module isolated as inspection_error: %s (%s)"
+                             % (failed_name, failure_text[:240]))
                 returned = set(row["module"] for row in rows)
                 for row in rows:
                     row_source = "module-inspection:" + row["module"]
