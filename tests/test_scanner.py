@@ -131,6 +131,34 @@ class FullScanTests(unittest.TestCase):
             self.assertEqual(second["status"], "complete")
             self.assertEqual(second["modules_inspected"], 3)
 
+
+    def test_python_wrapper_source_resolution_is_persisted_as_lvl4_evidence(self):
+        class Resolver:
+            def resolve(self, filename, symbol, line_hint):
+                return {"status": "matched", "runtime_filename": filename,
+                        "symbol": symbol, "line_hint": line_hint,
+                        "path": "reference/scripts/common/bwdeprecations.py",
+                        "definition_found": True,
+                        "definition_source": "def stime():\\n    return 0"}
+
+        store = FakeStore()
+        scanner = ScanCoordinator(
+            FakeRepl(), store, lambda _message: None,
+            source_resolver=Resolver(),
+        )
+        scanner._save_python_source_evidence({
+            "module": "BigWorld",
+            "details": [{
+                "name": "stime", "kind": "function",
+                "filename": "scripts/common/bwdeprecations.py",
+                "firstlineno": 22,
+            }],
+        })
+        self.assertEqual(len(store.rows), 1)
+        self.assertEqual(store.rows[0][1], "lvl4_python_client")
+        self.assertEqual(store.rows[0][2], "python-source:BigWorld.stime")
+        self.assertIn("definition_source", store.rows[0][3])
+
     def test_empty_repl_output_is_not_saved_as_evidence(self):
         class EmptyRepl(FakeRepl):
             def request(self, source):
