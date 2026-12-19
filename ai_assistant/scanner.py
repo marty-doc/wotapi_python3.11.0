@@ -368,14 +368,18 @@ class ScanCoordinator:
             self.store.add(evidence_id("lvl4_python_client", discovery_source, discovery_response),
                            "lvl4_python_client", discovery_source, discovery_response)
             result["modules_discovered_unloaded"] = len(set(discovered) - set(inventory["names"]))
-            self.log("FULL SCAN: discovered %d unloaded candidates through REPL; recorded as unverified without importing."
-                     % result["modules_discovered_unloaded"])
+            self.log("FULL SCAN: discovered %d unloaded candidates through REPL; import policy=%s."
+                     % (result["modules_discovered_unloaded"], "enabled" if controlled_imports else "disabled"))
             store_root = getattr(self.store, "root", None)
             if controlled_imports:
                 import_state_path = (Path(store_root) / "_index" / "import_discovery_state.json"
                                      if store_root is not None else None)
+                unloaded_candidates = [
+                    name for name in discovered
+                    if name not in set(inventory.get("names", []))
+                ]
                 import_summary = self._run_controlled_imports(
-                    discovered, max_controlled_imports, import_state_path
+                    unloaded_candidates, max_controlled_imports, import_state_path
                 )
                 result["controlled_imports"] = import_summary
                 if refresh_inventory and import_summary["attempted"]:
