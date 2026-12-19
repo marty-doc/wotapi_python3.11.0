@@ -41,6 +41,8 @@ class ClientReferenceCatalog:
             if self.source_archive is not None and not self.is_current():
                 self.error = "catalog is stale relative to reference/scripts.zip"
                 self.modules = {}
+                self.resources = []
+                self.resources_by_extension = {}
                 return
             self.available = True
         except FileNotFoundError:
