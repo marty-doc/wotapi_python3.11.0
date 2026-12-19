@@ -74,6 +74,7 @@ class WoTBrowserApp:
    values=["Все уровни"]+[x["id"] for x in self.config["scan_levels"]]).pack(side="left",padx=6)
   nav=ttk.Frame(outer); nav.pack(fill="x",pady=(0,6))
   ttk.Button(nav,text="Состояние хранилища",command=self.show_storage_status).pack(side="left",padx=3)
+  ttk.Button(nav,text="ИИ: следующая порция",command=self.run_analysis_batch).pack(side="left",padx=3)
   ttk.Button(nav,text="Каталог символов",command=self.show_symbol_catalog).pack(side="left",padx=3)
   self.status=tk.StringVar(value="Готово. Сначала проверь подключения.")
   ttk.Label(outer,textvariable=self.status).pack(anchor="w",pady=(8,4))
@@ -242,9 +243,26 @@ class WoTBrowserApp:
    except Exception as exc:
     self.log("AI_STAGE_ERROR name=readable_knowledge_export error=%s; REPL evidence и факты сохранены."%str(exc))
    return "FULL SCAN завершён. Статус: %s. Всего модулей исследовано: %d. Отложено: %d. Для следующего ограниченного прохода запусти FULL SCAN ещё раз."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
-  self._background("FULL SCAN: один ограниченный REPL discovery + Qwen analysis + BGE indexing...",work)
+  self._background("FULL SCAN: ограниченное REPL discovery и сохранение доказательств...",work)
  def run_scan(self,key):
   self._background("Сканирование "+key+"...",lambda:self.scanner.scan_level(key),level_id=key)
+ def run_analysis_batch(self):
+  batch_size=self.config["research"].get("ai_analysis_batch_records",25)
+  def work():
+   self.log("AI_BATCH_START records_limit=%d"%batch_size)
+   with self.diagnostics.stage("bounded_qwen_analysis",record_limit=batch_size):
+    result=self.knowledge.analyze_next_page(self.store,batch_size)
+   if result["processed"]:
+    self.log("AI_BATCH_END processed=%d qwen_chunks=%d facts=%d embeddings=%d cursor=%d"%
+     (result["processed"],result["chunks"],result["facts"],result["embedded"],result["cursor"]))
+    try:
+     self.knowledge.export_readable()
+    except Exception as exc:
+     self.log("AI_BATCH_EXPORT_WARNING error=%s"%str(exc))
+    return "ИИ обработал очередную порцию: %d записей. Для продолжения нажми кнопку ещё раз."%result["processed"]
+   self.log("AI_BATCH_END status=complete cursor=%d"%result["cursor"])
+   return "Все сохранённые доказательства на текущий момент обработаны ИИ."
+  self._background("ИИ-анализ: следующая ограниченная порция доказательств...",work)
  def analyze(self):
   question=self.question.get().strip()
   selected=self.search_level.get()

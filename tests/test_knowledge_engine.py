@@ -18,6 +18,29 @@ class Tests(unittest.TestCase):
    self.assertEqual(e.db.execute("SELECT typeof(vector) FROM chunks").fetchone()[0],"blob")
    found=e.search("BigWorld");self.assertEqual(found[0]["evidence_ids"],["ev1"])
    self.assertEqual(e.analyze(rows)["skipped_unchanged"],1);self.assertEqual(ollama.calls,1);e.close()
+ def test_analysis_pages_resume_after_restart(self):
+  from ai_assistant.store import EvidenceStore
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); (root/"_index").mkdir()
+   store=EvidenceStore(root/"wotdata")
+   for index in range(3):
+    store.add("ev%d"%index,"lvl2_native_engine","probe","BigWorld exposes API%d"%index)
+   engine=KnowledgeEngine(root/"ai",FakeOllama(),"qwen","bge",lambda x:None)
+   first=engine.analyze_next_page(store,2)
+   self.assertEqual(first["processed"],2)
+   self.assertFalse(first["done"])
+   cursor=first["cursor"]
+   engine.close()
+   engine=KnowledgeEngine(root/"ai",FakeOllama(),"qwen","bge",lambda x:None)
+   second=engine.analyze_next_page(store,2)
+   self.assertEqual(second["processed"],1)
+   self.assertGreater(second["cursor"],cursor)
+   done=engine.analyze_next_page(store,2)
+   self.assertTrue(done["done"])
+   self.assertEqual(done["processed"],0)
+   engine.close()
+   store.close()
+
  def test_analysis_logs_each_qwen_batch(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp); (root/"_index").mkdir(); messages=[]

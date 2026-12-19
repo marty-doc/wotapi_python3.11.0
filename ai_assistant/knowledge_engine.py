@@ -90,6 +90,7 @@ class KnowledgeEngine:
   self.db.execute("CREATE INDEX IF NOT EXISTS idx_chunks_model ON chunks(model)")
   self.db.execute("CREATE TABLE IF NOT EXISTS analysis_state(evidence_id TEXT PRIMARY KEY,"
                   "content_hash TEXT NOT NULL,analyzed_utc TEXT NOT NULL)")
+  self.db.execute("CREATE TABLE IF NOT EXISTS analysis_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
   self.db.execute("CREATE TABLE IF NOT EXISTS symbols(name TEXT PRIMARY KEY,kind TEXT NOT NULL)")
   self.db.execute("CREATE TABLE IF NOT EXISTS symbol_evidence(name TEXT NOT NULL,evidence_id TEXT NOT NULL,"
                   "PRIMARY KEY(name,evidence_id))")
@@ -195,6 +196,22 @@ class KnowledgeEngine:
                                    evidence_levels=evidence_levels,log=self.log)
   self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
            (result["files"],result["topics"],result["directory"]))
+  return result
+
+ def analyze_next_page(self,store,limit=25):
+  """Analyze one bounded, resumable page; advance the cursor only after success."""
+  limit=max(1,min(int(limit),100))
+  row=self.db.execute("SELECT value FROM analysis_meta WHERE key='evidence_rowid_cursor'").fetchone()
+  cursor=int(row[0]) if row else 0
+  rows,next_cursor=store.page_after(cursor,limit)
+  if not rows:
+   return {"processed":0,"done":True,"cursor":cursor,
+           "chunks":0,"facts":len(self.fact_store.read_all()),"embedded":0,"skipped_unchanged":0}
+  result=self.analyze(rows)
+  self.db.execute("INSERT OR REPLACE INTO analysis_meta(key,value) VALUES('evidence_rowid_cursor',?)",
+                  (str(next_cursor),))
+  self.db.commit()
+  result.update({"processed":len(rows),"done":False,"cursor":next_cursor})
   return result
 
  def analyze(self,rows):

@@ -266,6 +266,21 @@ class EvidenceStore:
         with self._lock:
             return [self._read_row(row) for row in self.db.execute(sql, args).fetchall()]
 
+    def page_after(self, cursor=0, limit=25):
+        """Read the next insertion-ordered evidence page using SQLite rowid as a cursor."""
+        cursor = max(0, int(cursor))
+        limit = max(1, min(int(limit), 100))
+        cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
+        with self._lock:
+            rows = self.db.execute(
+                "SELECT rowid," + cols + " FROM evidence WHERE rowid>? ORDER BY rowid LIMIT ?",
+                (cursor, limit)
+            ).fetchall()
+            if not rows:
+                return [], cursor
+            next_cursor = int(rows[-1][0])
+            return [self._read_row(row[1:]) for row in rows], next_cursor
+
     def find_content(self, content_hash):
         cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
         with self._lock:
