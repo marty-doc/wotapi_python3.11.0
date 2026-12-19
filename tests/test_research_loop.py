@@ -69,6 +69,8 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertEqual(detail["filename"], "scripts/common/bwdeprecations.py")
         self.assertEqual(detail["firstlineno"], 22)
         self.assertEqual(detail["code_names"], ["time"])
+        self.assertEqual(detail["code_varnames"], [])
+        self.assertEqual(detail["bytecode_length"], 0)
 
     def test_missing_module_row_is_not_fabricated(self):
         raw = BATCH_MARKER + '[{"module":"gui.mods","status":"missing","count":0,"symbols":[]}]'
