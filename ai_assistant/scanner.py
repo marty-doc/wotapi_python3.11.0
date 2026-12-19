@@ -600,7 +600,11 @@ class ScanCoordinator:
                     self._save_python_source_evidence(row)
                     if row["status"] == "ok":
                         inspected.add(row["module"])
+                        # A module that failed in an earlier run may become
+                        # inspectable after the client/runtime state changes.
+                        unavailable.discard(row["module"])
                     else:
+                        inspected.discard(row["module"])
                         unavailable.add(row["module"])
                 missing = [name for name in batch if name not in returned]
                 if missing:
@@ -638,7 +642,9 @@ class ScanCoordinator:
             state["pending"] = pending
             state["inspected"] = sorted(inspected)
             state["unavailable"] = sorted(unavailable)
-            state["completed"] = not pending and not inventory["truncated"]
+            # "completed" means every observed module has a successful inspection.
+            # A drained queue with unavailable modules is partial, never complete.
+            state["completed"] = not pending and not unavailable and not inventory["truncated"]
             if state_path is not None:
                 save_state(state_path, state)
             else:
