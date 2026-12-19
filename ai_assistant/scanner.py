@@ -302,8 +302,9 @@ class ScanCoordinator:
                 result["modules_inspected"] = len(inspected)
                 result["modules_unavailable"] = len(unavailable)
                 self.log(
-                    "FULL SCAN: structurally inspected %d / %d selected modules"
-                    % (len(inspected), result["modules_scheduled"])
+                    "FULL SCAN_PROGRESS run=%d/%d cumulative_inspected=%d pending=%d unavailable=%d batch=%d"
+                    % (processed_this_run, run_budget, len(inspected), len(pending),
+                       len(unavailable), batch_no)
                 )
                 if missing:
                     self.log("FULL SCAN: stopping this pass; missing rows remain pending for retry.")
@@ -329,11 +330,11 @@ class ScanCoordinator:
                 result["status"] = "complete"
 
             self.log(
-                "FULL SCAN %s: %d/%d selected modules inspected; "
-                "%d unavailable; %d intentionally deferred; %d batches; %.1f sec"
+                "FULL SCAN %s: this_run=%d/%d; cumulative_inspected=%d; "
+                "unavailable=%d; pending=%d; batches=%d; %.1f sec"
                 % (
-                    result["status"], result["modules_inspected"],
-                    result["modules_scheduled"], result["modules_unavailable"],
+                    result["status"], processed_this_run, run_budget,
+                    result["modules_inspected"], result["modules_unavailable"],
                     result["uninspected_modules"], result["module_batches"],
                     result["elapsed_seconds"],
                 )

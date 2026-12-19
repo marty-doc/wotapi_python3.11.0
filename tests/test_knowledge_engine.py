@@ -18,6 +18,19 @@ class Tests(unittest.TestCase):
    self.assertEqual(e.db.execute("SELECT typeof(vector) FROM chunks").fetchone()[0],"blob")
    found=e.search("BigWorld");self.assertEqual(found[0]["evidence_ids"],["ev1"])
    self.assertEqual(e.analyze(rows)["skipped_unchanged"],1);self.assertEqual(ollama.calls,1);e.close()
+ def test_analysis_logs_each_qwen_batch(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); (root/"_index").mkdir(); messages=[]
+   engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",messages.append)
+   row={"id":"ev1","level":"lvl2_native_engine","source":"probe","response":"BigWorld exposes Player"}
+   result=engine.analyze([row])
+   progress=[x for x in messages if x.startswith("QWEN_PROGRESS")]
+   self.assertEqual(len(progress),3)
+   self.assertIn("status=requesting",progress[1])
+   self.assertIn("status=completed",progress[2])
+   self.assertEqual(result["chunks"],1)
+   engine.close()
+
  def test_sqlite_index_can_be_used_by_serialized_worker_thread(self):
   import threading
   with tempfile.TemporaryDirectory() as tmp:
