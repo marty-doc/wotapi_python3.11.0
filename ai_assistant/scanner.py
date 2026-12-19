@@ -58,37 +58,38 @@ class ScanCoordinator:
         ))
         return response
 
-    def _save_python_source_evidence(self, row):
-        """Resolve Python function co_filename values against local reference sources."""
-        if self.source_resolver is None:
+    def _save_resolved_python_source(self, module_name, symbol_name, filename, line_hint=None):
+        if self.source_resolver is None or not isinstance(filename, str) or not filename:
             return
         import json
+        result = self.source_resolver.resolve(filename, symbol_name, line_hint)
+        payload = json.dumps(result, ensure_ascii=True, sort_keys=True)
+        source = "python-source:%s.%s" % (module_name, symbol_name or "unknown")
+        self.store.add(
+            evidence_id("lvl4_python_client", source, payload),
+            "lvl4_python_client", source, payload,
+        )
+        if result.get("status") == "matched":
+            self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
+                module_name, symbol_name, result.get("path"),
+                "definition found" if result.get("definition_found") else "symbol definition not found",
+            ))
+        else:
+            self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
+                module_name, symbol_name, result.get("status"),
+                result.get("runtime_filename", filename),
+            ))
+
+    def _save_python_source_evidence(self, row):
+        """Resolve Python function co_filename values against local reference sources."""
         module_name = row.get("module", "")
         for detail in row.get("details", []):
             if not isinstance(detail, dict) or detail.get("kind") != "function":
                 continue
-            filename = detail.get("filename")
-            if not isinstance(filename, str) or not filename:
-                continue
-            result = self.source_resolver.resolve(
-                filename, detail.get("name"), detail.get("firstlineno")
+            self._save_resolved_python_source(
+                module_name, detail.get("name"), detail.get("filename"),
+                detail.get("firstlineno"),
             )
-            payload = json.dumps(result, ensure_ascii=True, sort_keys=True)
-            source = "python-source:%s.%s" % (module_name, detail.get("name", "unknown"))
-            self.store.add(
-                evidence_id("lvl4_python_client", source, payload),
-                "lvl4_python_client", source, payload,
-            )
-            if result.get("status") == "matched":
-                self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
-                    module_name, detail.get("name"), result.get("path"),
-                    "definition found" if result.get("definition_found") else "symbol definition not found",
-                ))
-            else:
-                self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
-                    module_name, detail.get("name"), result.get("status"),
-                    result.get("runtime_filename", filename),
-                ))
 
     def _save_native_evidence(self, response):
         """Persist validated per-module rows alongside the original REPL transcript."""
@@ -104,6 +105,19 @@ class ScanCoordinator:
             else:
                 self.store.add(evidence_id("lvl2_native_engine", source, payload),
                                "lvl2_native_engine", source, payload)
+            for symbol in row.get("symbols", []):
+                if symbol.get("filename"):
+                    self._save_resolved_python_source(
+                        row["module"], symbol.get("name"), symbol.get("filename"),
+                        symbol.get("firstlineno"),
+                    )
+            for member in row.get("member_details", []):
+                if member.get("filename"):
+                    self._save_resolved_python_source(
+                        row["module"], "%s.%s" % (member.get("owner", "class"),
+                                                  member.get("name", "member")),
+                        member.get("filename"), member.get("firstlineno"),
+                    )
         if rows:
             self.log("lvl2: structured native metadata saved for %d modules." % len(rows))
         else:
