@@ -31,14 +31,14 @@ class EvidenceStoreTests(unittest.TestCase):
     def test_shards_rotate_without_overwriting_previous_files(self):
         store = EvidenceStore(self.root / "rotation", max_file_bytes=4096,
                               shard_bytes=300, max_shards_per_level=4)
-        for index in range(2):
+        for index in range(3):
             store.add("id-%d" % index, "lvl2_native_engine",
                       "source-%d" % index, "x" * 70)
         folder = self.root / "rotation" / "lvl2_native_engine"
         shards = sorted(folder.glob("evidence_*.jsonl"))
-        self.assertEqual(len(shards), 2)
+        self.assertEqual(len(shards), 3)
         self.assertEqual(len({p.name for p in shards}), len(shards))
-        self.assertEqual(len(store.recent(20)), 2)
+        self.assertEqual(len(store.recent(20)), 3)
         store.close()
 
     def test_manifest_is_written_and_stats_are_bounded_metadata(self):
