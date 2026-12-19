@@ -234,6 +234,13 @@ class WoTBrowserApp:
      self.log("AI_STAGE_ERROR name=qwen_analysis_and_embedding error=%s; REPL evidence сохранены."%str(exc))
    else:
     self.log("AI_STAGE_SKIPPED name=qwen_analysis_and_embedding reason=disabled_by_config; REPL evidence сохранены.")
+   try:
+    self.log("AI_STAGE_START name=readable_knowledge_export")
+    with self.diagnostics.stage("readable_knowledge_export"):
+     self.knowledge.export_readable()
+    self.log("AI_STAGE_END name=readable_knowledge_export")
+   except Exception as exc:
+    self.log("AI_STAGE_ERROR name=readable_knowledge_export error=%s; REPL evidence и факты сохранены."%str(exc))
    return "FULL SCAN завершён. Статус: %s. Всего модулей исследовано: %d. Отложено: %d. Для следующего ограниченного прохода запусти FULL SCAN ещё раз."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
   self._background("FULL SCAN: один ограниченный REPL discovery + Qwen analysis + BGE indexing...",work)
  def run_scan(self,key):
