@@ -11,6 +11,7 @@ from pathlib import Path
 from .knowledge_quality import validate_fact, merge_fact_records
 from .fact_store import FactStore
 from .knowledge_view import export_readable_knowledge
+from .store import is_reference_only_source
 
 ANALYSIS_SCHEMA = {"type": "object", "properties": {
  "summary": {"type": "string"},
@@ -65,6 +66,7 @@ class KnowledgeEngine:
   self.db.execute("PRAGMA synchronous=NORMAL")
   self.db.execute("PRAGMA busy_timeout=30000")
   self._prepare_index()
+  self._remove_legacy_static_catalog_chunks()
   self.db.commit()
 
  def _prepare_index(self):
@@ -112,6 +114,19 @@ class KnowledgeEngine:
    self.log("FTS5 unavailable; semantic-only retrieval enabled.")
 
  @staticmethod
+
+ def _remove_legacy_static_catalog_chunks(self):
+  """Remove old static-catalog embeddings from active search; JSONL remains untouched."""
+  rows=self.db.execute("SELECT id FROM chunks WHERE content LIKE 'STATIC_WOT_CLIENT_CATALOG%'").fetchall()
+  for (chunk_id,) in rows:
+   try: self.db.execute("DELETE FROM chunks_fts WHERE id=?",(chunk_id,))
+   except sqlite3.OperationalError: pass
+   self.db.execute("DELETE FROM chunk_evidence WHERE chunk_id=?",(chunk_id,))
+   self.db.execute("DELETE FROM chunk_levels WHERE chunk_id=?",(chunk_id,))
+   self.db.execute("DELETE FROM chunks WHERE id=?",(chunk_id,))
+  if rows:
+   self.log("KNOWLEDGE POLICY: removed %d legacy static-catalog embeddings from active search; original JSONL records were preserved but excluded."%len(rows))
+
  def _chunks(rows,max_chars=9000):
   batch=[]; size=0
   for row in rows:
@@ -166,24 +181,6 @@ class KnowledgeEngine:
    self.db.commit()
   return len(pending)
 
- def index_reference_catalog(self,catalog,modules_per_document=8):
-  if catalog is None or not getattr(catalog,"available",False): return 0
-  names=sorted(catalog.modules); documents=[]
-  width=max(1,min(int(modules_per_document),16))
-  for start in range(0,len(names),width):
-   group=[]
-   for name in names[start:start+width]:
-    item=catalog.describe(name) or {}
-    group.append({"module":name,"path":item.get("path"),"doc":item.get("doc","")[:300],
-      "imports":item.get("imports",[])[:40],
-      "symbols":[{"kind":x.get("kind"),"name":x.get("name"),"qualname":x.get("qualname"),
-       "bases":x.get("bases",[]),"args":x.get("args","")[:160],"doc":x.get("doc","")[:200]}
-       for x in item.get("symbols",[])[:32]],
-      "imported_by_count":item.get("imported_by_count",0),
-      "imported_by_sample":item.get("imported_by_sample",[])[:8]})
-   documents.append("STATIC_WOT_CLIENT_CATALOG\n"+json.dumps(group,ensure_ascii=True,separators=(",",":")))
-  self.log("BGE-M3: indexing %d static modules in %d compact documents."%(len(names),len(documents)))
-  return self._embed_new(documents)
 
  def export_readable(self):
   """Publish editable per-level JSON documents linked to original evidence IDs."""
@@ -215,6 +212,7 @@ class KnowledgeEngine:
   return result
 
  def analyze(self,rows):
+  rows=[row for row in rows if not is_reference_only_source(row.get('source',''))]
   if not rows:
    return {"chunks":0,"facts":len(self.fact_store.read_all()),"embedded":0,"skipped_unchanged":0}
   changed=[]; skipped=0
@@ -249,8 +247,7 @@ class KnowledgeEngine:
    elapsed=(dt.datetime.now(dt.timezone.utc)-started).total_seconds()
    summaries.append(parsed.get("summary",""))
    allowed={x["id"] for x in batch}
-   runtime={x["id"] for x in batch if not (str(x.get("source","")).startswith("catalog-context:") or
-            x.get("source")=="static-client-reference-catalog")}
+   runtime={x["id"] for x in batch if not is_reference_only_source(x.get("source",""))}
    accepted=0
    for fact in parsed.get("facts",[]):
     if isinstance(fact,dict):
