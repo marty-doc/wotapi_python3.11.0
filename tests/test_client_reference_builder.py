@@ -67,6 +67,19 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             self.assertNotIn("preview", resources["scripts/text/texture.dds"])
             self.assertEqual(len(resources["scripts/gui/layout.xml"]["sha256"]), 20)
 
+    def test_oversized_archive_resource_keeps_metadata_without_content_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "catalog.json.gz"
+            with zipfile.ZipFile(str(archive), "w", compression=zipfile.ZIP_STORED) as z:
+                z.writestr("scripts/client/Avatar.py", "class Avatar(object):\\n    pass\\n")
+                z.writestr("resources/large.dds", b"x" * (BUILDER.MAX_RESOURCE_BYTES + 1))
+            result = BUILDER.build(archive, output)
+            large = next(item for item in result["resources"] if item["path"] == "resources/large.dds")
+            self.assertEqual(large["bytes"], BUILDER.MAX_RESOURCE_BYTES + 1)
+            self.assertIsNone(large["sha256"])
+            self.assertEqual(large["inventory_status"], "metadata_only_file_size_limit")
+
     def test_inventories_additional_directory_resource_root(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "reference"
