@@ -90,6 +90,39 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(len(repl.sources), 6)
         self.assertEqual(len(store.rows), 13)  # includes three separate module inventory records
 
+    def test_static_catalog_is_used_as_hint_but_never_saved_as_evidence(self):
+        class Catalog:
+            available = True
+            modules = {
+                "BigWorld": {
+                    "imports": [], "imported_by_count": 50,
+                    "symbols": [{"kind": "class", "name": "BigWorld"}],
+                    "contract_metadata": {
+                        "schemas": [{"name": "Schema"}],
+                        "enums": [{"name": "State"}],
+                    },
+                },
+            }
+
+            def summary(self):
+                return {"module_count": 1, "symbol_count": 1,
+                        "schema_count": 1, "enum_count": 1,
+                        "descriptor_count": 0}
+
+            def planner_context(self, names):
+                return [{"module": name, "static_hint": True} for name in names]
+
+        store = FakeStore()
+        messages = []
+        result = ScanCoordinator(
+            FakeRepl(), store, messages.append, catalog=Catalog()
+        ).full_scan(None, "qwen2.5-coder:3b")
+        self.assertEqual(result["status"], "complete")
+        sources = [row[2] for row in store.rows]
+        self.assertNotIn("static-client-reference-catalog", sources)
+        self.assertFalse(any(source.startswith("catalog-context:") for source in sources))
+        self.assertTrue(any("not written to wotdata" in message for message in messages))
+
     def test_full_scan_falls_back_when_ollama_is_offline(self):
         repl, store = FakeRepl(), FakeStore()
         result = ScanCoordinator(repl, store, lambda _message: None).full_scan(
@@ -166,7 +199,7 @@ class FullScanTests(unittest.TestCase):
         self.assertIn("inspection_depth': 'shallow'", evidence[0][3])
         self.assertIn("member_descriptor", evidence[0][3])
 
-    def test_python_wrapper_source_resolution_is_persisted_as_lvl4_evidence(self):
+    def test_python_wrapper_source_resolution_is_hint_not_knowledge_evidence(self):
         class Resolver:
             def resolve(self, filename, symbol, line_hint):
                 return {"status": "matched", "runtime_filename": filename,
@@ -176,9 +209,9 @@ class FullScanTests(unittest.TestCase):
                         "definition_source": "def stime():\\n    return 0"}
 
         store = FakeStore()
+        messages = []
         scanner = ScanCoordinator(
-            FakeRepl(), store, lambda _message: None,
-            source_resolver=Resolver(),
+            FakeRepl(), store, messages.append, source_resolver=Resolver(),
         )
         scanner._save_python_source_evidence({
             "module": "BigWorld",
@@ -188,10 +221,9 @@ class FullScanTests(unittest.TestCase):
                 "firstlineno": 22,
             }],
         })
-        self.assertEqual(len(store.rows), 1)
-        self.assertEqual(store.rows[0][1], "lvl4_python_client")
-        self.assertEqual(store.rows[0][2], "python-source-module:BigWorld")
-        self.assertIn("definition_source", store.rows[0][3])
+        self.assertEqual(store.rows, [])
+        self.assertTrue(any("not added to wotdata" in message for message in messages))
+
 
     def test_empty_repl_output_is_not_saved_as_evidence(self):
         class EmptyRepl(FakeRepl):

@@ -25,13 +25,13 @@ class Tests(unittest.TestCase):
    store=EvidenceStore(root/"wotdata")
    for index in range(3):
     store.add("ev%d"%index,"lvl2_native_engine","probe","BigWorld exposes API%d"%index)
-   engine=KnowledgeEngine(root/"ai",FakeOllama(),"qwen","bge",lambda x:None)
+   engine=KnowledgeEngine(root/"wotdata",FakeOllama(),"qwen","bge",lambda x:None)
    first=engine.analyze_next_page(store,2)
    self.assertEqual(first["processed"],2)
    self.assertFalse(first["done"])
    cursor=first["cursor"]
    engine.close()
-   engine=KnowledgeEngine(root/"ai",FakeOllama(),"qwen","bge",lambda x:None)
+   engine=KnowledgeEngine(root/"wotdata",FakeOllama(),"qwen","bge",lambda x:None)
    second=engine.analyze_next_page(store,2)
    self.assertEqual(second["processed"],1)
    self.assertGreater(second["cursor"],cursor)
@@ -67,6 +67,65 @@ class Tests(unittest.TestCase):
  def _capture_worker_error(self,engine,errors):
   try: engine.symbols(limit=5)
   except Exception as exc: errors.append(exc)
+ def test_static_reference_rows_are_never_analyzed_or_embedded(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir();ollama=FakeOllama()
+   engine=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   result=engine.analyze([
+    {"id":"static1","level":"lvl4_python_client",
+     "source":"catalog-context:batch-1","response":"STATIC class Avatar"},
+    {"id":"static2","level":"lvl4_python_client",
+     "source":"python-source-module:Avatar","response":"def move(): pass"},
+   ])
+   self.assertEqual(result["chunks"],0)
+   self.assertEqual(result["embedded"],0)
+   self.assertEqual(ollama.calls,0)
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],0)
+   engine.close()
+
+ def test_legacy_static_catalog_embeddings_are_removed_from_active_search(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir();ollama=FakeOllama()
+   engine=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   engine._embed_new(["STATIC_WOT_CLIENT_CATALOG\\n{\\\"module\\\":\\\"Avatar\\\"}"])
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],1)
+   engine.close()
+   engine=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],0)
+   engine.close()
+
+ def test_facts_require_live_repl_evidence_and_legacy_generation_is_archived(self):
+  from ai_assistant.store import EvidenceStore
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir()
+   store=EvidenceStore(root)
+   store.add("repl-ev","lvl4_python_client","module-inspection:Avatar","{'module':'Avatar'}")
+   path=root/"lvl4_python_client"/"evidence_000001.jsonl"
+   legacy={"id":"static-ev","level":"lvl4_python_client",
+           "created_utc":"2026-12-18T00:00:00+00:00",
+           "source":"python-source-module:Avatar","response":"def move(): pass"}
+   with path.open("a",encoding="utf-8") as stream: stream.write(json.dumps(legacy)+"\n")
+   store.close()
+   store=EvidenceStore(root)
+   engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None)
+   facts=[
+    {"subject":"Avatar","predicate":"has","object":"runtime",
+     "evidence_ids":["repl-ev"],"confidence":"verified","rationale":"REPL"},
+    {"subject":"Avatar","predicate":"has","object":"static",
+     "evidence_ids":["static-ev"],"confidence":"verified","rationale":"archive"},
+    {"subject":"Avatar","predicate":"exposes","object":"move",
+     "evidence_ids":["repl-ev","static-ev"],"confidence":"supported","rationale":"mixed"},
+   ]
+   engine.fact_store.replace_all(facts)
+   filtered=engine._repl_only_facts(engine.fact_store.read_all())
+   self.assertEqual([item["object"] for item in filtered],["runtime","move"])
+   self.assertEqual(filtered[1]["evidence_ids"],["repl-ev"])
+   engine._archive_filtered_fact_generation()
+   archive=engine.fact_store.root/"_reference_only_archive"/"generation_000001"
+   self.assertTrue(archive.is_dir())
+   engine.close()
+   store.close()
+
  def test_legacy_vectors_migrate(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/"_index").mkdir();db=sqlite3.connect(str(root/"_index"/"semantic.sqlite3"))

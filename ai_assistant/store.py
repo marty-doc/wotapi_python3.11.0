@@ -9,6 +9,18 @@ import sqlite3
 import threading
 from pathlib import Path
 
+REFERENCE_ONLY_SOURCE_EXACT = frozenset(("static-client-reference-catalog",))
+REFERENCE_ONLY_SOURCE_PREFIXES = ("catalog-context:", "python-source-module:")
+
+
+def is_reference_only_source(source):
+    """True for local static-reference material, never for REPL observations."""
+    value = str(source or "")
+    return value in REFERENCE_ONLY_SOURCE_EXACT or any(
+        value.startswith(prefix) for prefix in REFERENCE_ONLY_SOURCE_PREFIXES
+    )
+
+
 LEVELS = {"lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
           "lvl4_python_client", "lvl5_data_resources"}
 _PATTERN = re.compile(r"^evidence_(\d{6,})\.jsonl$")
@@ -212,6 +224,8 @@ class EvidenceStore:
         if level not in LEVELS:
             raise ValueError("Invalid evidence level")
         source, response = str(source), str(response)
+        if is_reference_only_source(source):
+            raise ValueError("Static reference material is not REPL evidence and cannot be stored in wotdata")
         digest = hashlib.sha256((level + "\0" + source + "\0" + response).encode("utf-8")).hexdigest()
         record = {"id": str(evidence_id), "level": level, "created_utc": self._now(),
                   "source": source, "response": response, "content_hash": digest}
@@ -259,11 +273,14 @@ class EvidenceStore:
     def recent(self, limit=100, level=None):
         cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
         sql, args = "SELECT " + cols + " FROM evidence", []
+        clauses = ["source<>? AND source NOT LIKE ? AND source NOT LIKE ?"]
+        args.extend(("static-client-reference-catalog", "catalog-context:%", "python-source-module:%"))
         if level:
             if level not in LEVELS:
                 raise ValueError("Invalid evidence level")
-            sql += " WHERE level=?"
+            clauses.append("level=?")
             args.append(level)
+        sql += " WHERE " + " AND ".join(clauses)
         sql += " ORDER BY created_utc DESC,id DESC LIMIT ?"
         args.append(max(1, min(int(limit), 1000)))
         with self._lock:
@@ -276,8 +293,11 @@ class EvidenceStore:
         cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
         with self._lock:
             rows = self.db.execute(
-                "SELECT rowid," + cols + " FROM evidence WHERE rowid>? ORDER BY rowid LIMIT ?",
-                (cursor, limit)
+                "SELECT rowid," + cols + " FROM evidence WHERE rowid>? "
+                "AND source<>? AND source NOT LIKE ? AND source NOT LIKE ? "
+                "ORDER BY rowid LIMIT ?",
+                (cursor, "static-client-reference-catalog", "catalog-context:%",
+                 "python-source-module:%", limit)
             ).fetchall()
             if not rows:
                 return [], cursor
@@ -288,15 +308,27 @@ class EvidenceStore:
         cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
         with self._lock:
             row = self.db.execute("SELECT " + cols + " FROM evidence WHERE content_hash=? "
-                                  "ORDER BY created_utc,id LIMIT 1", (content_hash,)).fetchone()
+                                  "AND source<>? AND source NOT LIKE ? AND source NOT LIKE ? "
+                                  "ORDER BY created_utc,id LIMIT 1",
+                                  (content_hash, "static-client-reference-catalog",
+                                   "catalog-context:%", "python-source-module:%")).fetchone()
             return self._read_row(row) if row else None
 
     def stats(self):
         result = {"records": 0, "unique_contents": 0, "total_bytes": 0, "levels": {}}
         with self._lock:
-            result["records"] = self.db.execute("SELECT COUNT(*) FROM evidence").fetchone()[0]
+            excluded = ("static-client-reference-catalog", "catalog-context:%",
+                        "python-source-module:%")
+            result["stored_records_total"] = self.db.execute(
+                "SELECT COUNT(*) FROM evidence").fetchone()[0]
+            result["reference_only_records"] = self.db.execute(
+                "SELECT COUNT(*) FROM evidence WHERE source=? OR source LIKE ? OR source LIKE ?",
+                excluded).fetchone()[0]
+            result["records"] = result["stored_records_total"] - result["reference_only_records"]
             result["unique_contents"] = self.db.execute(
-                "SELECT COUNT(DISTINCT content_hash) FROM evidence").fetchone()[0]
+                "SELECT COUNT(DISTINCT content_hash) FROM evidence "
+                "WHERE source<>? AND source NOT LIKE ? AND source NOT LIKE ?",
+                excluded).fetchone()[0]
             for level in sorted(LEVELS):
                 files = list((self.root / level).glob("evidence_*.jsonl"))
                 size = sum(p.stat().st_size for p in files)

@@ -31,5 +31,26 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn("only", result["scope"])
 
 
+    def test_static_contract_richness_only_ranks_live_modules(self):
+        class RichCatalog:
+            available = True
+            modules = {
+                "module_plain": {"imports": [], "imported_by_count": 0,
+                                 "symbols": [{"name": "x"}]},
+                "module_contract": {"imports": [], "imported_by_count": 0,
+                                    "symbols": [{"name": "x"}],
+                                    "contract_metadata": {
+                                        "schemas": [{"name": "Schema"}],
+                                        "enums": [{"name": "State"}],
+                                        "descriptors": [{"name": "Property"}],
+                                    }},
+                "not_loaded": {"contract_metadata": {"schemas": [{}] * 20}},
+            }
+        ranked = rank_observed_modules(["module_plain", "module_contract"],
+                                       RichCatalog())
+        self.assertEqual(ranked[0], "module_contract")
+        self.assertEqual(set(ranked), {"module_plain", "module_contract"})
+
+
 if __name__ == "__main__":
     unittest.main()

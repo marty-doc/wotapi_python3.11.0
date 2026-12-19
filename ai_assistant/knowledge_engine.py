@@ -6,11 +6,13 @@ import json
 import math
 import re
 import sqlite3
+import shutil
 import struct
 from pathlib import Path
 from .knowledge_quality import validate_fact, merge_fact_records
 from .fact_store import FactStore
 from .knowledge_view import export_readable_knowledge
+from .store import is_reference_only_source
 
 ANALYSIS_SCHEMA = {"type": "object", "properties": {
  "summary": {"type": "string"},
@@ -65,6 +67,7 @@ class KnowledgeEngine:
   self.db.execute("PRAGMA synchronous=NORMAL")
   self.db.execute("PRAGMA busy_timeout=30000")
   self._prepare_index()
+  self._remove_legacy_static_catalog_chunks()
   self.db.commit()
 
  def _prepare_index(self):
@@ -110,6 +113,18 @@ class KnowledgeEngine:
                    "WHERE id NOT IN (SELECT id FROM chunks_fts)")
   except sqlite3.OperationalError:
    self.log("FTS5 unavailable; semantic-only retrieval enabled.")
+
+ def _remove_legacy_static_catalog_chunks(self):
+  """Remove old static-catalog embeddings from active search; JSONL remains untouched."""
+  rows=self.db.execute("SELECT id FROM chunks WHERE content LIKE 'STATIC_WOT_CLIENT_CATALOG%'").fetchall()
+  for (chunk_id,) in rows:
+   try: self.db.execute("DELETE FROM chunks_fts WHERE id=?",(chunk_id,))
+   except sqlite3.OperationalError: pass
+   self.db.execute("DELETE FROM chunk_evidence WHERE chunk_id=?",(chunk_id,))
+   self.db.execute("DELETE FROM chunk_levels WHERE chunk_id=?",(chunk_id,))
+   self.db.execute("DELETE FROM chunks WHERE id=?",(chunk_id,))
+  if rows:
+   self.log("KNOWLEDGE POLICY: removed %d legacy static-catalog embeddings from active search; original JSONL records were preserved but excluded."%len(rows))
 
  @staticmethod
  def _chunks(rows,max_chars=9000):
@@ -166,24 +181,55 @@ class KnowledgeEngine:
    self.db.commit()
   return len(pending)
 
- def index_reference_catalog(self,catalog,modules_per_document=8):
-  if catalog is None or not getattr(catalog,"available",False): return 0
-  names=sorted(catalog.modules); documents=[]
-  width=max(1,min(int(modules_per_document),16))
-  for start in range(0,len(names),width):
-   group=[]
-   for name in names[start:start+width]:
-    item=catalog.describe(name) or {}
-    group.append({"module":name,"path":item.get("path"),"doc":item.get("doc","")[:300],
-      "imports":item.get("imports",[])[:40],
-      "symbols":[{"kind":x.get("kind"),"name":x.get("name"),"qualname":x.get("qualname"),
-       "bases":x.get("bases",[]),"args":x.get("args","")[:160],"doc":x.get("doc","")[:200]}
-       for x in item.get("symbols",[])[:32]],
-      "imported_by_count":item.get("imported_by_count",0),
-      "imported_by_sample":item.get("imported_by_sample",[])[:8]})
-   documents.append("STATIC_WOT_CLIENT_CATALOG\n"+json.dumps(group,ensure_ascii=True,separators=(",",":")))
-  self.log("BGE-M3: indexing %d static modules in %d compact documents."%(len(names),len(documents)))
-  return self._embed_new(documents)
+
+ def _repl_only_facts(self, facts):
+  """Keep only facts whose evidence IDs resolve to admissible live-REPL rows."""
+  evidence_path=self.root/"_index"/"knowledge.sqlite3"
+  if not evidence_path.is_file():
+   self.log("KNOWLEDGE POLICY: no evidence index available; facts cannot be provenance-verified and are excluded.")
+   return []
+  try:
+   evidence_db=sqlite3.connect(str(evidence_path),timeout=10)
+   try:
+    rows=evidence_db.execute("SELECT id,source FROM evidence").fetchall()
+   finally:
+    evidence_db.close()
+  except sqlite3.Error as exc:
+   self.log("KNOWLEDGE POLICY WARNING: cannot verify fact provenance (%s); "
+            "facts are excluded from active knowledge."%str(exc)[:240])
+   return []
+  allowed=set(key for key,source in rows if not is_reference_only_source(source))
+  result=[]
+  for fact in facts:
+   if not isinstance(fact,dict):
+    continue
+   evidence_ids=fact.get("evidence_ids",[])
+   if not isinstance(evidence_ids,list):
+    continue
+   valid=[key for key in evidence_ids if isinstance(key,str) and key in allowed]
+   if valid:
+    clean=dict(fact)
+    clean["evidence_ids"]=valid
+    result.append(clean)
+  return result
+
+ def _archive_filtered_fact_generation(self):
+  """Preserve a legacy fact generation before publishing its REPL-only successor."""
+  root=self.fact_store.root
+  archive=root/"_reference_only_archive"
+  archive.mkdir(parents=True,exist_ok=True)
+  generation=int(self.fact_store.manifest.get("generation",0) or 0)
+  if generation:
+   source=root/("generation_%06d"%generation)
+   target=archive/("generation_%06d"%generation)
+   if source.is_dir() and not target.exists():
+    shutil.copytree(str(source),str(target))
+  elif self.fact_store.legacy_path.is_file():
+   target=archive/"legacy_facts.jsonl"
+   if not target.exists():
+    shutil.copy2(str(self.fact_store.legacy_path),str(target))
+  self.log("KNOWLEDGE POLICY: archived the previous fact generation before excluding facts "
+           "without live-REPL evidence.")
 
  def export_readable(self):
   """Publish editable per-level JSON documents linked to original evidence IDs."""
@@ -192,7 +238,8 @@ class KnowledgeEngine:
    evidence_levels=dict(evidence_db.execute("SELECT id,level FROM evidence"))
   finally:
    evidence_db.close()
-  result=export_readable_knowledge(self.root,self.fact_store.read_all(),
+  facts=self._repl_only_facts(self.fact_store.read_all())
+  result=export_readable_knowledge(self.root,facts,
                                    evidence_levels=evidence_levels,log=self.log)
   self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
            (result["files"],result["topics"],result["directory"]))
@@ -206,7 +253,7 @@ class KnowledgeEngine:
   rows,next_cursor=store.page_after(cursor,limit)
   if not rows:
    return {"processed":0,"done":True,"cursor":cursor,
-           "chunks":0,"facts":len(self.fact_store.read_all()),"embedded":0,"skipped_unchanged":0}
+           "chunks":0,"facts":len(self._repl_only_facts(self.fact_store.read_all())),"embedded":0,"skipped_unchanged":0}
   result=self.analyze(rows)
   self.db.execute("INSERT OR REPLACE INTO analysis_meta(key,value) VALUES('evidence_rowid_cursor',?)",
                   (str(next_cursor),))
@@ -215,6 +262,7 @@ class KnowledgeEngine:
   return result
 
  def analyze(self,rows):
+  rows=[row for row in rows if not is_reference_only_source(row.get('source',''))]
   if not rows:
    return {"chunks":0,"facts":len(self.fact_store.read_all()),"embedded":0,"skipped_unchanged":0}
   changed=[]; skipped=0
@@ -249,8 +297,7 @@ class KnowledgeEngine:
    elapsed=(dt.datetime.now(dt.timezone.utc)-started).total_seconds()
    summaries.append(parsed.get("summary",""))
    allowed={x["id"] for x in batch}
-   runtime={x["id"] for x in batch if not (str(x.get("source","")).startswith("catalog-context:") or
-            x.get("source")=="static-client-reference-catalog")}
+   runtime={x["id"] for x in batch if not is_reference_only_source(x.get("source",""))}
    accepted=0
    for fact in parsed.get("facts",[]):
     if isinstance(fact,dict):
@@ -259,8 +306,12 @@ class KnowledgeEngine:
       incoming.append(clean); accepted+=1
    self.log("QWEN_PROGRESS stage=analysis batch=%d/%d status=completed elapsed_sec=%.1f facts_accepted=%d"%
             (batch_no,chunk_count,elapsed,accepted))
-  existing=self.fact_store.read_all(); merged=merge_fact_records(existing,incoming)
+  raw_existing=self.fact_store.read_all()
+  existing=self._repl_only_facts(raw_existing)
+  merged=merge_fact_records(existing,incoming)
   if merged!=existing or (merged and not self.fact_store.manifest["generation"]):
+   if raw_existing!=existing:
+    self._archive_filtered_fact_generation()
    self.fact_store.replace_all(merged)
   for row in changed:
    self.db.execute("INSERT OR REPLACE INTO analysis_state VALUES(?,?,?)",

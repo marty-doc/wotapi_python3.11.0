@@ -45,7 +45,6 @@
     "ai_analysis_after_scan": false,
     "ai_analysis_batch_records": 25,
     "semantic_embedding_batch_size": 16,
-    "index_static_catalog_with_bge": false,
     "max_autonomous_passes_per_click": 0,
     "max_shards_per_level": 0,
     "max_fact_shards": 2,

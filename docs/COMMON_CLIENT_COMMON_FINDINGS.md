@@ -150,3 +150,12 @@ that the symbol is loaded in the current WoT process.
 ## Follow-up implementation in catalog schema 7
 
 The static contract extractor is now applied to every indexed Python module across `scripts/client`, `scripts/common` and `scripts/client_common`, not only to the shared packages discussed above. It records enum/flag members, serialization field factories, model field types, schema declarations, serializer/deserializer symbols, literal command maps, event identifiers and event API names, request/accessor classes and method signatures, descriptor protocol implementations, and source-level inheritance/decorator/field edges. Literal dictionaries are decoded only with `ast.literal_eval` and capped; all other expressions remain source text. Planner context has separate per-category limits so large maps or enum declarations do not flood the model prompt. Catalog schema 7 invalidates schema-6 indexes automatically.
+
+
+## How these findings are used
+
+The counts and examples in this document describe the local decompiled
+archive, not facts about the running client. They are used to improve
+candidate ranking and plan REPL inspections. They are deliberately excluded
+from the knowledge base; only runtime responses collected through WoT REPL
+can establish evidence.

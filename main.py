@@ -241,16 +241,7 @@ class WoTBrowserApp:
    self.log("REPL-исследование: автономные порции; статус %s; всего проверено модулей %d; осталось %d."%
     (result["status"],result["modules_inspected"],result["uninspected_modules"]))
    self.log("Базовое REPL-исследование: "+result["status"])
-   if self.config["research"].get("index_static_catalog_with_bge",False):
-    try:
-     self.log("AI_STAGE_START name=bge_static_catalog_index")
-     with self.diagnostics.stage("bge_static_catalog_index"):
-      count=self.knowledge.index_reference_catalog(self.client_reference)
-     self.log("AI_STAGE_END name=bge_static_catalog_index new_documents=%d"%count)
-    except Exception as exc:
-     self.log("AI_STAGE_ERROR name=bge_static_catalog_index error=%s"%str(exc))
-   else:
-    self.log("AI_STAGE_SKIPPED name=bge_static_catalog_index reason=disabled_by_config; static catalog remains available for REPL-guided prioritization.")
+   self.log("KNOWLEDGE POLICY: only REPL responses are analyzed or embedded; scripts.zip is a local hint source and is never indexed as knowledge.")
    if self.config["research"].get("ai_analysis_after_scan",True):
     rows=self.store.recent(1000)
     try:
