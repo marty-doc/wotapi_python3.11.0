@@ -17,3 +17,13 @@ These sources are technical references, not authoritative proof of the user's cu
 ## Evidence policy
 
 Label each claim as live-REPL confirmed, decompiled-client observed, engine-source documented, community documented, inferred, unavailable, or contradicted. Preserve the source URL/version and exact evidence ID. Never promote documentation-only or static-source claims to runtime-verified facts.
+
+
+## Strict evidence boundary
+
+The local `scripts.zip` archive is a scanner hint source only: module ranking,
+source-path navigation and selection of follow-up REPL inspections. The
+knowledge base is REPL-only. Do not store decompiled source text, static
+declarations, archive-derived module lists, source hashes, documentation or
+AI-generated guesses as evidence or facts. A static hint becomes knowledge
+only after a live REPL response independently confirms it.
