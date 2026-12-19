@@ -35,8 +35,8 @@ class WoTBrowserApp:
   self.store=EvidenceStore(BASE/self.config["paths"]["knowledge_root"],sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_shards_per_level"])
   reference_path=BASE/self.config["paths"].get("client_reference_catalog","data/client_reference.json.gz")
   archive_path=BASE/self.config["paths"].get("client_source_archive","reference/scripts.zip")
-  self.client_reference=ClientReferenceCatalog(reference_path,archive_path)
   source_roots=self.config.get("paths",{}).get("client_source_roots",["reference"])
+  self.client_reference=ClientReferenceCatalog(reference_path,archive_path,[BASE/p for p in source_roots])
   self.source_resolver=SourceReferenceResolver([BASE/p for p in source_roots],
    sc.get("max_source_file_bytes",4194304),sc.get("max_source_index_files",50000))
   self.repl.set_observer(self._log_repl_telemetry)

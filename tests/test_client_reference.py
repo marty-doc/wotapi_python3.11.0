@@ -40,6 +40,26 @@ class ClientReferenceTests(unittest.TestCase):
             self.assertEqual(catalog.summary()["resource_count"], 3)
             self.assertEqual(catalog.resources_by_extension, {".dds": 1, ".json": 1, ".xml": 1})
 
+    def test_catalog_is_rejected_when_additional_reference_root_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "reference"
+            root.mkdir()
+            source = root / "layout.xml"
+            source.write_text("<layout/>", encoding="utf-8")
+            path = Path(tmp) / "catalog.json.gz"
+            payload = {
+                "modules": {},
+                "resources": [{"path": "layout.xml", "extension": ".xml", "bytes": 9}],
+                "directory_sources": [ClientReferenceCatalog._root_fingerprint(root)],
+            }
+            with gzip.open(path, "wt", encoding="utf-8") as stream:
+                json.dump(payload, stream)
+            self.assertTrue(ClientReferenceCatalog(path, source_roots=[root]).available)
+            source.write_text("<layout changed='yes'/>", encoding="utf-8")
+            stale = ClientReferenceCatalog(path, source_roots=[root])
+            self.assertFalse(stale.available)
+            self.assertIn("stale", stale.error)
+
     def test_missing_catalog_is_nonfatal(self):
         catalog = ClientReferenceCatalog("missing-catalog.json.gz")
         self.assertFalse(catalog.available)

@@ -181,10 +181,15 @@ def _directory_resource_inventory(roots):
     counts = collections.Counter()
     visited = 0
     total_bytes = 0
+    fingerprints = []
     for root_value in roots or []:
         root = Path(root_value).expanduser()
         if not root.is_dir():
+            fingerprints.append({"root": str(root.resolve()), "available": False,
+                                 "file_count": 0, "fingerprint": None})
             continue
+        root_digest = hashlib.sha256()
+        root_file_count = 0
         for current, dirs, files in os.walk(str(root), followlinks=False):
             dirs[:] = sorted(
                 name for name in dirs
@@ -199,10 +204,13 @@ def _directory_resource_inventory(roots):
                 if visited > MAX_ARCHIVE_ENTRIES:
                     return resources, dict(sorted(counts.items())), visited - 1
                 try:
-                    size = path.stat().st_size
+                    stat = path.stat()
+                    size = stat.st_size
                     relative = path.relative_to(root).as_posix()
                 except OSError:
                     continue
+                root_digest.update(("%s\\0%d\\0%d\\n" % (relative, size, getattr(stat, "st_mtime_ns", int(stat.st_mtime * 1000000000)))).encode("utf-8", "replace"))
+                root_file_count += 1
                 suffix = path.suffix.lower()
                 item = {
                     "path": relative,
@@ -235,7 +243,11 @@ def _directory_resource_inventory(roots):
                     item["inventory_error"] = "size_or_total_hash_budget_exceeded"
                 resources.append(item)
                 counts[item["extension"]] += 1
-    return resources, dict(sorted(counts.items())), visited
+        fingerprints.append({
+            "root": str(root.resolve()), "available": True,
+            "file_count": root_file_count, "fingerprint": root_digest.hexdigest(),
+        })
+    return resources, dict(sorted(counts.items())), visited, fingerprints
 
 
 def build(zip_path, output, resource_roots=None):
@@ -265,42 +277,43 @@ def build(zip_path, output, resource_roots=None):
                 continue
             module = _module_name(safe_name)
             suffix = Path(safe_name).suffix.lower()
-            if info.file_size > MAX_RESOURCE_BYTES:
-                skipped += 1
-                continue
-            if info.compress_size and info.file_size / float(info.compress_size) > MAX_COMPRESSION_RATIO:
-                skipped += 1
-                continue
-            total_resource_bytes += info.file_size
-            if total_resource_bytes > MAX_RESOURCE_TOTAL_BYTES:
-                raise ValueError("total resource byte limit exceeded (%d)" % MAX_RESOURCE_TOTAL_BYTES)
-            # Metadata is collected for every safe entry, including non-Python assets.
-            digest = hashlib.sha256()
-            preview = b""
-            with archive.open(info, "r") as resource_stream:
-                remaining = info.file_size
-                while remaining:
-                    chunk = resource_stream.read(min(1024 * 1024, remaining))
-                    if not chunk:
-                        break
-                    digest.update(chunk)
-                    if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
-                        preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
-                    remaining -= len(chunk)
             resource = {
                 "path": safe_name,
                 "extension": suffix or "[no extension]",
                 "bytes": info.file_size,
-                "sha256": digest.hexdigest()[:20],
+                "sha256": None,
                 "container": zip_path.name,
                 "classification": "text" if suffix in TEXT_EXTENSIONS else "binary_or_unknown",
             }
-            if suffix in TEXT_EXTENSIONS and preview:
-                decoded = preview.decode("utf-8-sig", "replace")
-                controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
-                if controls < max(1, len(decoded) // 100):
-                    resource["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
-                    resource["preview_truncated"] = info.file_size > len(preview)
+            compression_ratio = (info.file_size / float(info.compress_size)
+                                 if info.compress_size else 0.0)
+            if info.file_size > MAX_RESOURCE_BYTES:
+                resource["inventory_status"] = "metadata_only_file_size_limit"
+            elif compression_ratio > MAX_COMPRESSION_RATIO:
+                resource["inventory_status"] = "metadata_only_compression_ratio_limit"
+            elif total_resource_bytes + info.file_size > MAX_RESOURCE_TOTAL_BYTES:
+                resource["inventory_status"] = "metadata_only_total_hash_budget"
+            else:
+                total_resource_bytes += info.file_size
+                digest = hashlib.sha256()
+                preview = b""
+                with archive.open(info, "r") as resource_stream:
+                    remaining = info.file_size
+                    while remaining:
+                        chunk = resource_stream.read(min(1024 * 1024, remaining))
+                        if not chunk:
+                            break
+                        digest.update(chunk)
+                        if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
+                            preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
+                        remaining -= len(chunk)
+                resource["sha256"] = digest.hexdigest()[:20]
+                if suffix in TEXT_EXTENSIONS and preview:
+                    decoded = preview.decode("utf-8-sig", "replace")
+                    controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
+                    if controls < max(1, len(decoded) // 100):
+                        resource["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
+                        resource["preview_truncated"] = info.file_size > len(preview)
             resources.append(resource)
             resource_counts[resource["extension"]] += 1
             if not module:
@@ -344,7 +357,7 @@ def build(zip_path, output, resource_roots=None):
         item["imported_by_count"] = len(reverse.get(name, ()))
         item["imported_by_sample"] = sorted(reverse.get(name, ()))[:12]
 
-    directory_resources, directory_counts, directory_seen = _directory_resource_inventory(resource_roots)
+    directory_resources, directory_counts, directory_seen, directory_sources = _directory_resource_inventory(resource_roots)
     resources.extend(directory_resources)
     for extension, count in directory_counts.items():
         resource_counts[extension] += count
@@ -364,6 +377,7 @@ def build(zip_path, output, resource_roots=None):
         "resource_extension_counts": dict(sorted(resource_counts.items())),
         "directory_resource_count": len(directory_resources),
         "directory_resource_files_seen": directory_seen,
+        "directory_sources": directory_sources,
         "resources": resources,
         "roots": dict(sorted(roots.items())),
         "modules": dict(sorted(modules.items())),
