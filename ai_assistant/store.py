@@ -28,7 +28,9 @@ class EvidenceStore:
         self.root = Path(root).resolve()
         self.max_file_bytes = min(int(max_file_bytes), HARD_FILE_LIMIT)
         self.shard_bytes = min(int(shard_bytes), self.max_file_bytes)
-        self.max_shards_per_level = max(1, min(int(max_shards_per_level), 64))
+        shard_limit = int(max_shards_per_level)
+        self.max_shards_per_level = (None if shard_limit <= 0
+                                     else min(shard_limit, 64))
         if self.max_file_bytes <= 0 or self.shard_bytes <= 0:
             raise ValueError("Evidence storage limits must be positive")
         self._lock = threading.RLock()
@@ -192,9 +194,10 @@ class EvidenceStore:
             match = _PATTERN.match(candidate.name)
             if match:
                 existing.append((int(match.group(1)), candidate))
-        if len(existing) > self.max_shards_per_level or (
-                len(existing) == self.max_shards_per_level and
-                (active is None or active.stat().st_size >= self.shard_bytes)):
+        if self.max_shards_per_level is not None and (
+                len(existing) > self.max_shards_per_level or (
+                    len(existing) == self.max_shards_per_level and
+                    (active is None or active.stat().st_size >= self.shard_bytes))):
             raise RuntimeError("Knowledge capacity reached for %s: %d segments x %d bytes. "
                                "Export or explicitly curate/archive old evidence; no evidence was deleted."
                                % (level, self.max_shards_per_level, self.shard_bytes))
