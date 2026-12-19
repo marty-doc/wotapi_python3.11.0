@@ -20,7 +20,7 @@ Imports can still have side effects or block inside the game client. Therefore
 the default is disabled, the per-click budget is bounded, and the REPL timeout
 remains the hard request timeout. Enable only when the client is in a suitable
 state. A failed import is not proof that a module does not exist; it may require
-a different client state or dependencies and can be retried on a later pass.
+a different client state or dependencies and failed imports are eligible for retry on a later FULL SCAN.
 
 Static source catalogs and `sys.path` enumeration are discovery hints. Only a
 successful live import is marked runtime-verified. `sys.builtin_module_names`
