@@ -170,6 +170,12 @@ def _split_token_groups(tokens):
 def _parameter_metadata(source, tokens):
     result = []
     for group in _split_token_groups(tokens):
+        group = [item for item in group if item.type not in (
+            tokenize.NL, tokenize.NEWLINE, tokenize.INDENT,
+            tokenize.DEDENT, tokenize.COMMENT,
+        )]
+        if not group:
+            continue
         raw = _token_text(source, (group[0].start, group[-1].end)).strip()
         if not raw or raw == "/":
             continue
