@@ -6,6 +6,7 @@ import json
 import math
 import re
 import sqlite3
+import shutil
 import struct
 from pathlib import Path
 from .knowledge_quality import validate_fact, merge_fact_records
@@ -181,6 +182,56 @@ class KnowledgeEngine:
   return len(pending)
 
 
+ def _repl_only_facts(self, facts):
+  """Keep only facts whose evidence IDs resolve to admissible live-REPL rows."""
+  evidence_path=self.root/"_index"/"knowledge.sqlite3"
+  if not evidence_path.is_file():
+   # Standalone/test deployments may keep evidence in a separate root.
+   # The desktop app always points KnowledgeEngine at EvidenceStore.root.
+   return list(facts)
+  try:
+   evidence_db=sqlite3.connect(str(evidence_path),timeout=10)
+   try:
+    rows=evidence_db.execute("SELECT id,source FROM evidence").fetchall()
+   finally:
+    evidence_db.close()
+  except sqlite3.Error as exc:
+   self.log("KNOWLEDGE POLICY WARNING: cannot verify fact provenance (%s); "
+            "existing facts are left unchanged."%str(exc)[:240])
+   return list(facts)
+  allowed=set(key for key,source in rows if not is_reference_only_source(source))
+  result=[]
+  for fact in facts:
+   if not isinstance(fact,dict):
+    continue
+   evidence_ids=fact.get("evidence_ids",[])
+   if not isinstance(evidence_ids,list):
+    continue
+   valid=[key for key in evidence_ids if isinstance(key,str) and key in allowed]
+   if valid:
+    clean=dict(fact)
+    clean["evidence_ids"]=valid
+    result.append(clean)
+  return result
+
+ def _archive_filtered_fact_generation(self):
+  """Preserve a legacy fact generation before publishing its REPL-only successor."""
+  root=self.fact_store.root
+  archive=root/"_reference_only_archive"
+  archive.mkdir(parents=True,exist_ok=True)
+  generation=int(self.fact_store.manifest.get("generation",0) or 0)
+  if generation:
+   source=root/("generation_%06d"%generation)
+   target=archive/("generation_%06d"%generation)
+   if source.is_dir() and not target.exists():
+    shutil.copytree(str(source),str(target))
+  elif self.fact_store.legacy_path.is_file():
+   target=archive/"legacy_facts.jsonl"
+   if not target.exists():
+    shutil.copy2(str(self.fact_store.legacy_path),str(target))
+  self.log("KNOWLEDGE POLICY: archived the previous fact generation before excluding facts "
+           "without live-REPL evidence.")
+
  def export_readable(self):
   """Publish editable per-level JSON documents linked to original evidence IDs."""
   evidence_db=sqlite3.connect(str(self.root/"_index"/"knowledge.sqlite3"),timeout=30)
@@ -188,7 +239,8 @@ class KnowledgeEngine:
    evidence_levels=dict(evidence_db.execute("SELECT id,level FROM evidence"))
   finally:
    evidence_db.close()
-  result=export_readable_knowledge(self.root,self.fact_store.read_all(),
+  facts=self._repl_only_facts(self.fact_store.read_all())
+  result=export_readable_knowledge(self.root,facts,
                                    evidence_levels=evidence_levels,log=self.log)
   self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
            (result["files"],result["topics"],result["directory"]))
@@ -255,8 +307,12 @@ class KnowledgeEngine:
       incoming.append(clean); accepted+=1
    self.log("QWEN_PROGRESS stage=analysis batch=%d/%d status=completed elapsed_sec=%.1f facts_accepted=%d"%
             (batch_no,chunk_count,elapsed,accepted))
-  existing=self.fact_store.read_all(); merged=merge_fact_records(existing,incoming)
+  raw_existing=self.fact_store.read_all()
+  existing=self._repl_only_facts(raw_existing)
+  merged=merge_fact_records(existing,incoming)
   if merged!=existing or (merged and not self.fact_store.manifest["generation"]):
+   if raw_existing!=existing:
+    self._archive_filtered_fact_generation()
    self.fact_store.replace_all(merged)
   for row in changed:
    self.db.execute("INSERT OR REPLACE INTO analysis_state VALUES(?,?,?)",
