@@ -146,7 +146,13 @@ class ClientReferenceCatalog:
                         "name": x.get("name"),
                         "qualname": x.get("qualname"),
                         "bases": x.get("bases", [])[:8],
-                        "args": x.get("args", "")[:160],
+                        "args": x.get("args", "")[:320],
+                        "signature": x.get("signature", "")[:800],
+                        "argument_names": x.get("argument_names", [])[:32],
+                        "parameters": x.get("parameters", [])[:32],
+                        "return_annotation": x.get("return_annotation"),
+                        "decorators": x.get("decorators", []),
+                        "owner": x.get("owner"),
                         "doc": x.get("doc", "")[:240],
                     }
                     for x in item.get("symbols", [])[:24]
