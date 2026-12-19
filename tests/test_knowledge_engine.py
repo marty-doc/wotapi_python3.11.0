@@ -94,6 +94,38 @@ class Tests(unittest.TestCase):
    self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],0)
    engine.close()
 
+ def test_facts_require_live_repl_evidence_and_legacy_generation_is_archived(self):
+  from ai_assistant.store import EvidenceStore
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir()
+   store=EvidenceStore(root)
+   store.add("repl-ev","lvl4_python_client","module-inspection:Avatar","{'module':'Avatar'}")
+   path=root/"lvl4_python_client"/"evidence_000001.jsonl"
+   legacy={"id":"static-ev","level":"lvl4_python_client",
+           "created_utc":"2026-12-18T00:00:00+00:00",
+           "source":"python-source-module:Avatar","response":"def move(): pass"}
+   with path.open("a",encoding="utf-8") as stream: stream.write(json.dumps(legacy)+"\\n")
+   store.close()
+   store=EvidenceStore(root)
+   engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None)
+   facts=[
+    {"subject":"Avatar","predicate":"has","object":"runtime",
+     "evidence_ids":["repl-ev"],"confidence":"verified","rationale":"REPL"},
+    {"subject":"Avatar","predicate":"has","object":"static",
+     "evidence_ids":["static-ev"],"confidence":"verified","rationale":"archive"},
+    {"subject":"Avatar","predicate":"exposes","object":"move",
+     "evidence_ids":["repl-ev","static-ev"],"confidence":"supported","rationale":"mixed"},
+   ]
+   engine.fact_store.replace_all(facts)
+   filtered=engine._repl_only_facts(engine.fact_store.read_all())
+   self.assertEqual([item["object"] for item in filtered],["runtime","move"])
+   self.assertEqual(filtered[1]["evidence_ids"],["repl-ev"])
+   engine._archive_filtered_fact_generation()
+   archive=engine.fact_store.root/"_reference_only_archive"/"generation_000001"
+   self.assertTrue(archive.is_dir())
+   engine.close()
+   store.close()
+
  def test_legacy_vectors_migrate(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/"_index").mkdir();db=sqlite3.connect(str(root/"_index"/"semantic.sqlite3"))
