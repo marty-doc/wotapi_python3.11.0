@@ -304,6 +304,8 @@ def build(zip_path, output, resource_roots=None):
             resources.append(resource)
             resource_counts[resource["extension"]] += 1
             if not module:
+                if suffix == ".py":
+                    skipped += 1
                 continue
             if info.file_size > MAX_SOURCE_BYTES:
                 skipped += 1
