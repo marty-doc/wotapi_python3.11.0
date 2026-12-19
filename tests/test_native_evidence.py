@@ -18,6 +18,34 @@ class NativeEvidenceTests(unittest.TestCase):
         self.assertTrue(rows[0]["symbols"][0]["callable"])
         self.assertFalse(rows[1]["loaded"])
 
+    def test_preserves_native_docs_mro_and_property_accessors(self):
+        payload = [{
+            "module": "BigWorld", "loaded": True,
+            "symbols": [{
+                "name": "BaseCamera", "kind": "pybind11_type",
+                "callable": True, "doc": "camera docs",
+                "bases": ["InputHandler"],
+                "mro": ["BaseCamera", "InputHandler", "object"],
+                "members": ["direction", "render"],
+                "member_details": [
+                    {"name": "direction", "kind": "property", "is_property": True,
+                     "getter": True, "setter": False,
+                     "getter_type": "builtin_function_or_method"},
+                    {"name": "render", "kind": "instancemethod", "callable": True,
+                     "doc": "render(self) -> None"},
+                ],
+            }],
+        }]
+        row = parse_native_probe("WOT_NATIVE_JSON:" + json.dumps(payload))[0]
+        symbol = row["symbols"][0]
+        self.assertEqual(symbol["mro"][0], "BaseCamera")
+        self.assertEqual(symbol["doc"], "camera docs")
+        direction = next(x for x in row["member_details"] if x["name"] == "direction")
+        self.assertTrue(direction["is_property"])
+        self.assertTrue(direction["getter"])
+        self.assertFalse(direction["setter"])
+        self.assertEqual(direction["getter_type"], "builtin_function_or_method")
+
     def test_absent_marker_is_not_a_structured_result(self):
         self.assertEqual(parse_native_probe("ordinary REPL output"), [])
 
