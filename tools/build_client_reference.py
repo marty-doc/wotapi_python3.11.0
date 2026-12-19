@@ -363,7 +363,7 @@ def _module_constants(source):
         expression = match.group(3).strip()
         if not expression or len(expression) > 1000:
             continue
-                "line": source.count("\n", 0, match.start()) + 1,
+        row = {"name": match.group(2), "line": source.count("\n", 0, match.start()) + 1,
                "expression": expression}
         try:
             value = ast.literal_eval(expression)
