@@ -69,6 +69,21 @@ def rank_observed_modules(names, catalog):
         runtime_hub = inbound.get(name, 0)
         linked = len(observed_dependencies.get(name, ()))
         api_surface = min(len(symbols) if isinstance(symbols, list) else 0, 100)
+        # Contract richness is a prioritization hint only. It never creates a
+        # module, a symbol, or a knowledge fact absent from live REPL output.
+        contract = item.get("contract_metadata", {})
+        if not isinstance(contract, dict):
+            contract = {}
+        contract_surface = (
+            4 * len(contract.get("schemas", [])) +
+            3 * len(contract.get("enums", [])) +
+            3 * len(contract.get("command_maps", [])) +
+            2 * len(contract.get("descriptors", [])) +
+            2 * len(contract.get("request_classes", [])) +
+            len(contract.get("event_names", [])) +
+            len(contract.get("serialization_fields", []))
+        )
+        contract_surface = min(contract_surface, 1000)
         if name in core_rank:
             priority = (0, core_rank[name])
         elif any(name.startswith(prefix) for prefix in MODULE_PREFIXES):
@@ -80,6 +95,7 @@ def rank_observed_modules(names, catalog):
             -runtime_hub,
             -static_hub,
             -linked,
+            -contract_surface,
             -api_surface,
             name.lower(),
         )
