@@ -113,8 +113,6 @@ class KnowledgeEngine:
   except sqlite3.OperationalError:
    self.log("FTS5 unavailable; semantic-only retrieval enabled.")
 
- @staticmethod
-
  def _remove_legacy_static_catalog_chunks(self):
   """Remove old static-catalog embeddings from active search; JSONL remains untouched."""
   rows=self.db.execute("SELECT id FROM chunks WHERE content LIKE 'STATIC_WOT_CLIENT_CATALOG%'").fetchall()
@@ -127,6 +125,7 @@ class KnowledgeEngine:
   if rows:
    self.log("KNOWLEDGE POLICY: removed %d legacy static-catalog embeddings from active search; original JSONL records were preserved but excluded."%len(rows))
 
+ @staticmethod
  def _chunks(rows,max_chars=9000):
   batch=[]; size=0
   for row in rows:
