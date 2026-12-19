@@ -396,6 +396,25 @@ def _source_api_metadata(source, symbols):
         symbol.get("name") for symbol in symbols if symbol.get("is_property")
     ))
     namedtuple_calls = len(re.findall(r"\bnamedtuple\s*\(", source))
+    namedtuple_definitions = []
+    namedtuple_pattern = re.compile(
+        r"""(?m)^\s*([A-Za-z_]\w*)\s*=\s*(?:collections\.)?namedtuple\s*\(\s*(['"])(.*?)\2\s*,\s*(\[[^\]]*\]|\([^)]*\)|(['"])[^'"]*\5)"""
+    )
+    for match in namedtuple_pattern.finditer(source):
+        field_expression = match.group(4)
+        try:
+            field_values = ast.literal_eval(field_expression)
+        except (ValueError, SyntaxError, TypeError):
+            field_values = field_expression.strip("[]()'\\"").replace(",", " ").split()
+        if isinstance(field_values, str):
+            field_values = re.split(r"[\\s,]+", field_values.strip())
+        if isinstance(field_values, (list, tuple)):
+            namedtuple_definitions.append({
+                "variable": match.group(1),
+                "type_name": match.group(3),
+                "fields": [str(value) for value in field_values],
+                "line": source.count("\\n", 0, match.start()) + 1,
+            })
     struct_formats = []
     for match in re.finditer(
         r"\bstruct\.(?:pack|unpack|unpack_from|calcsize|Struct)\s*\(\s*(['\"])(.*?)\1",
@@ -415,7 +434,7 @@ def _source_api_metadata(source, symbols):
         "inspect_apis": sorted(inspect_names),
         "descriptor_protocol_methods": descriptor_methods,
         "property_declarations": property_names,
-        "namedtuple_factory_calls": namedtuple_calls,
+        "namedtuple_factory_calls": namedtuple_calls,\n        "namedtuple_definitions": namedtuple_definitions,
         "struct_format_strings": struct_formats,
         "schema_like_classes": schema_classes,
     }
