@@ -67,6 +67,33 @@ class Tests(unittest.TestCase):
  def _capture_worker_error(self,engine,errors):
   try: engine.symbols(limit=5)
   except Exception as exc: errors.append(exc)
+ def test_static_reference_rows_are_never_analyzed_or_embedded(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir();ollama=FakeOllama()
+   engine=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   result=engine.analyze([
+    {"id":"static1","level":"lvl4_python_client",
+     "source":"catalog-context:batch-1","response":"STATIC class Avatar"},
+    {"id":"static2","level":"lvl4_python_client",
+     "source":"python-source-module:Avatar","response":"def move(): pass"},
+   ])
+   self.assertEqual(result["chunks"],0)
+   self.assertEqual(result["embedded"],0)
+   self.assertEqual(ollama.calls,0)
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],0)
+   engine.close()
+
+ def test_legacy_static_catalog_embeddings_are_removed_from_active_search(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/"_index").mkdir();ollama=FakeOllama()
+   engine=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   engine._embed_new(["STATIC_WOT_CLIENT_CATALOG\\n{\\\"module\\\":\\\"Avatar\\\"}"])
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],1)
+   engine.close()
+   engine=KnowledgeEngine(root,ollama,"qwen","bge",lambda x:None)
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],0)
+   engine.close()
+
  def test_legacy_vectors_migrate(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);(root/"_index").mkdir();db=sqlite3.connect(str(root/"_index"/"semantic.sqlite3"))
