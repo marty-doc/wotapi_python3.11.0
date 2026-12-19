@@ -254,33 +254,10 @@ class ScanCoordinator:
             result["builtin_loaded_overlap"] = len(module_inventories["overlap"]["modules"])
             self.log("FULL SCAN INVENTORY: sys.builtin_module_names=%d; sys.modules=%d; overlap=%d. Inventories remain separate; builtin does not by itself prove C++."
                      % (result["builtin_modules_total"], result["sys_modules_total"], result["builtin_loaded_overlap"]))
-            builtin_names = inventory.get("builtin_names", [])
             loaded_names = inventory.get("names", [])
-            overlap_names = sorted(set(builtin_names).intersection(set(loaded_names)))
-            # Keep both runtime sources distinct; builtin membership alone does
-            # not prove that a module is implemented in C++.
-            inventories = (
-                ("builtin_module_names", "lvl2_native_engine", builtin_names, "sys.builtin_module_names"),
-                ("sys_modules", "lvl3_python_runtime", loaded_names, "sys.modules"),
-                ("builtin_loaded_overlap", "lvl3_python_runtime", overlap_names,
-                 "intersection(sys.builtin_module_names, sys.modules)"),
-            )
-            for inventory_name, inventory_level, names, source_name in inventories:
-                payload = json.dumps({
-                    "inventory": inventory_name, "source": source_name,
-                    "names": names, "count": len(names), "imports_performed": False,
-                    "native_implementation_confirmed": False if inventory_name == "builtin_module_names" else None,
-                }, ensure_ascii=True, sort_keys=True)
-                evidence_source = "module-inventory:" + inventory_name
-                self.store.add(evidence_id(inventory_level, evidence_source, payload),
-                               inventory_level, evidence_source, payload)
-            result["builtin_modules_total"] = inventory.get("builtin_total_count", len(builtin_names))
-            result["loaded_modules_total"] = inventory.get("total_count", len(loaded_names))
-            result["builtin_loaded_overlap"] = len(overlap_names)
-            self.log("FULL SCAN INVENTORIES: builtin=%d; loaded=%d; overlap=%d. "
-                     "Lists are separate; no imports performed."
-                     % (result["builtin_modules_total"], result["loaded_modules_total"],
-                        result["builtin_loaded_overlap"]))
+            overlap_names = module_inventories["overlap"]["modules"]
+            # The three canonical inventory records above are the sole durable
+            # representations; do not append a second duplicate set.
             discovered = inventory.get("discovered_names", [])
             discovery_payload = {
                 "source": "live-repl-import-discovery",
