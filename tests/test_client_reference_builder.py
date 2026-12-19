@@ -107,8 +107,8 @@ class ClientReferenceBuilderTests(unittest.TestCase):
 
     def test_parses_multiline_imports_and_aliases(self):
         imports = BUILDER._imports(
-            "from .subpackage import (\\n    helper,\\n    model as Model,\\n)\\n"
-            "import os, sys\\n",
+            "from .subpackage import (\n    helper,\n    model as Model,\n)\n"
+            "import os, sys\n",
             "client.gui.main", False
         )
         self.assertIn("client.gui.subpackage", imports)
