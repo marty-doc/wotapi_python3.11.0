@@ -191,12 +191,13 @@ def _parameter_metadata(source, tokens):
                     equal_at = index
                 elif depth == 0 and item.string == ":" and colon_at is None:
                     colon_at = index
-        star_count = 0
-        for part in group:
-            if part.type == tokenize.OP and part.string == "*":
-                star_count += 1
-            else:
-                break
+        star_count = 2 if group[0].type == tokenize.OP and group[0].string == "**" else 0
+        if star_count == 0:
+            for part in group:
+                if part.type == tokenize.OP and part.string == "*":
+                    star_count += 1
+                else:
+                    break
         kind = "var_keyword" if star_count >= 2 else (
             "var_positional" if star_count == 1 else "positional_or_keyword"
         )
