@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import ai_assistant.knowledge_view as knowledge_view\nfrom ai_assistant.knowledge_view import export_readable_knowledge
+import ai_assistant.knowledge_view as knowledge_view
+from ai_assistant.knowledge_view import export_readable_knowledge
 
 
 class ReadableKnowledgeTests(unittest.TestCase):
@@ -53,6 +54,33 @@ class ReadableKnowledgeTests(unittest.TestCase):
                           "lvl4_python_client", "lvl5_data_resources"):
                 data = json.loads((Path(temp) / "knowledge" / (level + ".json")).read_text())
                 self.assertEqual(data["topics"], [])
+
+
+    def test_facts_without_provenance_are_not_assigned_to_a_guessed_level(self):
+        with tempfile.TemporaryDirectory() as temp:
+            export_readable_knowledge(temp, [{
+                "subject": "BigWorld.Camera", "predicate": "has", "object": "position",
+                "evidence_ids": ["missing"]
+            }], evidence_levels={})
+            path = Path(temp) / "knowledge" / "lvl2_native_engine.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(data["topics"], [])
+
+    def test_oversized_document_does_not_replace_existing_json(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "knowledge"
+            folder.mkdir()
+            path = folder / "lvl2_native_engine.json"
+            original = '{"schema_version":"1.0","topics":[]}'
+            path.write_text(original, encoding="utf-8")
+            old_limit = knowledge_view.FILE_LIMIT_BYTES
+            try:
+                knowledge_view.FILE_LIMIT_BYTES = 10
+                with self.assertRaisesRegex(RuntimeError, "exceeds readable JSON limit"):
+                    export_readable_knowledge(temp, [], evidence_levels={})
+                self.assertEqual(path.read_text(encoding="utf-8"), original)
+            finally:
+                knowledge_view.FILE_LIMIT_BYTES = old_limit
 
 
 if __name__ == "__main__":
