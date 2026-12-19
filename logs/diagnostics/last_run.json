@@ -1,55 +1,465 @@
 {
-  "run_id": "2c6e616e760e4350bc58f0f8f200cffd",
-  "name": "Проверка Ollama и загруженных моделей...",
-  "started_utc": "2026-12-19T09:12:03.077+00:00",
+  "run_id": "834fc042fe23462e867c01bcc4a1486d",
+  "name": "FULL SCAN: ограниченное REPL discovery и сохранение доказательств...",
+  "started_utc": "2026-12-19T10:04:12.231+00:00",
   "memory_start_bytes": null,
   "events": [
     {
-      "timestamp_utc": "2026-12-19T09:12:03.078+00:00",
+      "timestamp_utc": "2026-12-19T10:04:12.233+00:00",
       "event": "RUN_START",
-      "run_id": "2c6e616e760e4350bc58f0f8f200cffd",
-      "name": "Проверка Ollama и загруженных моделей...",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "name": "FULL SCAN: ограниченное REPL discovery и сохранение доказательств...",
       "memory_bytes": null
     },
     {
-      "timestamp_utc": "2026-12-19T09:12:03.080+00:00",
+      "timestamp_utc": "2026-12-19T10:04:12.238+00:00",
       "event": "STAGE_START",
-      "run_id": "2c6e616e760e4350bc58f0f8f200cffd",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
       "stage": "background_task",
       "memory_bytes": null,
-      "task": "Проверка Ollama и загруженных моделей..."
+      "task": "FULL SCAN: ограниченное REPL discovery и сохранение доказательств..."
     },
     {
-      "timestamp_utc": "2026-12-19T09:12:03.101+00:00",
+      "timestamp_utc": "2026-12-19T10:04:13.903+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "memory_bytes": null,
+      "level": "lvl1_executable"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:13.904+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "memory_bytes": null,
+      "level": "lvl1_executable",
+      "label": "lvl1_executable",
+      "command_bytes": 183
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:13.991+00:00",
       "event": "STAGE_END",
-      "run_id": "2c6e616e760e4350bc58f0f8f200cffd",
-      "stage": "background_task",
-      "duration_sec": 0.0213,
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "duration_sec": 0.0861,
       "memory_bytes": null,
       "memory_delta_bytes": null,
-      "task": "Проверка Ollama и загруженных моделей..."
+      "level": "lvl1_executable",
+      "label": "lvl1_executable",
+      "command_bytes": 183
     },
     {
-      "timestamp_utc": "2026-12-19T09:12:03.110+00:00",
-      "event": "RUN_END",
-      "run_id": "2c6e616e760e4350bc58f0f8f200cffd",
-      "status": "success",
-      "duration_sec": 0.0316,
-      "task_duration_sec": 0.026,
-      "cpu_seconds": null,
+      "timestamp_utc": "2026-12-19T10:04:13.992+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
       "memory_bytes": null,
-      "memory_delta_bytes": "unknown"
+      "level": "lvl1_executable",
+      "response_bytes": 215
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:13.993+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "duration_sec": 0.0012,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl1_executable",
+      "response_bytes": 215
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:13.997+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "duration_sec": 0.0927,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl1_executable"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.003+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "memory_bytes": null,
+      "level": "lvl2_native_engine"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.004+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "memory_bytes": null,
+      "level": "lvl2_native_engine",
+      "label": "lvl2_native_engine",
+      "command_bytes": 3706
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.115+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "duration_sec": 0.1115,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl2_native_engine",
+      "label": "lvl2_native_engine",
+      "command_bytes": 3706
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.116+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "memory_bytes": null,
+      "level": "lvl2_native_engine",
+      "response_bytes": 926769
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.134+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "duration_sec": 0.0179,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl2_native_engine",
+      "response_bytes": 926769
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.136+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "duration_sec": 0.1328,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl2_native_engine"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.164+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "memory_bytes": null,
+      "module": "BigWorld"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.172+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "duration_sec": 0.0076,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "module": "BigWorld"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.174+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "memory_bytes": null,
+      "module": "ResMgr"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.176+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "duration_sec": 0.0015,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "module": "ResMgr"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.180+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "memory_bytes": null,
+      "module": "Math"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.184+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "duration_sec": 0.0043,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "module": "Math"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.188+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "memory_bytes": null,
+      "module": "GUI"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.193+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "duration_sec": 0.0045,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "module": "GUI"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.194+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "memory_bytes": null,
+      "module": "Keys"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.196+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "duration_sec": 0.0016,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "module": "Keys"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.196+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "memory_bytes": null,
+      "module": "WorldEditor"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.197+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "native_evidence_persist",
+      "duration_sec": 0.0008,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "module": "WorldEditor"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.203+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "memory_bytes": null,
+      "level": "lvl3_python_runtime"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.204+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "memory_bytes": null,
+      "level": "lvl3_python_runtime",
+      "label": "lvl3_python_runtime",
+      "command_bytes": 282
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.236+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "duration_sec": 0.0298,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl3_python_runtime",
+      "label": "lvl3_python_runtime",
+      "command_bytes": 282
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.238+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "memory_bytes": null,
+      "level": "lvl3_python_runtime",
+      "response_bytes": 3934
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.240+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "duration_sec": 0.0025,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl3_python_runtime",
+      "response_bytes": 3934
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.245+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "duration_sec": 0.0408,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl3_python_runtime"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.251+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "memory_bytes": null,
+      "level": "lvl4_python_client"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.252+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "memory_bytes": null,
+      "level": "lvl4_python_client",
+      "label": "lvl4_python_client",
+      "command_bytes": 1147
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.428+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "duration_sec": 0.1759,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl4_python_client",
+      "label": "lvl4_python_client",
+      "command_bytes": 1147
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.429+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "memory_bytes": null,
+      "level": "lvl4_python_client",
+      "response_bytes": 626485
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.437+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "duration_sec": 0.0086,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl4_python_client",
+      "response_bytes": 626485
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.439+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "duration_sec": 0.188,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl4_python_client"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.443+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "memory_bytes": null,
+      "level": "lvl5_data_resources"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.443+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "memory_bytes": null,
+      "level": "lvl5_data_resources",
+      "label": "lvl5_data_resources",
+      "command_bytes": 972
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.629+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "repl_probe",
+      "duration_sec": 0.1848,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl5_data_resources",
+      "label": "lvl5_data_resources",
+      "command_bytes": 972
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.630+00:00",
+      "event": "STAGE_START",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "memory_bytes": null,
+      "level": "lvl5_data_resources",
+      "response_bytes": 10194
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.631+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "evidence_persist",
+      "duration_sec": 0.0013,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl5_data_resources",
+      "response_bytes": 10194
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:04:14.634+00:00",
+      "event": "STAGE_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "scan_level",
+      "duration_sec": 0.1901,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "level": "lvl5_data_resources"
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:07:14.836+00:00",
+      "event": "STAGE_ERROR",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "stage": "background_task",
+      "duration_sec": 182.5923,
+      "memory_bytes": null,
+      "memory_delta_bytes": null,
+      "error_type": "RuntimeError",
+      "error": "Knowledge capacity reached for lvl4_python_client: 2 segments x 48000000 bytes. Export or explicitly curate/archive old evidence; no evidence was deleted.",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Denis\\github\\wotapi_python3.11.0\\wotapi_python3.11.0\\ai_assistant\\run_diagnostics.py\", line 105, in stage\n    yield\n  File \"D:\\Denis\\github\\wotapi_python3.11.0\\wotapi_python3.11.0\\main.py\", line 134, in worker\n    result=callback()\n           ^^^^^^^^^^\n  File \"D:\\Denis\\github\\wotapi_python3.11.0\\wotapi_python3.11.0\\main.py\", line 212, in work\n    result=self.scanner.full_scan(self.ollama,model,self.config['research'].get('max_autonomous_passes_per_click',5))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Denis\\github\\wotapi_python3.11.0\\wotapi_python3.11.0\\ai_assistant\\scanner.py\", line 348, in full_scan\n    self.store.add(evidence_id(\"lvl4_python_client\", context_source, context_response),\n  File \"D:\\Denis\\github\\wotapi_python3.11.0\\wotapi_python3.11.0\\ai_assistant\\store.py\", line 224, in add\n    shard = self._next_shard(level)\n            ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Denis\\github\\wotapi_python3.11.0\\wotapi_python3.11.0\\ai_assistant\\store.py\", line 198, in _next_shard\n    raise RuntimeError(\"Knowledge capacity reached for %s: %d segments x %d bytes. \"\nRuntimeError: Knowledge capacity reached for lvl4_python_client: 2 segments x 48000000 bytes. Export or explicitly curate/archive old evidence; no evidence was deleted.\n",
+      "task": "FULL SCAN: ограниченное REPL discovery и сохранение доказательств..."
+    },
+    {
+      "timestamp_utc": "2026-12-19T10:07:14.909+00:00",
+      "event": "RUN_END",
+      "run_id": "834fc042fe23462e867c01bcc4a1486d",
+      "status": "error",
+      "duration_sec": 182.6749,
+      "task_duration_sec": null,
+      "cpu_seconds": null,
+      "error_type": "RuntimeError",
+      "error": "Knowledge capacity reached for lvl4_python_client: 2 segments x 48000000 bytes. Export or explicitly curate/archive old evidence; no evidence was deleted."
     }
   ],
-  "status": "success",
-  "ended_utc": "2026-12-19T09:12:03.109+00:00",
-  "duration_sec": 0.0316,
+  "status": "error",
+  "ended_utc": "2026-12-19T10:07:14.906+00:00",
+  "duration_sec": 182.6749,
   "cpu_seconds": null,
   "memory_end_bytes": null,
   "memory_delta_bytes": null,
   "summary": {
-    "memory_bytes": null,
-    "memory_delta_bytes": "unknown",
-    "task_duration_sec": 0.026
+    "error_type": "RuntimeError",
+    "error": "Knowledge capacity reached for lvl4_python_client: 2 segments x 48000000 bytes. Export or explicitly curate/archive old evidence; no evidence was deleted."
   }
 }
