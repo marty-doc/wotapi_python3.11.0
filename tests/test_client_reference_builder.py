@@ -48,6 +48,25 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             self.assertEqual(data["modules"]["helpers"]["imported_by_count"], 1)
             self.assertFalse((Path(tmp) / "scripts").exists())
 
+    def test_indexes_non_python_resource_metadata_and_bounded_text_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "catalog.json.gz"
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("scripts/client/Avatar.py", "class Avatar(object):\\n    pass\\n")
+                z.writestr("scripts/gui/layout.xml", "<root><panel id='garage'/></root>")
+                z.writestr("scripts/config/settings.json", '{"enabled":true}')
+                z.writestr("scripts/text/labels.yaml", "title: Garage\\n")
+                z.writestr("scripts/text/texture.dds", b"\\x00\\x01binary")
+            result = BUILDER.build(archive, output)
+            self.assertEqual(result["resource_count"], 5)
+            self.assertEqual(result["resource_extension_counts"][".xml"], 1)
+            resources = {item["path"]: item for item in result["resources"]}
+            self.assertIn("garage", resources["scripts/gui/layout.xml"]["preview"])
+            self.assertEqual(resources["scripts/text/texture.dds"]["classification"], "binary_or_unknown")
+            self.assertNotIn("preview", resources["scripts/text/texture.dds"])
+            self.assertEqual(len(resources["scripts/gui/layout.xml"]["sha256"]), 20)
+
     def test_relative_imports_resolve_to_package_names(self):
         imports = BUILDER._imports(
             "from . import helpers\nfrom ..common import constants\n",
