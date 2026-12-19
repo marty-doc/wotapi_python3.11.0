@@ -185,9 +185,14 @@ def _parameter_metadata(source, tokens):
                     equal_at = index
                 elif depth == 0 and item.string == ":" and colon_at is None:
                     colon_at = index
-        marker = group[0].string if group[0].type == tokenize.OP else ""
-        kind = "var_keyword" if marker == "**" else (
-            "var_positional" if marker == "*" else "positional_or_keyword"
+        star_count = 0
+        for part in group:
+            if part.type == tokenize.OP and part.string == "*":
+                star_count += 1
+            else:
+                break
+        kind = "var_keyword" if star_count >= 2 else (
+            "var_positional" if star_count == 1 else "positional_or_keyword"
         )
         name_token = next((item for item in group
                            if item.type == tokenize.NAME and item.string not in ("None",)), None)
