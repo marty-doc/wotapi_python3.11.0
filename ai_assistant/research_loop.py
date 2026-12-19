@@ -117,7 +117,7 @@ def parse_batch(response,requested):
   details=row.get("details",[])
   if not isinstance(details,list):details=[]
   status=row.get("status","unavailable")
-  if status not in ("ok","missing","non_module"):status="unavailable"
+  if status not in ("ok","missing","non_module","inspection_error"):status="unavailable"
   try:count=max(0,int(row.get("count",0)))
   except (TypeError,ValueError):count=0
   safe_details=[]
@@ -154,9 +154,13 @@ def parse_batch(response,requested):
      safe_children.append(clean)
     detail["member_details"]=safe_children
    safe_details.append(detail)
-  result.append({"module":name,"status":status,"count":count,
+  safe_row={"module":name,"status":status,"count":count,
    "symbols":[x[:200] for x in symbols[:MAX_SYMBOLS] if isinstance(x,str)],
-   "details":safe_details})
+   "details":safe_details}
+  if status=="inspection_error":
+   error=row.get("error")
+   if isinstance(error,str):safe_row["error"]=error[:2000]
+  result.append(safe_row)
  return result
 
 def choose_batch(ollama,model,pending,log=None,catalog=None):

@@ -125,12 +125,44 @@ class FullScanTests(unittest.TestCase):
             store = PersistentStore(root)
             scanner = ScanCoordinator(repl, store, lambda _message: None)
             first = scanner.full_scan(FakeOllama(), "qwen2.5-coder:3b")
-            self.assertEqual(first["status"], "bounded")
-            self.assertEqual(first["uninspected_modules"], 2)
-            second = scanner.full_scan(FakeOllama(), "qwen2.5-coder:3b")
-            self.assertEqual(second["status"], "complete")
-            self.assertEqual(second["modules_inspected"], 3)
+            # Missing rows are retried immediately in smaller batches; a
+            # transient partial response no longer forces another button press.
+            self.assertEqual(first["status"], "complete")
+            self.assertEqual(first["uninspected_modules"], 0)
+            self.assertEqual(first["modules_inspected"], 3)
 
+
+
+    def test_full_scan_isolates_one_bad_extension_module_and_continues(self):
+        class DescriptorFailureRepl(FakeRepl):
+            def request(self, source):
+                self.sources.append(source)
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": ["BigWorld"],
+                                 "loaded_module_names": ["BigWorld", "badmodule", "sample"]})
+                if "_wot_names=" in source:
+                    start = source.split("_wot_names=", 1)[1].split(";", 1)[0]
+                    names = json.loads(start)
+                    if "badmodule" in names:
+                        raise RuntimeError("TypeError: member_descriptor has no __getitem__")
+                    return BATCH_MARKER + json.dumps([
+                        {"module": name, "status": "ok", "count": 1, "symbols": ["ready"]}
+                        for name in names
+                    ])
+                return "baseline-ok"
+
+        repl, store = DescriptorFailureRepl(), FakeStore()
+        result = ScanCoordinator(repl, store, lambda _message: None).full_scan(
+            None, "qwen2.5-coder:3b"
+        )
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["modules_inspected"], 2)
+        self.assertEqual(result["modules_unavailable"], 1)
+        self.assertTrue(any("badmodule" in error for error in result["errors"]))
+        evidence = [row for row in store.rows if row[2] == "module-inspection:badmodule"]
+        self.assertEqual(len(evidence), 1)
+        self.assertIn("inspection_error", evidence[0][3])
+        self.assertIn("member_descriptor", evidence[0][3])
 
     def test_python_wrapper_source_resolution_is_persisted_as_lvl4_evidence(self):
         class Resolver:
