@@ -166,7 +166,7 @@ class FullScanTests(unittest.TestCase):
         self.assertIn("inspection_depth': 'shallow'", evidence[0][3])
         self.assertIn("member_descriptor", evidence[0][3])
 
-    def test_python_wrapper_source_resolution_is_persisted_as_lvl4_evidence(self):
+    def test_python_wrapper_source_resolution_is_hint_not_knowledge_evidence(self):
         class Resolver:
             def resolve(self, filename, symbol, line_hint):
                 return {"status": "matched", "runtime_filename": filename,
@@ -176,9 +176,9 @@ class FullScanTests(unittest.TestCase):
                         "definition_source": "def stime():\\n    return 0"}
 
         store = FakeStore()
+        messages = []
         scanner = ScanCoordinator(
-            FakeRepl(), store, lambda _message: None,
-            source_resolver=Resolver(),
+            FakeRepl(), store, messages.append, source_resolver=Resolver(),
         )
         scanner._save_python_source_evidence({
             "module": "BigWorld",
@@ -188,10 +188,9 @@ class FullScanTests(unittest.TestCase):
                 "firstlineno": 22,
             }],
         })
-        self.assertEqual(len(store.rows), 1)
-        self.assertEqual(store.rows[0][1], "lvl4_python_client")
-        self.assertEqual(store.rows[0][2], "python-source-module:BigWorld")
-        self.assertIn("definition_source", store.rows[0][3])
+        self.assertEqual(store.rows, [])
+        self.assertTrue(any("not added to wotdata" in message for message in messages))
+
 
     def test_empty_repl_output_is_not_saved_as_evidence(self):
         class EmptyRepl(FakeRepl):
