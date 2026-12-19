@@ -254,6 +254,10 @@ class FullScanTests(unittest.TestCase):
 
         class StopAfterFirstBatchRepl(FakeRepl):
             def request(self, source):
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": [],
+                                 "loaded_module_names": ["module_%02d" % n for n in range(20)]})
+
                 response = super().request(source)
                 if "_wot_names=" in source:
                     event.set()
@@ -265,8 +269,8 @@ class FullScanTests(unittest.TestCase):
         scanner.set_cancel_event(event)
         result = scanner.full_scan(None, "qwen2.5-coder:3b")
         self.assertEqual(result["status"], "stopped")
-        self.assertEqual(result["modules_inspected"], 3)
-        self.assertEqual(result["uninspected_modules"], 0)
+        self.assertEqual(result["modules_inspected"], 8)
+        self.assertEqual(result["uninspected_modules"], 12)
         self.assertIsNotNone(scanner._memory_checkpoint)
 
 if __name__ == "__main__":
