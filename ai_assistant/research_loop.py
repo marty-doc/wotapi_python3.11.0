@@ -35,6 +35,7 @@ def parse_inventory_result(response,limit=MAX_MODULES):
   if valid_module_name(name) and name not in builtin: builtin.append(name)
  return {"names":result[:limit],"total_count":total,"truncated":total>limit,"limit":limit,
   "builtin_names":builtin[:limit],"builtin_total_count":len(builtin),
+  "builtin_field_present":("builtin_module_names" in data or "builtin_names" in data),
   "builtin_truncated":len(builtin)>limit,
   "discovered_names":discovered[:limit],"discovered_total_count":len(discovered),
   "discovery_truncated":len(discovered)>limit,"module_candidates":candidates[:limit]}
