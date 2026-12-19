@@ -59,15 +59,23 @@ class KnowledgeExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 export(root, Path(tmp) / "bad_export")
 
-    def test_export_rejects_more_than_two_segments_per_level(self):
+    def test_export_accepts_more_than_two_but_rejects_over_sixteen_segments(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "wotdata"
             level = root / "lvl1_executable"
             level.mkdir(parents=True)
             for index in range(1, 4):
                 (level / ("evidence_%06d.jsonl" % index)).write_text("", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "at most 2"):
-                export(root, Path(tmp) / "knowledge_base")
+            output = Path(tmp) / "knowledge_base"
+            manifest = export(root, output)
+            self.assertEqual(manifest["levels"][0]["segments"], 3)
+            self.assertEqual(manifest["file_count"], 3)
+
+            for index in range(4, 18):
+                (level / ("evidence_%06d.jsonl" % index)).write_text("", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "at most 16"):
+                export(root, Path(tmp) / "too_many_segments")
+
 
 
 if __name__ == "__main__":
