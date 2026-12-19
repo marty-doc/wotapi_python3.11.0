@@ -126,3 +126,34 @@ metadata, not a reason to call every inspect helper blindly. In particular,
 logic. The live scanner should prefer safe direct namespace reads and isolate
 descriptor inspection; only explicitly approved, non-invoking metadata probes
 should run through REPL.
+
+## Deep client contract index (catalog schema 7)
+
+Each module now also carries a contract_metadata section, extracted
+lexically without importing, compiling or evaluating client code:
+
+- enums: Enum/IntEnum/Flag/IntFlag-like classes, literal member values and
+  source locations; flag-like names are distinguished from ordinary enums.
+- serialization_fields and model_field_types: field factory calls and
+  typed dict2model declarations, retaining argument expressions as text.
+- schemas: schema/model/component declarations, bases, fields, _fields,
+  __slots__ and other declarative field registries.
+- serializer_symbols: serializer/deserializer class and function names.
+- command_maps: bounded literal command/ID maps, including reverse lookup
+  dictionaries such as PLAYER_CMD_NAMES.
+- event_names and event_api_symbols: event-style constants and
+  subscription/dispatch API names.
+- request_classes and request_methods: requester/accessor/service classes
+  and request-like method signatures; no request is invoked.
+- descriptors: classes implementing the descriptor protocol and the exact
+  methods/signatures found in their class body.
+- relation_hints: source-level inheritance, decorator and field-declaration
+  edges. These are hints, not proof of runtime binding or call flow.
+
+Literal dictionary extraction is capped per mapping and only uses
+ast.literal_eval. Expressions that require execution are not resolved.
+The catalog schema version was raised so an existing schema-6 catalog is
+automatically rebuilt from the configured source archive. Planner context
+includes the new metadata but remains bounded; the full catalog remains the
+durable local reference. Static declarations remain separate from live REPL
+observations and cannot authorize imports or game API calls.
