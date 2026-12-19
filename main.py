@@ -172,6 +172,10 @@ class WoTBrowserApp:
     self._task_lock.release()
   try:threading.Thread(target=worker,name="wot-ai-task",daemon=True).start()
   except RuntimeError:
+   if cancellable:
+    self.scanner.set_cancel_event(None)
+    self._active_cancel_event=None
+    self.stop_button.configure(state="disabled")
    self._task_lock.release()
    if level_id:self._set_level_state(level_id,"Не запущено")
    raise
@@ -267,7 +271,7 @@ class WoTBrowserApp:
    except Exception as exc:
     self.log("AI_STAGE_ERROR name=readable_knowledge_export error=%s; REPL evidence и факты сохранены."%str(exc))
    if result["status"]=="stopped":
-    return "Остановлено. Контрольная точка сохранена. Исследовано модулей: %d; осталось: %d."%(result["modules_inspected"],result["uninspected_modules"])
+    return "Остановлено. Полученные данные сохранены; при следующем запуске сканер продолжит с последней контрольной точки. Исследовано модулей: %d; осталось: %d."%(result["modules_inspected"],result["uninspected_modules"])
    return "FULL SCAN завершён. Статус: %s. Исследовано модулей: %d. Осталось: %d."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
   self._background("FULL SCAN: полное REPL discovery и сохранение доказательств...",work,cancellable=True)
  def run_scan(self,key):
