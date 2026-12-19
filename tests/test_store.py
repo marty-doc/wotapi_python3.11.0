@@ -136,6 +136,21 @@ class EvidenceStoreTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in rows], ["runtime-row"])
         self.assertGreater(cursor, 0)
 
+    def test_stats_separates_legacy_reference_rows_from_knowledge_evidence(self):
+        self.store.add("runtime-stats", "lvl4_python_client", "module-inspection:X", "runtime")
+        path = self.root / "lvl4_python_client" / "evidence_000001.jsonl"
+        legacy = {"id": "legacy-stats", "level": "lvl4_python_client",
+                  "created_utc": "2026-12-18T00:00:00+00:00",
+                  "source": "static-client-reference-catalog", "response": "{}"}
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(legacy) + "\\n")
+        self.store.close()
+        self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
+        stats = self.store.stats()
+        self.assertEqual(stats["records"], 1)
+        self.assertEqual(stats["stored_records_total"], 2)
+        self.assertEqual(stats["reference_only_records"], 1)
+
     def test_invalid_level_is_rejected(self):
         with self.assertRaises(ValueError):
             self.store.add("bad", "lvl0", "x", "y")
