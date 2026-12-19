@@ -125,11 +125,11 @@ class FullScanTests(unittest.TestCase):
             store = PersistentStore(root)
             scanner = ScanCoordinator(repl, store, lambda _message: None)
             first = scanner.full_scan(FakeOllama(), "qwen2.5-coder:3b")
-            self.assertEqual(first["status"], "bounded")
-            self.assertEqual(first["uninspected_modules"], 2)
-            second = scanner.full_scan(FakeOllama(), "qwen2.5-coder:3b")
-            self.assertEqual(second["status"], "complete")
-            self.assertEqual(second["modules_inspected"], 3)
+            # Missing rows are retried immediately in smaller batches; a
+            # transient partial response no longer forces another button press.
+            self.assertEqual(first["status"], "complete")
+            self.assertEqual(first["uninspected_modules"], 0)
+            self.assertEqual(first["modules_inspected"], 3)
 
 
 
