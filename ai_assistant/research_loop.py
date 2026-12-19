@@ -98,6 +98,30 @@ def build_batch_source(names):
         "print('%s'+json.dumps(_wot_rows,ensure_ascii=True))"
     ) % (MAX_SYMBOLS, MAX_SYMBOLS, BATCH_MARKER)
 
+def build_shallow_batch_source(names):
+    """Build a Python 2.7 module inventory without class/member introspection."""
+    if not isinstance(names, (list, tuple)) or not names or len(names) > BATCH_SIZE:
+        raise ValueError("Invalid shallow module batch size")
+    clean = []
+    for name in names:
+        if not valid_module_name(name):
+            raise ValueError("Unsafe module name")
+        if name not in clean:
+            clean.append(name)
+    literal = json.dumps(clean, ensure_ascii=True, separators=(",", ":"))
+    return (
+        "import sys, types, json; "
+        "_wot_names=" + literal + "; "
+        "_wot_shallow=True; "
+        "_wot_rows=[{'module':n,"
+        "'status':('missing' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
+        "'count':(len(dir(m)) if isinstance(m,types.ModuleType) else 0),"
+        "'symbols':(sorted([k for k in dir(m) if isinstance(k,str)])[:%d] if isinstance(m,types.ModuleType) else []),"
+        "'details':[]} for n in _wot_names for m in [sys.modules.get(n)]]; "
+        "print('%s'+json.dumps(_wot_rows,ensure_ascii=True))"
+    ) % (MAX_SYMBOLS, BATCH_MARKER)
+
+
 def parse_batch(response,requested):
  text=(response or "").strip()
  if not text or text=="OK": raise ValueError("Empty module batch response from REPL")
