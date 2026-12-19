@@ -176,6 +176,13 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             prop = next(item for item in example["symbols"] if item["name"] == "value")
             self.assertTrue(prop["is_property"])
 
+    def test_tokenizer_keeps_python27_only_syntax(self):
+        source = "def legacy(value=1L):\\n    exec code in globals()\\n"
+        symbols = BUILDER._symbols(source)
+        self.assertEqual(len(symbols), 1)
+        self.assertEqual(symbols[0]["name"], "legacy")
+        self.assertIn("1L", symbols[0]["signature"])
+
     def test_import_inventory_is_not_truncated_at_old_limit(self):
         source = "".join("import module_%03d\n" % index for index in range(175))
         imports = BUILDER._imports(source)
