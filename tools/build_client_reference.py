@@ -80,31 +80,107 @@ def _module_name(path):
 
 def _imports(source, module_name=None, is_package=False):
     result = set()
-    for match in IMPORT_RE.finditer(source):
-        from_name, from_items, direct_items = match.groups()
-        if from_name:
-            leading = len(from_name) - len(from_name.lstrip("."))
-            suffix = from_name[leading:]
-            if leading:
-                package = module_name if is_package else (module_name or "").rpartition(".")[0]
-                parts = [part for part in package.split(".") if part]
-                keep = max(0, len(parts) - (leading - 1))
-                base = parts[:keep] + ([part for part in suffix.split(".") if part] if suffix else [])
-                resolved = ".".join(base)
+
+    def resolve_from_name(from_name):
+        leading = len(from_name) - len(from_name.lstrip("."))
+        suffix = from_name[leading:]
+        if leading:
+            package = module_name if is_package else (module_name or "").rpartition(".")[0]
+            parts = [part for part in package.split(".") if part]
+            keep = max(0, len(parts) - (leading - 1))
+            base = parts[:keep] + ([part for part in suffix.split(".") if part] if suffix else [])
+            return ".".join(base)
+        return from_name
+
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+        ignored = (tokenize.NL, tokenize.NEWLINE, tokenize.INDENT,
+                   tokenize.DEDENT, tokenize.COMMENT, tokenize.ENDMARKER)
+        skip_import = set()
+        for index, item in enumerate(tokens):
+            if item.type != tokenize.NAME or item.string not in ("from", "import"):
+                continue
+            if index in skip_import:
+                continue
+            if item.string == "from":
+                depth = 0
+                import_index = None
+                for cursor in range(index + 1, len(tokens)):
+                    current = tokens[cursor]
+                    if current.type == tokenize.OP:
+                        if current.string in ("(", "[", "{"):
+                            depth += 1
+                        elif current.string in (")", "]", "}"):
+                            depth = max(0, depth - 1)
+                    if depth == 0 and current.type == tokenize.NAME and current.string == "import":
+                        import_index = cursor
+                        break
+                    if depth == 0 and current.type == tokenize.NEWLINE:
+                        break
+                if import_index is None:
+                    continue
+                from_name = "".join(
+                    part.string for part in tokens[index + 1:import_index]
+                    if part.type not in ignored
+                )
+                resolved = resolve_from_name(from_name)
+                if resolved:
+                    result.add(resolved)
+                names = tokens[import_index + 1:]
+                skip_import.add(import_index)
             else:
-                resolved = from_name
-            if resolved:
-                result.add(resolved)
-            for item in (from_items or "").split(","):
-                item = item.strip().split(" as ", 1)[0].strip()
-                if item and re.match(r"^[A-Za-z_]\w*$", item) and resolved:
-                    result.add(resolved + "." + item)
-        else:
-            for item in (direct_items or "").split(","):
-                item = item.strip().split(" as ", 1)[0].strip()
-                if item and re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", item):
-                    result.add(item)
-    return sorted(result)
+                resolved = None
+                names = tokens[index + 1:]
+
+            depth = 0
+            end_index = len(names)
+            for cursor, current in enumerate(names):
+                if current.type == tokenize.OP:
+                    if current.string in ("(", "[", "{"):
+                        depth += 1
+                    elif current.string in (")", "]", "}"):
+                        depth = max(0, depth - 1)
+                if current.type == tokenize.NEWLINE and depth == 0:
+                    end_index = cursor
+                    break
+            names = [part for part in names[:end_index] if part.type not in ignored]
+            if len(names) >= 2 and names[0].type == tokenize.OP and names[0].string == "(" \
+                    and names[-1].type == tokenize.OP and names[-1].string == ")":
+                names = names[1:-1]
+            for group in _split_token_groups(names):
+                group = [part for part in group
+                         if not (part.type == tokenize.OP and part.string in ("(", ")"))]
+                if not group or (group[0].type == tokenize.OP and group[0].string == "*"):
+                    continue
+                alias_index = next((n for n, part in enumerate(group)
+                                    if part.type == tokenize.NAME and part.string == "as"), len(group))
+                imported = "".join(part.string for part in group[:alias_index])
+                if not imported:
+                    continue
+                if resolved is not None:
+                    if re.match(r"^[A-Za-z_]\w*$", imported):
+                        result.add(resolved + "." + imported)
+                elif re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", imported):
+                    result.add(imported)
+        return sorted(result)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        # Keep a best-effort path for malformed source; this is static metadata only.
+        for match in IMPORT_RE.finditer(source):
+            from_name, from_items, direct_items = match.groups()
+            if from_name:
+                resolved = resolve_from_name(from_name)
+                if resolved:
+                    result.add(resolved)
+                for item in (from_items or "").split(","):
+                    item = item.strip().strip("() ").split(" as ", 1)[0].strip()
+                    if item and re.match(r"^[A-Za-z_]\w*$", item) and resolved:
+                        result.add(resolved + "." + item)
+            else:
+                for item in (direct_items or "").split(","):
+                    item = item.strip().split(" as ", 1)[0].strip()
+                    if item and re.match(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$", item):
+                        result.add(item)
+        return sorted(result)
 
 
 def _extract_docstring(lines, start_index):
