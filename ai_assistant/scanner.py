@@ -12,6 +12,7 @@ from .safety import get_scan_template, validate_template, evidence_id
 from .discovery import rank_observed_modules, graph_summary
 from .native_evidence import parse_native_probe
 from .module_inventory import build_module_inventories, parse_builtin_module_names
+from .import_discovery import build_import_source, parse_import_result, merge_candidate_names
 from .research_loop import (
     MAX_MODULE_INSPECTIONS,
     build_batch_source,
@@ -201,7 +202,71 @@ class ScanCoordinator:
             )
             return None
 
-    def full_scan(self, ollama, model, max_passes=5):
+    def _run_controlled_imports(self, candidates, max_imports, state_path):
+        """Import validated candidates one at a time and checkpoint every result."""
+        state = {"attempted": {}, "newly_loaded": []}
+        if state_path is not None and state_path.exists():
+            try:
+                with state_path.open("r", encoding="utf-8") as stream:
+                    saved = json.load(stream)
+                if isinstance(saved, dict) and isinstance(saved.get("attempted"), dict):
+                    state = saved
+            except (OSError, ValueError, TypeError):
+                self.log("IMPORT DISCOVERY: prior checkpoint unreadable; starting a clean import queue.")
+        attempted = state.setdefault("attempted", {})
+        newly_loaded = state.setdefault("newly_loaded", [])
+        queue = [
+            name for name in merge_candidate_names(candidates)
+            if name not in attempted or attempted[name].get("status") != "imported"
+        ]
+        budget = max(0, min(500, int(max_imports)))
+        self.log("IMPORT DISCOVERY: %d candidates; %d already attempted; budget=%d."
+                 % (len(queue), len(attempted), budget))
+        imported = failed = 0
+        for index, name in enumerate(queue[:budget]):
+            label = "controlled import %d/%d: %s" % (index + 1, min(len(queue), budget), name)
+            try:
+                response = self._execute(
+                    "lvl4_python_client", build_import_source(name), label
+                )
+                row = parse_import_result(response, name)
+            except Exception as exc:
+                row = {
+                    "module": name, "status": "protocol_error",
+                    "loaded": False, "error": str(exc)[:2000],
+                    "newly_loaded": [], "method": "live-repl-single-module-import",
+                }
+            attempted[name] = row
+            newly_loaded[:] = merge_candidate_names(newly_loaded, row.get("newly_loaded", []))
+            if row.get("status") == "imported" and row.get("loaded"):
+                imported += 1
+            else:
+                failed += 1
+            payload = json.dumps(row, ensure_ascii=True, sort_keys=True)
+            source = "controlled-import:" + name
+            self.store.add(
+                evidence_id("lvl4_python_client", source, payload),
+                "lvl4_python_client", source, payload,
+            )
+            if state_path is not None:
+                state_path.parent.mkdir(parents=True, exist_ok=True)
+                temp = state_path.with_suffix(".json.tmp")
+                with temp.open("w", encoding="utf-8") as stream:
+                    json.dump(state, stream, ensure_ascii=True, sort_keys=True)
+                    stream.flush()
+                temp.replace(state_path)
+            self.log("IMPORT DISCOVERY: %s status=%s%s" % (
+                name, row.get("status"),
+                (" error=" + row.get("error", "")[:180]) if row.get("error") else "",
+            ))
+        remaining = max(0, len(queue) - min(len(queue), budget))
+        self.log("IMPORT DISCOVERY SUMMARY: imported=%d failed_or_unverified=%d remaining=%d newly_loaded=%d."
+                 % (imported, failed, remaining, len(newly_loaded)))
+        return {"attempted": len(queue[:budget]), "imported": imported,
+                "failed": failed, "remaining": remaining,
+                "newly_loaded": list(newly_loaded)}
+
+    def full_scan(self, ollama, model, max_passes=5, controlled_imports=False, max_controlled_imports=50, refresh_inventory=True):
         if not self._lock.acquire(False):
             raise RuntimeError("A scan is already active; REPL work is serialized")
         started = time.monotonic()
@@ -303,10 +368,53 @@ class ScanCoordinator:
             self.store.add(evidence_id("lvl4_python_client", discovery_source, discovery_response),
                            "lvl4_python_client", discovery_source, discovery_response)
             result["modules_discovered_unloaded"] = len(set(discovered) - set(inventory["names"]))
-            self.log("FULL SCAN: discovered %d unloaded candidates through REPL; recorded as unverified without importing."
-                     % result["modules_discovered_unloaded"])
+            self.log("FULL SCAN: discovered %d unloaded candidates through REPL; import policy=%s."
+                     % (result["modules_discovered_unloaded"], "enabled" if controlled_imports else "disabled"))
+            store_root = getattr(self.store, "root", None)
+            if controlled_imports:
+                import_state_path = (Path(store_root) / "_index" / "import_discovery_state.json"
+                                     if store_root is not None else None)
+                unloaded_candidates = [
+                    name for name in discovered
+                    if name not in set(inventory.get("names", []))
+                ]
+                import_summary = self._run_controlled_imports(
+                    unloaded_candidates, max_controlled_imports, import_state_path
+                )
+                result["controlled_imports"] = import_summary
+                if refresh_inventory and import_summary["attempted"]:
+                    self.log("IMPORT DISCOVERY: refreshing sys.modules and candidate inventory.")
+                    refreshed_response = self._execute(
+                        "lvl4_python_client", get_scan_template("lvl4_python_client"),
+                        "post-import runtime inventory refresh"
+                    )
+                    refreshed = parse_inventory_result(refreshed_response)
+                    inventory["names"] = merge_candidate_names(
+                        inventory.get("names", []), refreshed.get("names", [])
+                    )
+                    inventory["total_count"] = len(inventory["names"])
+                    inventory["truncated"] = bool(
+                        inventory.get("truncated") or refreshed.get("truncated")
+                    )
+                    discovered = merge_candidate_names(
+                        discovered, refreshed.get("discovered_names", []),
+                        refreshed.get("names", [])
+                    )
+                    result["loaded_modules_total"] = len(inventory["names"])
+                    result["modules_discovered_unloaded"] = len(
+                        set(discovered) - set(inventory["names"])
+                    )
+                    self.log("IMPORT DISCOVERY: refreshed loaded modules=%d; discovered candidates=%d."
+                             % (len(inventory["names"]), len(discovered)))
             result["modules_total_observed"] = inventory["total_count"]
             result["modules_inventory_truncated"] = inventory["truncated"]
+            if controlled_imports and result.get("controlled_imports", {}).get("attempted"):
+                refreshed_loaded = build_module_inventories(builtin_names, inventory["names"])
+                refreshed_payload = json.dumps(refreshed_loaded["loaded"], ensure_ascii=True, sort_keys=True)
+                self.store.add(
+                    evidence_id("lvl3_python_runtime", "sys.modules-post-import", refreshed_payload),
+                    "lvl3_python_runtime", "sys.modules-post-import", refreshed_payload,
+                )
             ordered = rank_observed_modules(inventory["names"], self.catalog)
             graph = graph_summary(inventory["names"], self.catalog)
             self.log(

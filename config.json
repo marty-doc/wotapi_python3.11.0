@@ -9,7 +9,9 @@
     "log_root": "logs",
     "client_reference_catalog": "data/client_reference.json.gz",
     "client_source_archive": "reference/scripts.zip",
-    "client_source_roots": ["reference"]
+    "client_source_roots": [
+      "reference"
+    ]
   },
   "repl": {
     "host": "127.0.0.1",
@@ -51,13 +53,36 @@
     "hybrid_search": true,
     "incremental_analysis": true,
     "deduplicate_embedding_payloads": true,
-    "max_report_bytes": 5000000
+    "max_report_bytes": 5000000,
+    "controlled_imports_enabled": false,
+    "max_controlled_imports_per_click": 50,
+    "refresh_inventory_after_import": true
   },
   "scan_levels": [
-    {"id": "lvl1_executable", "title": "Scan lvl1 — WorldOfTanks.exe", "enabled": true},
-    {"id": "lvl2_native_engine", "title": "Scan lvl2 — Native Engine / BigWorld Core", "enabled": true},
-    {"id": "lvl3_python_runtime", "title": "Scan lvl3 — Embedded Python Runtime", "enabled": true},
-    {"id": "lvl4_python_client", "title": "Scan lvl4 — Python Client", "enabled": true},
-    {"id": "lvl5_data_resources", "title": "Scan lvl5 — Data / Resources (metadata only)", "enabled": true}
+    {
+      "id": "lvl1_executable",
+      "title": "Scan lvl1 — WorldOfTanks.exe",
+      "enabled": true
+    },
+    {
+      "id": "lvl2_native_engine",
+      "title": "Scan lvl2 — Native Engine / BigWorld Core",
+      "enabled": true
+    },
+    {
+      "id": "lvl3_python_runtime",
+      "title": "Scan lvl3 — Embedded Python Runtime",
+      "enabled": true
+    },
+    {
+      "id": "lvl4_python_client",
+      "title": "Scan lvl4 — Python Client",
+      "enabled": true
+    },
+    {
+      "id": "lvl5_data_resources",
+      "title": "Scan lvl5 — Data / Resources (metadata only)",
+      "enabled": true
+    }
   ]
 }

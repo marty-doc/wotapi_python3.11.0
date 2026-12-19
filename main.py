@@ -209,7 +209,12 @@ class WoTBrowserApp:
   def work():
    self._ensure_client_reference_catalog()
    model=self.config["ollama"]["chat_model"]
-   result=self.scanner.full_scan(self.ollama,model,self.config['research'].get('max_autonomous_passes_per_click',5))
+   research=self.config['research']
+   result=self.scanner.full_scan(
+    self.ollama,model,research.get('max_autonomous_passes_per_click',5),
+    controlled_imports=research.get('controlled_imports_enabled',False),
+    max_controlled_imports=research.get('max_controlled_imports_per_click',50),
+    refresh_inventory=research.get('refresh_inventory_after_import',True))
    self.log("REPL-исследование: автономные порции; статус %s; всего проверено модулей %d; осталось %d."%
     (result["status"],result["modules_inspected"],result["uninspected_modules"]))
    self.log("Базовое REPL-исследование: "+result["status"])
