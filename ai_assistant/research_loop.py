@@ -75,7 +75,7 @@ def build_batch_source(names):
         "'bases':([getattr(b,'__name__','?') for b in (getattr(v,'__bases__',()) or ())[:12]] if isinstance(v,_wot_class_types) else []),"
         "'members':(sorted([x for x in (getattr(v,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:60] if isinstance(v,_wot_class_types) else []),"
         "'argcount':(getattr(getattr(v,'func_code',None),'co_argcount',None) if isinstance(v,types.FunctionType) else None),"
-        "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else [])}"
+        "'args':(list(getattr(getattr(v,'func_code',None),'co_varnames',())[:getattr(getattr(v,'func_code',None),'co_argcount',0)]) if isinstance(v,types.FunctionType) else []),'filename':(getattr(getattr(v,'func_code',None),'co_filename',None) if isinstance(v,types.FunctionType) else None),'firstlineno':(getattr(getattr(v,'func_code',None),'co_firstlineno',None) if isinstance(v,types.FunctionType) else None),'code_names':(list(getattr(getattr(v,'func_code',None),'co_names',())[:80]) if isinstance(v,types.FunctionType) else [])}"
         " for k in (sorted([x for x in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(x,str)])[:%d] if isinstance(m,types.ModuleType) else []) "
         "for v in [(getattr(m,'__dict__',{}) or {}).get(k)] "
         "if isinstance(m,types.ModuleType)]} for n,m in _wot_pairs]; "
