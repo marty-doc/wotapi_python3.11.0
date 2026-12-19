@@ -17,7 +17,6 @@ LEVELS = (
 )
 MAX_FILE_BYTES = 99_000_000
 TARGET_FILE_BYTES = 90_000_000
-MAX_SHARDS_PER_LEVEL = 16
 MAX_FACT_SHARDS = 2
 MAX_REPORT_BYTES = 5_000_000
 EVIDENCE_NAME = re.compile(r"^evidence_\d{6,}\.jsonl$")
@@ -76,10 +75,6 @@ def export(source_root, output, replace=False):
             source_dir = source_root / level
             files = sorted(path for path in source_dir.glob("evidence_*.jsonl")
                            if EVIDENCE_NAME.match(path.name)) if source_dir.exists() else []
-            if len(files) > MAX_SHARDS_PER_LEVEL:
-                raise ValueError("%s has %d evidence segments; policy allows at most %d. "
-                                 "Curate locally before export."
-                                 % (level, len(files), MAX_SHARDS_PER_LEVEL))
             level_counts.append({"level": level, "segments": len(files)})
             for path in files:
                 add_relative(path, Path(level) / path.name, "evidence")
@@ -131,7 +126,7 @@ def export(source_root, output, replace=False):
             "schema_version": 1,
             "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "limits": {"hard_file_bytes": MAX_FILE_BYTES, "target_file_bytes": TARGET_FILE_BYTES,
-                       "max_evidence_segments_per_level": MAX_SHARDS_PER_LEVEL,
+                       "max_evidence_segments_per_level": None,
                        "max_fact_segments": MAX_FACT_SHARDS, "max_report_bytes": MAX_REPORT_BYTES},
             "levels": level_counts, "fact_records": fact_count,
             "file_count": len(entries), "total_bytes": total_bytes, "files": entries,
@@ -144,8 +139,8 @@ def export(source_root, output, replace=False):
             "a Markdown report and manifests. SQLite indexes, logs, REPL checkpoints, embeddings, "
             "caches and source archives are intentionally excluded.\n\n"
             "JSONL files are UTF-8, newline-delimited JSON objects. Each file is at most "
-            "48,000,000 bytes (hard ceiling 99,000,000 bytes). There are at most sixteen evidence "
-            "segments per research level and two fact segments. See knowledge_manifest.json "
+            "90,000,000 bytes (hard ceiling 99,000,000 bytes). Evidence segment count is not "
+            "artificially capped; two fact segments are supported. See knowledge_manifest.json "
             "for byte counts, record counts and SHA-256 hashes.\n", encoding="utf-8")
         backup = None
         if output.exists():

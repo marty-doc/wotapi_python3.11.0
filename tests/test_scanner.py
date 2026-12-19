@@ -264,6 +264,55 @@ class FullScanTests(unittest.TestCase):
 
 
 
+    def test_unavailable_modules_are_retried_on_the_next_scan(self):
+        from ai_assistant.scan_state import load_or_create_state, save_state
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "full_scan_state.json"
+            names = ["good_module", "temporarily_broken"]
+            save_state(path, {
+                "inventory_fingerprint": "old",
+                "pending": [],
+                "inspected": ["good_module"],
+                "unavailable": ["temporarily_broken"],
+                "completed": True,
+            })
+            state = load_or_create_state(path, names)
+            self.assertEqual(state["pending"], ["temporarily_broken"])
+            self.assertEqual(state["inspected"], ["good_module"])
+            self.assertEqual(state["unavailable"], ["temporarily_broken"])
+            self.assertFalse(state["completed"])
+
+    def test_successful_retry_clears_previous_unavailable_state(self):
+        class RetryRepl(FakeRepl):
+            def request(self, source):
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": [],
+                                 "loaded_module_names": ["temporarily_broken"]})
+                return super().request(source)
+
+        from ai_assistant.scan_state import save_state
+        with tempfile.TemporaryDirectory() as root:
+            store = FakeStore()
+            store.root = Path(root)
+            state_path = Path(root) / "_index" / "full_scan_state.json"
+            state_path.parent.mkdir(parents=True)
+            save_state(state_path, {
+                "inventory_fingerprint": "old",
+                "pending": [],
+                "inspected": [],
+                "unavailable": ["temporarily_broken"],
+                "completed": False,
+            })
+            result = ScanCoordinator(
+                RetryRepl(), store, lambda _message: None
+            ).full_scan(None, "qwen2.5-coder:3b")
+            self.assertEqual(result["modules_inspected"], 1)
+            self.assertEqual(result["modules_unavailable"], 0)
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["unavailable"], [])
+            self.assertTrue(saved["completed"])
+
     def test_full_scan_drains_more_than_old_per_click_limit(self):
         names = ["module_%04d" % index for index in range(1005)]
 

@@ -30,13 +30,19 @@ def load_or_create_state(path, names):
             if valid:
                 old_pending, old_inspected, old_unavailable = [set(x) for x in groups]
                 known = old_pending | old_inspected | old_unavailable
-                pending = (old_pending & inventory) | (inventory - known)
-                inspected = old_inspected & inventory
+                # An unavailable module is not completed work. Requeue it on the
+                # next Full Scan click while retaining its last-known failure state
+                # for progress reporting. It is attempted once per run, not in a
+                # tight retry loop; a successful later inspection clears the failure.
                 unavailable = old_unavailable & inventory
+                pending = (old_pending & inventory) | unavailable | (inventory - known)
+                inspected = old_inspected & inventory
+                inspected.difference_update(unavailable)
                 return {
                     "inventory_fingerprint": fingerprint,
                     "pending": sorted(pending), "inspected": sorted(inspected),
-                    "unavailable": sorted(unavailable), "completed": not pending,
+                    "unavailable": sorted(unavailable),
+                    "completed": not pending and not unavailable,
                     "previous_inventory_fingerprint": old.get("inventory_fingerprint"),
                     "inventory_reconciled": old.get("inventory_fingerprint") != fingerprint,
                 }
