@@ -169,7 +169,12 @@ class ClientReferenceCatalog:
             "source_file_count": self.data.get("source_file_count", 0),
             "symbol_count": sum(int(item.get("symbol_count", len(item.get("symbols", []))))
                                 for item in self.modules.values() if isinstance(item, dict)),
-            "source_file_count": self.data.get("source_file_count", 0),
+            "class_count": sum(int(item.get("class_count", 0))
+                               for item in self.modules.values() if isinstance(item, dict)),
+            "function_count": sum(int(item.get("function_count", 0))
+                                  for item in self.modules.values() if isinstance(item, dict)),
+            "constant_count": sum(len(item.get("constants", []))
+                                  for item in self.modules.values() if isinstance(item, dict)),
             "resource_count": len(self.resources),
             "resource_extension_counts": self.resources_by_extension,
             "roots": self.data.get("roots", {}),
