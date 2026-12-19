@@ -77,6 +77,9 @@ def parse_native_probe(response):
                         "setter_doc": str(member.get("setter_doc", ""))[:240],
                         "filename": str(member.get("filename") or "")[:1000],
                         "firstlineno": member.get("firstlineno"),
+                        "code_names": _strings(member.get("code_names", []), 80),
+                        "code_flags": member.get("code_flags"),
+                        "bytecode_length": member.get("bytecode_length"),
                     })
         for symbol in symbols:
             raw_symbol = next((entry for entry in item.get("symbols", [])
@@ -87,6 +90,9 @@ def parse_native_probe(response):
             symbol["firstlineno"] = raw_symbol.get("firstlineno")
             symbol["argcount"] = raw_symbol.get("argcount")
             symbol["args"] = _strings(raw_symbol.get("args", []), 32)
+            symbol["code_names"] = _strings(raw_symbol.get("code_names", []), 80)
+            symbol["code_flags"] = raw_symbol.get("code_flags")
+            symbol["bytecode_length"] = raw_symbol.get("bytecode_length")
         result.append({
             "module": name,
             "loaded": bool(item.get("loaded", False)),
