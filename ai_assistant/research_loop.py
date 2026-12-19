@@ -104,9 +104,24 @@ def parse_batch(response,requested):
   if status not in ("ok","missing","non_module"):status="unavailable"
   try:count=max(0,int(row.get("count",0)))
   except (TypeError,ValueError):count=0
+  safe_details=[]
+  for item in details[:MAX_SYMBOLS]:
+   if not isinstance(item,dict):continue
+   detail={}
+   for key in ("name","kind","filename"):
+    value=item.get(key)
+    if isinstance(value,str):detail[key]=value[:1000]
+   for key in ("argcount","firstlineno"):
+    value=item.get(key)
+    if isinstance(value,int):detail[key]=value
+   for key in ("args","code_names","bases","members"):
+    value=item.get(key)
+    if isinstance(value,list):
+     detail[key]=[x[:200] for x in value[:80] if isinstance(x,str)]
+   safe_details.append(detail)
   result.append({"module":name,"status":status,"count":count,
-   "symbols":[x for x in symbols[:MAX_SYMBOLS] if isinstance(x,str)],
-   "details":[x for x in details[:MAX_SYMBOLS] if isinstance(x,dict)]})
+   "symbols":[x[:200] for x in symbols[:MAX_SYMBOLS] if isinstance(x,str)],
+   "details":safe_details})
  return result
 
 def choose_batch(ollama,model,pending,log=None,catalog=None):
