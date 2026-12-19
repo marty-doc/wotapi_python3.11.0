@@ -48,7 +48,7 @@ class ClientReferenceTests(unittest.TestCase):
             source.write_text("<layout/>", encoding="utf-8")
             path = Path(tmp) / "catalog.json.gz"
             payload = {
-                "schema_version": 6,
+                "schema_version": 7,
                 "modules": {},
                 "resources": [{"path": "layout.xml", "extension": ".xml", "bytes": 9}],
                 "directory_sources": [ClientReferenceCatalog._root_fingerprint(root)],
