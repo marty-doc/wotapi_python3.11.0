@@ -215,8 +215,10 @@ class ScanCoordinator:
                 self.log("IMPORT DISCOVERY: prior checkpoint unreadable; starting a clean import queue.")
         attempted = state.setdefault("attempted", {})
         newly_loaded = state.setdefault("newly_loaded", [])
-        queue = [name for name in merge_candidate_names(candidates)
-                 if name not in attempted]
+        queue = [
+            name for name in merge_candidate_names(candidates)
+            if name not in attempted or attempted[name].get("status") != "imported"
+        ]
         budget = max(0, min(500, int(max_imports)))
         self.log("IMPORT DISCOVERY: %d candidates; %d already attempted; budget=%d."
                  % (len(queue), len(attempted), budget))
