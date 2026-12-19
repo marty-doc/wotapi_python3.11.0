@@ -90,3 +90,6 @@ experiments. The live REPL remains serialized: one request at a time.
    resource inspection.
 4. Evidence graph edges linking module, class, member, source definition,
    imported dependencies and runtime observations.
+
+
+**Evidence rule:** only REPL-returned payloads may become knowledge evidence. Static source is a scanner hint, never a knowledge source.
