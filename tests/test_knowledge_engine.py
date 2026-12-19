@@ -31,7 +31,7 @@ class Tests(unittest.TestCase):
    self.assertFalse(first["done"])
    cursor=first["cursor"]
    engine.close()
-   engine=KnowledgeEngine(root/"ai",FakeOllama(),"qwen","bge",lambda x:None)
+   engine=KnowledgeEngine(root/"wotdata",FakeOllama(),"qwen","bge",lambda x:None)
    second=engine.analyze_next_page(store,2)
    self.assertEqual(second["processed"],1)
    self.assertGreater(second["cursor"],cursor)
