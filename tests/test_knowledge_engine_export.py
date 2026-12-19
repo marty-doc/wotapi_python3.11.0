@@ -1,0 +1,112 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from ai_assistant.knowledge_engine import KnowledgeEngine
+
+
+class _EmptyFactStore:
+    def read_all(self):
+        return []
+
+
+class ReadableExportJsonlTests(unittest.TestCase):
+    def test_export_reads_response_from_jsonl_using_sqlite_offsets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            index = root / "_index"
+            index.mkdir()
+            shard_dir = root / "lvl4_python_client"
+            shard_dir.mkdir()
+            response = repr({
+                "module": "gui.example",
+                "status": "ok",
+                "count": 2,
+                "symbols": ["Controller", "create_view"],
+                "details": [{"name": "Controller"}],
+            })
+            record = {
+                "id": "module-evidence-1",
+                "level": "lvl4_python_client",
+                "source": "module-inspection:gui.example",
+                "response": response,
+            }
+            payload = (json.dumps(record) + "\n").encode("utf-8")
+            shard = shard_dir / "evidence_000001.jsonl"
+            shard.write_bytes(payload)
+
+            db = sqlite3.connect(str(index / "knowledge.sqlite3"))
+            db.execute(
+                "CREATE TABLE evidence("
+                "id TEXT PRIMARY KEY, level TEXT, created_utc TEXT, source TEXT, "
+                "content_hash TEXT, file_path TEXT, byte_offset INTEGER, byte_length INTEGER)"
+            )
+            db.execute(
+                "INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?)",
+                (record["id"], record["level"], "2026-12-19T00:00:00Z",
+                 record["source"], "hash", "lvl4_python_client/evidence_000001.jsonl",
+                 0, len(payload)),
+            )
+            db.commit()
+            db.close()
+
+            engine = object.__new__(KnowledgeEngine)
+            engine.root = root
+            engine.fact_store = _EmptyFactStore()
+            messages = []
+            engine.log = messages.append
+
+            result = engine.export_readable()
+
+            self.assertEqual(result["files"], 5)
+            self.assertEqual(result["topics"], 1)
+            output = json.loads(
+                (root / "knowledge" / "lvl4_python_client.json").read_text(encoding="utf-8")
+            )
+            topic = next(item for item in output["topics"] if item["title"] == "gui.example")
+            self.assertEqual(topic["runtime_observations"][0]["evidence_ids"],
+                             ["module-evidence-1"])
+            self.assertTrue(any("обновлена" in message for message in messages))
+
+    def test_export_skips_corrupt_jsonl_record_without_aborting(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            index = root / "_index"
+            index.mkdir()
+            shard_dir = root / "lvl2_native_engine"
+            shard_dir.mkdir()
+            payload = b"{broken json}\n"
+            shard = shard_dir / "evidence_000001.jsonl"
+            shard.write_bytes(payload)
+            db = sqlite3.connect(str(index / "knowledge.sqlite3"))
+            db.execute(
+                "CREATE TABLE evidence("
+                "id TEXT PRIMARY KEY, level TEXT, created_utc TEXT, source TEXT, "
+                "content_hash TEXT, file_path TEXT, byte_offset INTEGER, byte_length INTEGER)"
+            )
+            db.execute(
+                "INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?)",
+                ("bad-record", "lvl2_native_engine", "", "native-module:BigWorld",
+                 "hash", "lvl2_native_engine/evidence_000001.jsonl", 0, len(payload)),
+            )
+            db.commit()
+            db.close()
+
+            engine = object.__new__(KnowledgeEngine)
+            engine.root = root
+            engine.fact_store = _EmptyFactStore()
+            messages = []
+            engine.log = messages.append
+
+            result = engine.export_readable()
+
+            self.assertEqual(result["files"], 5)
+            self.assertEqual(result["topics"], 0)
+            self.assertTrue(any("cannot read evidence bad-record" in message
+                                for message in messages))
+
+
+if __name__ == "__main__":
+    unittest.main()
