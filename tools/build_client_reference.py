@@ -386,6 +386,8 @@ def _source_api_metadata(source, symbols):
     inspect_names.update(re.findall(
         r"^\s*from\s+inspect\s+import\s+([A-Za-z_]\w*)", source, re.M
     ))
+    if re.search(r"^\s*import\s+inspect\b", source, re.M):
+        inspect_names.add("inspect")
     descriptor_methods = sorted(set(
         symbol.get("name") for symbol in symbols
         if symbol.get("name") in ("__get__", "__set__", "__delete__", "__set_name__")
