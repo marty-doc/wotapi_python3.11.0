@@ -232,25 +232,44 @@ class KnowledgeEngine:
            "without live-REPL evidence.")
 
  def export_readable(self):
-  """Publish editable per-level JSON documents linked to original evidence IDs."""
-  evidence_db=sqlite3.connect(str(self.root/"_index"/"knowledge.sqlite3"),timeout=30)
+  """Publish editable per-level JSON documents linked to original JSONL evidence."""
+  evidence_path=self.root/"_index"/"knowledge.sqlite3"
+  evidence_db=sqlite3.connect(str(evidence_path),timeout=30)
   try:
    evidence_levels=dict(evidence_db.execute("SELECT id,level FROM evidence"))
   finally:
    evidence_db.close()
   facts=self._repl_only_facts(self.fact_store.read_all())
   def iter_observations():
-   evidence_db=sqlite3.connect(str(self.root/"_index"/"knowledge.sqlite3"),timeout=30)
+   db=sqlite3.connect(str(evidence_path),timeout=30)
    try:
-    cursor=evidence_db.cursor()
-    # Stream transcripts one at a time; the evidence set can exceed a gigabyte.
-    for key,level,source,response in cursor.execute(
-        "SELECT id,level,source,response FROM evidence "
+    cursor=db.cursor()
+    # SQLite is an offset-only index. The response payload lives in JSONL.
+    rows=cursor.execute(
+        "SELECT id,level,source,file_path,byte_offset,byte_length FROM evidence "
         "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
-        "ORDER BY level,source"):
+        "ORDER BY level,source")
+    for key,level,source,relative,offset,length in rows:
+     path=(self.root/relative).resolve()
+     try:
+      path.relative_to(self.root.resolve())
+     except ValueError:
+      self.log("READABLE EXPORT WARNING: evidence path escapes knowledge root: %s"%relative)
+      continue
+     try:
+      with path.open("rb") as stream:
+       stream.seek(int(offset))
+       raw=stream.read(int(length))
+      record=json.loads(raw.decode("utf-8"))
+      response=record.get("response") if isinstance(record,dict) else None
+      if not isinstance(response,str):
+       raise ValueError("JSONL record has no string response")
+     except (OSError,ValueError,TypeError,UnicodeDecodeError) as exc:
+      self.log("READABLE EXPORT WARNING: cannot read evidence %s: %s"%(key,str(exc)[:240]))
+      continue
      yield {"id":key,"level":level,"source":source,"response":response}
    finally:
-    evidence_db.close()
+    db.close()
   result=export_readable_knowledge(self.root,facts,
                                    evidence_levels=evidence_levels,
                                    observations=iter_observations(),log=self.log)
