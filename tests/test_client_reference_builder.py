@@ -105,6 +105,18 @@ class ClientReferenceBuilderTests(unittest.TestCase):
         self.assertIn("gui.common", imports)
         self.assertIn("gui.common.constants", imports)
 
+    def test_parses_multiline_imports_and_aliases(self):
+        imports = BUILDER._imports(
+            "from .subpackage import (\\n    helper,\\n    model as Model,\\n)\\n"
+            "import os, sys\\n",
+            "client.gui.main", False
+        )
+        self.assertIn("client.gui.subpackage", imports)
+        self.assertIn("client.gui.subpackage.helper", imports)
+        self.assertIn("client.gui.subpackage.model", imports)
+        self.assertIn("os", imports)
+        self.assertIn("sys", imports)
+
     def test_root_init_and_non_client_paths_are_excluded(self):
         self.assertIsNone(BUILDER._module_name("scripts/client/__init__.py"))
         self.assertIsNone(BUILDER._module_name("scripts/other/module.py"))
