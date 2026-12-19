@@ -510,7 +510,8 @@ def _source_api_metadata(source, symbols):
         "inspect_apis": sorted(inspect_names),
         "descriptor_protocol_methods": descriptor_methods,
         "property_declarations": property_names,
-        "namedtuple_factory_calls": namedtuple_calls,\n        "namedtuple_definitions": namedtuple_definitions,
+        "namedtuple_factory_calls": namedtuple_calls,
+        "namedtuple_definitions": namedtuple_definitions,
         "struct_format_strings": struct_formats,
         "schema_like_classes": schema_classes,
     }
