@@ -81,22 +81,21 @@ class ClientReferenceCatalog:
                 "file_count": count, "fingerprint": digest.hexdigest()}
 
     def is_current(self):
-        """Compare the generated index with the configured local ZIP input."""
-        if self.source_archive is None:
-            return True
+        """Compare the generated index with every configured local reference input."""
         try:
-            stat = self.source_archive.stat()
-            source = self.data.get("source_archive", {})
-            if not self.source_archive.is_file():
-                return False
-            if source.get("size_bytes") != stat.st_size or source.get("mtime_ns") != stat.st_mtime_ns:
-                return False
-            digest = hashlib.sha256()
-            with self.source_archive.open("rb") as stream:
-                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                    digest.update(chunk)
-            if digest.hexdigest() != source.get("sha256"):
-                return False
+            if self.source_archive is not None:
+                stat = self.source_archive.stat()
+                source = self.data.get("source_archive", {})
+                if not self.source_archive.is_file():
+                    return False
+                if source.get("size_bytes") != stat.st_size or source.get("mtime_ns") != stat.st_mtime_ns:
+                    return False
+                digest = hashlib.sha256()
+                with self.source_archive.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest() != source.get("sha256"):
+                    return False
             if self.source_roots:
                 expected_roots = self.data.get("directory_sources", [])
                 current_roots = [self._root_fingerprint(root) for root in self.source_roots]
