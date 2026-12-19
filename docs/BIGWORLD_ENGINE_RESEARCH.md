@@ -10,7 +10,7 @@
 
 ## What changed in this project
 
-The lvl2 probe now inspects the already-loaded native-facing Python modules BigWorld, ResMgr, Math, GUI, Keys, and WorldEditor. It records module metadata, module dictionary symbol names, value type names, callable flags, documentation strings, class bases and MRO, bounded class member metadata, and property getter/setter presence and accessor types. It does not invoke methods or property accessors. It does not call any discovered API, import missing modules, walk arbitrary object graphs, invoke descriptors, or read/write resources.
+The lvl2 probe now inspects the already-loaded native-facing Python modules BigWorld, ResMgr, Math, GUI, Keys, and WorldEditor. It records module metadata, module dictionary symbol names, value type names, callable flags, documentation strings, class bases and MRO, bounded class member metadata, and property getter/setter presence and accessor types. It does not invoke methods or property accessors. It does not call any discovered API, import missing modules, walk arbitrary object graphs, invoke descriptors/accessors, or read/write resources.
 
 The probe emits a WOT_NATIVE_JSON: marker and is a fixed one-line Python 2.7-compatible expression. The outer Python 3.11 application stores the raw response as lvl2 evidence. Missing modules remain explicitly marked as not loaded; the scanner does not fabricate their API surface.
 
