@@ -84,8 +84,8 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(result["modules_discovered"], 3)
         self.assertEqual(result["modules_inspected"], 3)
         self.assertEqual(result["module_batches"], 2)
-        self.assertEqual(planner.chat_calls, 1)
-        self.assertTrue(any("planner is used once" in message for message in messages))
+        self.assertEqual(planner.chat_calls, 0)
+        self.assertTrue(any("Ollama planner disabled" in message for message in messages))
         self.assertEqual(len(repl.sources), 7)
         self.assertEqual(len(store.rows), 14)  # includes three separate module inventory records
 
@@ -156,7 +156,7 @@ class FullScanTests(unittest.TestCase):
         })
         self.assertEqual(len(store.rows), 1)
         self.assertEqual(store.rows[0][1], "lvl4_python_client")
-        self.assertEqual(store.rows[0][2], "python-source:BigWorld.stime")
+        self.assertEqual(store.rows[0][2], "python-source-module:BigWorld")
         self.assertIn("definition_source", store.rows[0][3])
 
     def test_empty_repl_output_is_not_saved_as_evidence(self):
