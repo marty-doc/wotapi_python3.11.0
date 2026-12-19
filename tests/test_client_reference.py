@@ -48,6 +48,7 @@ class ClientReferenceTests(unittest.TestCase):
             source.write_text("<layout/>", encoding="utf-8")
             path = Path(tmp) / "catalog.json.gz"
             payload = {
+                "schema_version": 6,
                 "modules": {},
                 "resources": [{"path": "layout.xml", "extension": ".xml", "bytes": 9}],
                 "directory_sources": [ClientReferenceCatalog._root_fingerprint(root)],
@@ -73,6 +74,7 @@ class ClientReferenceTests(unittest.TestCase):
             stat = archive.stat()
             path = root / "catalog.json.gz"
             payload = {
+                "schema_version": 6,
                 "source_archive": {"size_bytes": stat.st_size, "mtime_ns": stat.st_mtime_ns, "sha256": hashlib.sha256(b"first").hexdigest()},
                 "source_file_count": 1,
                 "modules": {"Avatar": {"path": "client/Avatar.py"}},
