@@ -56,6 +56,47 @@ class ReadableKnowledgeTests(unittest.TestCase):
                 self.assertEqual(data["topics"], [])
 
 
+    def test_repl_module_observations_create_topics_without_ai_facts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            observations = [{
+                "id": "repl-module-1",
+                "level": "lvl4_python_client",
+                "source": "module-inspection:gui.example",
+                "response": repr({
+                    "module": "gui.example", "status": "ok", "count": 3,
+                    "symbols": ["Controller", "create_view", "EVENT_NAME"],
+                    "details": [{"name": "Controller"}],
+                }),
+            }, {
+                "id": "repl-native-1",
+                "level": "lvl2_native_engine",
+                "source": "native-module:BigWorld",
+                "response": json.dumps({
+                    "module": "BigWorld",
+                    "symbols": [{"name": "player"}, {"name": "callback"}],
+                }),
+            }]
+            result = export_readable_knowledge(
+                temp, [], evidence_levels={}, observations=observations
+            )
+            self.assertEqual(result["topics"], 2)
+            client = json.loads((Path(temp) / "knowledge" /
+                                 "lvl4_python_client.json").read_text(encoding="utf-8"))
+            topic = next(item for item in client["topics"]
+                         if item["title"] == "gui.example")
+            runtime = topic["runtime_observations"][0]
+            self.assertEqual(runtime["status"], "ok")
+            self.assertEqual(runtime["symbol_count"], 3)
+            self.assertEqual(runtime["symbols_preview"],
+                             ["Controller", "create_view", "EVENT_NAME"])
+            self.assertEqual(runtime["evidence_ids"], ["repl-module-1"])
+            native = json.loads((Path(temp) / "knowledge" /
+                                 "lvl2_native_engine.json").read_text(encoding="utf-8"))
+            native_topic = next(item for item in native["topics"]
+                                if item["title"] == "BigWorld")
+            self.assertEqual(native_topic["runtime_observations"][0]["kind"],
+                             "native_api_surface")
+
     def test_facts_without_provenance_are_not_assigned_to_a_guessed_level(self):
         with tempfile.TemporaryDirectory() as temp:
             export_readable_knowledge(temp, [{
