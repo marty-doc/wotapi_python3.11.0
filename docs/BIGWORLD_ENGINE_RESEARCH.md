@@ -10,7 +10,7 @@
 
 ## What changed in this project
 
-The lvl2 probe now inspects the already-loaded native-facing Python modules BigWorld, ResMgr, Math, GUI, Keys, and WorldEditor. It records only module metadata, module dictionary symbol names, value type names, callable flags, and class bases/member names. It does not call any discovered API, import missing modules, walk arbitrary object graphs, invoke descriptors, or read/write resources.
+The lvl2 probe now inspects the already-loaded native-facing Python modules BigWorld, ResMgr, Math, GUI, Keys, and WorldEditor. It records module metadata, module dictionary symbol names, value type names, callable flags, documentation strings, class bases and MRO, bounded class member metadata, and property getter/setter presence and accessor types. It does not invoke methods or property accessors. It does not call any discovered API, import missing modules, walk arbitrary object graphs, invoke descriptors, or read/write resources.
 
 The probe emits a WOT_NATIVE_JSON: marker and is a fixed one-line Python 2.7-compatible expression. The outer Python 3.11 application stores the raw response as lvl2 evidence. Missing modules remain explicitly marked as not loaded; the scanner does not fabricate their API surface.
 
@@ -34,3 +34,24 @@ validates the marker payload into one bounded evidence record per allowlisted
 native-facing module. Each record preserves the loaded/not-loaded state, module
 origin and bounded symbol/type/class metadata. Malformed or absent markers never
 become structured facts; the raw transcript remains available for diagnosis.
+
+
+## Passive Python/native introspection coverage
+
+The reviewed probes distinguish Python functions from native callables. For
+Python 2.7 functions they capture `func_code` metadata (argument count and
+names, source filename, first source line and bounded referenced-name list).
+The application resolves `co_filename` against the local `reference/` tree
+and records a matching function definition when one is available.
+
+For native classes, the probe records direct bases, MRO, public class-dictionary
+member names, member value types, callable docs and property descriptor facts.
+For a property it records whether fget/fset exist, their types and docs; it
+never calls either accessor. Native method signatures are retained only when
+the binding exposes them through `__doc__`; this is documentation evidence,
+not proof that every call shape or behavior has been tested.
+
+The probe deliberately does not use `inspect.getsource` as a universal source
+of truth: native methods are not Python functions, and embedded source paths
+may be relative to the game rather than the research application's
+`reference/` directory.
