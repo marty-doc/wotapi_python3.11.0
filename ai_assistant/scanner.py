@@ -22,9 +22,10 @@ from .research_loop import (
 
 
 class ScanCoordinator:
-    def __init__(self, repl, store, log=print, catalog=None):
+    def __init__(self, repl, store, log=print, catalog=None, source_resolver=None):
         self.repl, self.store, self.log = repl, store, log
         self.catalog = catalog
+        self.source_resolver = source_resolver
         self._lock = threading.Lock()
         self._memory_checkpoint = None
         self.diagnostics = None
@@ -56,6 +57,38 @@ class ScanCoordinator:
             label, time.monotonic() - started
         ))
         return response
+
+    def _save_python_source_evidence(self, row):
+        """Resolve Python function co_filename values against local reference sources."""
+        if self.source_resolver is None:
+            return
+        import json
+        module_name = row.get("module", "")
+        for detail in row.get("details", []):
+            if not isinstance(detail, dict) or detail.get("kind") != "function":
+                continue
+            filename = detail.get("filename")
+            if not isinstance(filename, str) or not filename:
+                continue
+            result = self.source_resolver.resolve(
+                filename, detail.get("name"), detail.get("firstlineno")
+            )
+            payload = json.dumps(result, ensure_ascii=True, sort_keys=True)
+            source = "python-source:%s.%s" % (module_name, detail.get("name", "unknown"))
+            self.store.add(
+                evidence_id("lvl4_python_client", source, payload),
+                "lvl4_python_client", source, payload,
+            )
+            if result.get("status") == "matched":
+                self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
+                    module_name, detail.get("name"), result.get("path"),
+                    "definition found" if result.get("definition_found") else "symbol definition not found",
+                ))
+            else:
+                self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
+                    module_name, detail.get("name"), result.get("status"),
+                    result.get("runtime_filename", filename),
+                ))
 
     def _save_native_evidence(self, response):
         """Persist validated per-module rows alongside the original REPL transcript."""
@@ -326,6 +359,7 @@ class ScanCoordinator:
                         evidence_id("lvl4_python_client", row_source, row_response),
                         "lvl4_python_client", row_source, row_response,
                     )
+                    self._save_python_source_evidence(row)
                     if row["status"] == "ok":
                         inspected.add(row["module"])
                     else:
