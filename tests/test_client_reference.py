@@ -22,6 +22,24 @@ class ClientReferenceTests(unittest.TestCase):
             self.assertEqual(catalog.prioritize(["low", "not_loaded", "high"])[0], "high")
             self.assertEqual(len(catalog.planner_context(["high", "not_loaded"])), 2)
 
+    def test_resource_metadata_is_exposed_in_catalog_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json.gz"
+            payload = {
+                "modules": {},
+                "resources": [
+                    {"path": "gui/layout.xml", "extension": ".xml", "bytes": 120},
+                    {"path": "config/settings.json", "extension": ".json", "bytes": 80},
+                    {"path": "textures/a.dds", "extension": ".dds", "bytes": 4096},
+                ],
+            }
+            with gzip.open(path, "wt", encoding="utf-8") as stream:
+                json.dump(payload, stream)
+            catalog = ClientReferenceCatalog(path)
+            self.assertTrue(catalog.available)
+            self.assertEqual(catalog.summary()["resource_count"], 3)
+            self.assertEqual(catalog.resources_by_extension, {".dds": 1, ".json": 1, ".xml": 1})
+
     def test_missing_catalog_is_nonfatal(self):
         catalog = ClientReferenceCatalog("missing-catalog.json.gz")
         self.assertFalse(catalog.available)

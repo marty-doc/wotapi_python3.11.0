@@ -48,6 +48,41 @@ class ClientReferenceBuilderTests(unittest.TestCase):
             self.assertEqual(data["modules"]["helpers"]["imported_by_count"], 1)
             self.assertFalse((Path(tmp) / "scripts").exists())
 
+    def test_indexes_non_python_resource_metadata_and_bounded_text_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "catalog.json.gz"
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("scripts/client/Avatar.py", "class Avatar(object):\\n    pass\\n")
+                z.writestr("scripts/gui/layout.xml", "<root><panel id='garage'/></root>")
+                z.writestr("scripts/config/settings.json", '{"enabled":true}')
+                z.writestr("scripts/text/labels.yaml", "title: Garage\\n")
+                z.writestr("scripts/text/texture.dds", b"\\x00\\x01binary")
+            result = BUILDER.build(archive, output)
+            self.assertEqual(result["resource_count"], 5)
+            self.assertEqual(result["resource_extension_counts"][".xml"], 1)
+            resources = {item["path"]: item for item in result["resources"]}
+            self.assertIn("garage", resources["scripts/gui/layout.xml"]["preview"])
+            self.assertEqual(resources["scripts/text/texture.dds"]["classification"], "binary_or_unknown")
+            self.assertNotIn("preview", resources["scripts/text/texture.dds"])
+            self.assertEqual(len(resources["scripts/gui/layout.xml"]["sha256"]), 20)
+
+    def test_inventories_additional_directory_resource_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "reference"
+            (root / "gui").mkdir(parents=True)
+            (root / "gui" / "panel.xml").write_text("<panel/>", encoding="utf-8")
+            (root / "settings.ini").write_text("[client]\\nmode=read-only\\n", encoding="utf-8")
+            archive = Path(tmp) / "scripts.zip"
+            output = Path(tmp) / "catalog.json.gz"
+            with zipfile.ZipFile(str(archive), "w") as z:
+                z.writestr("scripts/client/Avatar.py", "class Avatar(object):\\n    pass\\n")
+            result = BUILDER.build(archive, output, [root])
+            self.assertEqual(result["directory_resource_count"], 2)
+            entries = {item["path"]: item for item in result["resources"]}
+            self.assertIn("panel", entries["gui/panel.xml"]["preview"])
+            self.assertEqual(entries["settings.ini"]["container"], "reference")
+
     def test_relative_imports_resolve_to_package_names(self):
         imports = BUILDER._imports(
             "from . import helpers\nfrom ..common import constants\n",

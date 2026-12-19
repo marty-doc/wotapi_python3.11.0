@@ -24,6 +24,13 @@ MAX_SYMBOLS = 180
 MAX_ARCHIVE_ENTRIES = 50000
 MAX_TOTAL_SOURCE_BYTES = 512 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 1000
+MAX_RESOURCE_BYTES = 4 * 1024 * 1024
+MAX_RESOURCE_TOTAL_BYTES = 512 * 1024 * 1024
+MAX_TEXT_PREVIEW_BYTES = 64 * 1024
+MAX_TEXT_PREVIEW_CHARS = 4000
+TEXT_EXTENSIONS = {".xml", ".json", ".jsonl", ".ini", ".cfg", ".conf",
+                   ".yaml", ".yml", ".csv", ".txt", ".def", ".py",
+                   ".html", ".css", ".js", ".as", ".gui", ".visual"}
 
 
 def _safe_member_name(value):
@@ -168,7 +175,70 @@ def _archive_digest(path):
     return digest.hexdigest()
 
 
-def build(zip_path, output):
+def _directory_resource_inventory(roots):
+    """Inventory configured local roots without following symlinks or executing content."""
+    resources = []
+    counts = collections.Counter()
+    visited = 0
+    total_bytes = 0
+    for root_value in roots or []:
+        root = Path(root_value).expanduser()
+        if not root.is_dir():
+            continue
+        for current, dirs, files in os.walk(str(root), followlinks=False):
+            dirs[:] = sorted(
+                name for name in dirs
+                if name not in (".git", "__pycache__", ".svn")
+                and not (Path(current) / name).is_symlink()
+            )
+            for name in sorted(files):
+                path = Path(current) / name
+                if path.is_symlink():
+                    continue
+                visited += 1
+                if visited > MAX_ARCHIVE_ENTRIES:
+                    return resources, dict(sorted(counts.items())), visited - 1
+                try:
+                    size = path.stat().st_size
+                    relative = path.relative_to(root).as_posix()
+                except OSError:
+                    continue
+                suffix = path.suffix.lower()
+                item = {
+                    "path": relative,
+                    "extension": suffix or "[no extension]",
+                    "bytes": size,
+                    "sha256": None,
+                    "container": str(root.name),
+                    "classification": "text" if suffix in TEXT_EXTENSIONS else "binary_or_unknown",
+                }
+                if size <= MAX_RESOURCE_BYTES and total_bytes + size <= MAX_RESOURCE_TOTAL_BYTES:
+                    digest = hashlib.sha256()
+                    preview = b""
+                    try:
+                        with path.open("rb") as stream:
+                            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                                digest.update(chunk)
+                                if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
+                                    preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
+                        item["sha256"] = digest.hexdigest()[:20]
+                        total_bytes += size
+                        if suffix in TEXT_EXTENSIONS and preview:
+                            decoded = preview.decode("utf-8-sig", "replace")
+                            controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
+                            if controls < max(1, len(decoded) // 100):
+                                item["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
+                                item["preview_truncated"] = size > len(preview)
+                    except OSError:
+                        item["inventory_error"] = "read_error"
+                else:
+                    item["inventory_error"] = "size_or_total_hash_budget_exceeded"
+                resources.append(item)
+                counts[item["extension"]] += 1
+    return resources, dict(sorted(counts.items())), visited
+
+
+def build(zip_path, output, resource_roots=None):
     zip_path = Path(zip_path)
     output = Path(output)
     modules = {}
@@ -176,6 +246,9 @@ def build(zip_path, output):
     roots = collections.Counter()
     skipped = 0
     total_source_bytes = 0
+    resources = []
+    resource_counts = collections.Counter()
+    total_resource_bytes = 0
     seen_entries = 0
 
     with zipfile.ZipFile(str(zip_path)) as archive:
@@ -191,13 +264,48 @@ def build(zip_path, output):
                 skipped += 1
                 continue
             module = _module_name(safe_name)
-            if not module:
-                skipped += 1
-                continue
-            if info.file_size > MAX_SOURCE_BYTES:
+            suffix = Path(safe_name).suffix.lower()
+            if info.file_size > MAX_RESOURCE_BYTES:
                 skipped += 1
                 continue
             if info.compress_size and info.file_size / float(info.compress_size) > MAX_COMPRESSION_RATIO:
+                skipped += 1
+                continue
+            total_resource_bytes += info.file_size
+            if total_resource_bytes > MAX_RESOURCE_TOTAL_BYTES:
+                raise ValueError("total resource byte limit exceeded (%d)" % MAX_RESOURCE_TOTAL_BYTES)
+            # Metadata is collected for every safe entry, including non-Python assets.
+            digest = hashlib.sha256()
+            preview = b""
+            with archive.open(info, "r") as resource_stream:
+                remaining = info.file_size
+                while remaining:
+                    chunk = resource_stream.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+                    if suffix in TEXT_EXTENSIONS and len(preview) < MAX_TEXT_PREVIEW_BYTES:
+                        preview += chunk[:MAX_TEXT_PREVIEW_BYTES - len(preview)]
+                    remaining -= len(chunk)
+            resource = {
+                "path": safe_name,
+                "extension": suffix or "[no extension]",
+                "bytes": info.file_size,
+                "sha256": digest.hexdigest()[:20],
+                "container": zip_path.name,
+                "classification": "text" if suffix in TEXT_EXTENSIONS else "binary_or_unknown",
+            }
+            if suffix in TEXT_EXTENSIONS and preview:
+                decoded = preview.decode("utf-8-sig", "replace")
+                controls = sum(1 for ch in decoded if ord(ch) < 32 and ch not in "\\n\\r\\t")
+                if controls < max(1, len(decoded) // 100):
+                    resource["preview"] = decoded[:MAX_TEXT_PREVIEW_CHARS]
+                    resource["preview_truncated"] = info.file_size > len(preview)
+            resources.append(resource)
+            resource_counts[resource["extension"]] += 1
+            if not module:
+                continue
+            if info.file_size > MAX_SOURCE_BYTES:
                 skipped += 1
                 continue
             total_source_bytes += info.file_size
@@ -234,6 +342,11 @@ def build(zip_path, output):
         item["imported_by_count"] = len(reverse.get(name, ()))
         item["imported_by_sample"] = sorted(reverse.get(name, ()))[:12]
 
+    directory_resources, directory_counts, directory_seen = _directory_resource_inventory(resource_roots)
+    resources.extend(directory_resources)
+    for extension, count in directory_counts.items():
+        resource_counts[extension] += count
+
     stat = zip_path.stat()
     payload = {
         "schema_version": 4,
@@ -245,6 +358,11 @@ def build(zip_path, output):
         },
         "source_file_count": len(modules),
         "skipped_file_count": skipped,
+        "resource_count": len(resources),
+        "resource_extension_counts": dict(sorted(resource_counts.items())),
+        "directory_resource_count": len(directory_resources),
+        "directory_resource_files_seen": directory_seen,
+        "resources": resources,
         "roots": dict(sorted(roots.items())),
         "modules": dict(sorted(modules.items())),
     }
@@ -271,12 +389,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("zip", help="local decompiled source archive, normally reference/scripts.zip")
     parser.add_argument("output", help="generated local gzip catalog")
+    parser.add_argument("--root", action="append", default=[],
+                        help="additional local resource root to inventory (repeatable)")
     args = parser.parse_args()
     try:
-        result = build(args.zip, args.output)
+        result = build(args.zip, args.output, args.root)
     except (OSError, ValueError, zipfile.BadZipFile) as exc:
         parser.exit(2, "Cannot build client reference catalog: %s\n" % exc)
-    print("Indexed %d client Python modules; skipped %d entries." %
-          (result["source_file_count"], result["skipped_file_count"]))
+    print("Indexed %d client Python modules and %d resource entries; skipped %d entries." %
+          (result["source_file_count"], result["resource_count"], result["skipped_file_count"]))
+    print("Resource extensions: %s" % json.dumps(result["resource_extension_counts"], sort_keys=True))
+    print("Additional directory resources: %d" % result["directory_resource_count"])
     print("Roots: %s" % json.dumps(result["roots"], sort_keys=True))
     print("Source ZIP SHA-256: %s" % result["source_archive"]["sha256"])

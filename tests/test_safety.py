@@ -10,6 +10,15 @@ class ScanSafetyTests(unittest.TestCase):
             self.assertEqual(get_scan_template(level), source)
             self.assertTrue(validate_template(level, source))
 
+    def test_lvl5_inspects_only_already_loaded_resmgr_api_surface(self):
+        source = get_scan_template("lvl5_data_resources")
+        self.assertIn("sys.modules.get('ResMgr')", source)
+        self.assertIn("'api_surface_only'", source)
+        self.assertIn("'imports_performed':False", source)
+        self.assertIn("'callables_invoked':False", source)
+        self.assertNotIn("__import__", source)
+        self.assertNotIn("open(", source)
+
     def test_modified_template_is_rejected(self):
         level = next(iter(SCAN_TEMPLATES))
         with self.assertRaises(ValueError):
