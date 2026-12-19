@@ -368,6 +368,7 @@ class ScanCoordinator:
             result["modules_discovered_unloaded"] = len(set(discovered) - set(inventory["names"]))
             self.log("FULL SCAN: discovered %d unloaded candidates through REPL; recorded as unverified without importing."
                      % result["modules_discovered_unloaded"])
+            store_root = getattr(self.store, "root", None)
             if controlled_imports:
                 import_state_path = (Path(store_root) / "_index" / "import_discovery_state.json"
                                      if store_root is not None else None)
@@ -392,6 +393,10 @@ class ScanCoordinator:
                     discovered = merge_candidate_names(
                         discovered, refreshed.get("discovered_names", []),
                         refreshed.get("names", [])
+                    )
+                    result["loaded_modules_total"] = len(inventory["names"])
+                    result["modules_discovered_unloaded"] = len(
+                        set(discovered) - set(inventory["names"])
                     )
                     self.log("IMPORT DISCOVERY: refreshed loaded modules=%d; discovered candidates=%d."
                              % (len(inventory["names"]), len(discovered)))
