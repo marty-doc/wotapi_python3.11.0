@@ -91,5 +91,13 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertEqual(rows[0]["count"], 0)
 
 
+
+    def test_default_inventory_parser_does_not_truncate_large_lists(self):
+        names = ["module_%05d" % index for index in range(20005)]
+        result = parse_inventory_result(repr({"loaded_module_names": names}))
+        self.assertEqual(result["total_count"], len(names))
+        self.assertEqual(len(result["names"]), len(names))
+        self.assertFalse(result["truncated"])
+
 if __name__ == "__main__":
     unittest.main()
