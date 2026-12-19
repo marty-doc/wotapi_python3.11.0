@@ -1,0 +1,92 @@
+# REPL introspection methods and evidence policy
+
+This document describes the passive inspection capabilities used by the
+Python 3.11 research application against the running WoT Python 2.7 client.
+
+## Evidence layers
+
+| Evidence state | Meaning |
+|---|---|
+| Discovered | A name appeared in a runtime inventory or a local source tree. |
+| Loaded | A module was present in the live \`sys.modules\` mapping. |
+| Introspected | Metadata was read from a live module/type/function dictionary. |
+| Documented | A binding exposed a docstring or signature-like text. |
+| Source-resolved | A live Python function's \`co_filename\` was matched to a local source file. |
+| Observed | A value or event was observed in the running process. |
+| Behavior verified | A controlled, explicitly approved experiment confirmed behavior. |
+
+These states are not interchangeable. A builtin-module name does not prove a
+C++ implementation; a docstring signature does not prove all call forms; a
+decompiled source call site does not prove the current runtime exports it.
+
+## Passive techniques implemented
+
+### Module and runtime inventory
+
+- \`sys.builtin_module_names\`: names registered as builtins.
+- \`sys.modules\`: modules already loaded in the embedded interpreter.
+- Their intersection is stored separately.
+- \`sys.path\`, already-loaded package \`__path__\` values and
+  \`pkgutil.iter_modules\`: unloaded import candidates, without importing them.
+- Module dictionaries: bounded exported names and value types.
+
+### Native types and callables
+
+- \`type()\`, metaclass name and value kind.
+- \`__bases__\`, \`__mro__\` and bounded class \`__dict__\` members.
+- Callable \`__doc__\` strings, including signatures when a binding documents
+  them.
+- Property descriptor type, getter/setter presence, accessor type and accessor
+  docs. Accessors are never called.
+- Native methods are not treated as Python functions merely because
+  \`callable()\` returns true. \`inspect.getargspec()\` and
+  \`inspect.getsource()\` are not assumed to work for C++ bindings.
+
+### Python functions and wrappers
+
+For \`types.FunctionType\` the scanner reads \`func_code\` metadata:
+\`co_argcount\`, argument names, \`co_filename\`, \`co_firstlineno\`,
+\`co_names\`, local/free/cell variable names, flags, local count, stack size
+and bytecode length. The loaded-module structural pass also inspects bounded
+class member dictionaries and captures Python method source locations.
+
+The application resolves \`co_filename\` against \`reference/\` (configurable
+through \`paths.client_source_roots\`). It prefers the relative path, then a
+unique indexed path; it never guesses when multiple candidates exist. It
+stores the matching definition, file path and SHA-256 as separate evidence.
+Source text is read only, not imported, compiled or executed.
+
+### Static source intelligence
+
+The optional \`reference/scripts.zip\` catalog indexes module paths, imports,
+reverse-import relationships, class/function names, docstrings and signatures.
+It ranks candidates and supplies context to the model, but cannot authorize
+runtime imports or calls. The extracted \`reference/\` tree is independently
+used to resolve live \`co_filename\` values.
+
+## Deliberately not automatic
+
+- Importing discovered-but-unloaded modules.
+- Calling arbitrary native or Python exports.
+- Creating game objects or invoking constructors.
+- Reading/writing VFS resources or traversing resource namespaces.
+- Calling property getters/setters.
+- Broad \`gc.get_objects()\` walks or memory/refcount scans.
+- Global profiling hooks that alter runtime behavior.
+- TypeError-based signature fuzzing or generated REPL code.
+
+These techniques can execute client code, change state, cause I/O, stall the
+game or exhaust memory. They require separate, narrowly scoped and reviewed
+experiments. The live REPL remains serialized: one request at a time.
+
+## Next safe research extensions
+
+1. A bounded Python 2.7 bytecode decoder for selected already-discovered
+   functions, operating on captured code-object bytes rather than executing
+   them.
+2. Targeted native module families beyond the current allowlist, selected by
+   observed runtime evidence.
+3. A separately reviewed ResMgr metadata probe before any user-directed
+   resource inspection.
+4. Evidence graph edges linking module, class, member, source definition,
+   imported dependencies and runtime observations.
