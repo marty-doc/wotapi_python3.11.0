@@ -32,6 +32,8 @@ class ScanCoordinator:
         self.diagnostics = None
         self._source_resolution_count = 0
         self._source_resolution_status = {}
+        self._source_resolution_pending = {}
+        self._source_resolution_omitted = {}
 
     def set_diagnostics(self, diagnostics):
         self.diagnostics = diagnostics
@@ -62,29 +64,48 @@ class ScanCoordinator:
         return response
 
     def _save_resolved_python_source(self, module_name, symbol_name, filename, line_hint=None):
+        """Resolve one symbol in memory; persist it with its module, not as a row."""
         if self.source_resolver is None or not isinstance(filename, str) or not filename:
             return
-        import json
         result = self.source_resolver.resolve(filename, symbol_name, line_hint)
-        payload = json.dumps(result, ensure_ascii=True, sort_keys=True)
-        source = "python-source:%s.%s" % (module_name, symbol_name or "unknown")
+        status = result.get("status", "unknown")
+        self._source_resolution_count += 1
+        self._source_resolution_status[status] = self._source_resolution_status.get(status, 0) + 1
+        bucket = self._source_resolution_pending.setdefault(module_name, [])
+        # A module-level evidence record is capped to prevent pathological modules
+        # from consuming the entire knowledge store. Omitted items are counted.
+        if len(bucket) < 250:
+            bucket.append({"symbol": symbol_name or "unknown", "result": result})
+        else:
+            self._source_resolution_omitted[module_name] = (
+                self._source_resolution_omitted.get(module_name, 0) + 1
+            )
+
+    def _flush_python_source_evidence(self, module_name):
+        entries = self._source_resolution_pending.pop(module_name, [])
+        omitted = self._source_resolution_omitted.pop(module_name, 0)
+        if not entries and not omitted:
+            return
+        # Keep each aggregate record comfortably below the 99 MB hard file cap.
+        payload_data = {"module": module_name, "entries": [], "omitted_count": omitted}
+        for entry in entries:
+            payload_data["entries"].append(entry)
+            candidate = json.dumps(payload_data, ensure_ascii=True, sort_keys=True)
+            if len(candidate.encode("utf-8")) > 400000:
+                payload_data["entries"].pop()
+                payload_data["omitted_count"] += 1
+        payload = json.dumps(payload_data, ensure_ascii=True, sort_keys=True)
+        source = "python-source-module:" + str(module_name)
         self.store.add(
             evidence_id("lvl4_python_client", source, payload),
             "lvl4_python_client", source, payload,
         )
-        status = result.get("status", "unknown")
-        self._source_resolution_count += 1
-        self._source_resolution_status[status] = self._source_resolution_status.get(status, 0) + 1
-        # Detailed per-symbol provenance is already persisted in JSONL. Keep the
-        # interactive log bounded: one progress line per 250 resolutions.
-        if self._source_resolution_count % 250 == 0:
-            self.log("SOURCE REFERENCE SUMMARY: resolved=%d statuses=%s" % (
-                self._source_resolution_count,
-                json.dumps(self._source_resolution_status, sort_keys=True),
-            ))
+        self.log("SOURCE REFERENCE MODULE: %s; saved=%d; omitted=%d" % (
+            module_name, len(payload_data["entries"]), payload_data["omitted_count"]
+        ))
 
     def _save_python_source_evidence(self, row):
-        """Resolve Python function co_filename values against local reference sources."""
+        """Resolve Python function co_filename values and save one module record."""
         module_name = row.get("module", "")
         for detail in row.get("details", []):
             if not isinstance(detail, dict):
@@ -101,6 +122,7 @@ class ScanCoordinator:
                                                 member.get("name", "member")),
                         member.get("filename"), member.get("firstlineno"),
                     )
+        self._flush_python_source_evidence(module_name)
 
     def _save_native_evidence(self, response):
         """Persist validated per-module rows alongside the original REPL transcript."""
@@ -129,6 +151,7 @@ class ScanCoordinator:
                                                   member.get("name", "member")),
                         member.get("filename"), member.get("firstlineno"),
                     )
+            self._flush_python_source_evidence(row["module"])
         if rows:
             self.log("lvl2: structured native metadata saved for %d modules." % len(rows))
         else:
@@ -199,7 +222,10 @@ class ScanCoordinator:
             "errors": [],
         }
         try:
-            planner = self._planner_if_available(ollama, model)
+            # Full Scan is a deterministic REPL research pass. Ollama is reserved
+            # for the separate, explicit post-scan analysis action.
+            planner = None
+            self.log("FULL SCAN: deterministic module order; Ollama planner disabled.")
             inventory_response = None
             runtime_response = None
             levels = (
@@ -325,18 +351,13 @@ class ScanCoordinator:
                 % (inventory["total_count"], len(pending), len(inspected), run_budget, max_passes)
             )
             processed_this_run = 0
-            # Qwen's planner is deliberately called once per FULL SCAN. Its first
-            # choice seeds the pass; subsequent batches follow the already-ranked
-            # deterministic queue, avoiding one expensive model round-trip per
-            # eight REPL modules.
-            planner_available = planner is not None
+            # Module selection is deterministic; no model/network round-trip
+            # is allowed inside the REPL scan loop.
 
             while pending and processed_this_run < run_budget:
                 candidates = pending[:min(MAX_MODULE_INSPECTIONS,
                                           run_budget - processed_this_run)]
-                active_planner = planner if planner_available else None
-                batch = choose_batch(active_planner, model, candidates, self.log, self.catalog)
-                planner_available = False
+                batch = choose_batch(None, model, candidates, self.log, self.catalog)
                 if not batch:
                     break
                 source = build_batch_source(batch)
