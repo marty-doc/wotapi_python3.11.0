@@ -3,6 +3,7 @@ import unittest
 from ai_assistant.research_loop import (
     BATCH_MARKER,
     build_batch_source,
+    build_shallow_batch_source,
     parse_batch,
     parse_inventory,
     parse_inventory_result,
@@ -56,6 +57,14 @@ class ResearchLoopTests(unittest.TestCase):
             build_batch_source(["bad-name"])
         with self.assertRaises(ValueError):
             build_batch_source(["m%d" % n for n in range(9)])
+
+    def test_shallow_batch_avoids_class_descriptor_introspection(self):
+        source = build_shallow_batch_source(["badmodule"])
+        self.assertIn("_wot_shallow=True", source)
+        self.assertIn("dir(m)", source)
+        self.assertIn("'details':[]", source)
+        self.assertNotIn("getattr(v,'__dict__'", source)
+        compile(source, "<generated-shallow-repl>", "exec")
 
     def test_response_requires_explicit_marker_and_only_requested_names(self):
         raw = BATCH_MARKER + '[{"module":"BigWorld","status":"ok","count":2,"symbols":["player"]},{"module":"fake","count":1}]'
