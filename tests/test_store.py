@@ -110,6 +110,14 @@ class EvidenceStoreTests(unittest.TestCase):
         finally:
             paged.close()
 
+    def test_static_reference_material_is_rejected_from_evidence_store(self):
+        for source in ("static-client-reference-catalog",
+                       "catalog-context:batch-1",
+                       "python-source-module:BigWorld"):
+            with self.assertRaisesRegex(ValueError, "not REPL evidence"):
+                self.store.add("static-" + str(len(source)), "lvl4_python_client",
+                               source, "static metadata")
+
     def test_invalid_level_is_rejected(self):
         with self.assertRaises(ValueError):
             self.store.add("bad", "lvl0", "x", "y")
