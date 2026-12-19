@@ -253,7 +253,7 @@ class KnowledgeEngine:
   rows,next_cursor=store.page_after(cursor,limit)
   if not rows:
    return {"processed":0,"done":True,"cursor":cursor,
-           "chunks":0,"facts":len(self.fact_store.read_all()),"embedded":0,"skipped_unchanged":0}
+           "chunks":0,"facts":len(self._repl_only_facts(self.fact_store.read_all())),"embedded":0,"skipped_unchanged":0}
   result=self.analyze(rows)
   self.db.execute("INSERT OR REPLACE INTO analysis_meta(key,value) VALUES('evidence_rowid_cursor',?)",
                   (str(next_cursor),))
