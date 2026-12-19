@@ -118,7 +118,7 @@ class EvidenceStoreTests(unittest.TestCase):
 
     def test_unlimited_shard_mode_grows_past_sixteen_files(self):
         store = EvidenceStore(self.root / "unbounded", max_file_bytes=4096,
-                              shard_bytes=300, max_shards_per_level=0)
+                              shard_bytes=512, max_shards_per_level=0)
         try:
             for index in range(20):
                 store.add("unbounded-%02d" % index, "lvl4_python_client",
@@ -126,7 +126,7 @@ class EvidenceStoreTests(unittest.TestCase):
             folder = self.root / "unbounded" / "lvl4_python_client"
             files = sorted(folder.glob("evidence_*.jsonl"))
             self.assertGreater(len(files), 16)
-            self.assertLessEqual(max(path.stat().st_size for path in files), 300)
+            self.assertLessEqual(max(path.stat().st_size for path in files), 512)
             self.assertEqual(len(store.recent(50, "lvl4_python_client")), 20)
         finally:
             store.close()
