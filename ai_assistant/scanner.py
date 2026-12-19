@@ -218,7 +218,7 @@ class ScanCoordinator:
             )
             return None
 
-    def _run_controlled_imports(self, candidates, max_imports, state_path):
+    def _run_controlled_imports(self, candidates, max_imports, state_path, attempted_this_run=None):
         """Import validated candidates one at a time and checkpoint every result."""
         state = {"attempted": {}, "newly_loaded": []}
         if state_path is not None and state_path.exists():
@@ -231,16 +231,22 @@ class ScanCoordinator:
                 self.log("IMPORT DISCOVERY: prior checkpoint unreadable; starting a clean import queue.")
         attempted = state.setdefault("attempted", {})
         newly_loaded = state.setdefault("newly_loaded", [])
+        attempted_this_run = attempted_this_run if attempted_this_run is not None else set()
         queue = [
             name for name in merge_candidate_names(candidates)
-            if name not in attempted or attempted[name].get("status") != "imported"
+            if name not in attempted_this_run and
+            (name not in attempted or not isinstance(attempted[name], dict) or
+             attempted[name].get("status") != "imported")
         ]
         budget = len(queue) if max_imports is None or int(max_imports) <= 0 else int(max_imports)
         self.log("IMPORT DISCOVERY: %d candidates; %d already attempted; budget=%d."
                  % (len(queue), len(attempted), budget))
         imported = failed = 0
+        attempted_names = []
         for index, name in enumerate(queue[:budget]):
             self._check_cancel()
+            attempted_names.append(name)
+            attempted_this_run.add(name)
             label = "controlled import %d/%d: %s" % (index + 1, min(len(queue), budget), name)
             try:
                 response = self._execute(
@@ -281,8 +287,8 @@ class ScanCoordinator:
         remaining = max(0, len(queue) - min(len(queue), budget))
         self.log("IMPORT DISCOVERY SUMMARY: imported=%d failed_or_unverified=%d remaining=%d newly_loaded=%d."
                  % (imported, failed, remaining, len(newly_loaded)))
-        return {"attempted": len(queue[:budget]), "imported": imported,
-                "failed": failed, "remaining": remaining,
+        return {"attempted": len(attempted_names), "attempted_names": attempted_names,
+                "imported": imported, "failed": failed, "remaining": remaining,
                 "newly_loaded": list(newly_loaded)}
 
     def full_scan(self, ollama, model, max_passes=5, controlled_imports=False, max_controlled_imports=50, refresh_inventory=True):
@@ -394,17 +400,26 @@ class ScanCoordinator:
             if controlled_imports:
                 import_state_path = (Path(store_root) / "_index" / "import_discovery_state.json"
                                      if store_root is not None else None)
+                attempted_this_run = set()
                 unloaded_candidates = [
                     name for name in discovered
                     if name not in set(inventory.get("names", []))
                 ]
-                import_summary = self._run_controlled_imports(
-                    unloaded_candidates, max_controlled_imports, import_state_path
-                )
-                self._check_cancel()
-                result["controlled_imports"] = import_summary
-                if refresh_inventory and import_summary["attempted"]:
-                    self.log("IMPORT DISCOVERY: refreshing sys.modules and candidate inventory.")
+                total_imported = total_failed = total_attempted = 0
+                import_summaries = []
+                while unloaded_candidates:
+                    self._check_cancel()
+                    import_summary = self._run_controlled_imports(
+                        unloaded_candidates, max_controlled_imports, import_state_path,
+                        attempted_this_run=attempted_this_run,
+                    )
+                    import_summaries.append(import_summary)
+                    total_imported += import_summary["imported"]
+                    total_failed += import_summary["failed"]
+                    total_attempted += import_summary["attempted"]
+                    if not refresh_inventory or not import_summary["attempted"]:
+                        break
+                    self.log("IMPORT DISCOVERY: refreshing sys.modules and package paths.")
                     refreshed_response = self._execute(
                         "lvl4_python_client", get_scan_template("lvl4_python_client"),
                         "post-import runtime inventory refresh"
@@ -421,12 +436,23 @@ class ScanCoordinator:
                         discovered, refreshed.get("discovered_names", []),
                         refreshed.get("names", [])
                     )
-                    result["loaded_modules_total"] = len(inventory["names"])
-                    result["modules_discovered_unloaded"] = len(
-                        set(discovered) - set(inventory["names"])
-                    )
-                    self.log("IMPORT DISCOVERY: refreshed loaded modules=%d; discovered candidates=%d."
-                             % (len(inventory["names"]), len(discovered)))
+                    unloaded_candidates = [
+                        name for name in discovered
+                        if name not in set(inventory["names"])
+                        and name not in attempted_this_run
+                    ]
+                result["controlled_imports"] = {
+                    "attempted": total_attempted, "imported": total_imported,
+                    "failed": total_failed, "remaining": len(unloaded_candidates),
+                    "newly_loaded": sorted(attempted_this_run),
+                    "waves": len(import_summaries),
+                }
+                result["modules_discovered_unloaded"] = len(
+                    set(discovered) - set(inventory["names"])
+                )
+                self.log("IMPORT DISCOVERY CLOSURE: attempted=%d imported=%d failed=%d remaining=%d waves=%d."
+                         % (total_attempted, total_imported, total_failed,
+                            result["modules_discovered_unloaded"], len(import_summaries)))
             result["modules_total_observed"] = inventory["total_count"]
             result["modules_inventory_truncated"] = inventory["truncated"]
             if controlled_imports and result.get("controlled_imports", {}).get("attempted"):
@@ -478,8 +504,8 @@ class ScanCoordinator:
             result["modules_scheduled"] = run_budget
             self.log(
                 "FULL SCAN: %d loaded module names observed; %d pending; "
-                "%d inspected in previous passes; autonomous budget %d (%d bounded passes)."
-                % (inventory["total_count"], len(pending), len(inspected), run_budget, max_passes)
+                "%d inspected in previous passes; full pending inventory (%d modules)."
+                % (inventory["total_count"], len(pending), len(inspected), run_budget)
             )
             processed_this_run = 0
             # Module selection is deterministic; no model/network round-trip
