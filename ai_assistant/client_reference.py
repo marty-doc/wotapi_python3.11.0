@@ -9,13 +9,15 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 
 
 class ClientReferenceCatalog:
-    def __init__(self, path, source_archive=None):
+    def __init__(self, path, source_archive=None, source_roots=None):
         self.path = Path(path)
         self.source_archive = Path(source_archive) if source_archive else None
+        self.source_roots = [Path(root).expanduser() for root in (source_roots or [])]
         self.data = {}
         self.modules = {}
         self.resources = []
@@ -39,7 +41,7 @@ class ClientReferenceCatalog:
                 grouped[extension] = grouped.get(extension, 0) + 1
             self.resources_by_extension = dict(sorted(grouped.items()))
             if self.source_archive is not None and not self.is_current():
-                self.error = "catalog is stale relative to reference/scripts.zip"
+                self.error = "catalog is stale relative to configured reference sources"
                 self.modules = {}
                 self.resources = []
                 self.resources_by_extension = {}
@@ -49,6 +51,34 @@ class ClientReferenceCatalog:
             self.error = "catalog file not found: %s" % self.path
         except Exception as exc:
             self.error = "catalog could not be loaded: %s" % exc
+
+    @staticmethod
+    def _root_fingerprint(root):
+        if not root.is_dir():
+            return {"root": str(root.resolve()), "available": False,
+                    "file_count": 0, "fingerprint": None}
+        digest = hashlib.sha256()
+        count = 0
+        for current, dirs, files in os.walk(str(root), followlinks=False):
+            dirs[:] = sorted(
+                name for name in dirs
+                if name not in (".git", "__pycache__", ".svn")
+                and not (Path(current) / name).is_symlink()
+            )
+            for name in sorted(files):
+                path = Path(current) / name
+                if path.is_symlink():
+                    continue
+                try:
+                    stat = path.stat()
+                    relative = path.relative_to(root).as_posix()
+                except OSError:
+                    continue
+                stamp = getattr(stat, "st_mtime_ns", int(stat.st_mtime * 1000000000))
+                digest.update(("%s\\0%d\\0%d\\n" % (relative, stat.st_size, stamp)).encode("utf-8", "replace"))
+                count += 1
+        return {"root": str(root.resolve()), "available": True,
+                "file_count": count, "fingerprint": digest.hexdigest()}
 
     def is_current(self):
         """Compare the generated index with the configured local ZIP input."""
@@ -65,7 +95,14 @@ class ClientReferenceCatalog:
             with self.source_archive.open("rb") as stream:
                 for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                     digest.update(chunk)
-            return digest.hexdigest() == source.get("sha256")
+            if digest.hexdigest() != source.get("sha256"):
+                return False
+            if self.source_roots:
+                expected_roots = self.data.get("directory_sources", [])
+                current_roots = [self._root_fingerprint(root) for root in self.source_roots]
+                if current_roots != expected_roots:
+                    return False
+            return True
         except OSError:
             return False
 
