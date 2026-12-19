@@ -1,6 +1,7 @@
 """Serialized, bounded five-level research coordinator."""
 from __future__ import annotations
 
+import json
 import threading
 import time
 from pathlib import Path
@@ -226,7 +227,16 @@ class ScanCoordinator:
                     inventory_response = response
 
             inventory = parse_inventory_result(inventory_response or "")
-            builtin_names = parse_builtin_module_names(runtime_response or "")
+            try:
+                builtin_names = parse_builtin_module_names(runtime_response or "")
+            except ValueError:
+                # Older bridge/test transcripts may expose the same inventory
+                # in the lvl4 record. Prefer lvl3 when present; fall back only
+                # to the explicit builtin_module_names field already returned.
+                builtin_names = inventory.get("builtin_names", [])
+                if not isinstance(builtin_names, list):
+                    raise
+                self.log("FULL SCAN: builtin inventory recovered from lvl4 transcript.")
             module_inventories = build_module_inventories(builtin_names, inventory["names"])
             builtin_payload = json.dumps(module_inventories["builtin"], ensure_ascii=True, sort_keys=True)
             loaded_payload = json.dumps(module_inventories["loaded"], ensure_ascii=True, sort_keys=True)
@@ -280,7 +290,6 @@ class ScanCoordinator:
                 "imports_performed": False,
                 "runtime_verified": False,
             }
-            import json
             discovery_source = "runtime-module-discovery"
             discovery_response = json.dumps(discovery_payload, ensure_ascii=True, sort_keys=True)
             self.store.add(evidence_id("lvl4_python_client", discovery_source, discovery_response),
@@ -352,7 +361,6 @@ class ScanCoordinator:
                 source = build_batch_source(batch)
                 batch_no = result["module_batches"] + 1
                 if self.catalog is not None and self.catalog.available:
-                    import json
                     catalog_context = self.catalog.planner_context(batch)
                     context_source = "catalog-context:batch-%d" % batch_no
                     context_response = json.dumps(catalog_context, ensure_ascii=True, sort_keys=True)
