@@ -127,7 +127,7 @@ class EvidenceStoreTests(unittest.TestCase):
                   "source": "catalog-context:batch-1",
                   "response": "{'module': 'Avatar', 'symbols': ['move']}"}
         with path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(legacy) + "\\n")
+            stream.write(json.dumps(legacy) + "\n")
         self.store.close()
         self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
         self.assertEqual([row["id"] for row in self.store.recent(20)],
@@ -143,7 +143,7 @@ class EvidenceStoreTests(unittest.TestCase):
                   "created_utc": "2026-12-18T00:00:00+00:00",
                   "source": "static-client-reference-catalog", "response": "{}"}
         with path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(legacy) + "\\n")
+            stream.write(json.dumps(legacy) + "\n")
         self.store.close()
         self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
         stats = self.store.stats()
