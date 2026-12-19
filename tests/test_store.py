@@ -96,15 +96,19 @@ class EvidenceStoreTests(unittest.TestCase):
         store.close()
 
     def test_page_after_uses_stable_insertion_cursor(self):
-        for index in range(5):
-            self.store.add("page-%d" % index, "lvl1_executable", "probe", str(index))
-        first, cursor = self.store.page_after(0, 2)
-        second, next_cursor = self.store.page_after(cursor, 2)
-        third, final_cursor = self.store.page_after(next_cursor, 2)
-        self.assertEqual([row["id"] for row in first], ["page-0", "page-1"])
-        self.assertEqual([row["id"] for row in second], ["page-2", "page-3"])
-        self.assertEqual([row["id"] for row in third], ["page-4"])
-        self.assertEqual(self.store.page_after(final_cursor, 2), ([], final_cursor))
+        paged = EvidenceStore(self.root / "paged", max_file_bytes=8192, shard_bytes=4096)
+        try:
+            for index in range(5):
+                paged.add("page-%d" % index, "lvl1_executable", "probe", str(index))
+            first, cursor = paged.page_after(0, 2)
+            second, next_cursor = paged.page_after(cursor, 2)
+            third, final_cursor = paged.page_after(next_cursor, 2)
+            self.assertEqual([row["id"] for row in first], ["page-0", "page-1"])
+            self.assertEqual([row["id"] for row in second], ["page-2", "page-3"])
+            self.assertEqual([row["id"] for row in third], ["page-4"])
+            self.assertEqual(paged.page_after(final_cursor, 2), ([], final_cursor))
+        finally:
+            paged.close()
 
     def test_invalid_level_is_rejected(self):
         with self.assertRaises(ValueError):
