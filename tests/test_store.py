@@ -118,6 +118,24 @@ class EvidenceStoreTests(unittest.TestCase):
                 self.store.add("static-" + str(len(source)), "lvl4_python_client",
                                source, "static metadata")
 
+    def test_legacy_static_reference_rows_are_hidden_from_knowledge_reads(self):
+        self.store.add("runtime-row", "lvl4_python_client", "module-inspection:BigWorld",
+                       "{'module': 'BigWorld'}")
+        path = self.root / "lvl4_python_client" / "evidence_000001.jsonl"
+        legacy = {"id": "legacy-static", "level": "lvl4_python_client",
+                  "created_utc": "2026-12-18T00:00:00+00:00",
+                  "source": "catalog-context:batch-1",
+                  "response": "{'module': 'Avatar', 'symbols': ['move']}"}
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(legacy) + "\\n")
+        self.store.close()
+        self.store = EvidenceStore(self.root, max_file_bytes=4096, shard_bytes=512)
+        self.assertEqual([row["id"] for row in self.store.recent(20)],
+                         ["runtime-row"])
+        rows, cursor = self.store.page_after(0, 20)
+        self.assertEqual([row["id"] for row in rows], ["runtime-row"])
+        self.assertGreater(cursor, 0)
+
     def test_invalid_level_is_rejected(self):
         with self.assertRaises(ValueError):
             self.store.add("bad", "lvl0", "x", "y")
