@@ -240,14 +240,18 @@ class KnowledgeEngine:
    evidence_db.close()
   facts=self._repl_only_facts(self.fact_store.read_all())
   observations=[]
-  cursor=evidence_db.cursor()
-  # Iterate one row at a time: full REPL transcripts can be large, and only
-  # compact module summaries are copied into the readable JSON documents.
-  for key,level,source,response in cursor.execute(
-      "SELECT id,level,source,response FROM evidence "
-      "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
-      "ORDER BY level,source"):
-   observations.append({"id":key,"level":level,"source":source,"response":response})
+  evidence_db=sqlite3.connect(str(self.root/"_index"/"knowledge.sqlite3"),timeout=30)
+  try:
+   cursor=evidence_db.cursor()
+   # Iterate one row at a time: full REPL transcripts can be large, and only
+   # compact module summaries are copied into the readable JSON documents.
+   for key,level,source,response in cursor.execute(
+       "SELECT id,level,source,response FROM evidence "
+       "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
+       "ORDER BY level,source"):
+    observations.append({"id":key,"level":level,"source":source,"response":response})
+  finally:
+   evidence_db.close()
   result=export_readable_knowledge(self.root,facts,
                                    evidence_levels=evidence_levels,
                                    observations=observations,log=self.log)
