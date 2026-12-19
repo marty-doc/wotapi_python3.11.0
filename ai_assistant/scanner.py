@@ -30,6 +30,8 @@ class ScanCoordinator:
         self._lock = threading.Lock()
         self._memory_checkpoint = None
         self.diagnostics = None
+        self._source_resolution_count = 0
+        self._source_resolution_status = {}
 
     def set_diagnostics(self, diagnostics):
         self.diagnostics = diagnostics
@@ -70,15 +72,15 @@ class ScanCoordinator:
             evidence_id("lvl4_python_client", source, payload),
             "lvl4_python_client", source, payload,
         )
-        if result.get("status") == "matched":
-            self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
-                module_name, symbol_name, result.get("path"),
-                "definition found" if result.get("definition_found") else "symbol definition not found",
-            ))
-        else:
-            self.log("SOURCE REFERENCE: %s.%s -> %s (%s)" % (
-                module_name, symbol_name, result.get("status"),
-                result.get("runtime_filename", filename),
+        status = result.get("status", "unknown")
+        self._source_resolution_count += 1
+        self._source_resolution_status[status] = self._source_resolution_status.get(status, 0) + 1
+        # Detailed per-symbol provenance is already persisted in JSONL. Keep the
+        # interactive log bounded: one progress line per 250 resolutions.
+        if self._source_resolution_count % 250 == 0:
+            self.log("SOURCE REFERENCE SUMMARY: resolved=%d statuses=%s" % (
+                self._source_resolution_count,
+                json.dumps(self._source_resolution_status, sort_keys=True),
             ))
 
     def _save_python_source_evidence(self, row):
@@ -147,7 +149,7 @@ class ScanCoordinator:
             if level_id == "lvl2_native_engine":
                 self._save_native_evidence(response)
             if level_id == "lvl5_data_resources":
-                self.log("lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.")
+                self.log("lvl5 scope: read-only ResMgr API surface captured; no imports, callable invocations, VFS traversal or resource reads were performed.")
             return response
         finally:
             self._lock.release()
