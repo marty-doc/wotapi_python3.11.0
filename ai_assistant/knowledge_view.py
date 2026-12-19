@@ -55,7 +55,7 @@ def _merge_manual(old, fresh):
     return result
 
 
-def export_readable_knowledge(root, facts, log=lambda _message: None):
+def export_readable_knowledge(root, facts, evidence_levels=None, log=lambda _message: None):
     """Write five stable JSON documents; never create one file per symbol."""
     root = Path(root)
     output = root / "knowledge"
@@ -64,27 +64,29 @@ def export_readable_knowledge(root, facts, log=lambda _message: None):
     for fact in facts:
         if not isinstance(fact, dict):
             continue
-        level = fact.get("level")
-        if level not in grouped:
-            # Older fact records may lack a level; retain them in the review queue.
-            level = "lvl4_python_client" if fact.get("evidence_ids") else None
-        if level is None:
+        evidence_ids = list(fact.get("evidence_ids", []))
+        levels = sorted(set((evidence_levels or {}).get(item) for item in evidence_ids)
+                        .intersection(LEVELS))
+        if not levels:
+            # Facts without resolvable provenance are deliberately not assigned
+            # to an arbitrary research level.
             continue
         subject = str(fact.get("subject", "")).strip()
         if not subject:
             continue
-        key = _slug(subject)
-        node = grouped[level].setdefault(key, {
-            "id": key, "title": subject, "description": "",
-            "summary": "", "tags": [], "questions": [], "facts": [],
-        })
-        node["facts"].append({
-            "predicate": str(fact.get("predicate", "")),
-            "value": str(fact.get("object", "")),
-            "confidence": str(fact.get("confidence", "unknown")),
-            "rationale": str(fact.get("rationale", "")),
-            "evidence_ids": list(fact.get("evidence_ids", [])),
-        })
+        for level in levels:
+            key = _slug(subject)
+            node = grouped[level].setdefault(key, {
+                "id": key, "title": subject, "description": "",
+                "summary": "", "tags": [], "questions": [], "facts": [],
+            })
+            node["facts"].append({
+                "predicate": str(fact.get("predicate", "")),
+                "value": str(fact.get("object", "")),
+                "confidence": str(fact.get("confidence", "unknown")),
+                "rationale": str(fact.get("rationale", "")),
+                "evidence_ids": evidence_ids,
+            })
 
     written = []
     for level, (title, description) in LEVELS.items():
@@ -116,7 +118,7 @@ def export_readable_knowledge(root, facts, log=lambda _message: None):
         if size > FILE_LIMIT_BYTES:
             raise RuntimeError("%s exceeds readable JSON limit (%d > %d bytes); export stopped without replacing it."
                                % (path.name, size, FILE_LIMIT_BYTES))
-        temp = path.with_name(path.name + ".tmp")
+        temp = path.with_name(path.stem + ".tmp.json")
         temp.write_text(payload, encoding="utf-8", newline="\n")
         temp.replace(path)
         written.append((path, size, len(topics)))
