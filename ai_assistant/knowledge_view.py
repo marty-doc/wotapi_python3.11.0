@@ -183,7 +183,9 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
 
     # Runtime module observations are compact indexes over original REPL
     # evidence. The complete transcripts remain in JSONL and are never copied
-    # into these editable documents.
+    # into these editable documents. Keep a per-topic kind index so repeated
+    # observations do not linearly scan an ever-growing list (O(n^2)).
+    runtime_indexes = {level: {} for level in LEVELS}
     for observation in observations or []:
         if not isinstance(observation, dict):
             continue
@@ -212,10 +214,17 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
         })
         existing = node.setdefault("runtime_observations", [])
         marker = runtime.get("kind")
-        prior = next((item for item in existing
-                      if isinstance(item, dict) and item.get("kind") == marker), None)
+        by_kind = runtime_indexes[level].get(key)
+        if by_kind is None:
+            by_kind = {
+                item.get("kind"): item for item in existing
+                if isinstance(item, dict)
+            }
+            runtime_indexes[level][key] = by_kind
+        prior = by_kind.get(marker)
         if prior is None:
             existing.append(runtime)
+            by_kind[marker] = runtime
         else:
             # A module can be observed more than once (for example, shallow and
             # deep inspection). Keep the union of the bounded symbol previews
