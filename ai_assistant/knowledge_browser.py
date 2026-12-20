@@ -64,6 +64,9 @@ def _topic_text(topic):
                           ("kind", "status", "inspection_depth"))
             fields.extend(str(x) for x in observation.get("symbols_preview", [])
                           if isinstance(x, str))
+            for entry in observation.get("entries_preview", []):
+                if isinstance(entry, dict):
+                    fields.extend(str(entry.get(key, "")) for key in ("path", "kind", "extension"))
     return " ".join(fields).lower()
 
 
@@ -160,11 +163,22 @@ def open_knowledge_browser(parent, knowledge_dir):
                 lines.append("Символов: " + str(observation.get("symbol_count", 0)))
                 if observation.get("inspection_depth"):
                     lines.append("Глубина: " + str(observation["inspection_depth"]))
+                if observation.get("directory") is not None:
+                    lines.append("Каталог VFS: " + str(observation.get("directory") or "<корень>"))
+                    lines.append("Записей: %s; папок: %s; файлов: %s" % (
+                        observation.get("entry_count", 0), observation.get("directory_count", 0),
+                        observation.get("file_count", 0)))
                 symbols = observation.get("symbols_preview", [])
                 if symbols:
                     lines.append("Обнаруженные имена: " + ", ".join(str(x) for x in symbols))
-                if observation.get("symbols_preview_truncated"):
-                    lines.append("Список имён сокращён; полный transcript хранится в evidence.")
+                entries = observation.get("entries_preview", [])
+                if entries:
+                    lines.append("Элементы каталога:")
+                    for entry in entries:
+                        if isinstance(entry, dict):
+                            lines.append("  [%s] %s" % (entry.get("kind", "unknown"), entry.get("path", "")))
+                if observation.get("symbols_preview_truncated") or observation.get("entries_preview_truncated"):
+                    lines.append("Список сокращён; полный transcript хранится в evidence.")
                 ids = observation.get("evidence_ids", [])
                 if ids:
                     lines.append("REPL evidence ID: " + ", ".join(str(x) for x in ids))
