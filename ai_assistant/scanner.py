@@ -6,7 +6,8 @@ import threading
 import time
 from pathlib import Path
 
-from .scan_state import inventory_fingerprint, load_or_create_state, save_state
+from .scan_state import (inventory_fingerprint, load_or_create_state,
+                         save_state, record_failure, clear_failure)
 
 from .safety import get_scan_template, validate_template, evidence_id
 from .discovery import rank_observed_modules, graph_summary
@@ -614,6 +615,15 @@ class ScanCoordinator:
                     else:
                         inspected.discard(row["module"])
                         unavailable.add(row["module"])
+                        record_failure(
+                            state, row["module"],
+                            row.get("error") or (
+                                "REPL inspection status: %s" % row.get("status", "unknown")
+                            ),
+                            inspection_depth=row.get("inspection_depth", "deep"),
+                        )
+                    if row["status"] == "ok":
+                        clear_failure(state, row["module"])
                 missing = [name for name in batch if name not in returned]
                 if missing:
                     result["modules_missing_response"] += len(missing)

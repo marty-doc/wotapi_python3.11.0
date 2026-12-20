@@ -4,12 +4,71 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 
 def inventory_fingerprint(names):
     payload = json.dumps(sorted(set(names)), ensure_ascii=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+
+def classify_failure(error):
+    """Map raw REPL errors to stable, non-authoritative diagnostic categories."""
+    message = str(error or "").lower()
+    if "timeout" in message or "timed out" in message:
+        return "timeout"
+    if any(token in message for token in (
+        "member_descriptor", "getset_descriptor", "descriptor",
+        "__dict__", "has no attribute '__getitem__'",
+    )):
+        return "descriptor_introspection"
+    if any(token in message for token in (
+        "memoryerror", "unable to alloc", "can't start new thread",
+        "resource temporarily unavailable",
+    )):
+        return "runtime_resource_limit"
+    if any(token in message for token in (
+        "connection", "socket", "eof", "broken pipe", "repl",
+        "empty stdout", "protocol",
+    )):
+        return "repl_transport_or_protocol"
+    if any(token in message for token in (
+        "importerror", "modulenotfounderror", "no module named",
+    )):
+        return "import_or_module_unavailable"
+    return "inspection_error"
+
+
+def record_failure(state, module_name, error, inspection_depth="deep"):
+    """Persist bounded diagnostics for one failed module inspection."""
+    details = state.setdefault("failure_details", {})
+    if not isinstance(details, dict):
+        details = {}
+        state["failure_details"] = details
+    previous = details.get(module_name, {})
+    if not isinstance(previous, dict):
+        previous = {}
+    message = str(error or "Unknown module inspection failure")[:2000]
+    try:
+        previous_attempts = max(0, int(previous.get("attempt_count", 0) or 0))
+    except (TypeError, ValueError, OverflowError):
+        previous_attempts = 0
+    details[module_name] = {
+        "error": message,
+        "failure_kind": classify_failure(message),
+        "inspection_depth": str(inspection_depth or "deep")[:32],
+        "attempt_count": previous_attempts + 1,
+        "last_attempt_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def clear_failure(state, module_name):
+    """Remove stale failure diagnostics after a successful inspection."""
+    details = state.get("failure_details")
+    if isinstance(details, dict):
+        details.pop(module_name, None)
 
 
 def load_or_create_state(path, names):
@@ -38,10 +97,19 @@ def load_or_create_state(path, names):
                 pending = (old_pending & inventory) | unavailable | (inventory - known)
                 inspected = old_inspected & inventory
                 inspected.difference_update(unavailable)
+                old_details = old.get("failure_details", {})
+                if not isinstance(old_details, dict):
+                    old_details = {}
+                failure_details = {
+                    name: detail for name, detail in old_details.items()
+                    if name in unavailable and isinstance(detail, dict)
+                }
                 return {
                     "inventory_fingerprint": fingerprint,
                     "pending": sorted(pending), "inspected": sorted(inspected),
                     "unavailable": sorted(unavailable),
+                    "failure_details": failure_details,
+                    "inventory_truncated": bool(old.get("inventory_truncated", False)),
                     "completed": not pending and not unavailable,
                     "previous_inventory_fingerprint": old.get("inventory_fingerprint"),
                     "inventory_reconciled": old.get("inventory_fingerprint") != fingerprint,
@@ -50,7 +118,8 @@ def load_or_create_state(path, names):
             pass
     return {
         "inventory_fingerprint": fingerprint, "pending": sorted(inventory),
-        "inspected": [], "unavailable": [], "completed": False,
+        "inspected": [], "unavailable": [], "failure_details": {},
+        "inventory_truncated": False, "completed": False,
         "inventory_reconciled": False,
     }
 
