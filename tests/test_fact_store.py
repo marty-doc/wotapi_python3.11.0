@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -86,6 +87,28 @@ class FactStoreTests(unittest.TestCase):
             recovered = FactStore(root, max_file_bytes=4096, shard_bytes=180)
             self.assertEqual(recovered.manifest["generation"], manifest["generation"])
             self.assertEqual(recovered.read_all(), facts)
+
+    def test_recovery_ignores_corrupt_newest_generation_and_preserves_valid_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "facts"
+            store = FactStore(root, max_file_bytes=4096, shard_bytes=180)
+            original = [{"subject": "Original", "predicate": "is", "object": "intact"}]
+            store.replace_all(original)
+            backup = Path(tmp) / "generation_000001_backup"
+            shutil.copytree(root / "generation_000001", backup)
+
+            newer = [{"subject": "Newer", "predicate": "is", "object": "corrupt"}]
+            store.replace_all(newer)
+            shutil.copytree(backup, root / "generation_000001")
+            active = root / "generation_000002"
+            segment = active / "facts_000001.jsonl"
+            segment.write_text('{"subject":"tampered"}\\n', encoding="utf-8")
+            (root / "manifest.json").unlink()
+
+            recovered = FactStore(root, max_file_bytes=4096, shard_bytes=180)
+            self.assertEqual(recovered.manifest["generation"], 1)
+            self.assertEqual(recovered.read_all(), original)
+            self.assertFalse(active.exists())
 
 
     def test_fact_segment_count_is_hard_bounded_and_previous_generation_survives(self):
