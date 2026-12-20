@@ -84,61 +84,81 @@ def load_or_create_state(path, names):
         try:
             with path.open("r", encoding="utf-8") as stream:
                 old = json.load(stream)
-            groups = [old.get("pending", []), old.get("inspected", []),
-                      old.get("unavailable", []), old.get("not_loaded", []),\n                      old.get("non_module", [])]
+            groups = [
+                old.get("pending", []), old.get("inspected", []),
+                old.get("unavailable", []), old.get("not_loaded", []),
+                old.get("non_module", []),
+            ]
             flattened = [item for group in groups for item in group]
-            valid = (all(isinstance(group, list) for group in groups) and
-                     all(isinstance(item, str) for item in flattened) and
-                     len(flattened) == len(set(flattened)))
+            valid = (
+                all(isinstance(group, list) for group in groups)
+                and all(isinstance(item, str) for item in flattened)
+                and len(flattened) == len(set(flattened))
+            )
             if valid:
-                old_pending, old_inspected, old_unavailable, old_not_loaded, old_non_module = [set(x) for x in groups]
+                (old_pending, old_inspected, old_unavailable,
+                 old_not_loaded, old_non_module) = [set(group) for group in groups]
                 old_details = old.get("failure_details", {})
                 if not isinstance(old_details, dict):
                     old_details = {}
-                # Migrate legacy checkpoints: previous versions stored not_loaded
-                # observations in unavailable and tagged them in failure_details.
+                # Migrate legacy checkpoints that stored not_loaded observations
+                # in unavailable and tagged them in failure_details.
                 legacy_not_loaded = {
                     name for name in old_unavailable
-                    if isinstance(old_details.get(name), dict) and
-                    old_details[name].get("failure_kind") == "not_loaded_at_inspection"
+                    if isinstance(old_details.get(name), dict)
+                    and old_details[name].get("failure_kind") == "not_loaded_at_inspection"
                 }
                 old_unavailable.difference_update(legacy_not_loaded)
                 old_not_loaded.update(legacy_not_loaded)
-                known = old_pending | old_inspected | old_unavailable | old_not_loaded | old_non_module
-                # True inspection failures are retried on the next run. A module
-                # reported as not_loaded is different: retrying it unchanged on
-                # every click wastes thousands of REPL requests. Keep it dormant
-                # until the observed inventory changes.
+                known = (
+                    old_pending | old_inspected | old_unavailable
+                    | old_not_loaded | old_non_module
+                )
                 unavailable = old_unavailable & inventory
                 not_loaded = old_not_loaded & inventory
+                non_module = old_non_module & inventory
                 inventory_changed = old.get("inventory_fingerprint") != fingerprint
                 retry_not_loaded = not_loaded if inventory_changed else set()
-                pending = ((old_pending & inventory) | unavailable |
-                           retry_not_loaded | (inventory - known))
+                retry_non_module = non_module if inventory_changed else set()
+                pending = (
+                    (old_pending & inventory) | unavailable
+                    | retry_not_loaded | retry_non_module | (inventory - known)
+                )
                 not_loaded.difference_update(retry_not_loaded)
+                non_module.difference_update(retry_non_module)
                 inspected = old_inspected & inventory
-                inspected.difference_update(unavailable | retry_not_loaded | retry_non_module)
+                inspected.difference_update(
+                    unavailable | retry_not_loaded | retry_non_module
+                )
                 failure_details = {
                     name: detail for name, detail in old_details.items()
                     if name in unavailable and isinstance(detail, dict)
                 }
                 return {
                     "inventory_fingerprint": fingerprint,
-                    "pending": sorted(pending), "inspected": sorted(inspected),
+                    "pending": sorted(pending),
+                    "inspected": sorted(inspected),
                     "unavailable": sorted(unavailable),
                     "not_loaded": sorted(not_loaded),
+                    "non_module": sorted(non_module),
                     "failure_details": failure_details,
                     "inventory_truncated": bool(old.get("inventory_truncated", False)),
                     "completed": not pending and not unavailable and not not_loaded,
                     "previous_inventory_fingerprint": old.get("inventory_fingerprint"),
-                    "inventory_reconciled": old.get("inventory_fingerprint") != fingerprint,
+                    "inventory_reconciled": inventory_changed,
                 }
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     return {
-        "inventory_fingerprint": fingerprint, "pending": sorted(inventory),
-        "inspected": [], "unavailable": [], "not_loaded": [],
-        "failure_details": {}, "inventory_truncated": False, "completed": False,
+        "inventory_fingerprint": fingerprint,
+        "pending": sorted(inventory),
+        "inspected": [],
+        "unavailable": [],
+        "not_loaded": [],
+        "non_module": [],
+        "failure_details": {},
+        "inventory_truncated": False,
+        "completed": False,
         "inventory_reconciled": False,
     }
 
