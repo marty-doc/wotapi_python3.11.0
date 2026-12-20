@@ -41,6 +41,30 @@ class Tests(unittest.TestCase):
    engine.close()
    store.close()
 
+ def test_symbol_catalog_indexes_existing_evidence_without_ollama_and_resumes(self):
+  from ai_assistant.store import EvidenceStore
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); (root/"_index").mkdir()
+   store=EvidenceStore(root)
+   for index in range(5):
+    store.add("symbol-ev%d"%index,"lvl4_python_client","module-inspection:sample",
+              "sample.Player%d exposes BigWorld.entity%d"%(index,index))
+   engine=KnowledgeEngine(root,FakeOllama(),"qwen","bge",lambda x:None)
+   first=engine.index_symbols_from_store(store,limit=2)
+   self.assertEqual(first["processed"],2)
+   self.assertFalse(first["done"])
+   self.assertGreater(engine.db.execute("SELECT COUNT(*) FROM symbols").fetchone()[0],0)
+   second=engine.index_symbols_from_store(store,limit=2)
+   self.assertEqual(second["processed"],2)
+   third=engine.index_symbols_from_store(store,limit=2)
+   self.assertEqual(third["processed"],1)
+   done=engine.index_symbols_from_store(store,limit=2)
+   self.assertTrue(done["done"])
+   self.assertEqual(engine.db.execute("SELECT COUNT(*) FROM symbol_evidence").fetchone()[0],10)
+   self.assertEqual(engine.ollama.calls,0)
+   engine.close()
+   store.close()
+
  def test_analysis_logs_each_qwen_batch(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp); (root/"_index").mkdir(); messages=[]
