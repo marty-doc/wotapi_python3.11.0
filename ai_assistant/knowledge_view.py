@@ -56,6 +56,69 @@ def _merge_manual(old, fresh):
     return result
 
 
+def parse_runtime_observation(level, source, evidence_id, response):
+    """Convert a raw REPL transcript into the small, stable export representation."""
+    if level not in LEVELS or not isinstance(evidence_id, str):
+        return None
+    if isinstance(source, str) and source.startswith("module-inspection:"):
+        try:
+            row = ast.literal_eval(response)
+        except (ValueError, SyntaxError, TypeError):
+            return None
+        if not isinstance(row, dict):
+            return None
+        module_name = row.get("module", "")
+        symbols = row.get("symbols", [])
+        if not isinstance(symbols, list):
+            symbols = []
+        symbols = [name for name in symbols if isinstance(name, str)]
+        try:
+            symbol_count = max(0, int(row.get("count", len(symbols)) or 0))
+        except (ValueError, TypeError, OverflowError):
+            symbol_count = len(symbols)
+        runtime = {
+            "kind": "python_module_inspection",
+            "status": str(row.get("status", "unknown")),
+            "symbol_count": symbol_count,
+            "symbols_preview": symbols[:100],
+            "symbols_preview_truncated": len(symbols) > 100,
+            "detail_count": len(row.get("details", []))
+                if isinstance(row.get("details", []), list) else 0,
+            "inspection_depth": str(row.get("inspection_depth", "deep")),
+            "evidence_ids": [evidence_id],
+        }
+        if row.get("inspection_warning"):
+            runtime["inspection_warning"] = str(row["inspection_warning"])[:500]
+        if row.get("error"):
+            runtime["error"] = str(row["error"])[:1000]
+    elif isinstance(source, str) and source.startswith("native-module:"):
+        try:
+            row = json.loads(response)
+        except (ValueError, TypeError):
+            return None
+        if not isinstance(row, dict):
+            return None
+        module_name = row.get("module", source.split(":", 1)[1])
+        symbols = row.get("symbols", [])
+        names = []
+        if isinstance(symbols, list):
+            for item in symbols:
+                if isinstance(item, dict) and isinstance(item.get("name"), str):
+                    names.append(item["name"])
+        runtime = {
+            "kind": "native_api_surface",
+            "symbol_count": len(symbols) if isinstance(symbols, list) else 0,
+            "symbols_preview": names[:100],
+            "symbols_preview_truncated": len(names) > 100,
+            "evidence_ids": [evidence_id],
+        }
+    else:
+        return None
+    if not isinstance(module_name, str) or not module_name.strip():
+        return None
+    return {"module_name": module_name, "runtime": runtime}
+
+
 def export_readable_knowledge(root, facts, evidence_levels=None, observations=None, log=lambda _message: None):
     """Write five stable JSON documents; never create one file per symbol."""
     root = Path(root)
@@ -101,57 +164,14 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
         response = observation.get("response", "")
         if level not in LEVELS or not isinstance(evidence_id, str):
             continue
-        module_name = ""
-        runtime = {}
-        if isinstance(source, str) and source.startswith("module-inspection:"):
-            try:
-                row = ast.literal_eval(response)
-            except (ValueError, SyntaxError, TypeError):
-                continue
-            if not isinstance(row, dict):
-                continue
-            module_name = row.get("module", "")
-            symbols = row.get("symbols", [])
-            if not isinstance(symbols, list):
-                symbols = []
-            symbols = [name for name in symbols if isinstance(name, str)]
-            runtime = {
-                "kind": "python_module_inspection",
-                "status": str(row.get("status", "unknown")),
-                "symbol_count": max(0, int(row.get("count", len(symbols)) or 0)),
-                "symbols_preview": symbols[:100],
-                "symbols_preview_truncated": len(symbols) > 100,
-                "detail_count": len(row.get("details", []))
-                    if isinstance(row.get("details", []), list) else 0,
-                "inspection_depth": str(row.get("inspection_depth", "deep")),
-                "evidence_ids": [evidence_id],
-            }
-            if row.get("inspection_warning"):
-                runtime["inspection_warning"] = str(row["inspection_warning"])[:500]
-            if row.get("error"):
-                runtime["error"] = str(row["error"])[:1000]
-        elif isinstance(source, str) and source.startswith("native-module:"):
-            try:
-                row = json.loads(response)
-            except (ValueError, TypeError):
-                continue
-            if not isinstance(row, dict):
-                continue
-            module_name = row.get("module", source.split(":", 1)[1])
-            symbols = row.get("symbols", [])
-            names = []
-            if isinstance(symbols, list):
-                for item in symbols:
-                    if isinstance(item, dict) and isinstance(item.get("name"), str):
-                        names.append(item["name"])
-            runtime = {
-                "kind": "native_api_surface",
-                "symbol_count": len(symbols) if isinstance(symbols, list) else 0,
-                "symbols_preview": names[:100],
-                "symbols_preview_truncated": len(names) > 100,
-                "evidence_ids": [evidence_id],
-            }
-        else:
+        parsed = observation.get("_parsed_runtime")
+        if not isinstance(parsed, dict):
+            parsed = parse_runtime_observation(level, source, evidence_id, response)
+        if not isinstance(parsed, dict):
+            continue
+        module_name = parsed.get("module_name", "")
+        runtime = parsed.get("runtime", {})
+        if not isinstance(runtime, dict):
             continue
         if not isinstance(module_name, str) or not module_name.strip():
             continue
