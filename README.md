@@ -60,7 +60,7 @@ py -3.11 tools/build_reference_catalog.py reference/scripts.zip data/client_refe
 
 ## Проверка
 
-На Windows можно запустить проверку двойным щелчком по `run_tests.bat` или из CMD:
+На Windows запустите проверку из CMD:
 
 ```bat
 run_tests.bat
