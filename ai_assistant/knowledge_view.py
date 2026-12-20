@@ -5,6 +5,7 @@ import ast
 import datetime as dt
 import json
 import re
+import hashlib
 from pathlib import Path
 
 SCHEMA_VERSION = "1.0"
@@ -21,6 +22,33 @@ _SLUG = re.compile(r"[^a-z0-9]+")
 
 def _slug(value):
     return _SLUG.sub("_", str(value or "").lower().replace(".", "_")).strip("_")[:100] or "topic"
+
+
+def _topic_key(group, value, collided):
+    """Return deterministic IDs without merging distinct names that slug alike."""
+    value = str(value or "").strip()
+    base = _slug(value)
+
+    def hashed_key(name):
+        suffix = hashlib.sha256(name.encode("utf-8")).hexdigest()[:12]
+        return (base[:87] + "_" + suffix)[:100]
+
+    if base in collided:
+        return hashed_key(value)
+    existing = group.get(base)
+    if existing is None or existing.get("title") == value:
+        return base
+    # Once a collision is found, move the first topic to its own hashed ID too.
+    # Thus IDs do not depend on which observation happened to arrive first.
+    first_title = str(existing.get("title", ""))
+    first_key = hashed_key(first_title)
+    group.pop(base)
+    # Keep the document's internal ID in sync with its dictionary key.
+    # Otherwise the JSON exporter emits a stale ID for the first topic.
+    existing["id"] = first_key
+    group[first_key] = existing
+    collided.add(base)
+    return hashed_key(value)
 
 
 def _load_document(path):
@@ -125,6 +153,7 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
     output = root / "knowledge"
     output.mkdir(parents=True, exist_ok=True)
     grouped = {level: {} for level in LEVELS}
+    collided_slugs = {level: set() for level in LEVELS}
     for fact in facts:
         if not isinstance(fact, dict):
             continue
@@ -139,7 +168,7 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
         if not subject:
             continue
         for level in levels:
-            key = _slug(subject)
+            key = _topic_key(grouped[level], subject, collided_slugs[level])
             node = grouped[level].setdefault(key, {
                 "id": key, "title": subject, "description": "",
                 "summary": "", "tags": [], "questions": [], "facts": [],
@@ -175,7 +204,7 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
             continue
         if not isinstance(module_name, str) or not module_name.strip():
             continue
-        key = _slug(module_name)
+        key = _topic_key(grouped[level], module_name, collided_slugs[level])
         node = grouped[level].setdefault(key, {
             "id": key, "title": module_name, "description": "",
             "summary": "", "tags": [], "questions": [], "facts": [],
