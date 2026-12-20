@@ -15,7 +15,10 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-import build_client_reference as base
+try:
+    import build_client_reference as base
+except ModuleNotFoundError:
+    from tools import build_client_reference as base
 
 
 def _module_record(path, raw):
