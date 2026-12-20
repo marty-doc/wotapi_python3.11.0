@@ -151,6 +151,22 @@ class KnowledgeEngine:
                     (name,"qualified_symbol" if "." in name else "symbol"))
     self.db.execute("INSERT OR IGNORE INTO symbol_evidence VALUES(?,?)",(name,row["id"]))
 
+ def index_symbols_from_store(self, store, limit=100):
+  """Build the lightweight symbol catalog from persisted evidence without Ollama."""
+  limit=max(1,min(int(limit),100))
+  row=self.db.execute("SELECT value FROM analysis_meta WHERE key='symbol_evidence_rowid_cursor'").fetchone()
+  cursor=int(row[0]) if row else 0
+  rows,next_cursor=store.page_after(cursor,limit)
+  if not rows:
+   return {"processed":0,"done":True,"cursor":cursor,
+           "symbols":self.db.execute("SELECT COUNT(*) FROM symbols").fetchone()[0]}
+  self._index_symbols(rows)
+  self.db.execute("INSERT OR REPLACE INTO analysis_meta(key,value) VALUES('symbol_evidence_rowid_cursor',?)",
+                  (str(next_cursor),))
+  self.db.commit()
+  return {"processed":len(rows),"done":False,"cursor":next_cursor,
+          "symbols":self.db.execute("SELECT COUNT(*) FROM symbols").fetchone()[0]}
+
  def _embed_new(self,documents):
   pending=[]; keys=[]
   for doc in documents:
