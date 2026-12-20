@@ -217,8 +217,44 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
         if prior is None:
             existing.append(runtime)
         else:
-            ids = list(dict.fromkeys(prior.get("evidence_ids", []) + [evidence_id]))
+            # A module can be observed more than once (for example, shallow and
+            # deep inspection). Keep the union of the bounded symbol previews
+            # instead of replacing earlier discoveries with the last response.
+            old_symbols = prior.get("symbols_preview", [])
+            new_symbols = runtime.get("symbols_preview", [])
+            if not isinstance(old_symbols, list):
+                old_symbols = []
+            if not isinstance(new_symbols, list):
+                new_symbols = []
+            symbols = list(dict.fromkeys(
+                [name for name in old_symbols + new_symbols if isinstance(name, str)]
+            ))
+            old_ids = prior.get("evidence_ids", [])
+            new_ids = runtime.get("evidence_ids", [])
+            if not isinstance(old_ids, list):
+                old_ids = []
+            if not isinstance(new_ids, list):
+                new_ids = []
+            ids = list(dict.fromkeys(old_ids + new_ids + [evidence_id]))
+            try:
+                symbol_count = max(int(prior.get("symbol_count", 0) or 0),
+                                   int(runtime.get("symbol_count", 0) or 0),
+                                   len(symbols))
+            except (TypeError, ValueError, OverflowError):
+                symbol_count = len(symbols)
+            detail_count = max(
+                int(prior.get("detail_count", 0) or 0),
+                int(runtime.get("detail_count", 0) or 0),
+            )
+            was_truncated = bool(prior.get("symbols_preview_truncated") or
+                                 runtime.get("symbols_preview_truncated"))
             prior.update(runtime)
+            prior["symbols_preview"] = symbols[:100]
+            prior["symbol_count"] = symbol_count
+            prior["symbols_preview_truncated"] = (
+                was_truncated or len(symbols) > 100 or symbol_count > len(symbols[:100])
+            )
+            prior["detail_count"] = detail_count
             prior["evidence_ids"] = ids
 
     written = []
