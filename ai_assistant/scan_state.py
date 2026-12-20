@@ -90,6 +90,18 @@ def load_or_create_state(path, names):
                      len(flattened) == len(set(flattened)))
             if valid:
                 old_pending, old_inspected, old_unavailable, old_not_loaded = [set(x) for x in groups]
+                old_details = old.get("failure_details", {})
+                if not isinstance(old_details, dict):
+                    old_details = {}
+                # Migrate legacy checkpoints: previous versions stored not_loaded
+                # observations in unavailable and tagged them in failure_details.
+                legacy_not_loaded = {
+                    name for name in old_unavailable
+                    if isinstance(old_details.get(name), dict) and
+                    old_details[name].get("failure_kind") == "not_loaded_at_inspection"
+                }
+                old_unavailable.difference_update(legacy_not_loaded)
+                old_not_loaded.update(legacy_not_loaded)
                 known = old_pending | old_inspected | old_unavailable | old_not_loaded
                 # True inspection failures are retried on the next run. A module
                 # reported as not_loaded is different: retrying it unchanged on
@@ -104,9 +116,6 @@ def load_or_create_state(path, names):
                 not_loaded.difference_update(retry_not_loaded)
                 inspected = old_inspected & inventory
                 inspected.difference_update(unavailable | retry_not_loaded)
-                old_details = old.get("failure_details", {})
-                if not isinstance(old_details, dict):
-                    old_details = {}
                 failure_details = {
                     name: detail for name, detail in old_details.items()
                     if name in unavailable and isinstance(detail, dict)
