@@ -33,13 +33,29 @@ class FactStore:
 
     @staticmethod
     def _valid_manifest(value):
-        return (
-            isinstance(value, dict) and value.get("version") == _MANIFEST_VERSION and
-            isinstance(value.get("generation"), int) and
-            isinstance(value.get("files"), list) and
-            all(isinstance(name, str) and re.match(r"^facts_\d{6}\.jsonl$", name)
-                for name in value.get("files", []))
-        )
+        """Validate manifest metadata before using any generation paths."""
+        if not isinstance(value, dict) or value.get("version") != _MANIFEST_VERSION:
+            return False
+        generation = value.get("generation")
+        records = value.get("records")
+        files = value.get("files")
+        if (not isinstance(generation, int) or isinstance(generation, bool)
+                or generation <= 0):
+            return False
+        if (not isinstance(records, int) or isinstance(records, bool)
+                or records < 0 or not isinstance(files, list)):
+            return False
+        if not all(isinstance(name, str) and
+                   re.fullmatch(r"facts_\d{6}\.jsonl", name) is not None
+                   for name in files):
+            return False
+        if len(files) != len(set(files)):
+            return False
+        checksum = value.get("sha256")
+        if files and (not isinstance(checksum, str)
+                      or re.fullmatch(r"[0-9a-f]{64}", checksum) is None):
+            return False
+        return True
 
     def _load_manifest(self):
         try:
