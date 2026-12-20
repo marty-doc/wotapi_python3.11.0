@@ -46,7 +46,7 @@
     "ai_analysis_batch_records": 25,
     "semantic_embedding_batch_size": 16,
     "max_autonomous_passes_per_click": 0,
-    "max_shards_per_level": 0,
+    "max_shards_per_level": 16,
     "max_fact_shards": 2,
     "semantic_candidate_limit": 5000,
     "hybrid_search": true,
