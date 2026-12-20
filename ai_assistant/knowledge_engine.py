@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from .knowledge_quality import validate_fact, merge_fact_records
 from .fact_store import FactStore
-from .knowledge_view import export_readable_knowledge
+from .knowledge_view import export_readable_knowledge, parse_runtime_observation
 from .store import is_reference_only_source
 
 ANALYSIS_SCHEMA = {"type": "object", "properties": {
@@ -246,52 +246,81 @@ class KnowledgeEngine:
    db=sqlite3.connect(str(evidence_path),timeout=30)
    stream=None
    try:
-    where=("source LIKE 'module-inspection:%' OR source LIKE 'native-module:%'")
-    total=db.execute("SELECT COUNT(*) FROM evidence WHERE "+where).fetchone()[0]
+    db.execute("CREATE TABLE IF NOT EXISTS readable_observation_cache("
+               "evidence_id TEXT PRIMARY KEY,content_hash TEXT NOT NULL,parsed_json TEXT NOT NULL)")
+    where="(e.source LIKE 'module-inspection:%' OR e.source LIKE 'native-module:%')"
+    total=db.execute("SELECT COUNT(*) FROM evidence e WHERE "+where).fetchone()[0]
     cursor=db.cursor()
-    # Group by physical shard and byte offset. This turns thousands of
-    # open/seek/close cycles into one open per shard and mostly sequential reads.
     rows=cursor.execute(
-        "SELECT id,level,source,file_path,byte_offset,byte_length FROM evidence "
-        "WHERE "+where+" ORDER BY file_path,byte_offset")
+        "SELECT e.id,e.level,e.source,e.file_path,e.byte_offset,e.byte_length,e.content_hash,"
+        "c.content_hash,c.parsed_json FROM evidence e "
+        "LEFT JOIN readable_observation_cache c ON c.evidence_id=e.id "
+        "WHERE "+where+" ORDER BY e.file_path,e.byte_offset")
     current_relative=None
     visited=0
+    cache_hits=0
+    cache_misses=0
+    bytes_read=0
     started=time.monotonic()
     self.log("READABLE_EXPORT_PROGRESS stage=reading status=started total=%d" % total)
     try:
-     for key,level,source,relative,offset,length in rows:
+     for key,level,source,relative,offset,length,content_hash,cached_hash,cached_json in rows:
       visited+=1
-      if relative!=current_relative:
+      parsed=None
+      if content_hash and cached_hash==content_hash and cached_json:
+       try:
+        candidate=json.loads(cached_json)
+        if isinstance(candidate,dict) and isinstance(candidate.get("module_name"),str) and isinstance(candidate.get("runtime"),dict):
+         parsed=candidate
+         cache_hits+=1
+       except (ValueError,TypeError):
+        parsed=None
+      if parsed is None:
+       cache_misses+=1
+       if relative!=current_relative:
+        if stream is not None:
+         stream.close()
+         stream=None
+        current_relative=relative
+        try:
+         path=(self.root/relative).resolve()
+         path.relative_to(root_resolved)
+         stream=path.open("rb")
+        except (OSError,ValueError,TypeError) as exc:
+         stream=None
+         self.log("READABLE EXPORT WARNING: cannot open evidence shard %s: %s"%
+                  (relative,str(exc)[:240]))
        if stream is not None:
-        stream.close()
-        stream=None
-       current_relative=relative
-       try:
-        path=(self.root/relative).resolve()
-        path.relative_to(root_resolved)
-        stream=path.open("rb")
-       except (OSError,ValueError,TypeError) as exc:
-        stream=None
-        self.log("READABLE EXPORT WARNING: cannot open evidence shard %s: %s"%
-                 (relative,str(exc)[:240]))
-      if stream is not None:
-       try:
-        stream.seek(int(offset))
-        raw=stream.read(int(length))
-        record=json.loads(raw.decode("utf-8"))
-        response=record.get("response") if isinstance(record,dict) else None
-        if not isinstance(response,str):
-         raise ValueError("JSONL record has no string response")
-       except (OSError,ValueError,TypeError,UnicodeDecodeError) as exc:
-        self.log("READABLE EXPORT WARNING: cannot read evidence %s: %s"%(key,str(exc)[:240]))
-       else:
-        yield {"id":key,"level":level,"source":source,"response":response}
+        try:
+         length=int(length)
+         if length<1 or length>64*1024*1024:
+          raise ValueError("invalid indexed record length: %d"%length)
+         stream.seek(int(offset))
+         raw=stream.read(length)
+         if len(raw)!=length:
+          raise ValueError("short JSONL read: expected %d bytes, got %d"%(length,len(raw)))
+         bytes_read+=len(raw)
+         record=json.loads(raw.decode("utf-8"))
+         response=record.get("response") if isinstance(record,dict) else None
+         if not isinstance(response,str):
+          raise ValueError("JSONL record has no string response")
+         parsed=parse_runtime_observation(level,source,key,response)
+         if parsed is not None and content_hash:
+          db.execute("INSERT OR REPLACE INTO readable_observation_cache"
+                     "(evidence_id,content_hash,parsed_json) VALUES(?,?,?)",
+                     (key,content_hash,json.dumps(parsed,ensure_ascii=False,separators=(",",":"))))
+        except (OSError,ValueError,TypeError,UnicodeDecodeError) as exc:
+         self.log("READABLE EXPORT WARNING: cannot read evidence %s: %s"%(key,str(exc)[:240]))
+      if parsed is not None:
+       yield {"id":key,"level":level,"source":source,"_parsed_runtime":parsed}
       if visited%250==0 or visited==total:
-       self.log("READABLE_EXPORT_PROGRESS stage=reading processed=%d/%d elapsed_sec=%.1f"%
-                (visited,total,time.monotonic()-started))
+       db.commit()
+       self.log("READABLE_EXPORT_PROGRESS stage=reading processed=%d/%d cache_hits=%d cache_misses=%d bytes_read=%d elapsed_sec=%.1f"%
+                (visited,total,cache_hits,cache_misses,bytes_read,time.monotonic()-started))
     finally:
      if stream is not None:
       stream.close()
+     db.commit()
    finally:
     db.close()
   started=time.monotonic()

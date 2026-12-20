@@ -164,5 +164,112 @@ class ReadableExportJsonlTests(unittest.TestCase):
             )
 
 
+    def test_export_reuses_parsed_observation_cache_without_reading_jsonl_again(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            index = root / "_index"
+            index.mkdir()
+            shard_dir = root / "lvl4_python_client"
+            shard_dir.mkdir()
+            response = repr({
+                "module": "gui.cached", "status": "ok", "count": 2,
+                "symbols": ["cached_symbol", "cached_method"],
+            })
+            record = {
+                "id": "cached-evidence", "level": "lvl4_python_client",
+                "source": "module-inspection:gui.cached", "response": response,
+            }
+            payload = (json.dumps(record) + "\n").encode("utf-8")
+            shard = shard_dir / "evidence_000001.jsonl"
+            shard.write_bytes(payload)
+            db = sqlite3.connect(str(index / "knowledge.sqlite3"))
+            db.execute(
+                "CREATE TABLE evidence(id TEXT PRIMARY KEY, level TEXT, created_utc TEXT, "
+                "source TEXT, content_hash TEXT, file_path TEXT, byte_offset INTEGER, byte_length INTEGER)"
+            )
+            db.execute("INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?)", (
+                record["id"], record["level"], "", record["source"], "stable-hash",
+                "lvl4_python_client/evidence_000001.jsonl", 0, len(payload)))
+            db.commit()
+            db.close()
+            engine = object.__new__(KnowledgeEngine)
+            engine.root = root
+            engine.fact_store = _EmptyFactStore()
+            messages = []
+            engine.log = messages.append
+            first = engine.export_readable()
+            self.assertEqual(first["topics"], 1)
+            self.assertTrue(any("cache_misses=1" in message for message in messages))
+
+            # Same evidence hash means the parsed summary is reusable even if the
+            # large original transcript is no longer readable during this export.
+            shard.write_bytes(b"deliberately unavailable after cache warm-up")
+            messages[:] = []
+            second = engine.export_readable()
+            self.assertEqual(second["topics"], 1)
+            self.assertTrue(any("cache_hits=1 cache_misses=0 bytes_read=0" in message
+                                for message in messages))
+            output = json.loads((root / "knowledge" / "lvl4_python_client.json").read_text(
+                encoding="utf-8"))
+            topic = next(item for item in output["topics"] if item["title"] == "gui.cached")
+            self.assertEqual(topic["runtime_observations"][0]["symbols_preview"],
+                             ["cached_symbol", "cached_method"])
+
+    def test_export_cache_is_invalidated_when_evidence_hash_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            index = root / "_index"
+            index.mkdir()
+            shard_dir = root / "lvl4_python_client"
+            shard_dir.mkdir()
+            record = {
+                "id": "changing-evidence", "level": "lvl4_python_client",
+                "source": "module-inspection:gui.old",
+                "response": repr({"module": "gui.old", "status": "ok", "count": 0, "symbols": []}),
+            }
+            payload = (json.dumps(record) + "\n").encode("utf-8")
+            shard = shard_dir / "evidence_000001.jsonl"
+            shard.write_bytes(payload)
+            db = sqlite3.connect(str(index / "knowledge.sqlite3"))
+            db.execute(
+                "CREATE TABLE evidence(id TEXT PRIMARY KEY, level TEXT, created_utc TEXT, "
+                "source TEXT, content_hash TEXT, file_path TEXT, byte_offset INTEGER, byte_length INTEGER)"
+            )
+            db.execute("INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?)", (
+                record["id"], record["level"], "", record["source"], "hash-v1",
+                "lvl4_python_client/evidence_000001.jsonl", 0, len(payload)))
+            db.commit()
+            db.close()
+            engine = object.__new__(KnowledgeEngine)
+            engine.root = root
+            engine.fact_store = _EmptyFactStore()
+            engine.log = lambda _message: None
+            engine.export_readable()
+
+            changed_record = {
+                "id": "changing-evidence", "level": "lvl4_python_client",
+                "source": "module-inspection:gui.new",
+                "response": repr({"module": "gui.new", "status": "ok", "count": 1,
+                                  "symbols": ["new_symbol"]}),
+            }
+            changed_payload = (json.dumps(changed_record) + "\n").encode("utf-8")
+            shard.write_bytes(changed_payload)
+            db = sqlite3.connect(str(index / "knowledge.sqlite3"))
+            db.execute("UPDATE evidence SET content_hash=?,source=?,byte_length=? WHERE id=?",
+                       ("hash-v2", changed_record["source"], len(changed_payload),
+                        record["id"]))
+            db.commit()
+            db.close()
+            messages = []
+            engine.log = messages.append
+            result = engine.export_readable()
+            self.assertEqual(result["topics"], 2)
+            output = json.loads((root / "knowledge" / "lvl4_python_client.json").read_text(
+                encoding="utf-8"))
+            topic = next(item for item in output["topics"] if item["title"] == "gui.new")
+            self.assertEqual(topic["runtime_observations"][0]["symbols_preview"], ["new_symbol"])
+            self.assertTrue(any("cache_hits=0 cache_misses=1" in message
+                                for message in messages))
+
 if __name__ == "__main__":
     unittest.main()
