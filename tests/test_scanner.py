@@ -356,3 +356,52 @@ class FullScanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class FailureDiagnosticsTests(unittest.TestCase):
+    def test_failure_details_are_classified_and_attempt_count_increments(self):
+        from ai_assistant.scan_state import record_failure
+
+        state = {"failure_details": {}}
+        record_failure(
+            state, "BigWorld",
+            "TypeError: member_descriptor has no attribute __getitem__",
+            inspection_depth="shallow",
+        )
+        record_failure(state, "BigWorld", "REPL request timed out")
+        detail = state["failure_details"]["BigWorld"]
+        self.assertEqual(detail["failure_kind"], "timeout")
+        self.assertEqual(detail["attempt_count"], 2)
+        self.assertEqual(detail["inspection_depth"], "deep")
+        self.assertTrue(detail["last_attempt_at"])
+        self.assertLessEqual(len(detail["error"]), 2000)
+
+    def test_failure_details_survive_inventory_reconciliation_only_for_unavailable(self):
+        from ai_assistant.scan_state import load_or_create_state, save_state
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "full_scan_state.json"
+            save_state(path, {
+                "inventory_fingerprint": "old",
+                "pending": [],
+                "inspected": ["healthy"],
+                "unavailable": ["broken"],
+                "failure_details": {
+                    "broken": {"error": "descriptor failed", "failure_kind": "descriptor_introspection"},
+                    "removed": {"error": "stale"},
+                },
+                "completed": False,
+            })
+            state = load_or_create_state(path, ["healthy", "broken", "new"])
+            self.assertEqual(set(state["failure_details"]), {"broken"})
+            self.assertEqual(state["failure_details"]["broken"]["failure_kind"],
+                             "descriptor_introspection")
+            self.assertEqual(state["pending"], ["broken", "new"])
+
+    def test_successful_inspection_clears_failure_details(self):
+        from ai_assistant.scan_state import clear_failure
+
+        state = {"failure_details": {"sample": {"error": "previous error"}}}
+        clear_failure(state, "sample")
+        self.assertEqual(state["failure_details"], {})
