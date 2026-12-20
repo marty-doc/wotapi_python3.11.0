@@ -374,6 +374,20 @@ class FailureDiagnosticsTests(unittest.TestCase):
         self.assertTrue(detail["last_attempt_at"])
         self.assertLessEqual(len(detail["error"]), 2000)
 
+    def test_not_loaded_status_is_not_misclassified_as_repl_transport_failure(self):
+        from ai_assistant.scan_state import classify_failure, record_failure, summarize_failures
+
+        self.assertEqual(
+            classify_failure("REPL inspection status: not_loaded"),
+            "not_loaded_at_inspection",
+        )
+        state = {"failure_details": {}}
+        record_failure(state, "gui.mods", "REPL inspection status: not_loaded")
+        record_failure(state, "gui.battle", "REPL inspection status: not_loaded")
+        summary = summarize_failures(state, sample_limit=1)
+        self.assertEqual(summary["by_kind"], {"not_loaded_at_inspection": 2})
+        self.assertEqual(len(summary["samples"]["not_loaded_at_inspection"]), 1)
+
     def test_failure_details_survive_inventory_reconciliation_only_for_unavailable(self):
         from ai_assistant.scan_state import load_or_create_state, save_state
 

@@ -17,6 +17,8 @@ def inventory_fingerprint(names):
 def classify_failure(error):
     """Map raw REPL errors to stable, non-authoritative diagnostic categories."""
     message = str(error or "").lower()
+    if "inspection status: not_loaded" in message or "status=not_loaded" in message:
+        return "not_loaded_at_inspection"
     if "timeout" in message or "timed out" in message:
         return "timeout"
     if any(token in message for token in (
@@ -133,3 +135,27 @@ def save_state(path, state):
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(str(temp), str(path))
+
+
+def summarize_failures(state, sample_limit=3):
+    """Return a compact, deterministic failure summary without dumping raw errors."""
+    details = state.get("failure_details", {})
+    if not isinstance(details, dict):
+        details = {}
+    counts = {}
+    samples = {}
+    for name, detail in details.items():
+        if not isinstance(name, str) or not isinstance(detail, dict):
+            continue
+        kind = detail.get("failure_kind", "unknown")
+        if not isinstance(kind, str) or not kind:
+            kind = "unknown"
+        counts[kind] = counts.get(kind, 0) + 1
+        bucket = samples.setdefault(kind, [])
+        if len(bucket) < max(0, int(sample_limit)):
+            bucket.append(name)
+    return {
+        "total": sum(counts.values()),
+        "by_kind": dict(sorted(counts.items())),
+        "samples": {kind: sorted(names) for kind, names in sorted(samples.items())},
+    }
