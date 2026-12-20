@@ -238,8 +238,9 @@ class WoTBrowserApp:
     controlled_imports=research.get('controlled_imports_enabled',False),
     max_controlled_imports=research.get('max_controlled_imports_per_click',50),
     refresh_inventory=research.get('refresh_inventory_after_import',True))
-   self.log("REPL-исследование: автономные порции; статус %s; всего проверено модулей %d; осталось %d."%
-    (result["status"],result["modules_inspected"],result["uninspected_modules"]))
+   self.log("REPL-исследование: статус=%s; проверено=%d; не загружено в момент проверки=%d; ошибки=%d; ожидают=%d; REPL batches=%d."%
+    (result["status"],result["modules_inspected"],result.get("modules_not_loaded",0),
+     result.get("modules_unavailable",0),result["uninspected_modules"],result.get("module_batches",0)))
    self.log("Базовое REPL-исследование: "+result["status"])
    self.log("KNOWLEDGE POLICY: only REPL responses are analyzed or embedded; scripts.zip is a local hint source and is never indexed as knowledge.")
    if self.config["research"].get("ai_analysis_after_scan",True):
