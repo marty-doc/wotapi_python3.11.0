@@ -233,13 +233,20 @@ class WoTBrowserApp:
    self._ensure_client_reference_catalog()
    model=self.config["ollama"]["chat_model"]
    research=self.config['research']
+   self.scanner.set_level_callback(
+    lambda key,state,running:self._post_ui(
+     lambda key=key,state=state,running=running:self._set_level_state(key,state,running)))
    result=self.scanner.full_scan(
     self.ollama,model,research.get('max_autonomous_passes_per_click',5),
     controlled_imports=research.get('controlled_imports_enabled',False),
     max_controlled_imports=research.get('max_controlled_imports_per_click',50),
     refresh_inventory=research.get('refresh_inventory_after_import',True))
-   self.log("REPL-исследование: автономные порции; статус %s; всего проверено модулей %d; осталось %d."%
-    (result["status"],result["modules_inspected"],result["uninspected_modules"]))
+   self.log("REPL-исследование: статус %s; проверено=%d; unavailable=%d; not_loaded=%d; pending=%d."%
+    (result["status"],result["modules_inspected"],result["modules_unavailable"],
+     result["modules_not_loaded"],result["uninspected_modules"]))
+   failure_summary=result.get("failure_summary",{})
+   if failure_summary.get("total"):
+    self.log("FULL SCAN DIAGNOSTICS: "+json.dumps(failure_summary,ensure_ascii=True,sort_keys=True))
    self.log("Базовое REPL-исследование: "+result["status"])
    self.log("KNOWLEDGE POLICY: only REPL responses are analyzed or embedded; scripts.zip is a local hint source and is never indexed as knowledge.")
    if self.config["research"].get("ai_analysis_after_scan",True):
@@ -263,7 +270,7 @@ class WoTBrowserApp:
     self.log("AI_STAGE_ERROR name=readable_knowledge_export error=%s; REPL evidence и факты сохранены."%str(exc))
    if result["status"]=="stopped":
     return "Остановлено. Полученные данные сохранены; при следующем запуске сканер продолжит с последней контрольной точки. Исследовано модулей: %d; осталось: %d."%(result["modules_inspected"],result["uninspected_modules"])
-   return "FULL SCAN завершён. Статус: %s. Исследовано модулей: %d. Осталось: %d."%(result["status"],result["modules_inspected"],result["uninspected_modules"])
+   return "FULL SCAN завершён. Статус: %s. Проверено: %d; unavailable: %d; not_loaded: %d; осталось: %d."%(result["status"],result["modules_inspected"],result["modules_unavailable"],result["modules_not_loaded"],result["uninspected_modules"])
   self._background("FULL SCAN: полное REPL discovery и сохранение доказательств...",work,cancellable=True)
  def run_scan(self,key):
   self._background("Сканирование "+key+"...",lambda:self.scanner.scan_level(key),level_id=key,cancellable=True)

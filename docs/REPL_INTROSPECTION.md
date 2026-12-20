@@ -122,3 +122,15 @@ previously not-loaded names are eligible for another passive inspection.
 Actual inspection errors remain in `unavailable` and are retried on the next
 run. This keeps progress honest: a scan with not-loaded entries remains
 `partial`, while its completed REPL work is not needlessly repeated.
+
+
+## Descriptor-safe REPL inspection
+
+Some embedded extension modules expose a descriptor rather than a mapping when
+their `__dict__` attribute is read. The REPL batch builder now accepts a
+module/class dictionary only when the returned object exposes mapping-style
+`keys()` and `get()`. A non-mapping descriptor is treated as an empty
+introspection surface instead of being indexed, which prevents one unusual
+native binding from aborting a whole module batch. This is a defensive
+introspection fallback; it does not invoke descriptors or claim that the
+module has no native API.

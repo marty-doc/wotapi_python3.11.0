@@ -19,6 +19,8 @@ def classify_failure(error):
     message = str(error or "").lower()
     if "inspection status: not_loaded" in message or "status=not_loaded" in message:
         return "not_loaded_at_inspection"
+    if "inspection status: non_module" in message or "status=non_module" in message:
+        return "non_module_binding"
     if "timeout" in message or "timed out" in message:
         return "timeout"
     if any(token in message for token in (
