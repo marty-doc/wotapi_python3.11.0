@@ -54,6 +54,10 @@ def _topic_text(topic):
         value = topic.get(key, [])
         if isinstance(value, list):
             fields.extend(str(item) for item in value)
+    for relation in topic.get("relations", []):
+        if isinstance(relation, dict):
+            fields.extend(str(relation.get(key, "")) for key in
+                          ("type", "target_id", "target_title", "confidence"))
     for fact in topic.get("facts", []):
         if isinstance(fact, dict):
             fields.extend(str(fact.get(key, "")) for key in
@@ -136,6 +140,20 @@ def open_knowledge_browser(parent, knowledge_dir):
         aliases = topic.get("aliases", [])
         if aliases:
             lines.append("АЛИАСЫ: " + ", ".join(str(x) for x in aliases))
+        relations = topic.get("relations", [])
+        if relations:
+            lines.extend(("", "СВЯЗИ, ПОДТВЕРЖДЁННЫЕ ФАКТАМИ"))
+            for relation in relations:
+                if not isinstance(relation, dict):
+                    continue
+                lines.append("%s → %s [%s]" % (
+                    relation.get("type", "related_to"),
+                    relation.get("target_title", relation.get("target_id", "")),
+                    relation.get("confidence", "unknown")))
+                lines.append("Целевой ID: " + str(relation.get("target_id", "")))
+                ids = relation.get("evidence_ids", [])
+                if ids:
+                    lines.append("REPL evidence ID: " + ", ".join(str(x) for x in ids))
         facts = topic.get("facts", [])
         if facts:
             lines.extend(("", "ФАКТЫ И ПРОИСХОЖДЕНИЕ"))
