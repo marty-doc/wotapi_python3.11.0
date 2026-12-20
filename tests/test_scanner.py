@@ -559,3 +559,28 @@ class FailureDiagnosticsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NonModuleCheckpointTests(unittest.TestCase):
+    def test_non_module_bindings_are_separate_and_dormant_until_inventory_changes(self):
+        from ai_assistant.scan_state import load_or_create_state, save_state
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "full_scan_state.json"
+            save_state(path, {
+                "inventory_fingerprint": "old", "pending": [], "inspected": [],
+                "unavailable": [], "not_loaded": [], "non_module": ["typing.io", "typing.re"],
+                "completed": True,
+            })
+            same = load_or_create_state(path, ["typing.io", "typing.re", "sys"])
+            self.assertEqual(same["non_module"], ["typing.io", "typing.re"])
+            self.assertEqual(same["pending"], ["sys"])
+            changed = load_or_create_state(path, ["typing.io", "typing.re", "sys", "new_module"])
+            self.assertEqual(changed["non_module"], [])
+            self.assertEqual(set(changed["pending"]), {"typing.io", "typing.re", "sys", "new_module"})
+
+    def test_non_module_scan_row_does_not_count_as_unavailable(self):
+        from ai_assistant.research_loop import parse_batch, BATCH_MARKER
+        rows = parse_batch(BATCH_MARKER + json.dumps([
+            {"module": "typing.io", "status": "non_module", "count": 0, "symbols": []}
+        ]), ["typing.io"])
+        self.assertEqual(rows[0]["status"], "non_module")
