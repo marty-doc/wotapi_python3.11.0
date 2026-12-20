@@ -6,7 +6,8 @@ import threading
 import time
 from pathlib import Path
 
-from .scan_state import inventory_fingerprint, load_or_create_state, save_state
+from .scan_state import (inventory_fingerprint, load_or_create_state,
+                         make_failure_detail, save_state)
 
 from .safety import get_scan_template, validate_template, evidence_id
 from .discovery import rank_observed_modules, graph_summary
@@ -498,6 +499,10 @@ class ScanCoordinator:
             pending = list(state["pending"])
             inspected = set(state["inspected"])
             unavailable = set(state["unavailable"])
+            failure_details = state.setdefault("failure_details", {})
+            if not isinstance(failure_details, dict):
+                failure_details = {}
+                state["failure_details"] = failure_details
             result["modules_inspected"] = len(inspected)
             result["modules_unavailable"] = len(unavailable)
             # A Full Scan click drains the entire pending inventory. Bounded
@@ -608,12 +613,17 @@ class ScanCoordinator:
                     self._save_python_source_evidence(row)
                     if row["status"] == "ok":
                         inspected.add(row["module"])
-                        # A module that failed in an earlier run may become
-                        # inspectable after the client/runtime state changes.
                         unavailable.discard(row["module"])
+                        failure_details.pop(row["module"], None)
                     else:
                         inspected.discard(row["module"])
                         unavailable.add(row["module"])
+                        failure_details[row["module"]] = make_failure_detail(
+                            failure_details.get(row["module"]),
+                            row.get("error") or ("REPL module status: %s" % row["status"]),
+                            status=row["status"],
+                            inspection_depth=row.get("inspection_depth", "deep"),
+                        )
                 missing = [name for name in batch if name not in returned]
                 if missing:
                     result["modules_missing_response"] += len(missing)
@@ -628,6 +638,7 @@ class ScanCoordinator:
                 state["pending"] = pending
                 state["inspected"] = sorted(inspected)
                 state["unavailable"] = sorted(unavailable)
+                state["failure_details"] = failure_details
                 if state_path is not None:
                     save_state(state_path, state)
                 else:
@@ -650,6 +661,12 @@ class ScanCoordinator:
             state["pending"] = pending
             state["inspected"] = sorted(inspected)
             state["unavailable"] = sorted(unavailable)
+            state["failure_details"] = failure_details
+            failure_kinds = {}
+            for detail in failure_details.values():
+                kind = detail.get("failure_kind", "inspection_error") if isinstance(detail, dict) else "inspection_error"
+                failure_kinds[kind] = failure_kinds.get(kind, 0) + 1
+            result["failure_kinds"] = failure_kinds
             # "completed" means every observed module has a successful inspection.
             # A drained queue with unavailable modules is partial, never complete.
             state["completed"] = not pending and not unavailable and not inventory["truncated"]
@@ -670,6 +687,9 @@ class ScanCoordinator:
                     self._source_resolution_count,
                     json.dumps(self._source_resolution_status, sort_keys=True),
                 ))
+            if failure_kinds:
+                self.log("FULL SCAN FAILURE DIAGNOSTICS: %s" %
+                         json.dumps(failure_kinds, sort_keys=True))
             self.log(
                 "FULL SCAN %s: this_run=%d/%d; cumulative_inspected=%d; "
                 "unavailable=%d; pending=%d; batches=%d; %.1f sec"
@@ -688,6 +708,7 @@ class ScanCoordinator:
                 state["pending"] = pending
                 state["inspected"] = sorted(inspected)
                 state["unavailable"] = sorted(unavailable)
+                state["failure_details"] = failure_details
                 state["completed"] = False
                 if "state_path" in locals() and state_path is not None:
                     save_state(state_path, state)
