@@ -404,7 +404,7 @@ class ScanCoordinator:
             result["module_discovery_truncated"] = bool(inventory.get("discovery_truncated", False))
             result["module_candidates_truncated"] = bool(inventory.get("module_candidates_truncated", False))
             self.log("FULL SCAN: discovered %d unloaded candidates through bounded REPL inventory; truncated=%s; import policy=%s."
-                     % (result["modules_discovered_unloaded"], "enabled" if controlled_imports else "disabled"))
+                     % (result["modules_discovered_unloaded"], result["module_discovery_truncated"], "enabled" if controlled_imports else "disabled"))
             store_root = getattr(self.store, "root", None)
             if controlled_imports:
                 import_state_path = (Path(store_root) / "_index" / "import_discovery_state.json"
