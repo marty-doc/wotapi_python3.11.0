@@ -109,3 +109,16 @@ These probes do not import modules, invoke callables or descriptors, traverse VF
 ## Package-path discovery regression guard
 
 A Full Scan transcript exposed a None-only response during lvl4 inventory preparation after a long source-catalog build. The previous probe expanded every loaded package __path__ before applying its path limit, and used a side-effect list comprehension to deduplicate paths. The reviewed template now caps package objects before expansion (512 packages, at most four path entries each), caps the combined path list to 128 before calling pkgutil, and uses a bounded set-based deduplication. The inventory parser reports None-only REPL output as a distinct protocol/discovery failure rather than treating it as an empty module inventory. This guard is separate from lvl2/lvl3/lvl5 evidence and prevents a failed lvl4 inventory from silently being interpreted as a complete scan.
+
+
+## Checkpoint semantics for unavailable modules
+
+A module inventory entry with `status=not_loaded` is not a REPL transport
+failure and is not evidence that the module is permanently unavailable. The
+scanner now stores these names separately in the `not_loaded` checkpoint
+group. It does not schedule the same names again on every Full Scan click when
+the observed inventory fingerprint is unchanged. If the inventory changes,
+previously not-loaded names are eligible for another passive inspection.
+Actual inspection errors remain in `unavailable` and are retried on the next
+run. This keeps progress honest: a scan with not-loaded entries remains
+`partial`, while its completed REPL work is not needlessly repeated.
