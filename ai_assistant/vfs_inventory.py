@@ -117,7 +117,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
     pending = deque([("", 0)])
     queued = {""}
     visited = set()
-    totals = {"directories": 0, "files": 0, "unknown": 0,
+    totals = {"directories": 0, "entries_seen": 0, "files": 0, "unknown": 0,
               "errors": 0, "truncated_directories": 0,
               "depth_limited": 0, "queue_limited": 0,
               "entry_limit_reached": False}
@@ -142,7 +142,13 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
             continue
         if parsed["truncated"]:
             totals["truncated_directories"] += 1
+        stop_for_entry_limit = False
         for item in parsed["entries"]:
+            if totals["entries_seen"] >= MAX_TOTAL_ENTRIES:
+                totals["entry_limit_reached"] = True
+                stop_for_entry_limit = True
+                break
+            totals["entries_seen"] += 1
             kind = item["kind"]
             if kind == "file":
                 totals["files"] += 1
@@ -158,8 +164,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
                     else:
                         queued.add(child)
                         pending.append((child, depth + 1))
-        if totals["files"] + totals["unknown"] > MAX_TOTAL_ENTRIES:
-            totals["entry_limit_reached"] = True
+        if stop_for_entry_limit:
             break
         if totals["directories"] % 25 == 0:
             log("VFS progress: directories=%d queued=%d files=%d errors=%d" %
@@ -167,7 +172,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
     totals["remaining_directories"] = len(pending)
     totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0 and totals["depth_limited"] == 0 and totals["queue_limited"] == 0 and not totals["entry_limit_reached"]
     totals["failures_preview"] = failures[:50]
-    log("VFS inventory: directories=%d files=%d errors=%d remaining=%d complete=%s" %
-        (totals["directories"], totals["files"], totals["errors"],
-         totals["remaining_directories"], totals["complete"]))
+    log("VFS inventory: directories=%d entries=%d files=%d errors=%d remaining=%d complete=%s" %
+        (totals["directories"], totals["entries_seen"], totals["files"],
+         totals["errors"], totals["remaining_directories"], totals["complete"]))
     return totals
