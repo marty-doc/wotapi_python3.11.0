@@ -150,6 +150,21 @@ class ReadableKnowledgeTests(unittest.TestCase):
                              ["symbol_0"])
             self.assertEqual(topics["a_b"]["runtime_observations"][0]["symbols_preview"],
                              ["symbol_1"])
+            with tempfile.TemporaryDirectory() as reversed_temp:
+                export_readable_knowledge(
+                    reversed_temp, [], evidence_levels={},
+                    observations=list(reversed(observations))
+                )
+                reversed_data = json.loads(
+                    (Path(reversed_temp) / "knowledge" /
+                     "lvl4_python_client.json").read_text(encoding="utf-8")
+                )
+                reversed_topics = {item["title"]: item["id"]
+                                   for item in reversed_data["topics"]}
+                self.assertEqual(
+                    {name: item["id"] for name, item in topics.items()},
+                    reversed_topics,
+                )
 
 
 
