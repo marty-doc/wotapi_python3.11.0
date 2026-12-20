@@ -14,6 +14,8 @@ def valid_module_name(name):
 def parse_inventory_result(response,limit=MAX_MODULES):
  text=(response or "").strip()
  if not text or text=="OK": raise ValueError("Empty module inventory response from REPL")
+ if text.startswith("[None, None") or text == "[None]":
+  raise ValueError("REPL returned None-only expression results instead of the module inventory object; package-path discovery may have expanded an unbounded side-effect list or stdout capture returned expression values")
  data=None; errors=[]
  for parser in (json.loads,ast.literal_eval):
   try: data=parser(text); break
