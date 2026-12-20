@@ -186,7 +186,9 @@ def open_knowledge_browser(parent, knowledge_dir):
 
     def refresh(*_):
         needle = query.get().strip().lower()
-        tree.delete(*tree.get_children())
+        children = tree.get_children()
+        if children:
+            tree.delete(*children)
         nodes.clear()
         topic_rows.clear()
         visible = 0
