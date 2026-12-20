@@ -487,6 +487,14 @@ class ScanCoordinator:
                     "pending": list(ordered), "inspected": [], "unavailable": [],
                     "completed": False,
                 }
+            # Persist truncation as part of the checkpoint before processing any
+            # module. If the process is interrupted after a batch, the checkpoint
+            # must not temporarily advertise a complete scan of a partial inventory.
+            state["inventory_truncated"] = bool(inventory["truncated"])
+            state["completed"] = (
+                not state["pending"] and not state["unavailable"]
+                and not state["inventory_truncated"]
+            )
             pending = list(state["pending"])
             inspected = set(state["inspected"])
             unavailable = set(state["unavailable"])
