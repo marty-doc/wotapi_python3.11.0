@@ -301,13 +301,13 @@ class FullScanTests(unittest.TestCase):
             self.assertFalse(state["completed"])
 
     def test_not_loaded_modules_are_dormant_until_inventory_changes(self):
-        from ai_assistant.scan_state import load_or_create_state, save_state
+        from ai_assistant.scan_state import inventory_fingerprint, load_or_create_state, save_state
 
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / "full_scan_state.json"
             names = ["loaded_module", "late_module"]
             save_state(path, {
-                "inventory_fingerprint": "old",
+                "inventory_fingerprint": inventory_fingerprint(names),
                 "pending": [],
                 "inspected": ["loaded_module"],
                 "unavailable": [],
