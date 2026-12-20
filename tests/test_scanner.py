@@ -354,6 +354,31 @@ class FullScanTests(unittest.TestCase):
             self.assertEqual(second["modules_not_loaded"], 1)
             self.assertEqual(second["modules_scheduled"], 0)
 
+    def test_legacy_not_loaded_failures_migrate_without_requeue(self):
+        from ai_assistant.scan_state import inventory_fingerprint, load_or_create_state, save_state
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "full_scan_state.json"
+            names = ["stable_module", "not_loaded_module"]
+            save_state(path, {
+                "inventory_fingerprint": inventory_fingerprint(names),
+                "pending": [],
+                "inspected": ["stable_module"],
+                "unavailable": ["not_loaded_module"],
+                "failure_details": {
+                    "not_loaded_module": {
+                        "failure_kind": "not_loaded_at_inspection",
+                        "error": "REPL inspection status: not_loaded",
+                    }
+                },
+                "completed": False,
+            })
+            state = load_or_create_state(path, names)
+            self.assertEqual(state["pending"], [])
+            self.assertEqual(state["unavailable"], [])
+            self.assertEqual(state["not_loaded"], ["not_loaded_module"])
+            self.assertEqual(state["failure_details"], {})
+
     def test_successful_retry_clears_previous_unavailable_state(self):
         class RetryRepl(FakeRepl):
             def request(self, source):
