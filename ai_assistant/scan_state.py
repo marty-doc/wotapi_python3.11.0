@@ -51,11 +51,15 @@ def record_failure(state, module_name, error, inspection_depth="deep"):
     if not isinstance(previous, dict):
         previous = {}
     message = str(error or "Unknown module inspection failure")[:2000]
+    try:
+        previous_attempts = max(0, int(previous.get("attempt_count", 0) or 0))
+    except (TypeError, ValueError, OverflowError):
+        previous_attempts = 0
     details[module_name] = {
         "error": message,
         "failure_kind": classify_failure(message),
         "inspection_depth": str(inspection_depth or "deep")[:32],
-        "attempt_count": max(0, int(previous.get("attempt_count", 0) or 0)) + 1,
+        "attempt_count": previous_attempts + 1,
         "last_attempt_at": datetime.now(timezone.utc).isoformat(),
     }
 
