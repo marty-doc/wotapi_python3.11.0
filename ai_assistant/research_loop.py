@@ -70,7 +70,7 @@ def build_batch_source(names):
         "_wot_class_types=(type,getattr(types,'ClassType',type)); "
         "_wot_pairs=[(n,sys.modules.get(n)) for n in _wot_names]; "
         "_wot_rows=[{'module':n,"
-        "'status':('missing' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
+        "'status':('not_loaded' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
         "'count':(len(getattr(m,'__dict__',{}) or {}) if isinstance(m,types.ModuleType) else 0),"
         "'symbols':(sorted([k for k in (getattr(m,'__dict__',{}) or {}).keys() if isinstance(k,str)])[:] if isinstance(m,types.ModuleType) else []),"
         "'details':[{'name':k,'kind':type(v).__name__,"
@@ -115,7 +115,7 @@ def build_shallow_batch_source(names):
         "_wot_names=" + literal + "; "
         "_wot_shallow=True; "
         "_wot_rows=[{'module':n,"
-        "'status':('missing' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
+        "'status':('not_loaded' if m is None else ('ok' if isinstance(m,types.ModuleType) else 'non_module')),"
         "'count':(len(dir(m)) if isinstance(m,types.ModuleType) else 0),"
         "'symbols':(sorted([k for k in dir(m) if isinstance(k,str)])[:] if isinstance(m,types.ModuleType) else []),"
         "'details':[]} for n in _wot_names for m in [sys.modules.get(n)]]; "
@@ -142,7 +142,7 @@ def parse_batch(response,requested):
   details=row.get("details",[])
   if not isinstance(details,list):details=[]
   status=row.get("status","unavailable")
-  if status not in ("ok","missing","non_module","inspection_error"):status="unavailable"
+  if status not in ("ok","not_loaded","non_module","inspection_error"):status="unavailable"
   try:count=max(0,int(row.get("count",0)))
   except (TypeError,ValueError):count=0
   safe_details=[]
