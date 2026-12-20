@@ -18,6 +18,7 @@ from ai_assistant.scanner import ScanCoordinator
 from ai_assistant.knowledge_engine import KnowledgeEngine
 from ai_assistant.client_reference import ClientReferenceCatalog
 from ai_assistant.source_resolver import SourceReferenceResolver
+from ai_assistant.knowledge_browser import open_knowledge_browser
 
 BASE=Path(__file__).resolve().parent
 
@@ -78,6 +79,7 @@ class WoTBrowserApp:
   ttk.Button(nav,text="Состояние хранилища",command=self.show_storage_status).pack(side="left",padx=3)
   ttk.Button(nav,text="ИИ: следующая порция",command=self.run_analysis_batch).pack(side="left",padx=3)
   ttk.Button(nav,text="Каталог символов",command=self.show_symbol_catalog).pack(side="left",padx=3)
+  ttk.Button(nav,text="Обозреватель базы знаний",command=self.open_knowledge_browser).pack(side="left",padx=3)
   self.status=tk.StringVar(value="Готово. Сначала проверь подключения.")
   ttk.Label(outer,textvariable=self.status).pack(anchor="w",pady=(8,4))
   self.output=tk.Text(outer,wrap="word",height=20,state="disabled",font=("Consolas",9)); self.output.pack(fill="both",expand=True)
@@ -324,6 +326,11 @@ class WoTBrowserApp:
    self.log("\n".join(lines))
    return "Сводка хранилища готова."
   self._background("Чтение статистики хранилища...",work)
+ def open_knowledge_browser(self):
+  """Open the shared, read-only five-level knowledge tree."""
+  knowledge_dir=self.store.root/"knowledge"
+  open_knowledge_browser(self.root,knowledge_dir)
+
  def show_symbol_catalog(self):
   def work():
    total=0
