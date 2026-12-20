@@ -12,7 +12,7 @@ import json
 import os
 from pathlib import Path
 
-CATALOG_SCHEMA_VERSION = 7
+CATALOG_SCHEMA_VERSION = 8
 
 
 def _bounded_contract_context(value):
@@ -167,7 +167,7 @@ class ClientReferenceCatalog:
         for name in names[:limit]:
             item = self.describe(name)
             if not item:
-                rows.append({"module": name, "reference": "not present in supplied scripts.zip"})
+                rows.append({"module": name, "reference": "not present in configured reference sources"})
                 continue
             rows.append({
                 "module": name, "path": item.get("path"),
