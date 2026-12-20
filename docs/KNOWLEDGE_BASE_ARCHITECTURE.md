@@ -15,16 +15,16 @@ Version: 1.2
 | Quota | Limit |
 |---|---:|
 | Hard file ceiling | 99,000,000 bytes |
-| JSONL segment target | 48,000,000 bytes |
+| JSONL segment target | 90,000,000 bytes |
 | Evidence levels | 5 |
-| Evidence segments per level | 2 |
+| Evidence segments per level | No fixed count; shard by byte ceiling |
 | Active fact segments | 2 |
 | Markdown report | 5,000,000 bytes |
 
 ## Layout
 ```text
 wotdata/
-  lvl1_executable/ ... lvl5_data_resources/
+  lvl1_executable/ ... lvl5_data_resources/  # five logical research levels; see RESEARCH_HIERARCHY.md
   ai_knowledge/facts/manifest.json
   ai_knowledge/facts/generation_NNNNNN/facts_*.jsonl
   ai_knowledge/research_report.md
