@@ -329,6 +329,7 @@ class FullScanTests(unittest.TestCase):
 
         class NotLoadedRepl(FakeRepl):
             def request(self, source):
+                self.sources.append(source)
                 if source == get_scan_template("lvl4_python_client"):
                     return repr({"builtin_module_names": [],
                                  "loaded_module_names": ["late_module"]})
