@@ -567,16 +567,16 @@ class NonModuleCheckpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / "full_scan_state.json"
             save_state(path, {
-                "inventory_fingerprint": "old", "pending": [], "inspected": [],
+                "inventory_fingerprint": __import__("ai_assistant.scan_state", fromlist=["inventory_fingerprint"]).inventory_fingerprint(["typing.io", "typing.re"]), "pending": [], "inspected": [],
                 "unavailable": [], "not_loaded": [], "non_module": ["typing.io", "typing.re"],
                 "completed": True,
             })
             same = load_or_create_state(path, ["typing.io", "typing.re", "sys"])
             self.assertEqual(same["non_module"], ["typing.io", "typing.re"])
             self.assertEqual(same["pending"], ["sys"])
-            changed = load_or_create_state(path, ["typing.io", "typing.re", "sys", "new_module"])
+            changed = load_or_create_state(path, ["typing.io", "typing.re", "new_module"])
             self.assertEqual(changed["non_module"], [])
-            self.assertEqual(set(changed["pending"]), {"typing.io", "typing.re", "sys", "new_module"})
+            self.assertEqual(set(changed["pending"]), {"typing.io", "typing.re", "new_module"})
 
     def test_non_module_scan_row_does_not_count_as_unavailable(self):
         from ai_assistant.research_loop import parse_batch, BATCH_MARKER
