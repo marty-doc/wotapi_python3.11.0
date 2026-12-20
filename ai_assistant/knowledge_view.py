@@ -5,6 +5,7 @@ import ast
 import datetime as dt
 import json
 import re
+import hashlib
 from pathlib import Path
 
 SCHEMA_VERSION = "1.0"
@@ -21,6 +22,22 @@ _SLUG = re.compile(r"[^a-z0-9]+")
 
 def _slug(value):
     return _SLUG.sub("_", str(value or "").lower().replace(".", "_")).strip("_")[:100] or "topic"
+
+
+def _topic_key(group, value):
+    """Return a stable topic ID without merging distinct names that slug alike."""
+    value = str(value or "").strip()
+    base = _slug(value)
+    existing = group.get(base)
+    if existing is None or existing.get("title") == value:
+        return base
+    suffix = hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
+    candidate = (base[:87] + "_" + suffix)[:100]
+    counter = 2
+    while candidate in group and group[candidate].get("title") != value:
+        candidate = (base[:84] + "_" + suffix + "_" + str(counter))[:100]
+        counter += 1
+    return candidate
 
 
 def _load_document(path):
@@ -139,7 +156,7 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
         if not subject:
             continue
         for level in levels:
-            key = _slug(subject)
+            key = _topic_key(grouped[level], subject)
             node = grouped[level].setdefault(key, {
                 "id": key, "title": subject, "description": "",
                 "summary": "", "tags": [], "questions": [], "facts": [],
@@ -175,7 +192,7 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
             continue
         if not isinstance(module_name, str) or not module_name.strip():
             continue
-        key = _slug(module_name)
+        key = _topic_key(grouped[level], module_name)
         node = grouped[level].setdefault(key, {
             "id": key, "title": module_name, "description": "",
             "summary": "", "tags": [], "questions": [], "facts": [],
