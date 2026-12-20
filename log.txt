@@ -25409,3 +25409,115 @@
 [2026-12-20T11:49:37+02:00] AI_STAGE_END name=readable_knowledge_export
 [2026-12-20T11:49:37+02:00] TASK_END name=FULL SCAN: полное REPL discovery и сохранение доказательств... duration_sec=2208.005 memory_bytes=unknown memory_delta_bytes=unknown
 [2026-12-20T11:49:37+02:00] FULL SCAN завершён. Статус: partial. Исследовано модулей: 9808. Осталось: 0.
+[2026-12-20T12:03:28+02:00] APP_BOOT python=3.11.0 platform=win32
+[2026-12-20T12:03:34+02:00] Приложение запущено. Хранилище: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\wotdata
+[2026-12-20T12:03:34+02:00] Каталог исходников ZIP: не собран; модулей: 0
+[2026-12-20T12:03:34+02:00] Каталог ZIP: catalog is stale relative to configured reference sources
+[2026-12-20T12:03:34+02:00] Локальные исходники для разрешения co_filename: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\reference
+[2026-12-20T12:03:40+02:00] TASK_START name=Проверка WoT REPL... memory_bytes=unknown run_id=5e1684fcbe6544dbaffd05c2b2b58c27
+[2026-12-20T12:03:40+02:00] REPL_START command_bytes=31
+[2026-12-20T12:03:40+02:00] REPL_END duration_sec=0.130 response_bytes=23 sequence=1
+[2026-12-20T12:03:40+02:00] REPL_START command_bytes=4189
+[2026-12-20T12:03:40+02:00] REPL_END duration_sec=0.127 response_bytes=27407 sequence=2
+[2026-12-20T12:03:40+02:00] REPL batch protocol probe: evidence saved (0.1 sec)
+[2026-12-20T12:03:40+02:00] REPL protocol verified: framed stdout, one-line Python batch and JSON marker.
+[2026-12-20T12:03:40+02:00] TASK_END name=Проверка WoT REPL... duration_sec=0.285 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-20T12:03:40+02:00] REPL готов: базовый обмен и batch JSON подтверждены; модуль sys доступен без вызова его функций.
+[2026-12-20T12:03:42+02:00] TASK_START name=Проверка Ollama и загруженных моделей... memory_bytes=unknown run_id=6b2686a2c75a4a1e914523ab822cd399
+[2026-12-20T12:03:42+02:00] Ollama доступна. Модели: bge-m3:latest, qwen2.5-coder:3b
+[2026-12-20T12:03:42+02:00] Загружено в памяти Ollama: нет
+[2026-12-20T12:03:42+02:00] TASK_END name=Проверка Ollama и загруженных моделей... duration_sec=0.039 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-20T12:03:42+02:00] Проверка Ollama завершена.
+[2026-12-20T12:03:44+02:00] TASK_START name=FULL SCAN: полное REPL discovery и сохранение доказательств... memory_bytes=unknown run_id=8be02686fe664e8aa46d119761ea4df8
+[2026-12-20T12:03:44+02:00] Строю локальный каталог исходников из ZIP (код не извлекается и не исполняется)...
+[2026-12-20T12:03:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=15.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:04:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=30.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:04:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=45.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:04:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=60.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:04:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=75.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:05:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=90.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:05:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=105.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:05:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=120.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:05:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=135.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:06:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=150.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:06:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=165.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:06:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=180.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:06:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=195.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:07:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=210.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:07:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=225.1 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:07:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=240.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:07:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=255.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:08:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=270.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:08:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=285.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:08:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=300.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:08:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=315.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:09:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=330.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:09:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=345.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:09:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=360.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:09:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=375.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:10:14+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=390.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:10:29+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=405.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:10:44+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=420.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:10:59+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=435.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:11:15+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=450.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:11:30+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=465.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:11:45+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=480.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:12:00+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=495.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:12:15+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=510.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:12:30+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=525.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:12:45+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=540.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:13:00+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=555.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:13:15+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=570.3 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:13:30+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=585.4 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:13:45+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=600.4 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:14:00+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=615.4 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:14:15+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=630.4 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:14:30+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=645.4 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:14:45+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=660.4 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:14:52+02:00] CATALOG: Indexed 11980 client Python modules and 12284 resource entries; skipped 304 entries.
+[2026-12-20T12:14:52+02:00] CATALOG: Resource extensions: {".py": 12284}
+[2026-12-20T12:14:52+02:00] CATALOG: Additional directory resources: 0
+[2026-12-20T12:14:52+02:00] CATALOG: Roots: {"client": 10306, "client_common": 74, "common": 1600}
+[2026-12-20T12:14:52+02:00] CATALOG: Source ZIP SHA-256: 719f582c631b9650a0969f27155c217277676ed90b6510978dad581af6d670fd
+[2026-12-20T12:15:06+02:00] TASK_HEARTBEAT name=FULL SCAN: полное REPL discovery и сохранение доказательств... elapsed_sec=682.2 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-20T12:15:09+02:00] Каталог исходников готов: 11980 модулей; корни: {"client": 10306, "client_common": 74, "common": 1600}
+[2026-12-20T12:15:09+02:00] FULL SCAN: deterministic module order; Ollama planner disabled.
+[2026-12-20T12:15:09+02:00] FULL SCAN: lvl1_executable
+[2026-12-20T12:15:09+02:00] REPL_START command_bytes=183
+[2026-12-20T12:15:09+02:00] REPL_END duration_sec=0.060 response_bytes=215 sequence=3
+[2026-12-20T12:15:09+02:00] lvl1_executable: evidence saved (0.1 sec)
+[2026-12-20T12:15:09+02:00] FULL SCAN: lvl2_native_engine
+[2026-12-20T12:15:09+02:00] REPL_START command_bytes=3640
+[2026-12-20T12:15:10+02:00] REPL_END duration_sec=0.704 response_bytes=1821837 sequence=4
+[2026-12-20T12:15:10+02:00] lvl2_native_engine: evidence saved (1.1 sec)
+[2026-12-20T12:15:11+02:00] SOURCE REFERENCE HINTS: BigWorld; in-memory matches=3; omitted=0; statuses={"matched": 3}; source text was not added to wotdata.
+[2026-12-20T12:15:11+02:00] lvl2: structured native metadata saved for 6 modules.
+[2026-12-20T12:15:11+02:00] FULL SCAN: lvl3_python_runtime
+[2026-12-20T12:15:11+02:00] REPL_START command_bytes=282
+[2026-12-20T12:15:11+02:00] REPL_END duration_sec=0.055 response_bytes=3934 sequence=5
+[2026-12-20T12:15:11+02:00] lvl3_python_runtime: evidence saved (0.1 sec)
+[2026-12-20T12:15:11+02:00] FULL SCAN: lvl4_python_client
+[2026-12-20T12:15:11+02:00] REPL_START command_bytes=1415
+[2026-12-20T12:15:12+02:00] REPL_END duration_sec=0.719 response_bytes=655340 sequence=6
+[2026-12-20T12:15:12+02:00] lvl4_python_client: evidence saved (0.8 sec)
+[2026-12-20T12:15:12+02:00] FULL SCAN: lvl5_data_resources
+[2026-12-20T12:15:12+02:00] REPL_START command_bytes=954
+[2026-12-20T12:15:13+02:00] REPL_END duration_sec=0.473 response_bytes=17674 sequence=7
+[2026-12-20T12:15:13+02:00] lvl5_data_resources: evidence saved (0.5 sec)
+[2026-12-20T12:15:13+02:00] lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.
+[2026-12-20T12:15:13+02:00] FULL SCAN FAILED: Invalid module inventory response: Expecting value: line 1 column 2 (char 1); invalid syntax (<unknown>, line 2); raw response='[None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, N'
+[2026-12-20T12:15:13+02:00] TASK_ERROR name=FULL SCAN: полное REPL discovery и сохранение доказательств... duration_sec=688.791 memory_bytes=unknown
+[2026-12-20T12:15:13+02:00] ОШИБКА: Invalid module inventory response: Expecting value: line 1 column 2 (char 1); invalid syntax (<unknown>, line 2); raw response='[None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, N'
+[2026-12-20T12:15:13+02:00] Traceback (most recent call last):
+[2026-12-20T12:15:13+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\main.py", line 148, in worker
+[2026-12-20T12:15:13+02:00]     result=callback()
+[2026-12-20T12:15:13+02:00]            ^^^^^^^^^^
+[2026-12-20T12:15:13+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\main.py", line 236, in work
+[2026-12-20T12:15:13+02:00]     result=self.scanner.full_scan(
+[2026-12-20T12:15:13+02:00]            ^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-20T12:15:13+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\ai_assistant\scanner.py", line 352, in full_scan
+[2026-12-20T12:15:13+02:00]     inventory = parse_inventory_result(inventory_response or "")
+[2026-12-20T12:15:13+02:00]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-20T12:15:13+02:00]   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\ai_assistant\research_loop.py", line 22, in parse_inventory_result
+[2026-12-20T12:15:13+02:00]     raise ValueError("Invalid module inventory response: "+"; ".join(errors)+"; raw response="+repr(text[:500]))
+[2026-12-20T12:15:13+02:00] ValueError: Invalid module inventory response: Expecting value: line 1 column 2 (char 1); invalid syntax (<unknown>, line 2); raw response='[None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, N'
