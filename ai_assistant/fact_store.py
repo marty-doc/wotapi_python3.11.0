@@ -49,11 +49,25 @@ class FactStore:
                    re.fullmatch(r"facts_\d{6}\.jsonl", name) is not None
                    for name in files):
             return False
-        if len(files) != len(set(files)):
+        if len(files) != len(set(files)) or len(files) > 2:
             return False
+        # Published generations are either empty or contain records and at
+        # least one segment. Reject internally contradictory manifests before
+        # using their paths or cleaning up any other generation.
+        if bool(files) != (records > 0):
+            return False
+        expected_names = ["facts_%06d.jsonl" % index
+                          for index in range(1, len(files) + 1)]
+        if files != expected_names:
+            return False
+        total_bytes = value.get("total_bytes")
+        if total_bytes is not None:
+            if (not isinstance(total_bytes, int) or isinstance(total_bytes, bool)
+                    or total_bytes < 0 or bool(files) != (total_bytes > 0)):
+                return False
         checksum = value.get("sha256")
-        if files and (not isinstance(checksum, str)
-                      or re.fullmatch(r"[0-9a-f]{64}", checksum) is None):
+        if (not isinstance(checksum, str)
+                or re.fullmatch(r"[0-9a-f]{64}", checksum) is None):
             return False
         return True
 
