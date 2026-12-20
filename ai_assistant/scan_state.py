@@ -83,22 +83,27 @@ def load_or_create_state(path, names):
             with path.open("r", encoding="utf-8") as stream:
                 old = json.load(stream)
             groups = [old.get("pending", []), old.get("inspected", []),
-                      old.get("unavailable", [])]
+                      old.get("unavailable", []), old.get("not_loaded", [])]
             flattened = [item for group in groups for item in group]
             valid = (all(isinstance(group, list) for group in groups) and
                      all(isinstance(item, str) for item in flattened) and
                      len(flattened) == len(set(flattened)))
             if valid:
-                old_pending, old_inspected, old_unavailable = [set(x) for x in groups]
-                known = old_pending | old_inspected | old_unavailable
-                # An unavailable module is not completed work. Requeue it on the
-                # next Full Scan click while retaining its last-known failure state
-                # for progress reporting. It is attempted once per run, not in a
-                # tight retry loop; a successful later inspection clears the failure.
+                old_pending, old_inspected, old_unavailable, old_not_loaded = [set(x) for x in groups]
+                known = old_pending | old_inspected | old_unavailable | old_not_loaded
+                # True inspection failures are retried on the next run. A module
+                # reported as not_loaded is different: retrying it unchanged on
+                # every click wastes thousands of REPL requests. Keep it dormant
+                # until the observed inventory changes.
                 unavailable = old_unavailable & inventory
-                pending = (old_pending & inventory) | unavailable | (inventory - known)
+                not_loaded = old_not_loaded & inventory
+                inventory_changed = old.get("inventory_fingerprint") != fingerprint
+                retry_not_loaded = not_loaded if inventory_changed else set()
+                pending = ((old_pending & inventory) | unavailable |
+                           retry_not_loaded | (inventory - known))
+                not_loaded.difference_update(retry_not_loaded)
                 inspected = old_inspected & inventory
-                inspected.difference_update(unavailable)
+                inspected.difference_update(unavailable | retry_not_loaded)
                 old_details = old.get("failure_details", {})
                 if not isinstance(old_details, dict):
                     old_details = {}
@@ -110,9 +115,10 @@ def load_or_create_state(path, names):
                     "inventory_fingerprint": fingerprint,
                     "pending": sorted(pending), "inspected": sorted(inspected),
                     "unavailable": sorted(unavailable),
+                    "not_loaded": sorted(not_loaded),
                     "failure_details": failure_details,
                     "inventory_truncated": bool(old.get("inventory_truncated", False)),
-                    "completed": not pending and not unavailable,
+                    "completed": not pending and not unavailable and not not_loaded,
                     "previous_inventory_fingerprint": old.get("inventory_fingerprint"),
                     "inventory_reconciled": old.get("inventory_fingerprint") != fingerprint,
                 }
@@ -120,8 +126,8 @@ def load_or_create_state(path, names):
             pass
     return {
         "inventory_fingerprint": fingerprint, "pending": sorted(inventory),
-        "inspected": [], "unavailable": [], "failure_details": {},
-        "inventory_truncated": False, "completed": False,
+        "inspected": [], "unavailable": [], "not_loaded": [],
+        "failure_details": {}, "inventory_truncated": False, "completed": False,
         "inventory_reconciled": False,
     }
 
