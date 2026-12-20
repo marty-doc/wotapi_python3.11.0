@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from .scan_state import (inventory_fingerprint, load_or_create_state,
-                         save_state, record_failure, clear_failure)
+                         save_state, record_failure, clear_failure, summarize_failures)
 
 from .safety import get_scan_template, validate_template, evidence_id
 from .discovery import rank_observed_modules, graph_summary
@@ -668,6 +668,11 @@ class ScanCoordinator:
             else:
                 self._memory_checkpoint = state
             result["elapsed_seconds"] = round(time.monotonic() - started, 1)
+            result["failure_summary"] = summarize_failures(state)
+            if result["failure_summary"]["total"]:
+                self.log("FULL SCAN FAILURE SUMMARY: %s" % json.dumps(
+                    result["failure_summary"], ensure_ascii=True, sort_keys=True
+                ))
             if result["uninspected_modules"]:
                 result["status"] = "bounded"
             elif result["errors"] or unavailable:
