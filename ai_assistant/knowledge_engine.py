@@ -513,7 +513,7 @@ class KnowledgeEngine:
   where=[]
   args=[]
   if query:
-   where.append("s.name LIKE ? ESCAPE '\\\\'")
+   where.append("s.name LIKE ? ESCAPE '\\'")
    args.append(_symbol_search_pattern(query))
   if category=="protocol":
    where.append("s.name GLOB '*.__*__'")
@@ -540,7 +540,7 @@ class KnowledgeEngine:
   where=[]
   args=[]
   if query:
-   where.append("s.name LIKE ? ESCAPE '\\\\'")
+   where.append("s.name LIKE ? ESCAPE '\\'")
    args.append(_symbol_search_pattern(query))
   if category=="protocol":
    where.append("s.name GLOB '*.__*__'")
