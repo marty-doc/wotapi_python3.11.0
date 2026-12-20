@@ -498,12 +498,52 @@ class KnowledgeEngine:
     "lexical":key in lexical,"content":semantic.get(key,(0.0,fallback))[1],"id":key,"evidence_ids":ids})
   return result
 
- def symbols(self,query=None,limit=100):
-  sql="SELECT s.name,s.kind,COUNT(e.evidence_id) FROM symbols s LEFT JOIN symbol_evidence e USING(name)"
+ def symbols(self,query=None,limit=100,offset=0,category="all",include_noise=False):
+  """Search the complete persisted catalog with stable paging and noise controls."""
+  category=str(category or "all").lower()
+  if category not in ("all","protocol","member"):
+   category="all"
+  where=[]
   args=[]
-  if query: sql+=" WHERE s.name LIKE ?"; args.append("%"+query+"%")
-  sql+=" GROUP BY s.name,s.kind ORDER BY COUNT(e.evidence_id) DESC,s.name LIMIT ?"
-  args.append(max(1,min(int(limit),500)))
-  return [{"name":r[0],"kind":r[1],"evidence_count":r[2]} for r in self.db.execute(sql,args)]
+  if query:
+   where.append("s.name LIKE ?")
+   args.append("%"+str(query).strip()+"%")
+  if category=="protocol":
+   where.append("s.name LIKE '%.__%'")
+  elif category=="member":
+   where.append("s.name NOT LIKE '%.__%'")
+  if not include_noise:
+   # Keep these observations in SQLite; merely hide common receiver/protocol noise
+   # from the default view. Users can reveal them with the checkbox.
+   where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].__*'")
+  sql=("SELECT s.name,s.kind,COUNT(e.evidence_id) FROM symbols s "
+       "LEFT JOIN symbol_evidence e USING(name)")
+  if where:
+   sql+=" WHERE "+" AND ".join(where)
+  sql+=" GROUP BY s.name,s.kind ORDER BY COUNT(e.evidence_id) DESC,s.name LIMIT ? OFFSET ?"
+  args.extend((max(1,min(int(limit),500)),max(0,int(offset))))
+  return [{"name":r[0],"kind":r[1],"evidence_count":r[2]}
+          for r in self.db.execute(sql,args)]
+
+ def symbol_count(self,query=None,category="all",include_noise=False):
+  """Return the number of catalog rows matching the same filters as symbols()."""
+  category=str(category or "all").lower()
+  if category not in ("all","protocol","member"):
+   category="all"
+  where=[]
+  args=[]
+  if query:
+   where.append("s.name LIKE ?")
+   args.append("%"+str(query).strip()+"%")
+  if category=="protocol":
+   where.append("s.name LIKE '%.__%'")
+  elif category=="member":
+   where.append("s.name NOT LIKE '%.__%'")
+  if not include_noise:
+   where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].__*'")
+  sql="SELECT COUNT(*) FROM symbols s"
+  if where:
+   sql+=" WHERE "+" AND ".join(where)
+  return int(self.db.execute(sql,args).fetchone()[0])
 
  def close(self): self.db.close()

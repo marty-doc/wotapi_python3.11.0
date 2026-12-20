@@ -331,12 +331,65 @@ class WoTBrowserApp:
               (total,result["cursor"],result["symbols"],result["done"]))
     if result["done"]:
      break
-   rows=self.knowledge.symbols(limit=250)
-   count=self.knowledge.db.execute("SELECT COUNT(*) FROM symbols").fetchone()[0]
-   self.log("КАТАЛОГ СИМВОЛОВ: всего %d уникальных; показаны первые %d."%(count,len(rows)))
-   for row in rows: self.log("%s — %s; evidence=%d"%(row["name"],row["kind"],row["evidence_count"]))
-   return "Каталог символов: %d уникальных; обработано новых доказательств: %d."%(count,total)
+   count=self.knowledge.symbol_count(include_noise=True)
+   visible=self.knowledge.symbol_count()
+   self.log("КАТАЛОГ СИМВОЛОВ: всего %d; без типового шума %d. Индекс готов."%(count,visible))
+   self._post_ui(self._open_symbol_catalog)
+   return "Каталог символов готов: %d записей (%d без типового шума); новых доказательств обработано: %d."%(count,visible,total)
   self._background("Построение каталога символов из REPL-доказательств...",work)
+
+ def _open_symbol_catalog(self):
+  window=tk.Toplevel(self.root); window.title("Каталог символов WoT — поиск по REPL-доказательствам")
+  window.geometry("900x620")
+  controls=ttk.Frame(window,padding=8); controls.pack(fill="x")
+  query=tk.StringVar(); category=tk.StringVar(value="all"); include_noise=tk.BooleanVar(value=False)
+  ttk.Label(controls,text="Поиск:").pack(side="left")
+  entry=ttk.Entry(controls,textvariable=query,width=34); entry.pack(side="left",padx=5)
+  ttk.Label(controls,text="Тип:").pack(side="left",padx=(8,2))
+  ttk.Combobox(controls,textvariable=category,state="readonly",width=16,
+   values=("all","member","protocol")).pack(side="left")
+  ttk.Checkbutton(controls,text="Показать типовой шум",variable=include_noise).pack(side="left",padx=8)
+  count_label=ttk.Label(window,text="",padding=(10,0)); count_label.pack(anchor="w")
+  body=ttk.Frame(window,padding=(8,4)); body.pack(fill="both",expand=True)
+  columns=("name","kind","evidence")
+  table=ttk.Treeview(body,columns=columns,show="headings",height=20)
+  table.heading("name",text="Символ"); table.heading("kind",text="Категория")
+  table.heading("evidence",text="Доказательства")
+  table.column("name",width=600,anchor="w"); table.column("kind",width=130,anchor="center")
+  table.column("evidence",width=110,anchor="e")
+  scroll=ttk.Scrollbar(body,orient="vertical",command=table.yview)
+  table.configure(yscrollcommand=scroll.set); table.pack(side="left",fill="both",expand=True)
+  scroll.pack(side="right",fill="y")
+  footer=ttk.Frame(window,padding=8); footer.pack(fill="x")
+  page={"offset":0,"limit":200}
+  def refresh():
+   needle=query.get().strip(); kind=category.get(); noisy=include_noise.get()
+   total=self.knowledge.symbol_count(needle,kind,noisy)
+   page["offset"]=min(page["offset"],max(0,total-page["limit"]))
+   rows=self.knowledge.symbols(needle,page["limit"],page["offset"],kind,noisy)
+   table.delete(*table.get_children())
+   for row in rows:
+    name=row["name"]
+    item_kind=("protocol" if name.rsplit(".",1)[-1].startswith("__") and name.rsplit(".",1)[-1].endswith("__")
+               else "member")
+    table.insert("","end",values=(name,item_kind,row["evidence_count"]))
+   first=page["offset"]+1 if total else 0
+   last=page["offset"]+len(rows)
+   count_label.configure(text="Найдено: %d | Показано: %d–%d | Страница: %d"%
+                         (total,first,last,page["offset"]//page["limit"]+1))
+   previous.configure(state=("normal" if page["offset"] else "disabled"))
+   following.configure(state=("normal" if last<total else "disabled"))
+  def previous_page():
+   page["offset"]=max(0,page["offset"]-page["limit"]); refresh()
+  def next_page():
+   page["offset"]+=page["limit"]; refresh()
+  previous=ttk.Button(footer,text="Назад",command=previous_page); previous.pack(side="left")
+  following=ttk.Button(footer,text="Далее",command=next_page); following.pack(side="left",padx=5)
+  ttk.Label(footer,text="Поиск выполняется по всему SQLite-каталогу; исходные JSONL не изменяются.").pack(side="right")
+  query.trace_add("write",lambda *_:refresh())
+  category.trace_add("write",lambda *_:refresh())
+  include_noise.trace_add("write",lambda *_:refresh())
+  refresh(); entry.focus_set()
  def close(self):
   if self._closing:return
   self._closing=True; self._finish_close()
