@@ -323,6 +323,7 @@ class ScanCoordinator:
             "modules_inspected": 0,
             "modules_unavailable": 0,
             "modules_not_loaded": 0,
+            "modules_non_module": 0,
             "modules_missing_response": 0,
             "module_batches": 0,
             "modules_inventory_truncated": False,
@@ -543,9 +544,11 @@ class ScanCoordinator:
             inspected = set(state["inspected"])
             unavailable = set(state["unavailable"])
             not_loaded = set(state.get("not_loaded", []))
+            non_module = set(state.get("non_module", []))
             result["modules_inspected"] = len(inspected)
             result["modules_unavailable"] = len(unavailable)
             result["modules_not_loaded"] = len(not_loaded)
+            result["modules_non_module"] = len(non_module)
             # A Full Scan click drains the entire pending inventory. Bounded
             # REPL batches and transaction-boundary cancellation protect the client.
             run_budget = len(pending)
@@ -657,17 +660,27 @@ class ScanCoordinator:
                         unavailable.discard(row["module"])
                         not_loaded.discard(row["module"])
                         clear_failure(state, row["module"])
-                    elif row["status"] == "non_module":\n                        # Names such as typing.io/typing.re can be attributes or\n                        # bindings, not importable module objects. Record this\n                        # explicit runtime fact separately from inspection errors.\n                        inspected.discard(row["module"])\n                        unavailable.discard(row["module"])\n                        not_loaded.discard(row["module"])\n                        non_module.add(row["module"])\n                        clear_failure(state, row["module"])\n                    elif row["status"] == "not_loaded":
+                    elif row["status"] == "non_module":
+                        # Names such as typing.io/typing.re can be attributes or
+                        # bindings, not importable module objects. Record this
+                        # explicit runtime fact separately from inspection errors.
+                        inspected.discard(row["module"])
+                        unavailable.discard(row["module"])
+                        not_loaded.discard(row["module"])
+                        non_module.add(row["module"])
+                        clear_failure(state, row["module"])\n                    elif row["status"] == "not_loaded":
                         # This is an observation about current runtime state, not
                         # a failed REPL transaction. Keep it separate and dormant
                         # instead of retrying it on every Full Scan click.
                         inspected.discard(row["module"])
                         unavailable.discard(row["module"])
                         not_loaded.add(row["module"])
+                        non_module.discard(row["module"])
                         clear_failure(state, row["module"])
                     else:
                         inspected.discard(row["module"])
                         not_loaded.discard(row["module"])
+                        non_module.discard(row["module"])
                         unavailable.add(row["module"])
                         record_failure(
                             state, row["module"],
@@ -691,6 +704,7 @@ class ScanCoordinator:
                 state["inspected"] = sorted(inspected)
                 state["unavailable"] = sorted(unavailable)
                 state["not_loaded"] = sorted(not_loaded)
+                state["non_module"] = sorted(non_module)
                 if state_path is not None:
                     save_state(state_path, state)
                 else:
@@ -699,6 +713,7 @@ class ScanCoordinator:
                 result["modules_inspected"] = len(inspected)
                 result["modules_unavailable"] = len(unavailable)
                 result["modules_not_loaded"] = len(not_loaded)
+                result["modules_non_module"] = len(non_module)
                 self.log(
                     "FULL SCAN_PROGRESS run=%d/%d cumulative_inspected=%d pending=%d unavailable=%d not_loaded=%d batch=%d"
                     % (processed_this_run, run_budget, len(inspected), len(pending),
@@ -762,6 +777,7 @@ class ScanCoordinator:
                 state["inspected"] = sorted(inspected)
                 state["unavailable"] = sorted(unavailable)
                 state["not_loaded"] = sorted(not_loaded)
+                state["non_module"] = sorted(non_module)
                 state["completed"] = False
                 if "state_path" in locals() and state_path is not None:
                     save_state(state_path, state)
@@ -769,6 +785,8 @@ class ScanCoordinator:
                     self._memory_checkpoint = state
                 result["modules_inspected"] = len(inspected)
                 result["modules_unavailable"] = len(unavailable)
+                result["modules_not_loaded"] = len(not_loaded)
+                result["modules_non_module"] = len(non_module)
                 result["uninspected_modules"] = len(pending)
             self.log("FULL SCAN STOPPED: checkpoint saved; inspected=%d pending=%d." %
                      (result["modules_inspected"], result["uninspected_modules"]))
