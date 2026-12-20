@@ -8,6 +8,7 @@ import re
 import sqlite3
 import shutil
 import struct
+import time
 from pathlib import Path
 from .knowledge_quality import validate_fact, merge_fact_records
 from .fact_store import FactStore
@@ -234,6 +235,7 @@ class KnowledgeEngine:
  def export_readable(self):
   """Publish editable per-level JSON documents linked to original JSONL evidence."""
   evidence_path=self.root/"_index"/"knowledge.sqlite3"
+  root_resolved=self.root.resolve()
   evidence_db=sqlite3.connect(str(evidence_path),timeout=30)
   try:
    evidence_levels=dict(evidence_db.execute("SELECT id,level FROM evidence"))
@@ -242,39 +244,65 @@ class KnowledgeEngine:
   facts=self._repl_only_facts(self.fact_store.read_all())
   def iter_observations():
    db=sqlite3.connect(str(evidence_path),timeout=30)
+   stream=None
    try:
+    where=("source LIKE 'module-inspection:%' OR source LIKE 'native-module:%'")
+    total=db.execute("SELECT COUNT(*) FROM evidence WHERE "+where).fetchone()[0]
     cursor=db.cursor()
-    # SQLite is an offset-only index. The response payload lives in JSONL.
+    # Group by physical shard and byte offset. This turns thousands of
+    # open/seek/close cycles into one open per shard and mostly sequential reads.
     rows=cursor.execute(
         "SELECT id,level,source,file_path,byte_offset,byte_length FROM evidence "
-        "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
-        "ORDER BY level,source")
-    for key,level,source,relative,offset,length in rows:
-     path=(self.root/relative).resolve()
-     try:
-      path.relative_to(self.root.resolve())
-     except ValueError:
-      self.log("READABLE EXPORT WARNING: evidence path escapes knowledge root: %s"%relative)
-      continue
-     try:
-      with path.open("rb") as stream:
-       stream.seek(int(offset))
-       raw=stream.read(int(length))
-      record=json.loads(raw.decode("utf-8"))
-      response=record.get("response") if isinstance(record,dict) else None
-      if not isinstance(response,str):
-       raise ValueError("JSONL record has no string response")
-     except (OSError,ValueError,TypeError,UnicodeDecodeError) as exc:
-      self.log("READABLE EXPORT WARNING: cannot read evidence %s: %s"%(key,str(exc)[:240]))
-      continue
-     yield {"id":key,"level":level,"source":source,"response":response}
+        "WHERE "+where+" ORDER BY file_path,byte_offset")
+    current_relative=None
+    visited=0
+    started=time.monotonic()
+    self.log("READABLE_EXPORT_PROGRESS stage=reading status=started total=%d" % total)
+    try:
+     for key,level,source,relative,offset,length in rows:
+      visited+=1
+      if relative!=current_relative:
+       if stream is not None:
+        stream.close()
+        stream=None
+       current_relative=relative
+       try:
+        path=(self.root/relative).resolve()
+        path.relative_to(root_resolved)
+        stream=path.open("rb")
+       except (OSError,ValueError,TypeError) as exc:
+        stream=None
+        self.log("READABLE EXPORT WARNING: cannot open evidence shard %s: %s"%
+                 (relative,str(exc)[:240]))
+      if stream is not None:
+       try:
+        stream.seek(int(offset))
+        raw=stream.read(int(length))
+        record=json.loads(raw.decode("utf-8"))
+        response=record.get("response") if isinstance(record,dict) else None
+        if not isinstance(response,str):
+         raise ValueError("JSONL record has no string response")
+       except (OSError,ValueError,TypeError,UnicodeDecodeError) as exc:
+        self.log("READABLE EXPORT WARNING: cannot read evidence %s: %s"%(key,str(exc)[:240]))
+       else:
+        yield {"id":key,"level":level,"source":source,"response":response}
+      if visited%250==0 or visited==total:
+       self.log("READABLE_EXPORT_PROGRESS stage=reading processed=%d/%d elapsed_sec=%.1f"%
+                (visited,total,time.monotonic()-started))
+    finally:
+     if stream is not None:
+      stream.close()
    finally:
     db.close()
+  started=time.monotonic()
   result=export_readable_knowledge(self.root,facts,
                                    evidence_levels=evidence_levels,
                                    observations=iter_observations(),log=self.log)
-  self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s"%
-           (result["files"],result["topics"],result["directory"]))
+  elapsed=time.monotonic()-started
+  self.log("Человекочитаемая база знаний обновлена: %d файлов, %d статей; %s; %.1f сек"%
+           (result["files"],result["topics"],result["directory"],elapsed))
+  self.log("READABLE_EXPORT_PROGRESS stage=complete files=%d topics=%d elapsed_sec=%.1f"%
+           (result["files"],result["topics"],elapsed))
   return result
 
  def analyze_next_page(self,store,limit=25):
