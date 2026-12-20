@@ -119,6 +119,30 @@ def parse_runtime_observation(level, source, evidence_id, response):
             runtime["inspection_warning"] = str(row["inspection_warning"])[:500]
         if row.get("error"):
             runtime["error"] = str(row["error"])[:1000]
+    elif isinstance(source, str) and source.startswith("vfs-directory:"):
+        try:
+            row = json.loads(response)
+        except (ValueError, TypeError):
+            return None
+        if not isinstance(row, dict) or not isinstance(row.get("entries", []), list):
+            return None
+        directory = str(row.get("directory", "") or "")
+        entries = [item for item in row.get("entries", [])
+                   if isinstance(item, dict) and item.get("path")]
+        runtime = {
+            "kind": "vfs_directory_inventory",
+            "status": "unavailable" if row.get("error") else "observed",
+            "directory": directory,
+            "entry_count": len(entries),
+            "directory_count": sum(1 for item in entries if item.get("kind") == "directory"),
+            "file_count": sum(1 for item in entries if item.get("kind") == "file"),
+            "entries_preview": entries[:100],
+            "entries_preview_truncated": len(entries) > 100 or bool(row.get("truncated")),
+            "evidence_ids": [evidence_id],
+        }
+        if row.get("error"):
+            runtime["error"] = str(row.get("error"))[:1000]
+        module_name = "VFS root" if not directory else "VFS: " + directory
     elif isinstance(source, str) and source.startswith("native-module:"):
         try:
             row = json.loads(response)
