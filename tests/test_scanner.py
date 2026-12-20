@@ -354,9 +354,6 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(result["uninspected_modules"], 12)
         self.assertIsNotNone(scanner._memory_checkpoint)
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 
 class FailureDiagnosticsTests(unittest.TestCase):
@@ -405,3 +402,7 @@ class FailureDiagnosticsTests(unittest.TestCase):
         state = {"failure_details": {"sample": {"error": "previous error"}}}
         clear_failure(state, "sample")
         self.assertEqual(state["failure_details"], {})
+
+
+if __name__ == "__main__":
+    unittest.main()
