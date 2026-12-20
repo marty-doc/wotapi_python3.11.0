@@ -1,0 +1,86 @@
+import json
+import unittest
+
+from ai_assistant.vfs_inventory import (
+    build_directory_probe, inventory_vfs, parse_directory_response,
+)
+
+
+class FakeRepl:
+    def __init__(self, rows):
+        self.rows = rows
+        self.calls = []
+
+    def request(self, source):
+        self.calls.append(source)
+        marker = "_p = "
+        start = source.index(marker) + len(marker)
+        end = source.index("\n", start)
+        path = json.loads(source[start:end])
+        return json.dumps(self.rows.get(path, {
+            "directory": path, "entries": [], "error": ""
+        }))
+
+
+class FakeStore:
+    def __init__(self):
+        self.rows = []
+
+    def add(self, *args):
+        self.rows.append(args)
+
+
+class VFSInventoryTests(unittest.TestCase):
+    def test_probe_is_fixed_read_only_path_listing(self):
+        source = build_directory_probe("scripts/client")
+        self.assertIn("readDirectory", source)
+        self.assertIn("isDir", source)
+        self.assertIn("isFile", source)
+        self.assertNotIn("openSection(_full)", source)
+        self.assertNotIn("open(_full", source)
+
+    def test_rejects_parent_traversal_and_excluded_roots(self):
+        with self.assertRaises(ValueError):
+            build_directory_probe("../scripts")
+        with self.assertRaises(ValueError):
+            build_directory_probe("res_mods/gui")
+
+    def test_response_filters_unsafe_paths(self):
+        parsed = parse_directory_response(json.dumps({
+            "directory": "",
+            "entries": [
+                {"path": "scripts/client", "name": "client", "kind": "directory"},
+                {"path": "../outside", "name": "outside", "kind": "directory"},
+                {"path": "mods/file.py", "name": "file.py", "kind": "file"},
+            ],
+            "error": "",
+        }))
+        self.assertEqual([x["path"] for x in parsed["entries"]], ["scripts/client"])
+
+    def test_inventory_is_breadth_first_and_persists_directory_evidence(self):
+        rows = {
+            "": {"directory": "", "entries": [
+                {"path": "scripts", "name": "scripts", "kind": "directory"},
+                {"path": "gui", "name": "gui", "kind": "directory"}], "error": ""},
+            "scripts": {"directory": "scripts", "entries": [
+                {"path": "scripts/client", "name": "client", "kind": "directory"},
+                {"path": "scripts/entities.xml", "name": "entities.xml", "kind": "file"}], "error": ""},
+            "gui": {"directory": "gui", "entries": [], "error": ""},
+            "scripts/client": {"directory": "scripts/client", "entries": [], "error": ""},
+        }
+        repl, store = FakeRepl(rows), FakeStore()
+        summary = inventory_vfs(
+            repl, store, lambda level, source, payload: source,
+            log=lambda _message: None,
+        )
+        self.assertEqual([json.loads(call.split("_p = ", 1)[1].split("\n", 1)[0])
+                          for call in repl.calls],
+                         ["", "scripts", "gui", "scripts/client"])
+        self.assertEqual(summary["directories"], 4)
+        self.assertEqual(summary["files"], 1)
+        self.assertTrue(summary["complete"])
+        self.assertEqual(len(store.rows), 4)
+
+
+if __name__ == "__main__":
+    unittest.main()
