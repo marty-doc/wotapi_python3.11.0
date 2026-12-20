@@ -290,6 +290,40 @@ def export_readable_knowledge(root, facts, evidence_levels=None, observations=No
             prior["detail_count"] = detail_count
             prior["evidence_ids"] = ids
 
+    # Build conservative, evidence-linked edges only when a fact's object
+    # exactly names another entity in the same level. No fuzzy or inferred
+    # target matching is allowed here.
+    for level, nodes in grouped.items():
+        targets = {}
+        for target_id, target in nodes.items():
+            title = str(target.get("title", "")).strip().casefold()
+            if title:
+                targets.setdefault(title, (target_id, target))
+            targets.setdefault(str(target_id).casefold(), (target_id, target))
+        for node in nodes.values():
+            relations = []
+            seen_relations = set()
+            for fact in node.get("facts", []):
+                if not isinstance(fact, dict):
+                    continue
+                target_text = str(fact.get("value", "")).strip().casefold()
+                target = targets.get(target_text)
+                if not target or target[0] == node.get("id"):
+                    continue
+                relation = {
+                    "type": str(fact.get("predicate", "related_to")),
+                    "target_id": target[0],
+                    "target_title": str(target[1].get("title", "")),
+                    "confidence": str(fact.get("confidence", "unknown")),
+                    "evidence_ids": list(fact.get("evidence_ids", [])),
+                }
+                marker = json.dumps(relation, ensure_ascii=False, sort_keys=True)
+                if marker not in seen_relations:
+                    seen_relations.add(marker)
+                    relations.append(relation)
+            if relations:
+                node["relations"] = relations
+
     written = []
     for level, (title, description) in LEVELS.items():
         path = output / (level + ".json")
