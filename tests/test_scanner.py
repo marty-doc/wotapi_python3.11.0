@@ -556,6 +556,31 @@ class FailureDiagnosticsTests(unittest.TestCase):
         self.assertNotIn("getattr(m,'__dict__',{}) or {}", source)
         self.assertNotIn("getattr(v,'__dict__',{}) or {}", source)
 
+    def test_lvl5_runs_bounded_vfs_only_after_passive_resmgr_confirmation(self):
+        class VFSRepl:
+            def __init__(self):
+                self.sources = []
+
+            def request(self, source):
+                self.sources.append(source)
+                return json.dumps({"directory": "", "entries": [], "error": "",
+                                   "truncated": False})
+
+        repl, store = VFSRepl(), FakeStore()
+        scanner = ScanCoordinator(repl, store, lambda _message: None)
+        skipped = scanner._run_vfs_inventory_if_available("not-a-python-dict")
+        self.assertEqual(skipped["status"], "not_started")
+        self.assertEqual(repl.sources, [])
+
+        summary = scanner._run_vfs_inventory_if_available(
+            repr({"resmgr_loaded": True})
+        )
+        self.assertTrue(summary["complete"])
+        self.assertEqual(summary["directories"], 1)
+        self.assertEqual(len(repl.sources), 1)
+        self.assertEqual(len(store.rows), 2)  # directory evidence + compact summary
+
+
 
 if __name__ == "__main__":
     unittest.main()
