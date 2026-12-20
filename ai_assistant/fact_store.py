@@ -71,14 +71,34 @@ class FactStore:
             return False
         return True
 
+    @classmethod
+    def _generation_is_intact(cls, folder, manifest):
+        """Check segment presence, declared size and checksum before recovery."""
+        try:
+            files = manifest["files"]
+            paths = [folder / name for name in files]
+            if not all(path.is_file() for path in paths):
+                return False
+            declared_size = manifest.get("total_bytes")
+            if declared_size is not None:
+                actual_size = sum(path.stat().st_size for path in paths)
+                if actual_size != declared_size:
+                    return False
+            return cls._hash_files(folder, files) == manifest["sha256"]
+        except (KeyError, OSError, TypeError, ValueError):
+            return False
+
     def _load_manifest(self):
         try:
             value = json.loads(self.manifest_path.read_text(encoding="utf-8"))
-            if self._valid_manifest(value):
+            if (self._valid_manifest(value)
+                    and self._generation_is_intact(
+                        self.root / ("generation_%06d" % value["generation"]), value)):
                 return value
         except (OSError, ValueError, TypeError):
             pass
-        # Recover the newest fully published generation if the pointer was lost.
+        # Recover the newest complete generation, not merely the newest
+        # syntactically valid manifest. Keep all directories if none is intact.
         candidates = []
         for folder in self.root.glob("generation_*"):
             match = _GENERATION.match(folder.name)
@@ -86,7 +106,9 @@ class FactStore:
                 continue
             try:
                 value = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-                if self._valid_manifest(value) and value["generation"] == int(match.group(1)):
+                if (self._valid_manifest(value)
+                        and value["generation"] == int(match.group(1))
+                        and self._generation_is_intact(folder, value)):
                     candidates.append(value)
             except (OSError, ValueError, TypeError):
                 continue
