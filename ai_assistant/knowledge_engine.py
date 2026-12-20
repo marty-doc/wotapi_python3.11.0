@@ -33,6 +33,13 @@ _SYMBOL = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\b")
 _TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]{1,}")
 
 
+def _symbol_search_pattern(query):
+ """Build a literal SQLite LIKE substring pattern (not a wildcard expression)."""
+ value=str(query).strip()
+ value=value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+ return "%"+value+"%"
+
+
 def _vector_blob(values):
     vector = [float(x) for x in values]
     if not vector or not all(math.isfinite(x) for x in vector):
@@ -506,8 +513,8 @@ class KnowledgeEngine:
   where=[]
   args=[]
   if query:
-   where.append("s.name LIKE ?")
-   args.append("%"+str(query).strip()+"%")
+   where.append("s.name LIKE ? ESCAPE '\\\\'")
+   args.append(_symbol_search_pattern(query))
   if category=="protocol":
    where.append("s.name GLOB '*.__*__'")
   elif category=="member":
