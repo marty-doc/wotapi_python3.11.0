@@ -93,3 +93,14 @@ experiments. The live REPL remains serialized: one request at a time.
 
 
 **Evidence rule:** only REPL-returned payloads may become knowledge evidence. Static source is a scanner hint, never a knowledge source.
+
+
+## Expanded lvl2, lvl3 and lvl5 metadata
+
+The reviewed level templates now capture more of the live boundary without executing discovered APIs:
+
+- **lvl2:** native-facing module object type, origin, package path, module dictionary size and a capped symbol inventory (1,200 entries per allowlisted module), alongside the existing type/class/MRO/property metadata.
+- **lvl3:** runtime version/build identifiers, builtin and loaded module names, import-hook and path-hook type names, importer-cache size, and interpreter flags. Hook functions are not called.
+- **lvl5:** already-loaded resource-related modules selected by module-name terms (ResMgr, resource, VFS, archive and DataSection). The probe records bounded symbol/type/doc/class metadata with limits of 32 modules, 300 symbols per module, 100 class members and 1,000 doc characters.
+
+These probes do not import modules, invoke callables or descriptors, traverse VFS namespaces, open resource sections, read archives or modify client state. Their results are runtime metadata evidence only. They do not prove which resource paths exist, nor reveal unexported C++ internals. Static scripts and public BigWorld source remain architectural hints, not runtime evidence.
