@@ -193,23 +193,27 @@ class WoTBrowserApp:
   archive=BASE/paths.get("client_source_archive","reference/scripts.zip")
   output=BASE/paths.get("client_reference_catalog","data/client_reference.json.gz")
   if self.client_reference.available and self.client_reference.is_current():
-   self.log("Локальный каталог scripts.zip актуален; повторная индексация не требуется.")
+   self.log("Локальный каталог reference/ актуален; повторная индексация не требуется.")
    return
   if self.client_reference.available:
-   self.log("Локальный scripts.zip изменился; пересобираю производный каталог.")
+   self.log("Источники reference/ изменились; пересобираю производный каталог.")
   if not archive.is_file():
    roots=[str(p) for p in self.source_resolver.roots if p.is_dir()]
    self.log("ZIP-каталог не собран: архив не найден (%s). Прямое разрешение REPL co_filename продолжает работать по корням: %s."%
     (archive, ", ".join(roots) if roots else "нет доступных reference roots"))
    return
-  builder=BASE/"tools"/"build_client_reference.py"
+  builder=BASE/"tools"/"build_reference_catalog.py"
   if not builder.is_file():
-   self.log("Каталог исходников не собран: отсутствует безопасный builder (%s)."%builder)
+   self.log("Каталог reference не собран: отсутствует безопасный builder (%s)."%builder)
    return
   output.parent.mkdir(parents=True,exist_ok=True)
-  self.log("Строю локальный каталог исходников из ZIP (код не извлекается и не исполняется)...")
+  roots=[BASE/p for p in paths.get("client_source_roots",["reference"])]
+  command=[sys.executable,str(builder),str(archive),str(output)]
+  for root in roots:
+   command.extend(["--root",str(root)])
+  self.log("Строю единый статический каталог reference/: Python-модули, импорты, контракты и ресурсы; исходники не исполняются...")
   try:
-   completed=subprocess.run([sys.executable,str(builder),str(archive),str(output)],
+   completed=subprocess.run(command,
     stdout=subprocess.PIPE,stderr=subprocess.STDOUT,universal_newlines=True,
     timeout=900,check=False)
    if completed.stdout:
@@ -217,14 +221,14 @@ class WoTBrowserApp:
    if completed.returncode:
     self.log("CATALOG WARNING: builder завершился с кодом %d; продолжаю без каталога."%completed.returncode)
     return
-   catalog=ClientReferenceCatalog(output,archive)
+   catalog=ClientReferenceCatalog(output,archive,roots)
    if not catalog.available:
     self.log("CATALOG WARNING: созданный каталог не загрузился: "+str(catalog.error))
     return
    self.client_reference=catalog
    self.scanner.catalog=catalog
    summary=catalog.summary()
-   self.log("Каталог исходников готов: %d модулей; корни: %s"%(summary["module_count"],json.dumps(summary["roots"],ensure_ascii=True)))
+   self.log("Каталог reference готов: %d модулей (%d из распакованного дерева); ресурсов: %d; корни: %s"%(summary["module_count"],catalog.data.get("directory_module_count",0),summary["resource_count"],json.dumps(summary["roots"],ensure_ascii=True)))
   except Exception as exc:
    self.log("CATALOG WARNING: не удалось построить каталог (%s); FULL SCAN продолжится без него."%str(exc))
 

@@ -3,9 +3,9 @@
 Decompiled client source can be supplied either as an extracted local tree under
 `reference/` (for example `reference/scripts/common/bwdeprecations.py`) or as the
 optional user-provided archive `reference/scripts.zip`. These local sources are
-not committed to Git and are never imported or executed. The extracted tree is
-searched directly by the runtime source resolver; the ZIP remains the input for
-the richer static module/import catalog.
+not committed to Git and are never imported or executed. The extracted tree is the primary static module and resource source. The ZIP is
+retained as a supplementary source and fallback for modules absent from the tree.
+Both sources are read as data only; no client code is imported or executed.
 
 ## Local setup
 
@@ -15,7 +15,7 @@ the richer static module/import catalog.
    before FULL SCAN when the archive is available. To build it manually:
 
    ```powershell
-   py -3.11 tools\build_client_reference.py reference\scripts.zip data\client_reference.json.gz
+   py -3.11 tools\build_reference_catalog.py reference\scripts.zip data\client_reference.json.gz --root reference
    ```
 
 `data/client_reference.json.gz` is a disposable derived index, not another
@@ -24,9 +24,12 @@ SHA-256. On startup/FULL SCAN the application checks that the index still
 matches the configured ZIP and rebuilds it when stale. Legacy indexes without
 source identity are treated as stale and regenerated from the ZIP.
 
-The builder reads ZIP entries in place. It indexes supported `client`,
-`common` and `client_common` Python source trees, including the common
-`scripts/client`, `scripts/common` and `scripts/client_common` layout.
+The builder reads ZIP entries in place. It recursively indexes every configured reference root. Python modules under
+`scripts/client`, `scripts/common` and `scripts/client_common` (including nested
+packages) receive full static declaration/import/contract analysis. The extracted
+directory wins over the ZIP when both contain the same module; ZIP-only modules
+remain available as fallback. Other files are inventoried by path, extension,
+size, bounded hash/preview and source container.
 It records module paths, import edges, class/function names, docstrings,
 qualified class methods, bases, signatures, hashes and reverse-import counts.
 Unsafe paths, oversized entries, excessive compression ratios and duplicate
@@ -127,7 +130,7 @@ logic. The live scanner should prefer safe direct namespace reads and isolate
 descriptor inspection; only explicitly approved, non-invoking metadata probes
 should run through REPL.
 
-## Deep client contract index (catalog schema 7)
+## Deep client contract index (catalog schema 8; unified reference tree)
 
 Each module now also carries a contract_metadata section, extracted
 lexically without importing, compiling or evaluating client code:
@@ -152,17 +155,35 @@ lexically without importing, compiling or evaluating client code:
 
 Literal dictionary extraction is capped per mapping and only uses
 ast.literal_eval. Expressions that require execution are not resolved.
-The catalog schema version was raised so an existing schema-6 catalog is
-automatically rebuilt from the configured source archive. Planner context
+The catalog schema version was raised so an older catalog is automatically
+rebuilt from the configured archive and all configured reference directories. Planner context
 includes the new metadata but remains bounded; the full catalog remains the
 durable local reference. Static declarations remain separate from live REPL
 observations and cannot authorize imports or game API calls.
 
 ## Evidence boundary
 
-This catalog is not a knowledge base. Its schema-7 data is local scanner
+This catalog is not a knowledge base. Its schema-8 data is local scanner
 metadata only. It can rank modules already reported by the live REPL and guide
 which runtime surfaces to inspect next. None of its module names, imports,
 signatures, class attributes, Enum values, schemas, event names, command maps,
 source snippets or resource metadata may be written into `wotdata` or indexed
 by BGE/Qwen. A hint becomes evidence only after an independent REPL response.
+
+
+## Reference hierarchy and evidence boundaries
+
+`reference/` is organized as a source hierarchy, not as runtime evidence:
+
+1. `reference/scripts/client/` — client-facing systems, gameplay, UI, entities, cameras and controllers.
+2. `reference/scripts/common/` — shared data contracts, serialization, constants, command maps and common utilities.
+3. `reference/scripts/client_common/` — client-side shared components, descriptors, request/accessor infrastructure and callbacks.
+4. Other `reference/` subdirectories — decoded XML/JSON/GUI/visual/configuration and binary resource metadata, retained by path and extension.
+5. `reference/scripts.zip` — supplementary archive/fallback; extracted files take precedence for duplicate module names.
+
+The static catalog records source provenance and relationships (imports, inheritance,
+descriptors, schemas, serializers, events, request-like methods and command maps).
+These are candidate relationships only. The five `wotdata/lvl*` folders remain
+reserved for serialized live REPL observations; a static hint becomes a runtime
+fact only after independent REPL confirmation. The catalog builder has bounded
+file/byte limits, does not follow symlinks, and writes its gzip output atomically.
