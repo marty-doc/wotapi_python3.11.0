@@ -1,6 +1,7 @@
 """Serialized, bounded five-level research coordinator."""
 from __future__ import annotations
 
+import ast
 import json
 import threading
 import time
@@ -12,6 +13,7 @@ from .scan_state import (inventory_fingerprint, load_or_create_state,
 from .safety import get_scan_template, validate_template, evidence_id
 from .discovery import rank_observed_modules, graph_summary
 from .native_evidence import parse_native_probe
+from .vfs_inventory import inventory_vfs
 from .module_inventory import build_module_inventories, parse_builtin_module_names
 from .import_discovery import build_import_source, parse_import_result, merge_candidate_names
 from .research_loop import (
@@ -182,6 +184,26 @@ class ScanCoordinator:
         else:
             self.log("lvl2: no valid WOT_NATIVE_JSON marker; raw transcript retained.")
 
+    def _run_vfs_inventory_if_available(self, response):
+        """Start bounded VFS path discovery only when passive lvl5 proves ResMgr loaded."""
+        try:
+            baseline = ast.literal_eval(response)
+        except (ValueError, SyntaxError, TypeError):
+            baseline = None
+        if not isinstance(baseline, dict) or not baseline.get("resmgr_loaded"):
+            self.log("VFS inventory skipped: passive lvl5 probe did not confirm an already-loaded ResMgr module.")
+            return {"status": "not_started", "reason": "ResMgr not confirmed loaded"}
+        self.log("VFS inventory: starting bounded breadth-first path-only traversal; no leaf resource reads.")
+        summary = inventory_vfs(
+            self.repl, self.store, evidence_id,
+            check_cancel=self._check_cancel, log=self.log,
+        )
+        summary_source = "vfs-inventory-summary"
+        summary_payload = json.dumps(summary, ensure_ascii=True, sort_keys=True)
+        self.store.add(evidence_id("lvl5_data_resources", summary_source, summary_payload),
+                       "lvl5_data_resources", summary_source, summary_payload)
+        return summary
+
     def scan_level(self, level_id):
         if not self._lock.acquire(False):
             raise RuntimeError("A scan is already active; REPL work is serialized")
@@ -197,7 +219,8 @@ class ScanCoordinator:
             if level_id == "lvl2_native_engine":
                 self._save_native_evidence(response)
             if level_id == "lvl5_data_resources":
-                self.log("lvl5 scope: read-only ResMgr API surface captured; no imports, callable invocations, VFS traversal or resource reads were performed.")
+                summary = self._run_vfs_inventory_if_available(response)
+                self.log("lvl5 VFS result: " + json.dumps(summary, ensure_ascii=True, sort_keys=True))
             return response
         except ScanCancelled:
             self.log("SCAN STOPPED: остановлено до следующей REPL-команды.")
@@ -360,7 +383,8 @@ class ScanCoordinator:
                 if level == "lvl2_native_engine":
                     self._save_native_evidence(response)
                 if level == "lvl5_data_resources":
-                    self.log("lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.")
+                    vfs_summary = self._run_vfs_inventory_if_available(response)
+                    result["vfs_inventory"] = vfs_summary
                 result["levels_completed"].append(level)
                 self._notify_level(level, "Готово", False)
                 active_level = None
