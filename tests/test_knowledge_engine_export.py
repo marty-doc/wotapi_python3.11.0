@@ -108,5 +108,61 @@ class ReadableExportJsonlTests(unittest.TestCase):
                                 for message in messages))
 
 
+
+    def test_export_reads_multiple_records_and_reports_progress(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            index = root / "_index"
+            index.mkdir()
+            db = sqlite3.connect(str(index / "knowledge.sqlite3"))
+            db.execute(
+                "CREATE TABLE evidence("
+                "id TEXT PRIMARY KEY, level TEXT, created_utc TEXT, source TEXT, "
+                "content_hash TEXT, file_path TEXT, byte_offset INTEGER, byte_length INTEGER)"
+            )
+            records = [
+                ("module-evidence-a", "lvl4_python_client", "module-inspection:gui.alpha",
+                 {"module": "gui.alpha", "status": "ok", "count": 1, "symbols": ["A"]}),
+                ("module-evidence-b", "lvl4_python_client", "module-inspection:gui.beta",
+                 {"module": "gui.beta", "status": "ok", "count": 1, "symbols": ["B"]}),
+            ]
+            shard_dir = root / "lvl4_python_client"
+            shard_dir.mkdir()
+            payload = b""
+            offsets = []
+            for evidence_id, level, source, response in records:
+                line = (json.dumps({
+                    "id": evidence_id, "level": level, "source": source,
+                    "response": repr(response),
+                }) + "\\n").encode("utf-8")
+                offsets.append((evidence_id, level, source, len(payload), len(line)))
+                payload += line
+            (shard_dir / "evidence_000001.jsonl").write_bytes(payload)
+            for evidence_id, level, source, offset, length in offsets:
+                db.execute("INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?)",
+                           (evidence_id, level, "", source, "hash", 
+                            "lvl4_python_client/evidence_000001.jsonl", offset, length))
+            db.commit()
+            db.close()
+
+            engine = object.__new__(KnowledgeEngine)
+            engine.root = root
+            engine.fact_store = _EmptyFactStore()
+            messages = []
+            engine.log = messages.append
+            result = engine.export_readable()
+
+            self.assertEqual(result["topics"], 2)
+            self.assertTrue(any("processed=2/2" in message
+                                for message in messages))
+            output = json.loads(
+                (root / "knowledge" / "lvl4_python_client.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                {item["title"] for item in output["topics"]},
+                {"gui.alpha", "gui.beta"},
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
