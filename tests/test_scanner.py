@@ -375,14 +375,14 @@ class FullScanTests(unittest.TestCase):
         class FailingThenSuccessfulRepl(FakeRepl):
             def __init__(self):
                 super().__init__()
-                self.fail = True
+                self.failures_remaining = 2
 
             def request(self, source):
                 if source == get_scan_template("lvl4_python_client"):
                     return repr({"builtin_module_names": [],
                                  "loaded_module_names": ["unstable_module"]})
-                if "_wot_names=" in source and self.fail:
-                    self.fail = False
+                if "_wot_names=" in source and self.failures_remaining:
+                    self.failures_remaining -= 1
                     raise RuntimeError("REPL request timed out")
                 return super().request(source)
 
