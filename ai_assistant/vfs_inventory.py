@@ -118,7 +118,9 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
     queued = {""}
     visited = set()
     totals = {"directories": 0, "files": 0, "unknown": 0,
-              "errors": 0, "truncated_directories": 0}
+              "errors": 0, "truncated_directories": 0,
+              "depth_limited": 0, "queue_limited": 0,
+              "entry_limit_reached": False}
     failures = []
     while pending and totals["directories"] < max_directories:
         check_cancel()
@@ -146,18 +148,24 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
                 totals["files"] += 1
             elif kind == "unknown":
                 totals["unknown"] += 1
-            elif kind == "directory" and depth < MAX_DEPTH:
+            elif kind == "directory":
                 child = item["path"]
-                if child and child not in queued and len(queued) < MAX_TOTAL_ENTRIES:
-                    queued.add(child)
-                    pending.append((child, depth + 1))
+                if depth >= MAX_DEPTH:
+                    totals["depth_limited"] += 1
+                elif child and child not in queued:
+                    if len(queued) >= MAX_TOTAL_ENTRIES:
+                        totals["queue_limited"] += 1
+                    else:
+                        queued.add(child)
+                        pending.append((child, depth + 1))
         if totals["files"] + totals["unknown"] > MAX_TOTAL_ENTRIES:
+            totals["entry_limit_reached"] = True
             break
         if totals["directories"] % 25 == 0:
             log("VFS progress: directories=%d queued=%d files=%d errors=%d" %
                 (totals["directories"], len(pending), totals["files"], totals["errors"]))
     totals["remaining_directories"] = len(pending)
-    totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0
+    totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0 and totals["depth_limited"] == 0 and totals["queue_limited"] == 0 and not totals["entry_limit_reached"]
     totals["failures_preview"] = failures[:50]
     log("VFS inventory: directories=%d files=%d errors=%d remaining=%d complete=%s" %
         (totals["directories"], totals["files"], totals["errors"],
