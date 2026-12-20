@@ -540,8 +540,8 @@ class KnowledgeEngine:
   where=[]
   args=[]
   if query:
-   where.append("s.name LIKE ?")
-   args.append("%"+str(query).strip()+"%")
+   where.append("s.name LIKE ? ESCAPE '\\\\'")
+   args.append(_symbol_search_pattern(query))
   if category=="protocol":
    where.append("s.name GLOB '*.__*__'")
   elif category=="member":
