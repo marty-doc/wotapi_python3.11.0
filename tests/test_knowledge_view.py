@@ -124,5 +124,34 @@ class ReadableKnowledgeTests(unittest.TestCase):
                 knowledge_view.FILE_LIMIT_BYTES = old_limit
 
 
+    def test_distinct_module_names_with_same_slug_remain_separate_topics(self):
+        with tempfile.TemporaryDirectory() as temp:
+            observations = []
+            for index, name in enumerate(("a.b", "a_b")):
+                observations.append({
+                    "id": "collision-%d" % index,
+                    "level": "lvl4_python_client",
+                    "source": "module-inspection:" + name,
+                    "response": repr({
+                        "module": name, "status": "ok", "count": 1,
+                        "symbols": ["symbol_%d" % index],
+                    }),
+                })
+            result = export_readable_knowledge(
+                temp, [], evidence_levels={}, observations=observations
+            )
+            self.assertEqual(result["topics"], 2)
+            data = json.loads((Path(temp) / "knowledge" /
+                               "lvl4_python_client.json").read_text(encoding="utf-8"))
+            topics = {item["title"]: item for item in data["topics"]}
+            self.assertEqual(set(topics), {"a.b", "a_b"})
+            self.assertNotEqual(topics["a.b"]["id"], topics["a_b"]["id"])
+            self.assertEqual(topics["a.b"]["runtime_observations"][0]["symbols_preview"],
+                             ["symbol_0"])
+            self.assertEqual(topics["a_b"]["runtime_observations"][0]["symbols_preview"],
+                             ["symbol_1"])
+
+
+
 if __name__ == "__main__":
     unittest.main()
