@@ -7,6 +7,21 @@ from ai_assistant.fact_store import FactStore
 
 
 class FactStoreTests(unittest.TestCase):
+    def test_manifest_rejects_duplicate_or_unsafe_segment_names(self):
+        base = {"version": 1, "generation": 1, "records": 0,
+                "files": [], "sha256": "0" * 64}
+        duplicate = dict(base, files=["facts_000001.jsonl", "facts_000001.jsonl"])
+        unsafe = dict(base, files=["../facts_000001.jsonl"])
+        self.assertFalse(FactStore._valid_manifest(duplicate))
+        self.assertFalse(FactStore._valid_manifest(unsafe))
+
+    def test_manifest_rejects_invalid_generation_and_checksum(self):
+        base = {"version": 1, "generation": 1, "records": 1,
+                "files": ["facts_000001.jsonl"], "sha256": "0" * 64}
+        self.assertFalse(FactStore._valid_manifest(dict(base, generation=True)))
+        self.assertFalse(FactStore._valid_manifest(dict(base, generation=0)))
+        self.assertFalse(FactStore._valid_manifest(dict(base, sha256="../bad")))
+
     def test_segments_are_bounded_and_generation_switch_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "facts"
