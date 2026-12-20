@@ -122,6 +122,34 @@ class ReadableKnowledgeTests(unittest.TestCase):
             self.assertEqual(runtime["symbol_count"], 3)
             self.assertEqual(runtime["evidence_ids"], ["repeat-0", "repeat-1"])
 
+    def test_many_repeated_observations_keep_bounded_symbols_and_all_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            observations = []
+            for index in range(1200):
+                observations.append({
+                    "id": "bulk-%d" % index,
+                    "level": "lvl4_python_client",
+                    "source": "module-inspection:gui.bulk",
+                    "response": repr({
+                        "module": "gui.bulk", "status": "ok", "count": 1,
+                        "symbols": ["Symbol%d" % index],
+                    }),
+                })
+            result = export_readable_knowledge(
+                temp, [], evidence_levels={}, observations=observations
+            )
+            self.assertEqual(result["topics"], 1)
+            data = json.loads((Path(temp) / "knowledge" /
+                               "lvl4_python_client.json").read_text(encoding="utf-8"))
+            topic = next(item for item in data["topics"]
+                         if item["title"] == "gui.bulk")
+            runtime = topic["runtime_observations"][0]
+            self.assertEqual(len(runtime["symbols_preview"]), 100)
+            self.assertTrue(runtime["symbols_preview_truncated"])
+            self.assertEqual(len(runtime["evidence_ids"]), 1200)
+            self.assertEqual(runtime["evidence_ids"][0], "bulk-0")
+            self.assertEqual(runtime["evidence_ids"][-1], "bulk-1199")
+
     def test_facts_without_provenance_are_not_assigned_to_a_guessed_level(self):
         with tempfile.TemporaryDirectory() as temp:
             export_readable_knowledge(temp, [{
