@@ -39,6 +39,10 @@ class ReferenceTreeCatalogTests(unittest.TestCase):
                              "FromDirectory")
             self.assertEqual(payload["schema_version"], 8)
             self.assertEqual(payload["directory_module_count"], 2)
+            sample_resources = [item for item in payload["resources"]
+                                if item.get("path") == "scripts/client/Sample.py"]
+            self.assertEqual(len(sample_resources), 1)
+            self.assertEqual(sample_resources[0].get("container"), "reference")
 
     def test_non_python_reference_files_remain_in_resource_inventory(self):
         with tempfile.TemporaryDirectory() as tmp:
