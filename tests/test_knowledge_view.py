@@ -255,6 +255,30 @@ class ReadableKnowledgeTests(unittest.TestCase):
             self.assertEqual(runtime["evidence_ids"], ["vfs-evidence-1"])
 
 
+    def test_exact_fact_targets_create_evidence_linked_relations(self):
+        with tempfile.TemporaryDirectory() as temp:
+            facts = [
+                {"subject": "BigWorld", "predicate": "uses", "object": "ResMgr",
+                 "confidence": "supported", "evidence_ids": ["ev-1"]},
+                {"subject": "ResMgr", "predicate": "exposes", "object": "DataSection",
+                 "confidence": "verified", "evidence_ids": ["ev-2"]},
+            ]
+            result = export_readable_knowledge(
+                temp, facts,
+                evidence_levels={"ev-1": "lvl2_native_engine",
+                                 "ev-2": "lvl2_native_engine"},
+            )
+            self.assertEqual(result["topics"], 3)
+            data = json.loads((Path(temp) / "knowledge" /
+                               "lvl2_native_engine.json").read_text(encoding="utf-8"))
+            topics = {item["title"]: item for item in data["topics"]}
+            relation = topics["BigWorld"]["relations"][0]
+            self.assertEqual(relation["type"], "uses")
+            self.assertEqual(relation["target_id"], topics["ResMgr"]["id"])
+            self.assertEqual(relation["confidence"], "supported")
+            self.assertEqual(relation["evidence_ids"], ["ev-1"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
