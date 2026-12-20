@@ -53,8 +53,8 @@
     "incremental_analysis": true,
     "deduplicate_embedding_payloads": true,
     "max_report_bytes": 5000000,
-    "controlled_imports_enabled": true,
-    "max_controlled_imports_per_click": 0,
+    "controlled_imports_enabled": false,
+    "max_controlled_imports_per_click": 16,
     "refresh_inventory_after_import": true
   },
   "scan_levels": [
