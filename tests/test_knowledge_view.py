@@ -220,6 +220,41 @@ class ReadableKnowledgeTests(unittest.TestCase):
                 )
 
 
+    def test_vfs_directory_observation_is_exported_with_paths_and_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            observations = [{
+                "id": "vfs-evidence-1",
+                "level": "lvl5_data_resources",
+                "source": "vfs-directory:scripts",
+                "response": json.dumps({
+                    "directory": "scripts",
+                    "entries": [
+                        {"path": "scripts/client", "name": "client",
+                         "kind": "directory", "extension": ""},
+                        {"path": "scripts/entities.xml", "name": "entities.xml",
+                         "kind": "file", "extension": ".xml"},
+                    ],
+                    "error": "",
+                    "truncated": False,
+                }),
+            }]
+            result = export_readable_knowledge(
+                temp, [], evidence_levels={}, observations=observations
+            )
+            self.assertEqual(result["topics"], 1)
+            data = json.loads((Path(temp) / "knowledge" /
+                               "lvl5_data_resources.json").read_text(encoding="utf-8"))
+            topic = data["topics"][0]
+            self.assertEqual(topic["title"], "VFS: scripts")
+            runtime = topic["runtime_observations"][0]
+            self.assertEqual(runtime["kind"], "vfs_directory_inventory")
+            self.assertEqual(runtime["directory_count"], 1)
+            self.assertEqual(runtime["file_count"], 1)
+            self.assertEqual(runtime["entries_preview"][1]["path"],
+                             "scripts/entities.xml")
+            self.assertEqual(runtime["evidence_ids"], ["vfs-evidence-1"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
