@@ -23,6 +23,10 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertTrue(result["truncated"])
         self.assertEqual(result["names"], ["zmod", "BigWorld"])
 
+    def test_inventory_classifies_none_only_repl_output(self):
+        with self.assertRaisesRegex(ValueError, "None-only expression results"):
+            parse_inventory_result("[None, None, None, None]")
+
     def test_inventory_keeps_builtin_and_loaded_names_separate(self):
         raw = "{'builtin_module_names':['BigWorld','Math','_native'], 'loaded_module_names':['BigWorld','sys','gui.mods']}"
         result = parse_inventory_result(raw)
