@@ -65,6 +65,23 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(len(store.rows), 1)
         self.assertIn("_wot_names=", repl.sources[0])
 
+    def test_controlled_imports_have_a_hard_per_scan_ceiling_and_zero_disables(self):
+        from ai_assistant.scanner import MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN
+
+        repl, store = FakeRepl(), FakeStore()
+        scanner = ScanCoordinator(repl, store, lambda _message: None)
+        disabled = scanner._run_controlled_imports(
+            ["candidate_%02d" % n for n in range(20)], 0, None
+        )
+        self.assertEqual(disabled["attempted"], 0)
+        self.assertEqual(repl.sources, [])
+
+        bounded = scanner._run_controlled_imports(
+            ["candidate_%02d" % n for n in range(20)], 1000, None
+        )
+        self.assertEqual(bounded["attempted"], MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN)
+        self.assertEqual(len(repl.sources), MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN)
+
     def test_full_scan_runs_five_levels_and_inspects_selected_modules(self):
         repl, store, messages = FakeRepl(), FakeStore(), []
         scanner = ScanCoordinator(repl, store, messages.append)

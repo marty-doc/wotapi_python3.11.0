@@ -25,6 +25,9 @@ from .research_loop import (
 )
 
 
+MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN = 16
+
+
 class ScanCancelled(Exception):
     """Raised at a REPL transaction boundary when the user stops a scan."""
 
@@ -231,7 +234,13 @@ class ScanCoordinator:
             (name not in attempted or not isinstance(attempted[name], dict) or
              attempted[name].get("status") != "imported")
         ]
-        budget = len(queue) if max_imports is None or int(max_imports) <= 0 else int(max_imports)
+        try:
+            requested_budget = int(max_imports or 0)
+        except (TypeError, ValueError, OverflowError):
+            requested_budget = 0
+        # Zero means disabled, never unlimited. The caller also enforces a
+        # cumulative per-FULL-SCAN ceiling across inventory refresh waves.
+        budget = min(len(queue), max(0, min(MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN, requested_budget)))
         self.log("IMPORT DISCOVERY: %d candidates; %d already attempted; budget=%d."
                  % (len(queue), len(attempted), budget))
         imported = failed = 0
@@ -378,6 +387,10 @@ class ScanCoordinator:
                 "scope": "sys.path and paths of already-loaded packages",
                 "loaded_count": inventory["total_count"],
                 "candidate_count": inventory.get("discovered_total_count", 0),
+                "candidates_returned": inventory.get("module_candidates_total_count", 0),
+                "candidates_truncated": inventory.get("module_candidates_truncated", False),
+                "candidate_names_truncated": inventory.get("discovery_truncated", False),
+                "discovery_limits": "max 128 paths; 200 entries per path; 5000 candidate rows",
                 "candidates": inventory.get("module_candidates", []),
                 "candidate_names": discovered,
                 "imports_performed": False,
@@ -388,8 +401,10 @@ class ScanCoordinator:
             self.store.add(evidence_id("lvl4_python_client", discovery_source, discovery_response),
                            "lvl4_python_client", discovery_source, discovery_response)
             result["modules_discovered_unloaded"] = len(set(discovered) - set(inventory["names"]))
-            self.log("FULL SCAN: discovered %d unloaded candidates through REPL; import policy=%s."
-                     % (result["modules_discovered_unloaded"], "enabled" if controlled_imports else "disabled"))
+            result["module_discovery_truncated"] = bool(inventory.get("discovery_truncated", False))
+            result["module_candidates_truncated"] = bool(inventory.get("module_candidates_truncated", False))
+            self.log("FULL SCAN: discovered %d unloaded candidates through bounded REPL inventory; truncated=%s; import policy=%s."
+                     % (result["modules_discovered_unloaded"], result["module_discovery_truncated"], "enabled" if controlled_imports else "disabled"))
             store_root = getattr(self.store, "root", None)
             if controlled_imports:
                 import_state_path = (Path(store_root) / "_index" / "import_discovery_state.json"
@@ -403,8 +418,16 @@ class ScanCoordinator:
                 import_summaries = []
                 while unloaded_candidates:
                     self._check_cancel()
+                    remaining_import_budget = max(
+                        0, min(MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN,
+                               int(max_controlled_imports or 0)) - total_attempted
+                    )
+                    if remaining_import_budget <= 0:
+                        self.log("IMPORT DISCOVERY: per-scan safety limit reached (%d); remaining candidates were recorded but not imported."
+                                 % MAX_CONTROLLED_IMPORTS_PER_FULL_SCAN)
+                        break
                     import_summary = self._run_controlled_imports(
-                        unloaded_candidates, max_controlled_imports, import_state_path,
+                        unloaded_candidates, remaining_import_budget, import_state_path,
                         attempted_this_run=attempted_this_run,
                     )
                     import_summaries.append(import_summary)

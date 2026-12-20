@@ -99,5 +99,21 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertEqual(len(result["names"]), len(names))
         self.assertFalse(result["truncated"])
 
+    def test_discovered_candidates_are_bounded_and_report_truncation(self):
+        names = ["candidate_%05d" % index for index in range(5100)]
+        candidates = [(name, False, "FileFinder", "C:/wot") for name in names]
+        raw = repr({
+            "loaded_module_names": [],
+            "discovered_module_names": names,
+            "module_candidates": candidates,
+        })
+        result = parse_inventory_result(raw)
+        self.assertEqual(result["discovered_total_count"], 5100)
+        self.assertEqual(len(result["discovered_names"]), 5000)
+        self.assertTrue(result["discovery_truncated"])
+        self.assertEqual(result["module_candidates_total_count"], 5100)
+        self.assertEqual(len(result["module_candidates"]), 5000)
+        self.assertTrue(result["module_candidates_truncated"])
+
 if __name__ == "__main__":
     unittest.main()
