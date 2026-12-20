@@ -41,8 +41,12 @@ def _topic_key(group, value, collided):
     # Once a collision is found, move the first topic to its own hashed ID too.
     # Thus IDs do not depend on which observation happened to arrive first.
     first_title = str(existing.get("title", ""))
+    first_key = hashed_key(first_title)
     group.pop(base)
-    group[hashed_key(first_title)] = existing
+    # Keep the document's internal ID in sync with its dictionary key.
+    # Otherwise the JSON exporter emits a stale ID for the first topic.
+    existing["id"] = first_key
+    group[first_key] = existing
     collided.add(base)
     return hashed_key(value)
 
