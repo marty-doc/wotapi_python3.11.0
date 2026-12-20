@@ -515,7 +515,7 @@ class KnowledgeEngine:
   if not include_noise:
    # Keep these observations in SQLite; merely hide common receiver/protocol noise
    # from the default view. Users can reveal them with the checkbox.
-   where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].__*'")
+   where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].*'")
   sql=("SELECT s.name,s.kind,COUNT(e.evidence_id) FROM symbols s "
        "LEFT JOIN symbol_evidence e USING(name)")
   if where:
@@ -540,7 +540,7 @@ class KnowledgeEngine:
   elif category=="member":
    where.append("s.name NOT LIKE '%.__%'")
   if not include_noise:
-   where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].__*'")
+   where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].*'")
   sql="SELECT COUNT(*) FROM symbols s"
   if where:
    sql+=" WHERE "+" AND ".join(where)
