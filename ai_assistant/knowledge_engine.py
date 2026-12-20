@@ -242,13 +242,16 @@ class KnowledgeEngine:
   facts=self._repl_only_facts(self.fact_store.read_all())
   def iter_observations():
    db=sqlite3.connect(str(evidence_path),timeout=30)
+   stream=None
+   current_path=None
+   processed=0
    try:
     cursor=db.cursor()
-    # SQLite is an offset-only index. The response payload lives in JSONL.
+    # Group by shard and byte offset to reuse one descriptor per JSONL file.
     rows=cursor.execute(
         "SELECT id,level,source,file_path,byte_offset,byte_length FROM evidence "
         "WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%' "
-        "ORDER BY level,source")
+        "ORDER BY file_path,byte_offset")
     for key,level,source,relative,offset,length in rows:
      path=(self.root/relative).resolve()
      try:
@@ -257,9 +260,18 @@ class KnowledgeEngine:
       self.log("READABLE EXPORT WARNING: evidence path escapes knowledge root: %s"%relative)
       continue
      try:
-      with path.open("rb") as stream:
-       stream.seek(int(offset))
-       raw=stream.read(int(length))
+      if path != current_path:
+       if stream is not None:
+        stream.close()
+       stream=path.open("rb")
+       current_path=path
+      length=int(length)
+      if length<1 or length>16*1024*1024:
+       raise ValueError("invalid evidence record length: %d"%length)
+      stream.seek(int(offset))
+      raw=stream.read(length)
+      if len(raw)!=length:
+       raise ValueError("short JSONL read: expected %d bytes, got %d"%(length,len(raw)))
       record=json.loads(raw.decode("utf-8"))
       response=record.get("response") if isinstance(record,dict) else None
       if not isinstance(response,str):
@@ -267,8 +279,13 @@ class KnowledgeEngine:
      except (OSError,ValueError,TypeError,UnicodeDecodeError) as exc:
       self.log("READABLE EXPORT WARNING: cannot read evidence %s: %s"%(key,str(exc)[:240]))
       continue
+     processed+=1
+     if processed%1000==0:
+      self.log("READABLE_EXPORT_PROGRESS observations=%d"%processed)
      yield {"id":key,"level":level,"source":source,"response":response}
    finally:
+    if stream is not None:
+     stream.close()
     db.close()
   result=export_readable_knowledge(self.root,facts,
                                    evidence_levels=evidence_levels,
