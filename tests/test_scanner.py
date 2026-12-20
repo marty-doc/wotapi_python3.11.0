@@ -515,5 +515,18 @@ class FailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(state["failure_details"], {})
 
 
+
+    def test_batch_source_guards_non_mapping_dunder_dict_descriptors(self):
+        from ai_assistant.research_loop import build_batch_source
+
+        source = build_batch_source(["sample"])
+        self.assertIn("_wot_dict=lambda o:", source)
+        self.assertIn("hasattr(d,'keys') and hasattr(d,'get')", source)
+        self.assertIn("_wot_dict(m).keys()", source)
+        self.assertIn("_wot_dict(v).keys()", source)
+        self.assertNotIn("getattr(m,'__dict__',{}) or {}", source)
+        self.assertNotIn("getattr(v,'__dict__',{}) or {}", source)
+
+
 if __name__ == "__main__":
     unittest.main()
