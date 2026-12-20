@@ -770,9 +770,13 @@ class ScanCoordinator:
                 self.log("FULL SCAN FAILURE SUMMARY: %s" % json.dumps(
                     result["failure_summary"], ensure_ascii=True, sort_keys=True
                 ))
+            vfs_summary = result.get("vfs_inventory", {})
+            vfs_incomplete = (isinstance(vfs_summary, dict) and
+                              "complete" in vfs_summary and
+                              not bool(vfs_summary.get("complete")))
             if result["uninspected_modules"]:
                 result["status"] = "bounded"
-            elif result["errors"] or unavailable or not_loaded:
+            elif result["errors"] or unavailable or not_loaded or vfs_incomplete:
                 result["status"] = "partial"
             else:
                 result["status"] = "complete"
