@@ -659,6 +659,7 @@ class ScanCoordinator:
                         inspected.add(row["module"])
                         unavailable.discard(row["module"])
                         not_loaded.discard(row["module"])
+                        non_module.discard(row["module"])
                         clear_failure(state, row["module"])
                     elif row["status"] == "non_module":
                         # Names such as typing.io/typing.re can be attributes or
