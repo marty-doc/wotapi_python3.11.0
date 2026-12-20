@@ -85,9 +85,9 @@ class ResearchLoopTests(unittest.TestCase):
         self.assertEqual(detail["bytecode_length"], 0)
 
     def test_missing_module_row_is_not_fabricated(self):
-        raw = BATCH_MARKER + '[{"module":"gui.mods","status":"missing","count":0,"symbols":[]}]'
+        raw = BATCH_MARKER + '[{"module":"gui.mods","status":"not_loaded","count":0,"symbols":[]}]'
         rows = parse_batch(raw, ["gui.mods"])
-        self.assertEqual(rows[0]["status"], "missing")
+        self.assertEqual(rows[0]["status"], "not_loaded")
         self.assertEqual(rows[0]["count"], 0)
 
 
