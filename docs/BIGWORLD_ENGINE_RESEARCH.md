@@ -55,3 +55,14 @@ The probe deliberately does not use `inspect.getsource` as a universal source
 of truth: native methods are not Python functions, and embedded source paths
 may be relative to the game rather than the research application's
 `reference/` directory.
+
+
+## Expanded passive lvl2/lvl3/lvl5 probes
+
+The current reviewed probes add the following bounded metadata:
+
+- **lvl2 native engine:** for the allowlisted already-loaded native-facing modules, record module object type, origin, package path, total dictionary size and whether the symbol list was capped. At most 1,200 module-level symbols are inspected per module. Existing class/base/MRO/property metadata remains passive; no callable or descriptor is invoked.
+- **lvl3 embedded Python:** record Python version/build identifiers, builtin and loaded module names, import-hook type names, path-hook type names, importer-cache size and interpreter flags. Hook objects are never called and modules are never imported by this probe.
+- **lvl5 resources:** inspect only already-loaded modules whose names match resource/VFS/archive/DataSection terms. Record bounded module symbols, callable documentation, and class bases/member names. Limits are 32 modules, 300 symbols per module, 100 class member names and 1,000 documentation characters.
+
+This is a deeper inventory of the Python-visible native/resource boundary, not a native C++ binary disassembly and not a VFS content scan. The probe explicitly does not call ResMgr methods, enumerate resource paths, open sections, read archives or write game data. A future resource-path probe must be a separate reviewed action with a user-selected namespace and strict entry/time/byte limits.
