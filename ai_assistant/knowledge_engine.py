@@ -247,6 +247,7 @@ class KnowledgeEngine:
    processed=0
    try:
     cursor=db.cursor()
+    total=cursor.execute("SELECT COUNT(*) FROM evidence WHERE source LIKE 'module-inspection:%' OR source LIKE 'native-module:%'").fetchone()[0]
     # Group by shard and byte offset to reuse one descriptor per JSONL file.
     rows=cursor.execute(
         "SELECT id,level,source,file_path,byte_offset,byte_length FROM evidence "
