@@ -4,12 +4,52 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 
 def inventory_fingerprint(names):
     payload = json.dumps(sorted(set(names)), ensure_ascii=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def classify_failure(error, status="inspection_error"):
+    """Map raw REPL failures to stable diagnostic categories."""
+    value = str(error or "").lower()
+    if any(token in value for token in ("timed out", "timeout", "deadline exceeded")):
+        return "timeout"
+    if any(token in value for token in ("member_descriptor", "getset_descriptor",
+                                        "descriptor", "__getitem__", "__dict__")):
+        return "native_descriptor"
+    if any(token in value for token in ("json", "stdout", "protocol", "wot_batch_json",
+                                        "omitted module rows", "no module row")):
+        return "repl_protocol"
+    if any(token in value for token in ("memoryerror", "unable to alloc", "out of memory")):
+        return "resource_limit"
+    if status == "missing":
+        return "module_missing"
+    if status == "non_module":
+        return "unexpected_module_object"
+    return "inspection_error"
+
+
+def make_failure_detail(previous, error, status="inspection_error",
+                        inspection_depth="deep"):
+    """Create a compact retry diagnostic while retaining the first failure time."""
+    previous = previous if isinstance(previous, dict) else {}
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        attempts = max(0, int(previous.get("attempt_count", 0))) + 1
+    except (TypeError, ValueError):
+        attempts = 1
+    return {
+        "error": str(error or status or "inspection failed")[:2000],
+        "failure_kind": classify_failure(error, status),
+        "inspection_depth": str(inspection_depth or "deep")[:32],
+        "attempt_count": attempts,
+        "first_attempt_at": previous.get("first_attempt_at") or now,
+        "last_attempt_at": now,
+    }
 
 
 def load_or_create_state(path, names):
@@ -42,6 +82,7 @@ def load_or_create_state(path, names):
                     "inventory_fingerprint": fingerprint,
                     "pending": sorted(pending), "inspected": sorted(inspected),
                     "unavailable": sorted(unavailable),
+                    "failure_details": {name: detail for name, detail in old.get("failure_details", {}).items() if name in unavailable and isinstance(detail, dict)} if isinstance(old.get("failure_details", {}), dict) else {},
                     "completed": not pending and not unavailable,
                     "previous_inventory_fingerprint": old.get("inventory_fingerprint"),
                     "inventory_reconciled": old.get("inventory_fingerprint") != fingerprint,
@@ -50,7 +91,7 @@ def load_or_create_state(path, names):
             pass
     return {
         "inventory_fingerprint": fingerprint, "pending": sorted(inventory),
-        "inspected": [], "unavailable": [], "completed": False,
+        "inspected": [], "unavailable": [], "failure_details": {}, "completed": False,
         "inventory_reconciled": False,
     }
 
