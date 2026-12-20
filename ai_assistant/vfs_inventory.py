@@ -1,0 +1,159 @@
+"""Bounded, read-only ResMgr VFS path inventory through the live WoT REPL.
+
+Only directory listings and path-kind checks are performed. Leaf resources are
+never opened, copied, parsed, decoded, or imported. Requests are serialized.
+"""
+from __future__ import annotations
+
+import json
+from collections import deque
+
+MAX_DIRECTORIES = 250
+MAX_ENTRIES_PER_DIRECTORY = 500
+MAX_DEPTH = 8
+MAX_TOTAL_ENTRIES = 20000
+EXCLUDED_ROOTS = frozenset(("mods", "res_mods"))
+
+
+def _safe_path(value):
+    value = str(value or "").replace("\\", "/").strip("/")
+    parts = [part for part in value.split("/") if part]
+    if any(part in (".", "..") for part in parts):
+        return None
+    if parts and parts[0].lower() in EXCLUDED_ROOTS:
+        return None
+    return "/".join(parts)
+
+
+def build_directory_probe(directory):
+    """Build one fixed-shape REPL probe for a single VFS directory."""
+    path = _safe_path(directory)
+    if path is None:
+        raise ValueError("Unsafe or excluded VFS path")
+    literal = json.dumps(path, ensure_ascii=True)
+    return (
+        "import sys, os, json\n"
+        "_p = %s\n"
+        "_r = {'directory': _p, 'entries': [], 'error': '', "
+        "'truncated': False}\n"
+        "_m = sys.modules.get('ResMgr')\n"
+        "if _m is None:\n"
+        " _r['error'] = 'ResMgr is not already loaded'\n"
+        "else:\n"
+        " try:\n"
+        "  _raw = _m.readDirectory(_p)\n"
+        "  _items = []\n"
+        "  if isinstance(_raw, (list, tuple)):\n"
+        "   for _x in _raw:\n"
+        "    if isinstance(_x, (list, tuple)): _items.extend(list(_x))\n"
+        "    else: _items.append(_x)\n"
+        "  elif _raw: _items = [_raw]\n"
+        "  if not _p and not _items:\n"
+        "   _root = _m.openSection('')\n"
+        "   if _root is not None:\n"
+        "    for _i in range(min(len(_root), %d)):\n"
+        "     _items.append(_root.child(_i).name)\n"
+        "  if len(_items) > %d: _r['truncated'] = True\n"
+        "  for _x in _items[:%d]:\n"
+        "   try: _n = unicode(_x).strip().replace(chr(92), '/')\n"
+        "   except Exception: _n = str(_x).strip().replace(chr(92), '/')\n"
+        "   _n = _n.strip('/')\n"
+        "   if not _n or any(_q == '..' for _q in _n.split('/')): continue\n"
+        "   _base = _p.rstrip('/')\n"
+        "   _full = _n if (_base and (_n == _base or _n.startswith(_base + '/'))) else ((_base + '/') if _base else '') + _n\n"
+        "   _parts = [x.lower() for x in _full.split('/') if x]\n"
+        "   if _parts and _parts[0] in ('mods', 'res_mods'): continue\n"
+        "   try: _d = bool(_m.isDir(_full))\n"
+        "   except Exception: _d = _n.endswith('/')\n"
+        "   try: _f = bool(_m.isFile(_full))\n"
+        "   except Exception: _f = not _d\n"
+        "   _r['entries'].append({'path': _full, 'name': _n, "
+        "'kind': 'directory' if _d else ('file' if _f else 'unknown'), "
+        "'extension': os.path.splitext(_n)[1].lower()})\n"
+        " except Exception as _e: _r['error'] = str(_e)[:1000]\n"
+        "print(json.dumps(_r, ensure_ascii=True))"
+    ) % (literal, MAX_ENTRIES_PER_DIRECTORY, MAX_ENTRIES_PER_DIRECTORY,
+         MAX_ENTRIES_PER_DIRECTORY)
+
+
+def parse_directory_response(response):
+    """Validate one JSON response; never accept arbitrary Python expressions."""
+    if not isinstance(response, str):
+        raise ValueError("REPL VFS response must be text")
+    value = json.loads(response)
+    if not isinstance(value, dict) or not isinstance(value.get("entries", []), list):
+        raise ValueError("Invalid VFS directory response")
+    rows = []
+    for item in value.get("entries", []):
+        if not isinstance(item, dict):
+            continue
+        path = _safe_path(item.get("path", ""))
+        kind = item.get("kind")
+        if path is None or kind not in ("directory", "file", "unknown"):
+            continue
+        rows.append({
+            "path": path,
+            "name": str(item.get("name", ""))[:512],
+            "kind": kind,
+            "extension": str(item.get("extension", ""))[:32].lower(),
+        })
+    value["entries"] = rows[:MAX_ENTRIES_PER_DIRECTORY]
+    value["directory"] = _safe_path(value.get("directory", "")) or ""
+    value["error"] = str(value.get("error", ""))[:1000]
+    value["truncated"] = bool(value.get("truncated", False))
+    return value
+
+
+def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
+                  log=lambda _message: None, max_directories=MAX_DIRECTORIES):
+    """Breadth-first path inventory with hard bounds and one REPL call at a time."""
+    max_directories = max(1, min(int(max_directories), MAX_DIRECTORIES))
+    pending = deque([("", 0)])
+    queued = {""}
+    visited = set()
+    totals = {"directories": 0, "files": 0, "unknown": 0,
+              "errors": 0, "truncated_directories": 0}
+    failures = []
+    while pending and totals["directories"] < max_directories:
+        check_cancel()
+        directory, depth = pending.popleft()
+        if directory in visited:
+            continue
+        visited.add(directory)
+        source = "vfs-directory:" + (directory or "<root>")
+        response = repl.request(build_directory_probe(directory))
+        parsed = parse_directory_response(response)
+        payload = json.dumps(parsed, ensure_ascii=True, sort_keys=True)
+        store.add(evidence_id_factory("lvl5_data_resources", source, payload),
+                  "lvl5_data_resources", source, payload)
+        totals["directories"] += 1
+        if parsed["error"]:
+            totals["errors"] += 1
+            failures.append({"path": directory, "error": parsed["error"]})
+            log("VFS: directory unavailable: %s — %s" % (directory or "<root>", parsed["error"]))
+            continue
+        if parsed["truncated"]:
+            totals["truncated_directories"] += 1
+        for item in parsed["entries"]:
+            kind = item["kind"]
+            if kind == "file":
+                totals["files"] += 1
+            elif kind == "unknown":
+                totals["unknown"] += 1
+            elif kind == "directory" and depth < MAX_DEPTH:
+                child = item["path"]
+                if child and child not in queued and len(queued) < MAX_TOTAL_ENTRIES:
+                    queued.add(child)
+                    pending.append((child, depth + 1))
+        if totals["files"] + totals["unknown"] > MAX_TOTAL_ENTRIES:
+            break
+        if totals["directories"] % 25 == 0:
+            log("VFS progress: directories=%d queued=%d files=%d errors=%d" %
+                (totals["directories"], len(pending), totals["files"], totals["errors"]))
+    totals["remaining_directories"] = len(pending)
+    totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0
+    totals["failures_preview"] = failures[:50]
+    log("VFS inventory: directories=%d files=%d errors=%d remaining=%d complete=%s" %
+        (totals["directories"], totals["files"], totals["errors"],
+         totals["remaining_directories"], totals["complete"]))
+    return totals
