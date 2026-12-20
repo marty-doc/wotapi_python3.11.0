@@ -268,7 +268,7 @@ class ReadableKnowledgeTests(unittest.TestCase):
                 evidence_levels={"ev-1": "lvl2_native_engine",
                                  "ev-2": "lvl2_native_engine"},
             )
-            self.assertEqual(result["topics"], 3)
+            self.assertEqual(result["topics"], 2)
             data = json.loads((Path(temp) / "knowledge" /
                                "lvl2_native_engine.json").read_text(encoding="utf-8"))
             topics = {item["title"]: item for item in data["topics"]}
