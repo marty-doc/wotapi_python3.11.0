@@ -171,6 +171,7 @@ class ClientReferenceCatalog:
                 continue
             rows.append({
                 "module": name, "path": item.get("path"),
+                "source_origin": item.get("source_origin", "archive"),
                 "description": item.get("doc", ""),
                 "imports": item.get("imports", [])[:32],
                 "symbol_count": item.get("symbol_count", len(item.get("symbols", []))),
@@ -207,6 +208,8 @@ class ClientReferenceCatalog:
             "module_count": len(self.modules),
             "schema_version": self.data.get("schema_version", 0),
             "source_file_count": self.data.get("source_file_count", 0),
+            "directory_module_count": self.data.get("directory_module_count", 0),
+            "archive_module_count": self.data.get("archive_module_count", 0),
             "symbol_count": sum(int(item.get("symbol_count", len(item.get("symbols", []))))
                                 for item in self.modules.values() if isinstance(item, dict)),
             "class_count": sum(int(item.get("class_count", 0))
