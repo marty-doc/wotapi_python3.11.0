@@ -80,7 +80,7 @@
     },
     {
       "id": "lvl5_data_resources",
-      "title": "Scan lvl5 — Data / Resources (metadata only)",
+      "title": "Scan lvl5 — Data / Resources (bounded VFS paths)",
       "enabled": true
     }
   ]
