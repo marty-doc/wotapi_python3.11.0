@@ -1,0 +1,2 @@
+# Embedded file name: advent_calendar/scripts/common/advent_calendar_common/advent_calendar_account_commands.py
+CMD_OPEN_ADVENT_CALENDAR_DOOR = 10200
