@@ -5,6 +5,7 @@ never opened, copied, parsed, decoded, or imported. Requests are serialized.
 """
 from __future__ import annotations
 
+import ast
 import json
 from collections import deque
 
@@ -32,7 +33,7 @@ def build_directory_probe(directory):
         raise ValueError("Unsafe or excluded VFS path")
     literal = json.dumps(path, ensure_ascii=True)
     return (
-        "import sys, os, json\n"
+        "import sys\n"
         "_p = %s\n"
         "_r = {'directory': _p, 'entries': [], 'error': '', "
         "'truncated': False}\n"
@@ -67,11 +68,13 @@ def build_directory_probe(directory):
         "   except Exception: _d = _n.endswith('/')\n"
         "   try: _f = bool(_m.isFile(_full))\n"
         "   except Exception: _f = not _d\n"
+        "   _leaf = _n.rsplit('/', 1)[-1]\n"
+        "   _ext = ('.' + _leaf.rsplit('.', 1)[-1].lower()) if '.' in _leaf else ''\n"
         "   _r['entries'].append({'path': _full, 'name': _n, "
         "'kind': 'directory' if _d else ('file' if _f else 'unknown'), "
-        "'extension': os.path.splitext(_n)[1].lower()})\n"
+        "'extension': _ext})\n"
         " except Exception as _e: _r['error'] = str(_e)[:1000]\n"
-        "print(json.dumps(_r, ensure_ascii=True))"
+        "print(repr(_r))"
     ) % (literal, MAX_ENTRIES_PER_DIRECTORY, MAX_ENTRIES_PER_DIRECTORY,
          MAX_ENTRIES_PER_DIRECTORY)
 
@@ -80,7 +83,10 @@ def parse_directory_response(response):
     """Validate one JSON response; never accept arbitrary Python expressions."""
     if not isinstance(response, str):
         raise ValueError("REPL VFS response must be text")
-    value = json.loads(response)
+    try:
+        value = ast.literal_eval(response)
+    except (ValueError, SyntaxError, TypeError):
+        value = json.loads(response)
     if not isinstance(value, dict) or not isinstance(value.get("entries", []), list):
         raise ValueError("Invalid VFS directory response")
     rows = []
