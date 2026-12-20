@@ -5,6 +5,7 @@ _PART=re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 MAX_MODULES=None
 MAX_MODULE_INSPECTIONS=None
 BATCH_SIZE=8
+MAX_DISCOVERED_MODULES=5000
 MAX_SYMBOLS=None
 BATCH_MARKER="WOT_BATCH_JSON:"
 
@@ -29,8 +30,10 @@ def parse_inventory_result(response,limit=MAX_MODULES):
  discovered = []
  for name in data.get("discovered_module_names", []):
   if valid_module_name(name) and name not in discovered: discovered.append(name)
+ discovered_total = len(discovered)
  candidates = data.get("module_candidates", [])
  if not isinstance(candidates, list): candidates = []
+ candidates_total = len(candidates)
  builtin = []
  for name in data.get("builtin_module_names", []):
   if valid_module_name(name) and name not in builtin: builtin.append(name)
@@ -38,8 +41,10 @@ def parse_inventory_result(response,limit=MAX_MODULES):
   "builtin_names":builtin[:limit],"builtin_total_count":len(builtin),
   "builtin_field_present":("builtin_module_names" in data or "builtin_names" in data),
   "builtin_truncated":(limit is not None and len(builtin)>limit),
-  "discovered_names":discovered[:limit],"discovered_total_count":len(discovered),
-  "discovery_truncated":(limit is not None and len(discovered)>limit),"module_candidates":candidates[:limit]}
+  "discovered_names":discovered[:min(limit,MAX_DISCOVERED_MODULES) if limit is not None else MAX_DISCOVERED_MODULES],"discovered_total_count":discovered_total,
+  "discovery_truncated":(discovered_total>MAX_DISCOVERED_MODULES or (limit is not None and discovered_total>limit)),
+  "module_candidates":candidates[:MAX_DISCOVERED_MODULES],"module_candidates_total_count":candidates_total,
+  "module_candidates_truncated":candidates_total>MAX_DISCOVERED_MODULES}
 def parse_inventory(response): return parse_inventory_result(response)["names"]
 def prioritize_modules(names):
  exact=("BigWorld","ResMgr","Math","GUI","Keys","InputHandler","WorldEditor","Vehicle","Avatar","Account","PlayerEvents","sys","inspect","types","gc","traceback","dis","pydoc","logging","threading","weakref","collections","json","ast","pkgutil","code")
