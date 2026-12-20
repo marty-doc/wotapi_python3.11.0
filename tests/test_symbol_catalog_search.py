@@ -45,6 +45,31 @@ class SymbolCatalogSearchTests(unittest.TestCase):
         rows = self.engine.symbols(query="x.__", include_noise=True)
         self.assertEqual([row["name"] for row in rows], ["x.__getattribute__"])
 
+    def test_search_treats_sql_wildcards_as_literal_symbol_characters(self):
+        names = ("gui_items.py", "guiXitems.py", "name%literal", "nameXliteral")
+        for name in names:
+            self.engine.db.execute(
+                "INSERT INTO symbols(name,kind) VALUES(?,?)",
+                (name, "qualified_symbol"),
+            )
+        self.engine.db.commit()
+
+        underscore_rows = self.engine.symbols(
+            query="gui_", include_noise=True, limit=20
+        )
+        self.assertEqual([row["name"] for row in underscore_rows], ["gui_items.py"])
+        self.assertEqual(
+            self.engine.symbol_count(query="gui_", include_noise=True), 1
+        )
+
+        percent_rows = self.engine.symbols(
+            query="name%", include_noise=True, limit=20
+        )
+        self.assertEqual([row["name"] for row in percent_rows], ["name%literal"])
+        self.assertEqual(
+            self.engine.symbol_count(query="name%", include_noise=True), 1
+        )
+
     def test_category_filter_and_offset_pagination(self):
         protocols = self.engine.symbols(category="protocol", include_noise=True)
         self.assertEqual([row["name"] for row in protocols], ["Avatar.__init__", "x.__getattribute__"])
