@@ -43,6 +43,27 @@ class FactStoreTests(unittest.TestCase):
             self.assertFalse(FactStore._valid_manifest(manifest))
         self.assertTrue(FactStore._valid_manifest(empty))
 
+    def test_generation_rejects_symlinked_fact_segments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "facts"
+            generation = root / "generation_000001"
+            generation.mkdir(parents=True)
+            external = Path(tmp) / "outside.jsonl"
+            payload = b'{"subject":"outside"}\\n'
+            external.write_bytes(payload)
+            segment = generation / "facts_000001.jsonl"
+            try:
+                segment.symlink_to(external)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are unavailable on this platform")
+            manifest = {
+                "version": 1, "generation": 1, "records": 1,
+                "files": ["facts_000001.jsonl"], "total_bytes": len(payload),
+                "sha256": FactStore._hash_files(Path(tmp), ["outside.jsonl"]),
+            }
+            self.assertTrue(FactStore._valid_manifest(manifest))
+            self.assertFalse(FactStore._generation_is_intact(generation, manifest))
+
     def test_segments_are_bounded_and_generation_switch_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "facts"
