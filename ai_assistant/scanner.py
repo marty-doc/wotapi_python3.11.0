@@ -308,6 +308,7 @@ class ScanCoordinator:
             "modules_scheduled": 0,
             "modules_inspected": 0,
             "modules_unavailable": 0,
+            "modules_not_loaded": 0,
             "modules_missing_response": 0,
             "module_batches": 0,
             "modules_inventory_truncated": False,
@@ -509,7 +510,7 @@ class ScanCoordinator:
                 state = {
                     "inventory_fingerprint": inventory_fingerprint(ordered),
                     "pending": list(ordered), "inspected": [], "unavailable": [],
-                    "completed": False,
+                    "not_loaded": [], "completed": False,
                 }
             # Persist truncation as part of the checkpoint before processing any
             # module. If the process is interrupted after a batch, the checkpoint
@@ -517,13 +518,15 @@ class ScanCoordinator:
             state["inventory_truncated"] = bool(inventory["truncated"])
             state["completed"] = (
                 not state["pending"] and not state["unavailable"]
-                and not state["inventory_truncated"]
+                and not state.get("not_loaded", []) and not state["inventory_truncated"]
             )
             pending = list(state["pending"])
             inspected = set(state["inspected"])
             unavailable = set(state["unavailable"])
+            not_loaded = set(state.get("not_loaded", []))
             result["modules_inspected"] = len(inspected)
             result["modules_unavailable"] = len(unavailable)
+            result["modules_not_loaded"] = len(not_loaded)
             # A Full Scan click drains the entire pending inventory. Bounded
             # REPL batches and transaction-boundary cancellation protect the client.
             run_budget = len(pending)
@@ -632,11 +635,20 @@ class ScanCoordinator:
                     self._save_python_source_evidence(row)
                     if row["status"] == "ok":
                         inspected.add(row["module"])
-                        # A module that failed in an earlier run may become
-                        # inspectable after the client/runtime state changes.
                         unavailable.discard(row["module"])
+                        not_loaded.discard(row["module"])
+                        clear_failure(state, row["module"])
+                    elif row["status"] == "not_loaded":
+                        # This is an observation about current runtime state, not
+                        # a failed REPL transaction. Keep it separate and dormant
+                        # instead of retrying it on every Full Scan click.
+                        inspected.discard(row["module"])
+                        unavailable.discard(row["module"])
+                        not_loaded.add(row["module"])
+                        clear_failure(state, row["module"])
                     else:
                         inspected.discard(row["module"])
+                        not_loaded.discard(row["module"])
                         unavailable.add(row["module"])
                         record_failure(
                             state, row["module"],
@@ -645,8 +657,6 @@ class ScanCoordinator:
                             ),
                             inspection_depth=row.get("inspection_depth", "deep"),
                         )
-                    if row["status"] == "ok":
-                        clear_failure(state, row["module"])
                 missing = [name for name in batch if name not in returned]
                 if missing:
                     result["modules_missing_response"] += len(missing)
@@ -661,6 +671,7 @@ class ScanCoordinator:
                 state["pending"] = pending
                 state["inspected"] = sorted(inspected)
                 state["unavailable"] = sorted(unavailable)
+                state["not_loaded"] = sorted(not_loaded)
                 if state_path is not None:
                     save_state(state_path, state)
                 else:
@@ -668,10 +679,11 @@ class ScanCoordinator:
                 result["module_batches"] = batch_no
                 result["modules_inspected"] = len(inspected)
                 result["modules_unavailable"] = len(unavailable)
+                result["modules_not_loaded"] = len(not_loaded)
                 self.log(
-                    "FULL SCAN_PROGRESS run=%d/%d cumulative_inspected=%d pending=%d unavailable=%d batch=%d"
+                    "FULL SCAN_PROGRESS run=%d/%d cumulative_inspected=%d pending=%d unavailable=%d not_loaded=%d batch=%d"
                     % (processed_this_run, run_budget, len(inspected), len(pending),
-                       len(unavailable), batch_no)
+                       len(unavailable), len(not_loaded), batch_no)
                 )
                 if missing:
                     self.log("FULL SCAN: stopping this pass; missing rows remain pending for retry.")
@@ -683,9 +695,11 @@ class ScanCoordinator:
             state["pending"] = pending
             state["inspected"] = sorted(inspected)
             state["unavailable"] = sorted(unavailable)
-            # "completed" means every observed module has a successful inspection.
-            # A drained queue with unavailable modules is partial, never complete.
-            state["completed"] = not pending and not unavailable and not inventory["truncated"]
+            state["not_loaded"] = sorted(not_loaded)
+            # A not-loaded observation is not a successful inspection. Keep the
+            # scan partial, but do not re-run those same names on every click.
+            state["completed"] = (not pending and not unavailable and
+                                  not not_loaded and not inventory["truncated"])
             if state_path is not None:
                 save_state(state_path, state)
             else:
@@ -698,7 +712,7 @@ class ScanCoordinator:
                 ))
             if result["uninspected_modules"]:
                 result["status"] = "bounded"
-            elif result["errors"] or unavailable:
+            elif result["errors"] or unavailable or not_loaded:
                 result["status"] = "partial"
             else:
                 result["status"] = "complete"
@@ -710,11 +724,11 @@ class ScanCoordinator:
                 ))
             self.log(
                 "FULL SCAN %s: this_run=%d/%d; cumulative_inspected=%d; "
-                "unavailable=%d; pending=%d; batches=%d; %.1f sec"
+                "unavailable=%d; not_loaded=%d; pending=%d; batches=%d; %.1f sec"
                 % (
                     result["status"], processed_this_run, run_budget,
                     result["modules_inspected"], result["modules_unavailable"],
-                    result["uninspected_modules"], result["module_batches"],
+                    result["modules_not_loaded"], result["uninspected_modules"], result["module_batches"],
                     result["elapsed_seconds"],
                 )
             )
@@ -726,6 +740,7 @@ class ScanCoordinator:
                 state["pending"] = pending
                 state["inspected"] = sorted(inspected)
                 state["unavailable"] = sorted(unavailable)
+                state["not_loaded"] = sorted(not_loaded)
                 state["completed"] = False
                 if "state_path" in locals() and state_path is not None:
                     save_state(state_path, state)
