@@ -61,6 +61,17 @@ def build(zip_path, output, roots):
             payload = json.load(stream)
 
         modules = payload.get("modules", {})
+        # Keep one inventory row per relative path when ZIP and extracted tree overlap.
+        root_names = {root.name for root in roots}
+        directory_paths = {
+            item.get("path") for item in payload.get("resources", [])
+            if item.get("container") in root_names
+        }
+        payload["resources"] = [
+            item for item in payload.get("resources", [])
+            if item.get("container") in root_names
+            or item.get("path") not in directory_paths
+        ]
         directory_seen = 0
         directory_python = 0
         directory_indexed = 0
