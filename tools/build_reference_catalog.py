@@ -30,8 +30,12 @@ def _module_record(path, raw):
     symbols = base._symbols(source)
     attrs = base._class_attributes(source, symbols)
     imports = base._imports(source, name, package)
+    normalized_path = path.replace("\\", "/")
+    if normalized_path.startswith("scripts/"):
+        normalized_path = normalized_path[len("scripts/"):]
     return {
-        "path": path.replace("\\", "/"),
+        "path": normalized_path,
+        "reference_path": path.replace("\\", "/"),
         "bytes": len(raw),
         "sha256": hashlib.sha256(raw).hexdigest()[:20],
         "imports": imports,
