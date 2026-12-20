@@ -134,7 +134,7 @@ class ReadableExportJsonlTests(unittest.TestCase):
                 line = (json.dumps({
                     "id": evidence_id, "level": level, "source": source,
                     "response": repr(response),
-                }) + "\\n").encode("utf-8")
+                }) + "\n").encode("utf-8")
                 offsets.append((evidence_id, level, source, len(payload), len(line)))
                 payload += line
             (shard_dir / "evidence_000001.jsonl").write_bytes(payload)
