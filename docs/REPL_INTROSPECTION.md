@@ -104,3 +104,8 @@ The reviewed level templates now capture more of the live boundary without execu
 - **lvl5:** already-loaded resource-related modules selected by module-name terms (ResMgr, resource, VFS, archive and DataSection). The probe records bounded symbol/type/doc/class metadata with limits of 32 modules, 300 symbols per module, 100 class members and 1,000 doc characters.
 
 These probes do not import modules, invoke callables or descriptors, traverse VFS namespaces, open resource sections, read archives or modify client state. Their results are runtime metadata evidence only. They do not prove which resource paths exist, nor reveal unexported C++ internals. Static scripts and public BigWorld source remain architectural hints, not runtime evidence.
+
+
+## Package-path discovery regression guard
+
+A Full Scan transcript exposed a None-only response during lvl4 inventory preparation after a long source-catalog build. The previous probe expanded every loaded package __path__ before applying its path limit, and used a side-effect list comprehension to deduplicate paths. The reviewed template now caps package objects before expansion (512 packages, at most four path entries each), caps the combined path list to 128 before calling pkgutil, and uses a bounded set-based deduplication. The inventory parser reports None-only REPL output as a distinct protocol/discovery failure rather than treating it as an empty module inventory. This guard is separate from lvl2/lvl3/lvl5 evidence and prevents a failed lvl4 inventory from silently being interpreted as a complete scan.
