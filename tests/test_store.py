@@ -157,18 +157,22 @@ class EvidenceStoreTests(unittest.TestCase):
 
 
 
-    def test_unlimited_shard_mode_grows_past_sixteen_files(self):
-        store = EvidenceStore(self.root / "unbounded", max_file_bytes=4096,
+    def test_zero_shard_limit_uses_safe_default_instead_of_unlimited_files(self):
+        store = EvidenceStore(self.root / "bounded-default", max_file_bytes=4096,
                               shard_bytes=512, max_shards_per_level=0)
         try:
-            for index in range(20):
-                store.add("unbounded-%02d" % index, "lvl4_python_client",
+            self.assertEqual(store.max_shards_per_level, 16)
+            for index in range(16):
+                store.add("bounded-%02d" % index, "lvl4_python_client",
                           "probe-%02d" % index, "x" * 100)
-            folder = self.root / "unbounded" / "lvl4_python_client"
+            with self.assertRaisesRegex(RuntimeError, "Knowledge capacity reached"):
+                store.add("bounded-overflow", "lvl4_python_client",
+                          "probe-overflow", "x" * 100)
+            folder = self.root / "bounded-default" / "lvl4_python_client"
             files = sorted(folder.glob("evidence_*.jsonl"))
-            self.assertGreater(len(files), 16)
+            self.assertEqual(len(files), 16)
             self.assertLessEqual(max(path.stat().st_size for path in files), 512)
-            self.assertEqual(len(store.recent(50, "lvl4_python_client")), 20)
+            self.assertEqual(len(store.recent(50, "lvl4_python_client")), 16)
         finally:
             store.close()
 
