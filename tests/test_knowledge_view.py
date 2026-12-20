@@ -97,6 +97,31 @@ class ReadableKnowledgeTests(unittest.TestCase):
             self.assertEqual(native_topic["runtime_observations"][0]["kind"],
                              "native_api_surface")
 
+    def test_repeated_module_observations_merge_symbols_and_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            observations = []
+            for index, symbols in enumerate((["Player", "Avatar"], ["Vehicle", "Avatar"])):
+                observations.append({
+                    "id": "repeat-%d" % index,
+                    "level": "lvl4_python_client",
+                    "source": "module-inspection:gui.shared",
+                    "response": repr({
+                        "module": "gui.shared", "status": "ok",
+                        "count": len(symbols), "symbols": symbols,
+                    }),
+                })
+            export_readable_knowledge(
+                temp, [], evidence_levels={}, observations=observations
+            )
+            data = json.loads((Path(temp) / "knowledge" /
+                               "lvl4_python_client.json").read_text(encoding="utf-8"))
+            topic = next(item for item in data["topics"]
+                         if item["title"] == "gui.shared")
+            runtime = topic["runtime_observations"][0]
+            self.assertEqual(runtime["symbols_preview"], ["Player", "Avatar", "Vehicle"])
+            self.assertEqual(runtime["symbol_count"], 3)
+            self.assertEqual(runtime["evidence_ids"], ["repeat-0", "repeat-1"])
+
     def test_facts_without_provenance_are_not_assigned_to_a_guessed_level(self):
         with tempfile.TemporaryDirectory() as temp:
             export_readable_knowledge(temp, [{
