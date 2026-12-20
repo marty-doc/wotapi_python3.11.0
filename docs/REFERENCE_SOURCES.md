@@ -27,3 +27,10 @@ knowledge base is REPL-only. Do not store decompiled source text, static
 declarations, archive-derived module lists, source hashes, documentation or
 AI-generated guesses as evidence or facts. A static hint becomes knowledge
 only after a live REPL response independently confirms it.
+
+## Additional project repositories reviewed
+
+- [marty-doc/wot_api_browser](https://github.com/marty-doc/wot_api_browser) — legacy Python 2.7 implementation. Especially useful: `include/knowledge_taxonomy.py` (domain classification), `include/research_graph.py` (evidence-backed typed edges), `include/vfs_inventory_worker.py` (bounded breadth-first ResMgr path inventory), `include/entity_def_worker.py` (entity contracts), and `include/research_guidance.py` (coverage and provenance policy). These modules are being adapted selectively; the old GUI, Python 2.7 dependencies and resource-copy/decode pipeline are not transplanted wholesale.
+- [marty-doc/BigWorld](https://github.com/marty-doc/BigWorld) — engine source snapshot. High-value areas include `BigWorld_2.0.1/src/lib/resmgr/`, generated client C++ API docs for `DataSection`, `PyDataSection` and `PyResMgrImportHook`, and tutorial/auto-test `.def` and `entities.xml` examples.
+
+BigWorld 2.0.1 and older decompiled WoT code are version-specific reference candidates. They can guide safe REPL questions but cannot establish that a symbol, method or behaviour exists in the currently installed WoT client.
