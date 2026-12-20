@@ -46,6 +46,14 @@ class ScanSafetyTests(unittest.TestCase):
         self.assertNotIn("listDir(", source)
         self.assertNotIn("__import__(", source)
 
+    def test_lvl4_discovery_bounds_package_paths_before_enumeration(self):
+        source = get_scan_template("lvl4_python_client")
+        self.assertIn("islice((m for m in sys.modules.values()", source)
+        self.assertIn("[:4]", source)
+        self.assertIn("[:128]", source)
+        self.assertIn("'max_packages':512", source)
+        self.assertNotIn("_wot_unique_paths.append", source)
+
     def test_modified_template_is_rejected(self):
         level = next(iter(SCAN_TEMPLATES))
         with self.assertRaises(ValueError):
