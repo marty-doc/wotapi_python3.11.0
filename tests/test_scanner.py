@@ -107,6 +107,27 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(len(repl.sources), 6)
         self.assertEqual(len(store.rows), 13)  # includes three separate module inventory records
 
+    def test_full_scan_reports_progress_for_each_research_level(self):
+        events = []
+        scanner = ScanCoordinator(FakeRepl(), FakeStore(), lambda _message: None)
+        scanner.set_level_callback(
+            lambda level, state, running: events.append((level, state, running))
+        )
+
+        result = scanner.full_scan(None, "qwen2.5-coder:3b")
+
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(
+            [level for level, state, running in events if running],
+            ["lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
+             "lvl4_python_client", "lvl5_data_resources"],
+        )
+        self.assertEqual(
+            [level for level, state, running in events if not running],
+            ["lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
+             "lvl4_python_client", "lvl5_data_resources"],
+        )
+
     def test_static_catalog_is_used_as_hint_but_never_saved_as_evidence(self):
         class Catalog:
             available = True
@@ -470,6 +491,14 @@ class FailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(detail["inspection_depth"], "deep")
         self.assertTrue(detail["last_attempt_at"])
         self.assertLessEqual(len(detail["error"]), 2000)
+
+    def test_non_module_binding_has_a_distinct_failure_category(self):
+        from ai_assistant.scan_state import classify_failure
+
+        self.assertEqual(
+            classify_failure("REPL inspection status: non_module"),
+            "non_module_binding",
+        )
 
     def test_not_loaded_status_is_not_misclassified_as_repl_transport_failure(self):
         from ai_assistant.scan_state import classify_failure, record_failure, summarize_failures
