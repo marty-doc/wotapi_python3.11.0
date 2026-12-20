@@ -551,8 +551,8 @@ class FailureDiagnosticsTests(unittest.TestCase):
         source = build_batch_source(["sample"])
         self.assertIn("_wot_dict=lambda o:", source)
         self.assertIn("hasattr(d,'keys') and hasattr(d,'get')", source)
-        self.assertIn("_wot_dict(m).keys()", source)
-        self.assertIn("_wot_dict(v).keys()", source)
+        self.assertIn("(_wot_dict(m)).keys()", source)
+        self.assertIn("(_wot_dict(v)).keys()", source)
         self.assertNotIn("getattr(m,'__dict__',{}) or {}", source)
         self.assertNotIn("getattr(v,'__dict__',{}) or {}", source)
 
