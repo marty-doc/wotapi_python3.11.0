@@ -668,7 +668,8 @@ class ScanCoordinator:
                         unavailable.discard(row["module"])
                         not_loaded.discard(row["module"])
                         non_module.add(row["module"])
-                        clear_failure(state, row["module"])\n                    elif row["status"] == "not_loaded":
+                        clear_failure(state, row["module"])
+                    elif row["status"] == "not_loaded":
                         # This is an observation about current runtime state, not
                         # a failed REPL transaction. Keep it separate and dormant
                         # instead of retrying it on every Full Scan click.
