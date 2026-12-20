@@ -77,7 +77,10 @@ class FactStore:
         try:
             files = manifest["files"]
             paths = [folder / name for name in files]
-            if not all(path.is_file() for path in paths):
+            # Do not follow links out of the generation directory. Segment names
+            # are validated, but a locally replaced symlink could still redirect
+            # checksum verification and reads to unrelated files.
+            if not all(path.is_file() and not path.is_symlink() for path in paths):
                 return False
             declared_size = manifest.get("total_bytes")
             if declared_size is not None:
@@ -133,8 +136,8 @@ class FactStore:
             generation = self.root / ("generation_%06d" % self.manifest["generation"])
             for name in self.manifest["files"]:
                 path = generation / name
-                if not path.is_file():
-                    raise RuntimeError("Fact segment missing: %s" % path)
+                if path.is_symlink() or not path.is_file():
+                    raise RuntimeError("Fact segment missing or unsafe: %s" % path)
                 paths.append(path)
         elif self.legacy_path.is_file():
             paths.append(self.legacy_path)
