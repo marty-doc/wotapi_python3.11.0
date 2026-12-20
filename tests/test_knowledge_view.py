@@ -52,7 +52,7 @@ class ReadableKnowledgeTests(unittest.TestCase):
             self.assertEqual(result["files"], 5)
             for level in ("lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
                           "lvl4_python_client", "lvl5_data_resources"):
-                data = json.loads((Path(temp) / "knowledge" / (level + ".json")).read_text())
+                data = json.loads((Path(temp) / "knowledge" / (level + ".json")).read_text(encoding="utf-8"))
                 self.assertEqual(data["topics"], [])
 
 
