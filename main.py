@@ -135,13 +135,19 @@ class WoTBrowserApp:
   def worker():
    import time
    started=time.perf_counter(); before=process_memory_bytes()
+   # Heartbeats use Tk's existing event loop instead of creating a second
+   # background thread for every task. This matters on constrained systems
+   # where thread creation itself can fail during long scans.
    heartbeat_stop=threading.Event()
    def heartbeat():
-    while not heartbeat_stop.wait(15):
-     self.log("TASK_HEARTBEAT name=%s elapsed_sec=%.1f worker_alive=true; текущая операция ещё не вернула управление."%
-              (label,time.perf_counter()-started))
-   heartbeat_thread=threading.Thread(target=heartbeat,name="wot-task-heartbeat",daemon=True)
-   heartbeat_thread.start()
+    if heartbeat_stop.is_set() or self._closing:return
+    self.log("TASK_HEARTBEAT name=%s elapsed_sec=%.1f worker_alive=true; текущая операция ещё не вернула управление."%
+             (label,time.perf_counter()-started))
+    try:
+     self.root.after(15000,heartbeat)
+    except tk.TclError:
+     pass
+   self._post_ui(heartbeat)
    run_id=self.diagnostics.start_run(label)
    outcome="success"; summary={}
    self.log("TASK_START name=%s memory_bytes=%s run_id=%s"%(label,"unknown" if before is None else before,run_id))
