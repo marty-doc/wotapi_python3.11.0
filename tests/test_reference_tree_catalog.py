@@ -34,7 +34,7 @@ class ReferenceTreeCatalogTests(unittest.TestCase):
             self.assertEqual(catalog["modules"]["Sample"]["source_origin"],
                              "reference_directory")
             self.assertEqual(catalog["modules"]["Sample"]["path"],
-                             "scripts/client/Sample.py")
+                             "client/Sample.py")
             self.assertEqual(catalog["modules"]["Sample"]["symbols"][0]["name"],
                              "FromDirectory")
             self.assertEqual(payload["schema_version"], 8)
