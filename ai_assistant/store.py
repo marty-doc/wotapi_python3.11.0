@@ -41,8 +41,12 @@ class EvidenceStore:
         self.max_file_bytes = min(int(max_file_bytes), HARD_FILE_LIMIT)
         self.shard_bytes = min(int(shard_bytes), self.max_file_bytes)
         shard_limit = int(max_shards_per_level)
-        self.max_shards_per_level = (None if shard_limit <= 0
-                                     else min(shard_limit, 64))
+        # Zero/negative values must not silently disable the storage bound.
+        # Keep the database finite even when an older config uses 0.
+        self.max_shards_per_level = (
+            DEFAULT_MAX_SHARDS_PER_LEVEL if shard_limit <= 0
+            else min(shard_limit, 64)
+        )
         if self.max_file_bytes <= 0 or self.shard_bytes <= 0:
             raise ValueError("Evidence storage limits must be positive")
         self._lock = threading.RLock()
