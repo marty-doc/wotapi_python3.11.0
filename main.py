@@ -322,11 +322,21 @@ class WoTBrowserApp:
   self._background("Чтение статистики хранилища...",work)
  def show_symbol_catalog(self):
   def work():
+   total=0
+   while True:
+    result=self.knowledge.index_symbols_from_store(self.store,limit=100)
+    total+=result["processed"]
+    if total and (total%1000==0 or result["done"]):
+     self.log("SYMBOL_INDEX_PROGRESS processed=%d cursor=%d symbols=%d done=%s"%
+              (total,result["cursor"],result["symbols"],result["done"]))
+    if result["done"]:
+     break
    rows=self.knowledge.symbols(limit=250)
-   self.log("КАТАЛОГ СИМВОЛОВ (%d):"%len(rows))
+   count=self.knowledge.db.execute("SELECT COUNT(*) FROM symbols").fetchone()[0]
+   self.log("КАТАЛОГ СИМВОЛОВ: всего %d уникальных; показаны первые %d."%(count,len(rows)))
    for row in rows: self.log("%s — %s; evidence=%d"%(row["name"],row["kind"],row["evidence_count"]))
-   return "Каталог символов: показано %d записей."%len(rows)
-  self._background("Чтение каталога символов...",work)
+   return "Каталог символов: %d уникальных; обработано новых доказательств: %d."%(count,total)
+  self._background("Построение каталога символов из REPL-доказательств...",work)
  def close(self):
   if self._closing:return
   self._closing=True; self._finish_close()
