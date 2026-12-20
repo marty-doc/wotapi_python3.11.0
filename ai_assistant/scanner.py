@@ -657,7 +657,7 @@ class ScanCoordinator:
                         unavailable.discard(row["module"])
                         not_loaded.discard(row["module"])
                         clear_failure(state, row["module"])
-                    elif row["status"] == "not_loaded":
+                    elif row["status"] == "non_module":\n                        # Names such as typing.io/typing.re can be attributes or\n                        # bindings, not importable module objects. Record this\n                        # explicit runtime fact separately from inspection errors.\n                        inspected.discard(row["module"])\n                        unavailable.discard(row["module"])\n                        not_loaded.discard(row["module"])\n                        non_module.add(row["module"])\n                        clear_failure(state, row["module"])\n                    elif row["status"] == "not_loaded":
                         # This is an observation about current runtime state, not
                         # a failed REPL transaction. Keep it separate and dormant
                         # instead of retrying it on every Full Scan click.
@@ -743,11 +743,11 @@ class ScanCoordinator:
                 ))
             self.log(
                 "FULL SCAN %s: this_run=%d/%d; cumulative_inspected=%d; "
-                "unavailable=%d; not_loaded=%d; pending=%d; batches=%d; %.1f sec"
+                "unavailable=%d; not_loaded=%d; non_module=%d; pending=%d; batches=%d; %.1f sec"
                 % (
                     result["status"], processed_this_run, run_budget,
                     result["modules_inspected"], result["modules_unavailable"],
-                    result["modules_not_loaded"], result["uninspected_modules"], result["module_batches"],
+                    result["modules_not_loaded"], result["modules_non_module"], result["uninspected_modules"], result["module_batches"],
                     result["elapsed_seconds"],
                 )
             )
