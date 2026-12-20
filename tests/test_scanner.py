@@ -354,5 +354,58 @@ class FullScanTests(unittest.TestCase):
         self.assertEqual(result["uninspected_modules"], 12)
         self.assertIsNotNone(scanner._memory_checkpoint)
 
+    def test_failure_diagnostics_are_classified_and_counted(self):
+        from ai_assistant.scan_state import make_failure_detail
+
+        descriptor = make_failure_detail(
+            None, "TypeError: member_descriptor has no __getitem__",
+            status="inspection_error", inspection_depth="deep",
+        )
+        self.assertEqual(descriptor["failure_kind"], "native_descriptor")
+        self.assertEqual(descriptor["attempt_count"], 1)
+        retried = make_failure_detail(
+            descriptor, "REPL request timed out",
+            status="inspection_error", inspection_depth="deep",
+        )
+        self.assertEqual(retried["failure_kind"], "timeout")
+        self.assertEqual(retried["attempt_count"], 2)
+        self.assertEqual(retried["first_attempt_at"], descriptor["first_attempt_at"])
+
+    def test_checkpoint_preserves_failure_details_and_success_clears_them(self):
+        class FailingThenSuccessfulRepl(FakeRepl):
+            def __init__(self):
+                super().__init__()
+                self.fail = True
+
+            def request(self, source):
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": [],
+                                 "loaded_module_names": ["unstable_module"]})
+                if "_wot_names=" in source and self.fail:
+                    self.fail = False
+                    raise RuntimeError("REPL request timed out")
+                return super().request(source)
+
+        with tempfile.TemporaryDirectory() as root:
+            store = FakeStore()
+            store.root = Path(root)
+            state_path = Path(root) / "_index" / "full_scan_state.json"
+            scanner = ScanCoordinator(
+                FailingThenSuccessfulRepl(), store, lambda _message: None
+            )
+            first = scanner.full_scan(None, "qwen2.5-coder:3b")
+            self.assertEqual(first["status"], "partial")
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            detail = saved["failure_details"]["unstable_module"]
+            self.assertEqual(detail["failure_kind"], "timeout")
+            self.assertEqual(detail["attempt_count"], 1)
+
+            second = scanner.full_scan(None, "qwen2.5-coder:3b")
+            self.assertEqual(second["status"], "complete")
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["failure_details"], {})
+            self.assertEqual(saved["unavailable"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
