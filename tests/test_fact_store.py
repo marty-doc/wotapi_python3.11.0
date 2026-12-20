@@ -22,6 +22,26 @@ class FactStoreTests(unittest.TestCase):
         self.assertFalse(FactStore._valid_manifest(dict(base, generation=0)))
         self.assertFalse(FactStore._valid_manifest(dict(base, sha256="../bad")))
 
+    def test_manifest_rejects_inconsistent_empty_and_nonempty_generations(self):
+        empty = {"version": 1, "generation": 1, "records": 0,
+                 "files": [], "total_bytes": 0, "sha256": "0" * 64}
+        nonempty_without_files = dict(empty, records=1)
+        files_without_records = dict(
+            empty, files=["facts_000001.jsonl"], sha256="0" * 64)
+        too_many_files = dict(
+            empty, records=1,
+            files=["facts_000001.jsonl", "facts_000002.jsonl",
+                   "facts_000003.jsonl"], sha256="0" * 64)
+        nonsequential_files = dict(
+            empty, records=1, files=["facts_000002.jsonl"], sha256="0" * 64)
+        invalid_size = dict(
+            empty, records=1, files=["facts_000001.jsonl"],
+            total_bytes=-1, sha256="0" * 64)
+        for manifest in (nonempty_without_files, files_without_records,
+                         too_many_files, nonsequential_files, invalid_size):
+            self.assertFalse(FactStore._valid_manifest(manifest))
+        self.assertTrue(FactStore._valid_manifest(empty))
+
     def test_segments_are_bounded_and_generation_switch_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "facts"
