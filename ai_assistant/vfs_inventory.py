@@ -18,7 +18,7 @@ EXCLUDED_ROOTS = frozenset(("mods", "res_mods"))
 def _safe_path(value):
     value = str(value or "").replace("\\", "/").strip("/")
     parts = [part for part in value.split("/") if part]
-    if any(part in (".", "..") for part in parts):
+    if len(value) > 2048 or any(part in (".", "..") for part in parts):
         return None
     if parts and parts[0].lower() in EXCLUDED_ROOTS:
         return None
@@ -57,7 +57,7 @@ def build_directory_probe(directory):
         "  for _x in _items[:%d]:\n"
         "   try: _n = unicode(_x).strip().replace(chr(92), '/')\n"
         "   except Exception: _n = str(_x).strip().replace(chr(92), '/')\n"
-        "   _n = _n.strip('/')\n"
+        "   _n = _n.strip('/')[:512]\n"
         "   if not _n or any(_q == '..' for _q in _n.split('/')): continue\n"
         "   _base = _p.rstrip('/')\n"
         "   _full = _n if (_base and (_n == _base or _n.startswith(_base + '/'))) else ((_base + '/') if _base else '') + _n\n"
