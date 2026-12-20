@@ -1,1 +1,0 @@
-# Core scanner uses only the Python 3.11 standard library.

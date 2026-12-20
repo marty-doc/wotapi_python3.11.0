@@ -509,9 +509,9 @@ class KnowledgeEngine:
    where.append("s.name LIKE ?")
    args.append("%"+str(query).strip()+"%")
   if category=="protocol":
-   where.append("s.name LIKE '%.__%'")
+   where.append("s.name GLOB '*.__*__'")
   elif category=="member":
-   where.append("s.name NOT LIKE '%.__%'")
+   where.append("s.name NOT GLOB '*.__*__'")
   if not include_noise:
    # Keep these observations in SQLite; merely hide common receiver/protocol noise
    # from the default view. Users can reveal them with the checkbox.
@@ -536,9 +536,9 @@ class KnowledgeEngine:
    where.append("s.name LIKE ?")
    args.append("%"+str(query).strip()+"%")
   if category=="protocol":
-   where.append("s.name LIKE '%.__%'")
+   where.append("s.name GLOB '*.__*__'")
   elif category=="member":
-   where.append("s.name NOT LIKE '%.__%'")
+   where.append("s.name NOT GLOB '*.__*__'")
   if not include_noise:
    where.append("s.name NOT GLOB '[a-z].__*' AND s.name NOT GLOB '[SD].*'")
   sql="SELECT COUNT(*) FROM symbols s"

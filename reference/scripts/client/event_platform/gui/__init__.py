@@ -1,2 +1,0 @@
-# Embedded file name: event_platform/scripts/client/event_platform/gui/__init__.py
-pass
