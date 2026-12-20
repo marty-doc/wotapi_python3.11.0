@@ -300,6 +300,86 @@ class FullScanTests(unittest.TestCase):
             self.assertEqual(state["unavailable"], ["temporarily_broken"])
             self.assertFalse(state["completed"])
 
+    def test_not_loaded_modules_are_dormant_until_inventory_changes(self):
+        from ai_assistant.scan_state import inventory_fingerprint, load_or_create_state, save_state
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "full_scan_state.json"
+            names = ["loaded_module", "late_module"]
+            save_state(path, {
+                "inventory_fingerprint": inventory_fingerprint(names),
+                "pending": [],
+                "inspected": ["loaded_module"],
+                "unavailable": [],
+                "not_loaded": ["late_module"],
+                "completed": False,
+            })
+            same = load_or_create_state(path, names)
+            self.assertEqual(same["pending"], [])
+            self.assertEqual(same["not_loaded"], ["late_module"])
+            changed = load_or_create_state(path, names + ["new_module"])
+            self.assertEqual(changed["pending"], ["late_module", "new_module"])
+            self.assertEqual(changed["not_loaded"], [])
+
+    def test_full_scan_does_not_repeat_not_loaded_repl_work_on_next_click(self):
+        class PersistentStore(FakeStore):
+            def __init__(self, root):
+                super().__init__()
+                self.root = Path(root)
+
+        class NotLoadedRepl(FakeRepl):
+            def request(self, source):
+                self.sources.append(source)
+                if source == get_scan_template("lvl4_python_client"):
+                    return repr({"builtin_module_names": [],
+                                 "loaded_module_names": ["late_module"]})
+                if "_wot_names=" in source:
+                    return BATCH_MARKER + json.dumps([
+                        {"module": "late_module", "status": "not_loaded",
+                         "count": 0, "symbols": [], "details": []}
+                    ])
+                return super().request(source)
+
+        with tempfile.TemporaryDirectory() as root:
+            repl = NotLoadedRepl()
+            store = PersistentStore(root)
+            scanner = ScanCoordinator(repl, store, lambda _message: None)
+            first = scanner.full_scan(None, "qwen2.5-coder:3b")
+            self.assertEqual(first["status"], "partial")
+            self.assertEqual(first["modules_not_loaded"], 1)
+            requests_after_first = len([s for s in repl.sources if "_wot_names=" in s])
+            second = scanner.full_scan(None, "qwen2.5-coder:3b")
+            requests_after_second = len([s for s in repl.sources if "_wot_names=" in s])
+            self.assertEqual(requests_after_first, 1)
+            self.assertEqual(requests_after_second, 1)
+            self.assertEqual(second["modules_not_loaded"], 1)
+            self.assertEqual(second["modules_scheduled"], 0)
+
+    def test_legacy_not_loaded_failures_migrate_without_requeue(self):
+        from ai_assistant.scan_state import inventory_fingerprint, load_or_create_state, save_state
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "full_scan_state.json"
+            names = ["stable_module", "not_loaded_module"]
+            save_state(path, {
+                "inventory_fingerprint": inventory_fingerprint(names),
+                "pending": [],
+                "inspected": ["stable_module"],
+                "unavailable": ["not_loaded_module"],
+                "failure_details": {
+                    "not_loaded_module": {
+                        "failure_kind": "not_loaded_at_inspection",
+                        "error": "REPL inspection status: not_loaded",
+                    }
+                },
+                "completed": False,
+            })
+            state = load_or_create_state(path, names)
+            self.assertEqual(state["pending"], [])
+            self.assertEqual(state["unavailable"], [])
+            self.assertEqual(state["not_loaded"], ["not_loaded_module"])
+            self.assertEqual(state["failure_details"], {})
+
     def test_successful_retry_clears_previous_unavailable_state(self):
         class RetryRepl(FakeRepl):
             def request(self, source):
