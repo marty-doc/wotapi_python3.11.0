@@ -246,23 +246,29 @@ class ReadableExportJsonlTests(unittest.TestCase):
             engine.log = lambda _message: None
             engine.export_readable()
 
+            changed_record = {
+                "id": "changing-evidence", "level": "lvl4_python_client",
+                "source": "module-inspection:gui.new",
+                "response": repr({"module": "gui.new", "status": "ok", "count": 1,
+                                  "symbols": ["new_symbol"]}),
+            }
+            changed_payload = (json.dumps(changed_record) + "\n").encode("utf-8")
+            shard.write_bytes(changed_payload)
             db = sqlite3.connect(str(index / "knowledge.sqlite3"))
-            db.execute("UPDATE evidence SET content_hash=? WHERE id=?",
-                       ("hash-v2", record["id"]))
+            db.execute("UPDATE evidence SET content_hash=?,source=?,byte_length=? WHERE id=?",
+                       ("hash-v2", changed_record["source"], len(changed_payload),
+                        record["id"]))
             db.commit()
             db.close()
-            shard.write_bytes(b"invalid after hash change")
             messages = []
             engine.log = messages.append
             result = engine.export_readable()
-            # The previously generated topic is retained as a manual-safe orphan,
-            # but the stale cached runtime observation must not be reused.
-            self.assertEqual(result["topics"], 1)
+            self.assertEqual(result["topics"], 2)
             output = json.loads((root / "knowledge" / "lvl4_python_client.json").read_text(
                 encoding="utf-8"))
-            topic = next(item for item in output["topics"] if item["title"] == "gui.old")
-            self.assertNotIn("runtime_observations", topic)
-            self.assertTrue(any("cannot read evidence changing-evidence" in message
+            topic = next(item for item in output["topics"] if item["title"] == "gui.new")
+            self.assertEqual(topic["runtime_observations"][0]["symbols_preview"], ["new_symbol"])
+            self.assertTrue(any("cache_hits=0 cache_misses=1" in message
                                 for message in messages))
 
 if __name__ == "__main__":
