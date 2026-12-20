@@ -82,5 +82,26 @@ class VFSInventoryTests(unittest.TestCase):
         self.assertEqual(len(store.rows), 4)
 
 
+    def test_global_entry_limit_includes_directories_and_stops_at_exact_cap(self):
+        rows = {"": {"directory": "", "entries": [
+            {"path": "d%02d" % index, "name": "d%02d" % index,
+             "kind": "directory"} for index in range(50)], "error": ""}}
+        for directory_index in range(50):
+            directory = "d%02d" % directory_index
+            rows[directory] = {"directory": directory, "entries": [
+                {"path": "%s/f%03d.py" % (directory, index),
+                 "name": "f%03d.py" % index, "kind": "file"}
+                for index in range(500)], "error": ""}
+        repl, store = FakeRepl(rows), FakeStore()
+        summary = inventory_vfs(
+            repl, store, lambda level, source, payload: source,
+            log=lambda _message: None,
+        )
+        self.assertEqual(summary["entries_seen"], 20000)
+        self.assertTrue(summary["entry_limit_reached"])
+        self.assertFalse(summary["complete"])
+        self.assertLessEqual(summary["entries_seen"], 20000)
+
+
 if __name__ == "__main__":
     unittest.main()
