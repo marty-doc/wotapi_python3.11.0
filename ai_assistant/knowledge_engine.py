@@ -283,6 +283,7 @@ class KnowledgeEngine:
      if processed%1000==0:
       self.log("READABLE_EXPORT_PROGRESS observations=%d"%processed)
      yield {"id":key,"level":level,"source":source,"response":response}
+    self.log("READABLE_EXPORT_PROGRESS processed=%d/%d"%(processed,total))
    finally:
     if stream is not None:
      stream.close()
