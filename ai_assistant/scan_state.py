@@ -85,13 +85,13 @@ def load_or_create_state(path, names):
             with path.open("r", encoding="utf-8") as stream:
                 old = json.load(stream)
             groups = [old.get("pending", []), old.get("inspected", []),
-                      old.get("unavailable", []), old.get("not_loaded", [])]
+                      old.get("unavailable", []), old.get("not_loaded", []),\n                      old.get("non_module", [])]
             flattened = [item for group in groups for item in group]
             valid = (all(isinstance(group, list) for group in groups) and
                      all(isinstance(item, str) for item in flattened) and
                      len(flattened) == len(set(flattened)))
             if valid:
-                old_pending, old_inspected, old_unavailable, old_not_loaded = [set(x) for x in groups]
+                old_pending, old_inspected, old_unavailable, old_not_loaded, old_non_module = [set(x) for x in groups]
                 old_details = old.get("failure_details", {})
                 if not isinstance(old_details, dict):
                     old_details = {}
@@ -104,7 +104,7 @@ def load_or_create_state(path, names):
                 }
                 old_unavailable.difference_update(legacy_not_loaded)
                 old_not_loaded.update(legacy_not_loaded)
-                known = old_pending | old_inspected | old_unavailable | old_not_loaded
+                known = old_pending | old_inspected | old_unavailable | old_not_loaded | old_non_module
                 # True inspection failures are retried on the next run. A module
                 # reported as not_loaded is different: retrying it unchanged on
                 # every click wastes thousands of REPL requests. Keep it dormant
@@ -117,7 +117,7 @@ def load_or_create_state(path, names):
                            retry_not_loaded | (inventory - known))
                 not_loaded.difference_update(retry_not_loaded)
                 inspected = old_inspected & inventory
-                inspected.difference_update(unavailable | retry_not_loaded)
+                inspected.difference_update(unavailable | retry_not_loaded | retry_non_module)
                 failure_details = {
                     name: detail for name, detail in old_details.items()
                     if name in unavailable and isinstance(detail, dict)
