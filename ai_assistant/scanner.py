@@ -41,6 +41,7 @@ class ScanCoordinator:
         self._cancel_event = None
         self._memory_checkpoint = None
         self.diagnostics = None
+        self.level_callback = None
         self._source_resolution_count = 0
         self._source_resolution_status = {}
         self._source_resolution_pending = {}
@@ -48,6 +49,19 @@ class ScanCoordinator:
 
     def set_diagnostics(self, diagnostics):
         self.diagnostics = diagnostics
+
+    def set_level_callback(self, callback):
+        """Set an optional UI callback: callback(level_id, state, running)."""
+        self.level_callback = callback
+
+    def _notify_level(self, level_id, state, running=False):
+        callback = self.level_callback
+        if callback is None:
+            return
+        try:
+            callback(level_id, state, running)
+        except Exception as exc:
+            self.log("LEVEL_PROGRESS_CALLBACK_WARNING: %s" % str(exc)[:240])
 
     def set_cancel_event(self, event):
         self._cancel_event = event
@@ -329,8 +343,11 @@ class ScanCoordinator:
                 "lvl4_python_client",
                 "lvl5_data_resources",
             )
+            active_level = None
             for level in levels:
                 self._check_cancel()
+                active_level = level
+                self._notify_level(level, "Выполняется", True)
                 source = get_scan_template(level)
                 validate_template(level, source)
                 self.log("FULL SCAN: " + level)
@@ -344,6 +361,8 @@ class ScanCoordinator:
                 if level == "lvl5_data_resources":
                     self.log("lvl5 scope: metadata-only readiness probe; VFS traversal and resource enumeration are not implemented.")
                 result["levels_completed"].append(level)
+                self._notify_level(level, "Готово", False)
+                active_level = None
                 if level == "lvl3_python_runtime":
                     runtime_response = response
                 if level == "lvl4_python_client":
@@ -734,6 +753,8 @@ class ScanCoordinator:
             )
             return result
         except ScanCancelled as exc:
+            if "active_level" in locals() and active_level:
+                self._notify_level(active_level, "Остановлено", False)
             result["status"] = "stopped"
             result["elapsed_seconds"] = round(time.monotonic() - started, 1)
             if "pending" in locals() and "state" in locals():
@@ -753,6 +774,8 @@ class ScanCoordinator:
                      (result["modules_inspected"], result["uninspected_modules"]))
             return result
         except Exception as exc:
+            if "active_level" in locals() and active_level:
+                self._notify_level(active_level, "Ошибка", False)
             result["status"] = "failed"
             result["errors"].append(str(exc))
             self.log("FULL SCAN FAILED: " + str(exc))
