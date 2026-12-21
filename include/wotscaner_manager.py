@@ -352,7 +352,17 @@ class WoTScannerManager:
             summary["operations"].append(operation)
 
         def run_probe(operation, record_type, name, source, percent):
-            result = self.repl.run_probe(source)
+            # REPLTools probe builders are not fully uniform: most return
+            # generated Python source, while capabilities_probe() already
+            # executes and returns a decoded result dictionary.
+            if isinstance(source, dict):
+                result = source
+            else:
+                result = self.repl.run_probe(source)
+            if not isinstance(result, dict):
+                raise ScannerStateError(
+                    "%s returned an invalid probe result: %s" %
+                    (operation, type(result).__name__))
             save_result(operation, record_type, name, result)
             self._emit("scan_progress", level=level, percent=percent,
                        message=operation)
