@@ -17,6 +17,11 @@ from __future__ import absolute_import
 import json
 import re
 
+try:
+    basestring
+except NameError:
+    basestring = str
+
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _MODULE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
 MAX_NAME = 240
@@ -205,12 +210,10 @@ def build_function_detail_probe(module_name, function_name):
         "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else None); "
         "_wot_f=(_wot_ns.get(%s) if isinstance(_wot_ns,dict) else None); "
         "_wot_code=(getattr(_wot_f,'func_code',None) or getattr(_wot_f,'__code__',None)); "
-        "_wot_args=None; _wot_arg_error=None; "
-        "try: _wot_args=inspect.getargspec(_wot_f) if inspect.isfunction(_wot_f) or inspect.ismethod(_wot_f) else None\n"
-        "except Exception as _wot_e: _wot_arg_error=type(_wot_e).__name__+': '+str(_wot_e)\n"
+        "_wot_args=(inspect.getargspec(_wot_f) if inspect.isfunction(_wot_f) or inspect.ismethod(_wot_f) else None); "
         "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'type':type(_wot_f).__name__,"
         "'is_function':inspect.isfunction(_wot_f),'is_method':inspect.ismethod(_wot_f),"
-        "'argspec':repr(_wot_args) if _wot_args is not None else None,'args_error':_wot_arg_error,"
+        "'argspec':repr(_wot_args) if _wot_args is not None else None,"
         "'defaults':repr(getattr(_wot_f,'func_defaults',None))[:4000],"
         "'kwdefaults':repr(getattr(_wot_f,'__kwdefaults__',None))[:2000],"
         "'annotations':repr(getattr(_wot_f,'__annotations__',None))[:4000],"
@@ -235,18 +238,14 @@ def build_documentation_probe(module_name, object_name=None):
     return (
         "import sys,types,inspect,pydoc,json; _wot_m=sys.modules.get(%s); "
         "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else None); "
-        "_wot_o=(%s if isinstance(_wot_ns,dict) else None); _wot_errors=[]; _wot_source=None; _wot_lines=None; "
-        "try: _wot_source=inspect.getsource(_wot_o)[:20000] if _wot_o is not None else None\n"
-        "except Exception as _wot_e: _wot_errors.append('getsource:'+type(_wot_e).__name__+':'+str(_wot_e)[:300])\n"
-        "try: _wot_lines=inspect.getsourcelines(_wot_o)[1] if _wot_o is not None else None\n"
-        "except Exception as _wot_e: _wot_errors.append('getsourcelines:'+type(_wot_e).__name__+':'+str(_wot_e)[:300])\n"
-        "try: _wot_file=inspect.getsourcefile(_wot_o) or inspect.getfile(_wot_o) if _wot_o is not None else None\n"
-        "except Exception as _wot_e: _wot_file=None; _wot_errors.append('getfile:'+type(_wot_e).__name__)\n"
-        "try: _wot_doc=pydoc.getdoc(_wot_o)[:12000] if _wot_o is not None else ''\n"
-        "except Exception as _wot_e: _wot_doc=''; _wot_errors.append('pydoc:'+type(_wot_e).__name__)\n"
+        "_wot_o=(%s if isinstance(_wot_ns,dict) else None); "
+        "_wot_source=(inspect.getsource(_wot_o)[:20000] if _wot_o is not None else None); "
+        "_wot_lines=(inspect.getsourcelines(_wot_o)[1] if _wot_o is not None else None); "
+        "_wot_file=(inspect.getsourcefile(_wot_o) or inspect.getfile(_wot_o) if _wot_o is not None else None); "
+        "_wot_doc=(pydoc.getdoc(_wot_o)[:12000] if _wot_o is not None else ''); "
         "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'doc':_wot_doc,"
         "'source':_wot_source,'source_first_line':_wot_lines,'file':_wot_file,"
-        "'errors':_wot_errors,'target_called':False},ensure_ascii=True))"
+        "'target_called':False},ensure_ascii=True))"
     ) % (_q(module), target, _q(module), _q(object_name))
 
 
@@ -254,11 +253,10 @@ def build_directory_listing_probe(path):
     if not isinstance(path, basestring) or not path or len(path) > 512:
         raise ValueError("Invalid directory path")
     return (
-        "import os,json; _wot_p=%s; _wot_rows=[]; _wot_error=None; "
-        "try: _wot_names=sorted(os.listdir(_wot_p)); _wot_rows=[{'name':n,"
-        "'is_dir':os.path.isdir(os.path.join(_wot_p,n)),'is_file':os.path.isfile(os.path.join(_wot_p,n))} for n in _wot_names]\n"
-        "except Exception as _wot_e: _wot_error=type(_wot_e).__name__+': '+str(_wot_e)\n"
-        "print('WOT_TOOLKIT_JSON:'+json.dumps({'path':_wot_p,'count':len(_wot_rows),'entries':_wot_rows,'error':_wot_error},ensure_ascii=True))"
+        "import os,json; _wot_p=%s; _wot_names=sorted(os.listdir(_wot_p)); "
+        "_wot_rows=[{'name':n,'is_dir':os.path.isdir(os.path.join(_wot_p,n)),"
+        "'is_file':os.path.isfile(os.path.join(_wot_p,n))} for n in _wot_names]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'path':_wot_p,'count':len(_wot_rows),'entries':_wot_rows,'error':None},ensure_ascii=True))"
     ) % _q(path)
 
 
@@ -269,10 +267,8 @@ def build_disassembly_probe(module_name, function_name):
         "import sys,types,dis,json; _wot_m=sys.modules.get(%s); "
         "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
         "_wot_f=_wot_ns.get(%s); _wot_c=(getattr(_wot_f,'func_code',None) or getattr(_wot_f,'__code__',None)); "
-        "_wot_out=''; _wot_err=None; "
-        "try:\n _wot_s=__import__('StringIO').StringIO(); dis.dis(_wot_c,file=_wot_s); _wot_out=_wot_s.getvalue()[:24000]\n"
-        "except Exception as _wot_e: _wot_err=type(_wot_e).__name__+': '+str(_wot_e)\n"
-        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'disassembly':_wot_out,'error':_wot_err,'function_called':False},ensure_ascii=True))"
+        "_wot_s=__import__('StringIO').StringIO(); dis.dis(_wot_c,file=_wot_s); _wot_out=_wot_s.getvalue()[:24000]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'disassembly':_wot_out,'function_called':False},ensure_ascii=True))"
     ) % (_q(module), _q(name), _q(module), _q(name))
 
 
@@ -293,11 +289,10 @@ def build_resource_api_probe():
     return (
         "import sys,types,json; _wot_targets=('ResMgr','BigWorld','BWUtil','ops_pack',"
         "'component_bin_serializer','component_bin_deserializer','component_xml_deserializer',"
-        "'serialization','definitions','field'); _wot_rows=[]; "
-        "for _wot_n in _wot_targets:\n"
-        " _wot_m=sys.modules.get(_wot_n); _wot_d=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
-        " _wot_rows.append({'module':_wot_n,'loaded':_wot_m is not None,'names':sorted([k for k in _wot_d.keys() if isinstance(k,(str,unicode))])[:4000],"
-        "'doc':(_wot_d.get('__doc__') or '')[:2000]})\n"
+        "'serialization','definitions','field'); "
+        "_wot_rows=[{'module':_wot_n,'loaded':sys.modules.get(_wot_n) is not None,"
+        "'names':sorted([k for k in (sys.modules.get(_wot_n).__dict__ if isinstance(sys.modules.get(_wot_n),types.ModuleType) else {}).keys() if isinstance(k,(str,unicode))])[:4000],"
+        "'doc':((sys.modules.get(_wot_n).__dict__.get('__doc__') or '')[:2000] if isinstance(sys.modules.get(_wot_n),types.ModuleType) else '')} for _wot_n in _wot_targets]; "
         "print('WOT_TOOLKIT_JSON:'+json.dumps({'resource_modules':_wot_rows,'resource_calls_performed':False},ensure_ascii=True))"
     )
 
@@ -305,10 +300,9 @@ def build_resource_api_probe():
 def build_gc_type_summary_probe():
     """Bounded type statistics; avoids referrer traversal and recursive sizing."""
     return (
-        "import gc,types,json; _wot_objs=gc.get_objects(); _wot_counts={}; "
-        "for _wot_o in _wot_objs:\n"
-        " _wot_t=type(_wot_o); _wot_k=getattr(_wot_t,'__module__','?')+'.'+getattr(_wot_t,'__name__','?'); "
-        " _wot_counts[_wot_k]=_wot_counts.get(_wot_k,0)+1\n"
+        "import gc,types,json; _wot_objs=gc.get_objects(); "
+        "_wot_counts=dict((getattr(type(_wot_o),'__module__','?')+'.'+getattr(type(_wot_o),'__name__','?'),0) for _wot_o in _wot_objs); "
+        "_wot_counts={_wot_k:sum(1 for _wot_o in _wot_objs if getattr(type(_wot_o),'__module__','?')+'.'+getattr(type(_wot_o),'__name__','?')==_wot_k) for _wot_k in _wot_counts}; "
         "_wot_top=sorted(_wot_counts.items(),key=lambda x:(-x[1],x[0]))[:300]; "
         "print('WOT_TOOLKIT_JSON:'+json.dumps({'gc_object_count':len(_wot_objs),'type_counts':_wot_top,"
         "'full_heap_walk':True,'referrers_walked':False},ensure_ascii=True))"
