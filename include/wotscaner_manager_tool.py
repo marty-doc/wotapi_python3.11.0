@@ -503,7 +503,7 @@ class REPLTools:
         from .repl_deep_probes import engine_type_probe
         return self._probe(engine_type_probe(module_names, max_classes, max_members))
 
-    def engine_registry_probe(self, max_modules=300, max_names=250, offset=0):
+    def engine_registry_probe(self, max_modules=300, max_names=None, offset=0):
         from .repl_deep_probes import engine_registry_probe
         return self._probe(engine_registry_probe(max_modules, max_names, offset))
 
