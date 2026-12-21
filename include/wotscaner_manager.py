@@ -72,7 +72,7 @@ class WoTScannerManager:
             raise ScannerStateError(result.get("error", "Module import probe failed"))
         return result.get("data")
 
-    def scan_module_inventory(self, max_modules=None):
+    def scan_module_inventory(self, max_modules=None, import_unloaded=False):
         """Study all loaded modules first, then import each unloaded candidate sequentially."""
         if self.current_task:
             raise ScannerStateError("Scanner is already executing a task")
@@ -171,7 +171,7 @@ class WoTScannerManager:
                                   "BigWorld resource importer does not load C extensions.",
                         "origins": candidate.get("origins", [])})
                     continue
-                if name not in loaded_names:
+                if name not in loaded_names and import_unloaded:
                     queue.append((name, "unloaded", True))
                     queued.add(name)
             summary["loaded_total"] = len(loaded)
@@ -223,8 +223,11 @@ class WoTScannerManager:
             summary["resource_discovery"] = data.get("resource_discovery", {})
             summary["processed"] = completed
             summary["remaining"] = max(0, total - completed)
+            summary["imports_pending"] = summary["unloaded_total"] if not import_unloaded else len(queue)
+            summary["inventory_complete"] = True
             summary["complete"] = (
-                not queue if max_modules is None else completed >= int(max_modules))
+                not queue and (bool(import_unloaded) or summary["unloaded_total"] == 0)
+                if max_modules is None else completed >= int(max_modules))
             self._emit("module_inventory_complete", **{
                 key: value for key, value in summary.items()
                 if key not in ("modules", "packed_section", "skipped")})
