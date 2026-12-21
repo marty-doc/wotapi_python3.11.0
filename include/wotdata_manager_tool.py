@@ -212,6 +212,14 @@ class WOTDataTools:
 
         return records
 
+    def record_ids(self, level):
+        """Return stable record identifiers from a level in one streaming pass."""
+        return sorted(set(
+            str(self._record_id(record))
+            for record in self._iter_records(level)
+            if self._record_id(record) is not None
+        ))
+
     def counts(self):
         """Count valid dictionary records across all level shards."""
         return {
