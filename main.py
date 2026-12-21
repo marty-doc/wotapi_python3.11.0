@@ -96,10 +96,20 @@ class WoTBrowserApp:
   except tk.TclError:pass
  def log(self,message):
   formatted=self.file_logger.write(message)
+  # Keep the complete diagnostic in the file log, but bound GUI rendering.
+  # Large REPL transcripts must never be inserted wholesale into Tk Text.
+  gui_text=formatted
+  max_message_chars=8000
+  if len(gui_text)>max_message_chars:
+   gui_text=gui_text[:max_message_chars]+"\n[GUI: запись сокращена; полный текст сохранён в log.txt]"
   def append():
    if self._closing:return
    try:
-    self.output.configure(state="normal"); self.output.insert("end",formatted+"\n")
+    self.output.configure(state="normal")
+    self.output.insert("end",gui_text+"\n")
+    line_count=int(self.output.index("end-1c").split(".")[0])
+    if line_count>2500:
+     self.output.delete("1.0","%d.0"%(line_count-2000))
     self.output.see("end"); self.output.configure(state="disabled")
    except tk.TclError:pass
   if threading.current_thread() is threading.main_thread():append()
