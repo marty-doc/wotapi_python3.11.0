@@ -1,4 +1,4 @@
-"""Bounded, read-only ResMgr VFS path inventory through the live WoT REPL.
+"""Complete, read-only ResMgr VFS path inventory through the live WoT REPL.
 
 Only directory listings and path-kind checks are performed. Leaf resources are
 never opened, copied, parsed, decoded, or imported. Requests are serialized.
@@ -10,7 +10,6 @@ import json
 from collections import deque
 from pathlib import Path
 
-MAX_ENTRIES_PER_DIRECTORY = None
 EXCLUDED_ROOTS = frozenset(("mods", "res_mods"))
 
 
