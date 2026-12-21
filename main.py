@@ -89,35 +89,6 @@ class App:
         outer = ttk.Frame(self.root, padding=10)
         outer.pack(fill="both", expand=True)
 
-        # REPL connection/status area.
-        repl_box = ttk.LabelFrame(outer, text="REPL connection",
-                                  style="Section.TLabelframe", padding=8)
-        repl_box.pack(fill="x", pady=(0, 8))
-        repl_row = ttk.Frame(repl_box)
-        repl_row.pack(fill="x")
-        self.repl_indicator = tk.Canvas(
-            repl_row, width=14, height=14, highlightthickness=0)
-        self.repl_indicator.pack(side="left", padx=(2, 7))
-        self.repl_dot = self.repl_indicator.create_oval(
-            2, 2, 12, 12, fill="#b7791f", outline="")
-        self.repl_text = tk.StringVar(value="Not connected")
-        ttk.Label(repl_row, textvariable=self.repl_text,
-                  font=("Segoe UI", 9, "bold")).pack(side="left")
-        self.connect_button = ttk.Button(
-            repl_row, text="Connect", command=self.connect_repl)
-        self.connect_button.pack(side="left", padx=(14, 4))
-        self.disconnect_button = ttk.Button(
-            repl_row, text="Disconnect", command=self.disconnect_repl,
-            state="disabled")
-        self.disconnect_button.pack(side="left", padx=4)
-        ttk.Label(repl_row,
-                  text="All inspection and imports are performed through the game REPL.",
-                  foreground="#555").pack(side="left", padx=18)
-        self.repl_detail = tk.StringVar(
-            value="TCP target: 127.0.0.1:2222")
-        ttk.Label(repl_box, textvariable=self.repl_detail,
-                  foreground="#666").pack(anchor="w", pady=(5, 0))
-
         # Research controls: one button and one independent progress/status bar per level.
         scan_box = ttk.LabelFrame(outer, text="Research levels",
                                  style="Section.TLabelframe", padding=8)
@@ -143,15 +114,37 @@ class App:
             self.level_progress[level] = progress
             self.level_state[level] = state
 
+        # Compact shared toolbar: WOTDATA action on the left, REPL on the right.
         action_row = ttk.Frame(outer)
         action_row.pack(fill="x", pady=(0, 8))
         self.load_button = ttk.Button(
             action_row, text="Load WOT DATA", command=self.load_data)
         self.load_button.pack(side="left")
-        ttk.Label(
-            action_row,
-            text="Loads the saved index first; records are opened by branch.",
-            foreground="#666").pack(side="left", padx=10)
+
+        repl_box = ttk.LabelFrame(action_row, text="REPL connection",
+                                  style="Section.TLabelframe", padding=(6, 2))
+        repl_box.pack(side="right")
+        repl_row = ttk.Frame(repl_box)
+        repl_row.pack(fill="x")
+        self.repl_indicator = tk.Canvas(
+            repl_row, width=14, height=14, highlightthickness=0)
+        self.repl_indicator.pack(side="left", padx=(1, 4))
+        self.repl_dot = self.repl_indicator.create_oval(
+            2, 2, 12, 12, fill="#b7791f", outline="")
+        self.repl_text = tk.StringVar(value="Not connected")
+        ttk.Label(repl_row, textvariable=self.repl_text,
+                  font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 6))
+        self.connect_button = ttk.Button(
+            repl_row, text="Connect", command=self.connect_repl)
+        self.connect_button.pack(side="left", padx=2)
+        self.disconnect_button = ttk.Button(
+            repl_row, text="Disconnect", command=self.disconnect_repl,
+            state="disabled")
+        self.disconnect_button.pack(side="left", padx=2)
+        self.repl_detail = tk.StringVar(
+            value="TCP target: 127.0.0.1:2222")
+        ttk.Label(repl_row, textvariable=self.repl_detail,
+                  foreground="#666").pack(side="left", padx=(6, 1))
 
         # Three resizable vertical work areas.
         work = ttk.Panedwindow(outer, orient="horizontal")
