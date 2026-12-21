@@ -126,6 +126,8 @@ def _load_resume_state(store):
     try:
         with path.open('r', encoding='utf-8') as stream:
             saved = json.load(stream)
+        if not isinstance(saved, dict):
+            raise ValueError('invalid resume state')
         pending = deque()
         for row in saved.get('pending', []):
             if isinstance(row, dict):
@@ -138,7 +140,7 @@ def _load_resume_state(store):
                       if value is not None)
         if pending:
             return pending, visited, path
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, AttributeError):
         pass
     return deque([('', 0)]), set(), path
 
