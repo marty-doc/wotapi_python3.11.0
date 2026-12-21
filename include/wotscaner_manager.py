@@ -45,7 +45,16 @@ class WoTScannerManager:
         for index, level in enumerate(LEVELS):
             entry = saved_levels.get(level, {})
             state = entry.get("status") if isinstance(entry, dict) else None
-            if state == "COMPLETE" and index == completed:
+            # Migration can only infer completion from existing records. That
+            # is not proof that a multi-step scan finished successfully.
+            # Keep the first legacy level (the executable baseline) for
+            # compatibility, but never skip later levels solely on inferred
+            # legacy completion markers.
+            inferred_later_level = (
+                index > 0 and isinstance(entry, dict) and
+                entry.get("migration") == "inferred_from_existing_valid_records"
+            )
+            if state == "COMPLETE" and index == completed and not inferred_later_level:
                 restored[level] = "COMPLETE"
                 completed += 1
             else:
@@ -59,6 +68,15 @@ class WoTScannerManager:
             if saved_status == "RUNNING":
                 self.last_error = "Previous scan was interrupted; retry this level."
         self.level_states = restored
+        # Persist the conservative rollback so the same inferred completion
+        # cannot advance the scanner again on the next application launch.
+        if completed < len(LEVELS):
+            active_entry = saved_levels.get(LEVELS[completed], {})
+            if (isinstance(active_entry, dict) and
+                    active_entry.get("migration") ==
+                    "inferred_from_existing_valid_records" and
+                    active_entry.get("status") == "COMPLETE"):
+                self._persist_progress(LEVELS[completed], "READY")
         self.logger.info("Restored research progression: %d completed levels",
                          self.level_index)
 
