@@ -15,7 +15,8 @@ class FakeRepl:
 
     def request(self, source):
         self.calls.append(source)
-        self.assertTrue(source.startswith("exec("))
+        if not source.startswith("exec("):
+            raise AssertionError("VFS probe must be one REPL statement")
         body = ast.literal_eval(source[len("exec("):-1])
         marker = "_p = "
         start = body.index(marker) + len(marker)
