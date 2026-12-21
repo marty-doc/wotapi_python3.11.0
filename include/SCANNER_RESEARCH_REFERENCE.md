@@ -170,3 +170,37 @@ Recommended record envelope:
 
 Preserve the distinction between discovered, inspected, imported, inaccessible, skipped,
 and failed. A missing result is not proof that an object does not exist.
+
+
+## 6. WoT component model evidence
+
+The static WoT scripts in `old/reference/scripts` confirm several concrete
+relationships that the live scanner should verify only when the corresponding
+modules are loaded:
+
+- `components_base/component.py`: the base `Component` lifecycle surface
+  consists of `activate`, `deactivate`, and `destroy`.
+- `components_base/component_controller.py`: `ComponentController` owns a
+  component list, tracks touched descriptors, and exposes activation,
+  deactivation, registration, removal, destruction and reset methods.
+- `components_base/component_descriptor.py`: `ComponentDescriptor` extends
+  `AutoProperty`; assignment removes old components, registers or adds new
+  components, tracks the descriptor, and stores the assigned value.
+- `components_base/auto_properties.py`: `AutoProperty` implements
+  `__get__` / `__set__`; `AutoPropertyInitMetaclass` fills backing field
+  names. These are descriptor and metaclass relationships, not ordinary fields.
+- `script_component/DynamicScriptComponent.py` and
+  `script_component/ScriptComponent.py`: WoT components derive from the
+  corresponding BigWorld static/dynamic script component types and connect to
+  avatar lifecycle events.
+- `client/battleground/component_loading.py`: component creation follows
+  resource loading and callback completion; it uses weak references and
+  component descriptors.
+- `client/Avatar.py`: `PlayerAvatar` uses multiple inheritance with
+  `BigWorld.Entity` and numerous gameplay components. Its MRO is therefore
+  a high-value level-5 relationship.
+
+These files are static reference evidence, not proof that each class/module is
+loaded in a particular live session. The `WOT_COMPONENTS` operation is the
+passive runtime counterpart: it inspects loaded module namespaces and class
+dictionaries only, and reports missing modules separately.
