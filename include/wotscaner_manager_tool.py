@@ -503,6 +503,121 @@ class REPLTools:
             module_names, max_modules, max_classes, max_members,
             max_globals, max_items))
 
+    def runtime_objects_probe(self, module_names=None, max_modules=40,
+                              max_objects=1000):
+        """Summarize existing module-global objects without invoking them."""
+        names = module_names or [
+            "BigWorld", "Avatar", "PlayerAvatar", "ScriptComponent",
+            "DynamicScriptComponent", "Event", "PlayerEvents",
+            "Vehicle", "VehicleAppearance", "component_loading",
+        ]
+        return self._probe(
+            "import sys, types\n"
+            "requested = %r\n"
+            "max_modules = max(1, int(%r))\n"
+            "max_objects = max(1, int(%r))\n"
+            "selected = [name for name in requested if name in sys.modules]"
+            "[:max_modules]\n"
+            "objects = []\n"
+            "scanned_modules = []\n"
+            "truncated = False\n"
+            "for module_name in selected:\n"
+            "    module = sys.modules.get(module_name)\n"
+            "    namespace = getattr(module, '__dict__', {}) if module is not None else {}\n"
+            "    scanned_modules.append(module_name)\n"
+            "    for name in sorted(namespace.keys()):\n"
+            "        value = namespace.get(name)\n"
+            "        value_type = type(value)\n"
+            "        type_name = getattr(value_type, '__name__', 'unknown')\n"
+            "        if value_type in (types.ModuleType, types.FunctionType, "
+            "types.BuiltinFunctionType, type):\n"
+            "            continue\n"
+            "        if type_name in ('classobj', 'instancemethod', "
+            "'unboundmethod', 'code'):\n"
+            "            continue\n"
+            "        item = {'module': module_name, 'name': name, "
+            "'type': type_name, 'type_module': getattr(value_type, '__module__', None), "
+            "'identity': id(value)}\n"
+            "        if value_type in (list, tuple, dict, set, frozenset):\n"
+            "            item['size'] = len(value)\n"
+            "            if value_type is dict:\n"
+            "                item['key_types'] = sorted(set("
+            "[type(key).__name__ for key in list(value.keys())[:20]]))\n"
+            "            else:\n"
+            "                item['item_types'] = sorted(set("
+            "[type(entry).__name__ for entry in list(value)[:20]]))\n"
+            "        elif value_type in (type(None), bool, int, long, float, str, unicode):\n"
+            "            item['value'] = repr(value)[:300]\n"
+            "        objects.append(item)\n"
+            "        if len(objects) >= max_objects:\n"
+            "            truncated = True\n"
+            "            break\n"
+            "    if truncated: break\n"
+            "_wot_result['data'] = {'modules': scanned_modules, "
+            "'objects': objects, 'object_count': len(objects), "
+            "'truncated': truncated, 'module_limit': max_modules, "
+            "'object_limit': max_objects}\n"
+            % (names, max_modules, max_objects)
+        )
+
+    def implementation_inventory_probe(self, module_names=None,
+                                       max_modules=100, max_functions=3000):
+        """Inventory loaded Python function code objects without calling them."""
+        names = module_names or []
+        return self._probe(
+            "import sys, types\n"
+            "requested = %r\n"
+            "max_modules = max(1, int(%r))\n"
+            "max_functions = max(1, int(%r))\n"
+            "module_names = requested or sorted(sys.modules.keys())\n"
+            "module_names = module_names[:max_modules]\n"
+            "functions = []\n"
+            "seen = set()\n"
+            "truncated = False\n"
+            "def add_function(qualified_name, value):\n"
+            "    global truncated\n"
+            "    func = None\n"
+            "    if type(value) is types.FunctionType: func = value\n"
+            "    elif type(value) is types.MethodType: func = value.im_func\n"
+            "    elif hasattr(types, 'UnboundMethodType') and "
+            "type(value) is types.UnboundMethodType: func = value.im_func\n"
+            "    if func is None: return\n"
+            "    code = getattr(func, 'func_code', None)\n"
+            "    if code is None or qualified_name in seen: return\n"
+            "    seen.add(qualified_name)\n"
+            "    functions.append({'name': qualified_name, "
+            "'module': getattr(func, '__module__', None), "
+            "'code_name': code.co_name, 'filename': code.co_filename, "
+            "'firstlineno': code.co_firstlineno, 'argcount': code.co_argcount, "
+            "'varnames': list(code.co_varnames[:100]), "
+            "'names': list(code.co_names[:200]), "
+            "'constants': [repr(item)[:300] for item in code.co_consts[:100]], "
+            "'bytecode_repr': repr(code.co_code)[:4000], "
+            "'flags': code.co_flags})\n"
+            "for module_name in module_names:\n"
+            "    module = sys.modules.get(module_name)\n"
+            "    namespace = getattr(module, '__dict__', {}) if module is not None else {}\n"
+            "    for name, value in namespace.items():\n"
+            "        add_function(module_name + '.' + str(name), value)\n"
+            "        if type(value) in (type, getattr(types, 'ClassType', type)):\n"
+            "            class_ns = getattr(value, '__dict__', {})\n"
+            "            for member_name, member in class_ns.items():\n"
+            "                add_function(module_name + '.' + str(name) + '.' + "
+            "str(member_name), member)\n"
+            "                if len(functions) >= max_functions:\n"
+            "                    truncated = True\n"
+            "                    break\n"
+            "        if len(functions) >= max_functions:\n"
+            "            truncated = True\n"
+            "            break\n"
+            "    if truncated: break\n"
+            "_wot_result['data'] = {'modules_scanned': len(module_names), "
+            "'functions': functions, 'function_count': len(functions), "
+            "'truncated': truncated, 'module_limit': max_modules, "
+            "'function_limit': max_functions}\n"
+            % (names, max_modules, max_functions)
+        )
+
     def module_inventory_probe(self):
         """Inventory loaded modules and discover modules in Python and BigWorld resource paths."""
         return self._probe(
