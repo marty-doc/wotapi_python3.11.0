@@ -422,6 +422,8 @@ class WoTScannerManager:
                     "scan_module_inventory", module_summary)
                 summary["observations"] += 1
                 summary["records"] += 1
+                summary["records"] += int(
+                    module_summary.get("persisted", 0) or 0)
                 summary["module_summary"] = {
                     key: module_summary.get(key) for key in (
                         "loaded_total", "loaded_scanned", "unloaded_total",
@@ -448,6 +450,9 @@ class WoTScannerManager:
                               max_members=options.get("max_members", 1000)), 90)
 
             elif level == LEVELS[6]:
+                summary["coverage"] = (
+                    "Known component registries and safe runtime health only; "
+                    "no arbitrary heap or GC traversal.")
                 run_probe("component_objects", "RuntimeObjectInventory",
                           "component-runtime-objects",
                           self.repl.wot_component_probe(
@@ -460,6 +465,9 @@ class WoTScannerManager:
                           self.repl.runtime_health_probe(), 92)
 
             else:
+                summary["coverage"] = (
+                    "Bounded function and callback metadata exposed by known "
+                    "runtime surfaces; no callable invocation or full decompilation.")
                 run_probe("implementation_links", "ImplementationInventory",
                           "runtime-implementation",
                           self.repl.wot_runtime_links_probe(
