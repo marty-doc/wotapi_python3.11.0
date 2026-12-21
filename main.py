@@ -156,12 +156,13 @@ class App:
                 (tree_panel, details_panel, description_panel)):
             panel.grid(row=0, column=column, sticky="nsew")
             panel.grid_columnconfigure(0, weight=1)
+            panel.grid_rowconfigure(0, minsize=30, weight=0)
             panel.grid_rowconfigure(1, weight=1)
             panel.grid_rowconfigure(2, minsize=24, weight=0)
 
-        ttk.Label(tree_panel, text="WOTDATA",
-                  font=("Segoe UI", 10, "bold")).grid(
-                      row=0, column=0, sticky="w", pady=(0, 5))
+        ttk.Label(tree_panel, text="Wot data",
+                  font=("Segoe UI", 10, "bold"), anchor="center").grid(
+                      row=0, column=0, sticky="nsew", pady=(0, 5))
         tree_wrap = ttk.Frame(tree_panel)
         tree_wrap.grid(row=1, column=0, sticky="nsew")
         tree_wrap.grid_rowconfigure(0, weight=1)
@@ -188,9 +189,9 @@ class App:
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
         self._bind_mousewheel(self.tree)
 
-        ttk.Label(details_panel, text="Selected record",
-                  font=("Segoe UI", 10, "bold")).grid(
-                      row=0, column=0, sticky="w", pady=(0, 5))
+        ttk.Label(details_panel, text="Selected info",
+                  font=("Segoe UI", 10, "bold"), anchor="center").grid(
+                      row=0, column=0, sticky="nsew", pady=(0, 5))
         self.details = tk.Text(
             details_panel, wrap="none", state="disabled",
             font=("Consolas", 9), padx=8, pady=8, undo=False)
@@ -205,14 +206,16 @@ class App:
         details_x.grid(row=2, column=0, sticky="ew")
         self._bind_mousewheel(self.details)
 
-        description_header = ttk.Frame(description_panel)
+        description_header = ttk.Frame(description_panel, height=30)
         description_header.grid(row=0, column=0, sticky="ew", pady=(0, 5))
-        ttk.Label(description_header, text="Description",
-                  font=("Segoe UI", 10, "bold")).pack(side="left")
+        description_header.pack_propagate(False)
+        ttk.Label(description_header, text="Selected description",
+                  font=("Segoe UI", 10, "bold")).place(
+                      relx=0.5, rely=0.5, anchor="center")
         self.apply_button = ttk.Button(
             description_header, text="Apply", command=self.apply_description,
             state="disabled", width=6, padding=(2, 1))
-        self.apply_button.pack(side="right")
+        self.apply_button.pack(side="right", anchor="center")
         self.description = tk.Text(
             description_panel, wrap="word", font=("Segoe UI", 10),
             padx=8, pady=8, undo=True)
