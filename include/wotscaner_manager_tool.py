@@ -406,6 +406,7 @@ class REPLTools:
             "def add_candidate(name, is_package, origin, kind, importable=True):\n"
             "    if not name: return\n"
             "    if any(not re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', part) for part in name.split('.')): return\n"
+            "    item = candidates.get(name)\n"
             "    if item is None:\n"
             "        item = {'name': name, 'is_package': bool(is_package), "
             "'origins': [], 'kinds': [], 'importable': bool(importable)}\n"
