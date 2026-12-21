@@ -1,4 +1,0 @@
-# Embedded file name: comp7_core/scripts/client/comp7_core/gui/impl/gen/__init__.py
-from __future__ import absolute_import
-from .resources import R
-__all__ = ('R',)
