@@ -212,7 +212,7 @@ class App:
         self._bind_mousewheel(self.tree)
 
         ttk.Label(details_panel, text="Selected info",
-                  font=("Segoe UI", 10, "bold"), anchor="center").grid(
+                  font=self.ui_font, anchor="center").grid(
                       row=0, column=0, sticky="nsew", pady=(0, 5))
         self.details = tk.Text(
             details_panel, wrap="none", state="disabled",
