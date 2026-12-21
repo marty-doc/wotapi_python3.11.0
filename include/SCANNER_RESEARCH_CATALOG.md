@@ -39,6 +39,7 @@ WoT Python 2.7 runtime.
 | `ENGINE_REGISTRIES` | Find registry/component/event/callback-like namespace names | Passive |
 | `WOT_COMPONENTS` | Inspect loaded WoT component classes, inheritance, descriptors and bounded registry collections | Passive |
 | `WOT_RUNTIME_LINKS` | Inspect loaded event, callback, subscription and resource-loading interfaces | Passive |
+| `SCAN_LEVEL` | Execute the active semantic level plan, persist each observation, and advance only after a successful pass | Passive; unloaded imports remain disabled |
 | `PACKED_DISCOVER` | Discover ResMgr and DataSection API | Passive metadata read |
 | `PACKED_INSPECT` | Inspect a bounded DataSection tree, preserving child index and duplicate names | Read-only |
 
@@ -62,6 +63,16 @@ silently import them. Use `IMPORT_ONE` for an explicit import.
 The levels are semantic depth, not separate resource categories. BigWorld,
 ResMgr, serialization, events and networking metadata can contribute evidence
 to multiple levels.
+
+The GUI's `SCAN_LEVEL` command currently runs these passive plans in order:
+architecture probes at level 1; WoT component and runtime-link probes at level 2;
+loaded-package enumeration at level 3; loaded-module inventory at level 4;
+engine and WoT type inventories at level 5; runtime member/link metadata at level 6;
+known component-registry object summaries at level 7; and bounded callback/function
+metadata at level 8. Levels 7 and 8 are deliberately conservative: they do not
+walk the arbitrary GC heap, invoke callables, or decompile every function. Their
+records must be treated as bounded observations, not proof that every live object
+or code path has been discovered.
 
 ## BigWorld / ResMgr research
 
