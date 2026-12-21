@@ -146,22 +146,22 @@ class App:
         ttk.Label(repl_row, textvariable=self.repl_detail,
                   foreground="#666").pack(side="left", padx=(6, 1))
 
-        # Three equal work areas with aligned content fields and independent scrollbars.
+        # Three equal work areas. Shared grid rows keep all viewports aligned.
         work = ttk.Frame(outer)
         work.pack(fill="both", expand=True)
         for column in range(3):
             work.grid_columnconfigure(column, weight=1, uniform="work_panels")
         work.grid_rowconfigure(1, weight=1)
 
-        tree_panel = ttk.Frame(work, padding=(0, 0, 5, 0))
-        details_panel = ttk.Frame(work, padding=(5, 0, 5, 0))
-        description_panel = ttk.Frame(work, padding=(5, 0, 0, 0))
-        tree_panel.grid(row=0, column=0, sticky="nsew")
-        details_panel.grid(row=0, column=1, sticky="nsew")
-        description_panel.grid(row=0, column=2, sticky="nsew")
-        for panel in (tree_panel, details_panel, description_panel):
-            panel.grid_rowconfigure(1, weight=1)
+        tree_panel = ttk.Frame(work, padding=(4, 0, 4, 0))
+        details_panel = ttk.Frame(work, padding=(4, 0, 4, 0))
+        description_panel = ttk.Frame(work, padding=(4, 0, 4, 0))
+        for column, panel in enumerate(
+                (tree_panel, details_panel, description_panel)):
+            panel.grid(row=0, column=column, sticky="nsew")
             panel.grid_columnconfigure(0, weight=1)
+            panel.grid_rowconfigure(1, weight=1)
+            panel.grid_rowconfigure(2, minsize=24, weight=0)
 
         ttk.Label(tree_panel, text="WOTDATA",
                   font=("Segoe UI", 10, "bold")).grid(
@@ -181,8 +181,8 @@ class App:
         self.tree.column("count", width=65, minwidth=40, anchor="e")
         tree_y = ttk.Scrollbar(tree_wrap, orient="vertical",
                                command=self.tree.yview)
-        tree_x = ttk.Scrollbar(tree_wrap, orient="horizontal",
-                               command=self.tree.xview)
+        tree_x = ttk.Scrollbar(
+            tree_panel, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=tree_y.set,
                             xscrollcommand=tree_x.set)
         self.tree.grid(row=0, column=0, sticky="nsew")
@@ -215,7 +215,7 @@ class App:
                   font=("Segoe UI", 10, "bold")).pack(side="left")
         self.apply_button = ttk.Button(
             description_header, text="Apply", command=self.apply_description,
-            state="disabled")
+            state="disabled", width=6, padding=(2, 1))
         self.apply_button.pack(side="right")
         self.description = tk.Text(
             description_panel, wrap="word", font=("Segoe UI", 10),
@@ -231,7 +231,7 @@ class App:
             value="Select a record to view or edit its description.")
         ttk.Label(description_panel, textvariable=self.description_hint,
                   foreground="#666").grid(
-                      row=2, column=0, sticky="w", pady=(5, 0))
+                      row=2, column=0, sticky="w", pady=(3, 0))
 
         self.status = tk.StringVar(value="")
         status = ttk.Label(outer, textvariable=self.status,
