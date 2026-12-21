@@ -1,8 +1,51 @@
 {
-  "app": {"name": "WoT API Scanner", "version": "1.0.0"},
-  "paths": {"wotdata": "wotdata", "log": "log", "log_file": "log/log.txt", "include": "include", "archive": "old"},
-  "levels": ["lvl1_architecture", "lvl2_components", "lvl3_packages", "lvl4_modules", "lvl5_types", "lvl6_members", "lvl7_objects", "lvl8_implementation"],
-  "storage": {"index_files": ["index.json", "index.jsonl", "index.md"], "page_size": 100, "cache_entries": 64},
-  "repl": {"enabled": true, "host": "127.0.0.1", "port": 2222, "connect_timeout": 5.0, "serialized": true, "import_one_at_a_time": true, "python_version": "2.7"},
-  "research": {"mode": "repl_only", "ai_enabled": false, "local_source_research": false}
+  "app": {
+    "name": "WoT API Scanner",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "wotdata": "wotdata",
+    "log": "log",
+    "log_file": "log/log.txt",
+    "include": "include",
+    "archive": "old"
+  },
+  "levels": [
+    "lvl1_architecture",
+    "lvl2_components",
+    "lvl3_packages",
+    "lvl4_modules",
+    "lvl5_types",
+    "lvl6_members",
+    "lvl7_objects",
+    "lvl8_implementation"
+  ],
+  "storage": {
+    "index_files": [
+      "index.json",
+      "index.jsonl",
+      "index.md"
+    ],
+    "page_size": 100,
+    "cache_entries": 64
+  },
+  "repl": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 2222,
+    "connect_timeout": 5,
+    "serialized": true,
+    "import_one_at_a_time": true,
+    "python_version": "2.7"
+  },
+  "research": {
+    "mode": "repl_only",
+    "ai_enabled": false,
+    "local_source_research": false
+  },
+  "ui": {
+    "font_family": "Courier New",
+    "font_size": 8,
+    "font_weight": "normal"
+  }
 }
