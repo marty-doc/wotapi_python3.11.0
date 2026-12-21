@@ -89,13 +89,6 @@ class App:
         outer = ttk.Frame(self.root, padding=10)
         outer.pack(fill="both", expand=True)
 
-        header = ttk.Frame(outer)
-        header.pack(fill="x", pady=(0, 8))
-        ttk.Label(header, text="WoT API Scanner",
-                  style="AppTitle.TLabel").pack(side="left")
-        ttk.Label(header, text="REPL-only research  •  8 research levels",
-                  foreground="#555").pack(side="right", padx=4)
-
         # REPL connection/status area.
         repl_box = ttk.LabelFrame(outer, text="REPL connection",
                                   style="Section.TLabelframe", padding=8)
