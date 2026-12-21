@@ -151,31 +151,36 @@ def resource_directory_probe(directory="", offset=0, limit=200):
     ) % (json.dumps(path), offset, limit)
 
 
-def import_system_probe(max_cache=500):
-    """Inspect active import hooks and cached finders without importing modules."""
+def import_system_probe(max_cache=500, offset=0):
+    """Read importer cache in bounded pages without importing modules."""
     max_cache = max(1, min(int(max_cache), 1000))
+    offset = max(0, int(offset))
     return (
         "import sys\n"
         "_hooks = []\n"
-        "for _index, _hook in enumerate(list(sys.meta_path)[:200]):\n"
+        "for _index, _hook in enumerate(list(sys.meta_path)):\n"
         "    _hooks.append({'index': _index, 'type': type(_hook).__name__, "
         "'repr': repr(_hook)[:1000], 'module': getattr(_hook, '__module__', None)})\n"
         "_path_hooks = []\n"
-        "for _index, _hook in enumerate(list(sys.path_hooks)[:200]):\n"
+        "for _index, _hook in enumerate(list(sys.path_hooks)):\n"
         "    _path_hooks.append({'index': _index, 'repr': repr(_hook)[:1000], "
         "'module': getattr(_hook, '__module__', None)})\n"
+        "_all_keys = sorted(sys.path_importer_cache.keys(), key=lambda x: str(x))\n"
         "_cache = []\n"
         "try:\n"
-        "    for _key in sorted(sys.path_importer_cache.keys(), key=lambda x: str(x))[:%d]:\n"
+        "    for _key in _all_keys[%d:%d]:\n"
         "        _finder = sys.path_importer_cache.get(_key)\n"
         "        _cache.append({'path': str(_key), 'finder_type': type(_finder).__name__, "
         "'finder': repr(_finder)[:800]})\n"
         "except Exception as _exc: _cache_error = repr(_exc)\n"
+        "_next = (%d + len(_cache)) if (%d + len(_cache)) < len(_all_keys) else None\n"
         "_wot_result['data'] = {'meta_path': _hooks, 'path_hooks': _path_hooks, "
-        "'path_importer_cache': _cache, 'cache_size': len(sys.path_importer_cache), "
-        "'cache_truncated': len(sys.path_importer_cache) > %d, "
+        "'path_importer_cache': _cache, 'cache_size': len(_all_keys), "
+        "'cache_offset': %d, 'cache_page_size': %d, 'cache_next_offset': _next, "
+        "'cache_truncated': _next is not None, "
         "'cache_error': locals().get('_cache_error')}\n"
-    ) % (max_cache, max_cache)
+    ) % (offset, offset + max_cache, offset, offset, offset, max_cache)
+
 
 
 def runtime_health_probe():
