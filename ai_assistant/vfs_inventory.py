@@ -10,10 +10,7 @@ import json
 from collections import deque
 from pathlib import Path
 
-MAX_DIRECTORIES = 500
-MAX_ENTRIES_PER_DIRECTORY = 500
-MAX_DEPTH = 8
-MAX_TOTAL_ENTRIES = 100000
+MAX_ENTRIES_PER_DIRECTORY = None
 EXCLUDED_ROOTS = frozenset(("mods", "res_mods"))
 
 
@@ -60,8 +57,7 @@ def build_directory_probe(directory):
         "   if _root is not None:\n"
         "    for _i in range(min(len(_root), %d)):\n"
         "     _items.append(_root.child(_i).name)\n"
-        "  if len(_items) > %d: _r['truncated'] = True\n"
-        "  for _x in _items[:%d]:\n"
+        "  for _x in _items:\n"
         "   try: _n = unicode(_x).strip().replace(chr(92), '/')\n"
         "   except Exception: _n = str(_x).strip().replace(chr(92), '/')\n"
         "   _n = _n.strip('/')[:512]\n"
@@ -81,8 +77,7 @@ def build_directory_probe(directory):
         "'extension': _ext})\n"
         " except Exception as _e: _r['error'] = str(_e)[:1000]\n"
         "print(repr(_r))"
-    ) % (literal, MAX_ENTRIES_PER_DIRECTORY, MAX_ENTRIES_PER_DIRECTORY,
-         MAX_ENTRIES_PER_DIRECTORY)
+    ) % (literal)
     return "exec(%s)" % json.dumps(body, ensure_ascii=True)
 
 def parse_directory_response(response):
@@ -109,7 +104,7 @@ def parse_directory_response(response):
             "kind": kind,
             "extension": str(item.get("extension", ""))[:32].lower(),
         })
-    value["entries"] = rows[:MAX_ENTRIES_PER_DIRECTORY]
+    value["entries"] = rows
     value["directory"] = _safe_path(value.get("directory", "")) or ""
     value["error"] = str(value.get("error", ""))[:1000]
     value["truncated"] = bool(value.get("truncated", False))
@@ -132,7 +127,7 @@ def _load_resume_state(store):
         for row in saved.get('pending', []):
             if isinstance(row, dict):
                 value = _safe_path(row.get('path', ''))
-                depth = max(0, min(int(row.get('depth', 0)), MAX_DEPTH))
+                depth = max(0, int(row.get('depth', 0)))
                 if value is not None:
                     pending.append((value, depth))
         visited = set(value for value in
@@ -159,9 +154,10 @@ def _save_resume_state(path, pending, visited):
     temporary.replace(path)
 
 def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
-                  log=lambda _message: None, max_directories=MAX_DIRECTORIES):
-    """Breadth-first path inventory with hard bounds and one REPL call at a time."""
-    max_directories = max(1, min(int(max_directories), MAX_DIRECTORIES))
+                  log=lambda _message: None, max_directories=None):
+    """Complete breadth-first VFS path inventory; checkpointed and sequential."""
+    if max_directories is not None:
+        max_directories = max(1, int(max_directories))
     pending, visited, state_path = _load_resume_state(store)
     queued = set(path for path, _depth in pending) | set(visited)
     resumed = bool(visited)
@@ -170,7 +166,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
               "depth_limited": 0, "queue_limited": 0,
               "entry_limit_reached": False}
     failures = []
-    while pending and totals["directories"] < max_directories:
+    while pending and (max_directories is None or totals["directories"] < max_directories):
         check_cancel()
         directory, depth = pending.popleft()
         if directory in visited:
@@ -206,12 +202,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
             continue
         if parsed["truncated"]:
             totals["truncated_directories"] += 1
-        stop_for_entry_limit = False
         for item in parsed["entries"]:
-            if totals["entries_seen"] >= MAX_TOTAL_ENTRIES:
-                totals["entry_limit_reached"] = True
-                stop_for_entry_limit = True
-                break
             totals["entries_seen"] += 1
             kind = item["kind"]
             if kind == "file":
@@ -220,32 +211,19 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
                 totals["unknown"] += 1
             elif kind == "directory":
                 child = item["path"]
-                if depth >= MAX_DEPTH:
-                    totals["depth_limited"] += 1
-                elif child and child not in queued:
-                    if len(queued) >= MAX_TOTAL_ENTRIES:
-                        totals["queue_limited"] += 1
-                    else:
-                        queued.add(child)
-                        pending.append((child, depth + 1))
+                if child and child not in queued:
+                    queued.add(child)
+                    pending.append((child, depth + 1))
         _save_resume_state(state_path, pending, visited)
-        if stop_for_entry_limit:
-            visited.discard(directory)
-            pending.appendleft((directory, depth))
-            _save_resume_state(state_path, pending, visited)
-            break
-        if totals["entries_seen"] >= MAX_TOTAL_ENTRIES and pending:
-            totals["entry_limit_reached"] = True
-            break
         if totals["directories"] % 25 == 0:
             log("VFS progress: directories=%d queued=%d files=%d errors=%d" %
                 (totals["directories"], len(pending), totals["files"], totals["errors"]))
     _save_resume_state(state_path, pending, visited)
     totals["remaining_directories"] = len(pending)
     totals["resumed_from_checkpoint"] = resumed
-    totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0 and totals["depth_limited"] == 0 and totals["queue_limited"] == 0 and not totals["entry_limit_reached"]
+    totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0
     totals["failures_preview"] = failures[:50]
-    log("VFS inventory batch: directories=%d entries=%d files=%d errors=%d remaining=%d resumed=%s complete=%s" %
+    log("VFS inventory: directories=%d entries=%d files=%d errors=%d remaining=%d resumed=%s complete=%s" %
         (totals["directories"], totals["entries_seen"], totals["files"],
          totals["errors"], totals["remaining_directories"], resumed, totals["complete"]))
     return totals
