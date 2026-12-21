@@ -140,7 +140,9 @@ class App:
         status = ttk.Label(action_row, textvariable=self.status,
                            style="Status.TLabel", relief="sunken",
                            anchor="w")
-        status.pack(side="left", fill="x", expand=True, padx=8)
+        # Stretch the status bar across all remaining width and the full
+        # height of the action row (including the REPL/load controls).
+        status.pack(side="left", fill="both", expand=True, padx=8)
 
         # Three equal work areas. Shared grid rows keep all viewports aligned.
         work = ttk.Frame(outer)
