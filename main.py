@@ -386,21 +386,20 @@ class App:
         try:
             self.tree.update_idletasks()
             viewport = max(90, self.tree.winfo_width())
-            required = viewport
+            required = [viewport]
             font = self._tree_font
 
             def visit(parent, depth):
-                nonlocal_required = [required]
                 for item in self.tree.get_children(parent):
                     label = self.tree.item(item, "text")
                     width = font.measure(str(label)) + 34 + depth * 20
-                    if width > nonlocal_required[0]:
-                        nonlocal_required[0] = width
+                    if width > required[0]:
+                        required[0] = width
                     if self.tree.item(item, "open"):
                         visit(item, depth + 1)
-                return nonlocal_required[0]
 
-            required = visit("", 0)
+            visit("", 0)
+            required = required[0]
             self._tree_content_width = required
             self.tree.column("#0", width=required, minwidth=90, stretch=False)
             self.tree.update_idletasks()
