@@ -19,6 +19,7 @@ class TCPREPLTransport:
         self.host = str(host)
         self.port = int(port)
         self.timeout = float(timeout)
+        self.command_timeout = 60.0
         self.max_response_bytes = int(max_response_bytes)
         self.sock = None
         self._io_lock = threading.RLock()
@@ -44,6 +45,7 @@ class TCPREPLTransport:
                     raise REPLProtocolError(
                         "Server did not send the expected HELLO frame")
                 self.hello = payload
+                sock.settimeout(self.command_timeout)
                 with self._state_lock:
                     self.sock = sock
                 return payload
@@ -99,8 +101,8 @@ class TCPREPLTransport:
             frame_type = parts[0]
             command_id = int(parts[1])
             payload_size = int(parts[2])
-            if payload_size < 0:
-                raise ValueError("negative payload size")
+            if payload_size < 0 or payload_size > 1024 * 1024:
+                raise ValueError("payload size is outside the frame limit")
         except (UnicodeDecodeError, ValueError) as exc:
             raise REPLProtocolError("Invalid REPL frame header: %s" % exc)
         payload = cls._recv_exact(sock, payload_size) if payload_size else b""
@@ -151,6 +153,8 @@ class TCPREPLTransport:
                 if errors:
                     raise REPLCommandError("".join(errors))
                 return "".join(output)
+            except REPLCommandError:
+                raise
             except Exception:
                 self.disconnect()
                 raise
