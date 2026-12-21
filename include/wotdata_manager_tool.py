@@ -579,6 +579,7 @@ class WOTDataTools:
         location = self.get_record(record_id, levels)
         if location is None:
             return False
+
         def transform(record):
             if str(self._record_id(record)) != str(record_id):
                 return record, False
@@ -595,6 +596,7 @@ class WOTDataTools:
         location = self.get_record(record_id, levels)
         if location is None:
             return False
+
         def transform(record):
             if str(self._record_id(record)) == str(record_id):
                 return None, True
@@ -856,7 +858,6 @@ class WOTDataTools:
                 except Exception as exc:
                     errors.append({"line": number, "error": repr(exc)})
         return {"imported": imported, "errors": errors}
-
 
     def upsert_record(self, level, record, shard="records.jsonl", id_field="id"):
         """Insert or replace a record by its stable identifier."""
