@@ -439,3 +439,107 @@ def wot_component_probe(module_names=None, max_modules=40, max_classes=500,
         "'truncated': _class_total >= _max_classes}\n"
     ) % (json.dumps(names), max_modules, max_classes, max_members,
          max_globals, max_values)
+
+
+def wot_runtime_links_probe(module_names=None, max_modules=30,
+                            max_classes=400, max_members=300,
+                            max_globals=300, max_items=100):
+    """Inspect loaded event, callback and resource-loading interfaces passively."""
+    names = module_names or (
+        "BigWorld", "Event", "PlayerEvents", "Avatar",
+        "vehicle_systems.stricted_loading",
+        "battleground.component_loading",
+        "components_base.component_controller",
+        "components_base.component_descriptor",
+        "script_component.ScriptComponent",
+        "script_component.DynamicScriptComponent")
+    names = [_name(item) for item in names]
+    max_modules = max(1, min(int(max_modules), 100))
+    max_classes = max(1, min(int(max_classes), 1000))
+    max_members = max(1, min(int(max_members), 1000))
+    max_globals = max(1, min(int(max_globals), 500))
+    max_items = max(1, min(int(max_items), 300))
+    return (
+        "import sys, types\n"
+        "_names = %s[:%d]\n"
+        "_max_classes = %d\n"
+        "_max_members = %d\n"
+        "_max_globals = %d\n"
+        "_max_items = %d\n"
+        "_event_pattern = __import__('re').compile("
+        "r'(event|callback|handler|subscribe|listener|register|load|resource|component)', "
+        "__import__('re').I)\n"
+        "_rows = []\n"
+        "_missing = []\n"
+        "_event_types = ('Event', 'SafeEvent', 'LateEvent', 'Handler', "
+        "'ContextEvent', 'EventCallback')\n"
+        "_class_total = 0\n"
+        "for _module_name in _names:\n"
+        "    _module = sys.modules.get(_module_name)\n"
+        "    if _module is None:\n"
+        "        _missing.append(_module_name)\n"
+        "        continue\n"
+        "    _ns = getattr(_module, '__dict__', {})\n"
+        "    _classes = []\n"
+        "    _globals = []\n"
+        "    for _key in sorted(_ns.keys()):\n"
+        "        _value = _ns[_key]\n"
+        "        if isinstance(_value, (type, types.ClassType)):\n"
+        "            _class_ns = getattr(_value, '__dict__', {})\n"
+        "            _members = []\n"
+        "            for _member_name in sorted(_class_ns.keys()):\n"
+        "                if _event_pattern.search(str(_member_name)):\n"
+        "                    _member = _class_ns[_member_name]\n"
+        "                    _code = getattr(_member, 'func_code', None)\n"
+        "                    if _code is None:\n"
+        "                        _func = getattr(_member, 'im_func', None)\n"
+        "                        _code = getattr(_func, 'func_code', None)\n"
+        "                    _detail = {'name': str(_member_name), "
+        "'type': type(_member).__name__, 'callable': callable(_member)}\n"
+        "                    if _code is not None:\n"
+        "                        _detail['code'] = {'file': _code.co_filename, "
+        "'line': _code.co_firstlineno, 'args': list(_code.co_varnames[:_code.co_argcount])}\n"
+        "                    _members.append(_detail)\n"
+        "                    if len(_members) >= _max_members: break\n"
+        "            _classes.append({'name': str(_key), "
+        "'module': getattr(_value, '__module__', None), "
+        "'bases': [getattr(_base, '__name__', None) "
+        "for _base in getattr(_value, '__bases__', ())[:30]], "
+        "'mro': [getattr(_base, '__name__', None) "
+        "for _base in getattr(_value, '__mro__', ())[:40]], "
+        "'matching_members': _members, "
+        "'member_count': len(_class_ns), "
+        "'members_truncated': len(_members) >= _max_members})\n"
+        "            _class_total += 1\n"
+        "            if _class_total >= _max_classes: break\n"
+        "        elif _event_pattern.search(str(_key)) and len(_globals) < _max_globals:\n"
+        "            _entry = {'name': str(_key), 'type': type(_value).__name__, "
+        "'module': getattr(type(_value), '__module__', None), "
+        "'callable': callable(_value)}\n"
+        "            if type(_value).__name__ in _event_types:\n"
+        "                _entry['event_object'] = True\n"
+        "                if isinstance(_value, (list, tuple)):\n"
+        "                    _entry['listener_count'] = len(_value)\n"
+        "            if isinstance(_value, (list, tuple, set, frozenset)):\n"
+        "                _entry['item_count'] = len(_value)\n"
+        "                _entry['items'] = [{'type': type(_item).__name__, "
+        "'name': getattr(_item, '__name__', None), "
+        "'module': getattr(_item, '__module__', None)} "
+        "for _item in list(_value)[:_max_items]]\n"
+        "                _entry['items_truncated'] = len(_value) > _max_items\n"
+        "            elif isinstance(_value, dict):\n"
+        "                _entry['item_count'] = len(_value)\n"
+        "                _entry['keys'] = [str(_item) for _item in "
+        "list(_value.keys())[:_max_items]]\n"
+        "                _entry['items_truncated'] = len(_value) > _max_items\n"
+        "            _globals.append(_entry)\n"
+        "    _rows.append({'module': _module_name, 'file': _ns.get('__file__'), "
+        "'classes': _classes, 'matching_globals': _globals, "
+        "'class_count': len(_classes), 'global_count': len(_globals)})\n"
+        "    if _class_total >= _max_classes: break\n"
+        "_wot_result['data'] = {'modules': _rows, 'missing_modules': _missing, "
+        "'requested_modules': len(_names), 'found_modules': len(_rows), "
+        "'class_count': _class_total, 'class_limit': _max_classes, "
+        "'truncated': _class_total >= _max_classes}\n"
+    ) % (json.dumps(names), max_modules, max_classes, max_members,
+         max_globals, max_items)
