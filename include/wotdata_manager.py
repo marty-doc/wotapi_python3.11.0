@@ -24,6 +24,9 @@ class WOTDataManager:
     def append_record(self, level, record, shard="records.jsonl"):
         return self.tools.append_record(level, record, shard)
 
+    def write_document(self, level, document, filename):
+        return self.tools.write_document(level, document, filename)
+
     def group_counts(self, level):
         return self.tools.group_counts(level)
 

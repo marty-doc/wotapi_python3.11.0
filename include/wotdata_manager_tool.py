@@ -6,8 +6,13 @@ store into memory.
 
 import json
 import os
+import re
 import threading
 from pathlib import Path
+
+
+MAX_FILE_BYTES = 99 * 1024 * 1024
+ALLOWED_EXTENSIONS = ('.md', '.json', '.jsonl')
 
 
 LEVELS = (
@@ -65,37 +70,98 @@ class WOTDataTools:
         return self.root / level
 
     @staticmethod
-    def _shard_path(level_dir, shard):
-        path = level_dir / shard
+    def _data_path(level_dir, relative_path):
+        """Resolve a supported path anywhere inside a level directory."""
+        relative = Path(relative_path)
         if (
-            path.parent != level_dir
-            or path.name in ("", ".", "..", "index.jsonl")
-            or path.suffix.lower() != ".jsonl"
+            relative.is_absolute()
+            or not relative.parts
+            or any(part in ("", ".", "..") for part in relative.parts)
+            or relative.suffix.lower() not in ALLOWED_EXTENSIONS
+            or relative.name == "index.jsonl"
         ):
-            raise ValueError(
-                "Shard must be a non-index JSONL file in its level directory"
-            )
+            raise ValueError("WOTDATA accepts only .md, .json and .jsonl paths inside a level")
+        path = level_dir / relative
+        if not path.resolve().is_relative_to(level_dir.resolve()):
+            raise ValueError("WOTDATA path escapes its level directory")
         return path
 
+    @staticmethod
+    def _numbered_sibling(path, number):
+        """Return a numbered sibling, preserving an existing numeric suffix."""
+        match = re.match(r"^(.*?)(\\d+)$", path.stem)
+        if match:
+            stem = match.group(1)
+            first = int(match.group(2))
+        else:
+            stem = path.stem
+            first = 1
+        return path.with_name("%s%d%s" % (stem, first + number - 1, path.suffix))
+
+    def _next_append_path(self, requested, incoming_size):
+        """Select a shard with room, creating unlimited numbered siblings."""
+        if incoming_size > MAX_FILE_BYTES:
+            raise ValueError("A single WOTDATA write exceeds the 99 MB limit")
+        if not requested.exists():
+            return requested
+        if requested.stat().st_size + incoming_size <= MAX_FILE_BYTES:
+            return requested
+        number = 2
+        while True:
+            candidate = self._numbered_sibling(requested, number)
+            if not candidate.exists():
+                return candidate
+            if candidate.stat().st_size + incoming_size <= MAX_FILE_BYTES:
+                return candidate
+            number += 1
+
     def append_record(self, level, record, shard="records.jsonl"):
-        """Append one JSON object and flush it to disk."""
+        """Append one JSON object, rotating before a shard exceeds 99 MB."""
         if not isinstance(record, dict):
             raise TypeError("WOTDATA records must be dictionaries")
-
         level_dir = self._level_dir(level)
-        path = self._shard_path(level_dir, shard)
-        line = json.dumps(
-            record, ensure_ascii=False, separators=(",", ":")
-        )
-
+        requested = self._data_path(level_dir, shard)
+        if requested.suffix.lower() != ".jsonl":
+            raise ValueError("append_record accepts only .jsonl files")
+        line = json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n"
+        encoded_size = len(line.encode("utf-8"))
         with self.lock:
-            level_dir.mkdir(parents=True, exist_ok=True)
+            path = self._next_append_path(requested, encoded_size)
+            path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("a", encoding="utf-8") as stream:
-                stream.write(line + "\n")
+                stream.write(line)
                 stream.flush()
                 os.fsync(stream.fileno())
             self._group_counts_cache.pop(level, None)
+        return str(path)
 
+    def write_document(self, level, document, filename):
+        """Write an immutable Markdown or JSON document to a numbered file."""
+        level_dir = self._level_dir(level)
+        requested = self._data_path(level_dir, filename)
+        suffix = requested.suffix.lower()
+        if suffix == ".json":
+            payload = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        elif suffix == ".md":
+            if not isinstance(document, str):
+                raise TypeError("Markdown documents must be strings")
+            payload = document
+        else:
+            raise ValueError("write_document accepts only .md or .json")
+        if len(payload.encode("utf-8")) > MAX_FILE_BYTES:
+            raise ValueError("A single WOTDATA document exceeds 99 MB")
+        with self.lock:
+            number = 1
+            while True:
+                path = self._numbered_sibling(requested, number)
+                if not path.exists():
+                    break
+                number += 1
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("x", encoding="utf-8") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
         return str(path)
 
     def read_page(
@@ -106,7 +172,9 @@ class WOTDataTools:
             raise ValueError("Invalid page request")
 
         level_dir = self._level_dir(level)
-        path = self._shard_path(level_dir, shard)
+        path = self._data_path(level_dir, shard)
+        if path.suffix.lower() != ".jsonl":
+            raise ValueError("read_page accepts only .jsonl files")
         if not path.exists():
             return []
 
@@ -178,7 +246,7 @@ class WOTDataTools:
             return
 
         with self.lock:
-            for path in sorted(level_dir.glob("*.jsonl")):
+            for path in sorted(level_dir.rglob("*.jsonl")):
                 if path.name == "index.jsonl":
                     continue
 
@@ -200,7 +268,7 @@ class WOTDataTools:
         level_dir = self._level_dir(level)
         with self.lock:
             paths = sorted(
-                path for path in level_dir.glob("*.jsonl")
+                path for path in level_dir.rglob("*.jsonl")
                 if path.name != "index.jsonl"
             )
             signature = tuple(
@@ -228,11 +296,11 @@ class WOTDataTools:
 
         level_dir = self._level_dir(level)
         paths = sorted(
-            path for path in level_dir.glob("*.jsonl")
+            path for path in level_dir.rglob("*.jsonl")
             if path.name != "index.jsonl"
         )
         if cursor is None:
-            names = [path.name for path in paths]
+            names = [path.relative_to(level_dir).as_posix() for path in paths]
             shard_index = 0
             position = 0
         else:
@@ -245,9 +313,10 @@ class WOTDataTools:
                 not isinstance(names, list)
                 or any(
                     not isinstance(name, str)
-                    or Path(name).name != name
-                    or name == "index.jsonl"
-                    or not name.endswith(".jsonl")
+                    or Path(name).is_absolute()
+                    or ".." in Path(name).parts
+                    or Path(name).suffix.lower() != ".jsonl"
+                    or Path(name).name == "index.jsonl"
                     for name in names
                 )
                 or shard_name not in names
@@ -260,7 +329,7 @@ class WOTDataTools:
             ):
                 raise ValueError("Invalid page cursor position")
             shard_index = names.index(shard_name)
-            paths = [level_dir / name for name in names]
+            paths = [self._data_path(level_dir, name) for name in names]
             if any(not path.is_file() for path in paths):
                 raise ValueError("A shard from the page cursor is missing")
 
@@ -292,7 +361,7 @@ class WOTDataTools:
                             continue
                         next_cursor = {
                             "shards": names,
-                            "shard": path.name,
+                            "shard": path.relative_to(level_dir).as_posix(),
                             "position": line_start,
                         }
                         return records, next_cursor
