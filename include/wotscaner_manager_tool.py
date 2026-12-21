@@ -479,6 +479,10 @@ class REPLTools:
         from .repl_deep_probes import resource_directory_probe
         return self._probe(resource_directory_probe(directory, offset, limit))
 
+    def loaded_module_names_probe(self):
+        from .repl_deep_probes import loaded_module_names_probe
+        return self._probe(loaded_module_names_probe())
+
     def loaded_module_page_probe(self, offset=0, limit=300):
         from .repl_deep_probes import loaded_module_page_probe
         return self._probe(loaded_module_page_probe(offset, limit))
@@ -527,13 +531,13 @@ class REPLTools:
         from .repl_deep_probes import namespace_page_probe
         return self._probe(namespace_page_probe(qualified_name, offset, limit))
 
-    def wot_component_page_probe(self, offset=0, limit=20):
+    def wot_component_page_probe(self, module_names, offset=0, limit=5):
         from .repl_deep_probes import wot_component_page_probe
-        return self._probe(wot_component_page_probe(offset, limit))
+        return self._probe(wot_component_page_probe(module_names, offset, limit))
 
-    def wot_runtime_links_page_probe(self, offset=0, limit=20):
+    def wot_runtime_links_page_probe(self, module_names, offset=0, limit=5):
         from .repl_deep_probes import wot_runtime_links_page_probe
-        return self._probe(wot_runtime_links_page_probe(offset, limit))
+        return self._probe(wot_runtime_links_page_probe(module_names, offset, limit))
 
     def class_member_page_probe(self, qualified_name, offset=0, limit=100):
         from .repl_deep_probes import class_member_page_probe
