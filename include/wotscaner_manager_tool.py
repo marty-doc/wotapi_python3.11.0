@@ -260,9 +260,10 @@ class REPLTools:
     def function_probe(self, qualified_name, include_source=False):
         name = self.validate_name(qualified_name)
         body = (
-            "import importlib, inspect, types\n"
+            "import sys, inspect, types\n"
             "parts = %r.split('.')\n"
-            "obj = importlib.import_module(parts[0])\n"
+            "obj = sys.modules.get(parts[0])\n"
+            "if obj is None: raise LookupError('Top-level module is not already loaded')\n"
             "for part in parts[1:]: obj = getattr(obj, part)\n"
             "result = {'name': %r, 'type': type(obj).__name__, "
             "'module': getattr(obj, '__module__', None), "
