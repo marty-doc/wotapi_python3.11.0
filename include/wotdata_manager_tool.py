@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 
 
-MAX_FILE_BYTES = 99 * 1024 * 1024
+MAX_FILE_BYTES = 99 * 1000 * 1000
 ALLOWED_EXTENSIONS = ('.md', '.json', '.jsonl')
 
 

@@ -677,7 +677,7 @@ class App:
             "1.0", "end-1c")
         payload = json.dumps(
             self.descriptions, ensure_ascii=False, indent=2) + "\n"
-        if len(payload.encode("utf-8")) > 99 * 1024 * 1024:
+        if len(payload.encode("utf-8")) > 99 * 1000 * 1000:
             self._set_status("Description file exceeds the 99 MB limit.")
             return
         temp_path = self.description_path.with_name(
