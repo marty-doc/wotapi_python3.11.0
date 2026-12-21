@@ -814,5 +814,5 @@ def global_container_page_probe(module_name, global_name, offset=0, limit=100):
         "'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (json.dumps(module_name), json.dumps(global_name),
          json.dumps(global_name), offset, offset + limit, offset,
-         offset, offset + limit, offset, offset, offset, offset,
+         offset, offset + limit, offset, offset, offset,
          json.dumps(module_name), json.dumps(global_name), offset, limit)
