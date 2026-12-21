@@ -295,31 +295,37 @@ def engine_type_probe(module_names=None, max_classes=300, max_members=300):
          max_classes, max_classes)
 
 
-def engine_registry_probe(max_modules=300, max_names=250):
-    """Find registry-like names in loaded WoT modules without reading values."""
+def engine_registry_probe(max_modules=300, max_names=250, offset=0):
+    """Find registry-like names in a bounded page of loaded modules."""
     max_modules = max(1, min(int(max_modules), 500))
     max_names = max(1, min(int(max_names), 1000))
+    offset = max(0, int(offset))
     return (
         "import sys, re\n"
         "_pattern = re.compile(r'(registry|register|component|manager|callback|event|"
         "descriptor|factory|provider|handler|controller)', re.I)\n"
+        "_all_names = sorted(sys.modules.keys())\n"
+        "_module_names = _all_names[%d:%d]\n"
         "_rows = []\n"
-        "_module_names = sorted(sys.modules.keys())[:%d]\n"
+        "_name_truncated = False\n"
         "for _module_name in _module_names:\n"
         "    _module = sys.modules.get(_module_name)\n"
         "    _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "    _matching = [k for k in _ns.keys() if _pattern.search(str(k))]\n"
         "    _hits = []\n"
-        "    for _key in sorted(_ns.keys()):\n"
-        "        if _pattern.search(str(_key)):\n"
-        "            _value = _ns[_key]\n"
-        "            _hits.append({'name': str(_key), 'type': type(_value).__name__, "
+        "    for _key in sorted(_matching)[:%d]:\n"
+        "        _value = _ns[_key]\n"
+        "        _hits.append({'name': str(_key), 'type': type(_value).__name__, "
         "'callable': callable(_value), 'is_type': isinstance(_value, type)})\n"
-        "            if len(_hits) >= %d: break\n"
+        "    if len(_matching) > %d: _name_truncated = True\n"
         "    if _hits: _rows.append({'module': _module_name, 'matches': _hits})\n"
+        "_next = (%d + len(_module_names)) if (%d + len(_module_names)) < len(_all_names) else None\n"
         "_wot_result['data'] = {'modules_scanned': len(_module_names), "
+        "'total_modules': len(_all_names), 'offset': %d, 'next_offset': _next, "
         "'modules_with_matches': len(_rows), 'matches': _rows, "
-        "'truncated_modules': len(sys.modules) > %d}\n"
-    ) % (max_modules, max_names, max_modules)
+        "'names_truncated': _name_truncated, 'truncated_modules': _next is not None}\n"
+    ) % (offset, offset + max_modules, max_names, max_names, offset, offset, offset)
+
 
 
 def wot_component_probe(module_names=None, max_modules=40, max_classes=500,
