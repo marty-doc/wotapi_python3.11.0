@@ -12,6 +12,7 @@ class FakeRepl:
     def __init__(self, rows):
         self.rows = rows
         self.calls = []
+        self.paths = []
 
     def request(self, source):
         self.calls.append(source)
@@ -22,6 +23,7 @@ class FakeRepl:
         start = body.index(marker) + len(marker)
         end = body.index("\n", start)
         path = json.loads(body[start:end])
+        self.paths.append(path)
         return json.dumps(self.rows.get(path, {
             "directory": path, "entries": [], "error": ""
         }))
@@ -79,9 +81,7 @@ class VFSInventoryTests(unittest.TestCase):
             repl, store, lambda level, source, payload: source,
             log=lambda _message: None,
         )
-        self.assertEqual([json.loads(call.split("_p = ", 1)[1].split("\n", 1)[0])
-                          for call in repl.calls],
-                         ["", "scripts", "gui", "scripts/client"])
+        self.assertEqual(repl.paths, ["", "scripts", "gui", "scripts/client"])
         self.assertEqual(summary["directories"], 4)
         self.assertEqual(summary["files"], 1)
         self.assertTrue(summary["complete"])
