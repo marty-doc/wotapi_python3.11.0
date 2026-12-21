@@ -116,6 +116,18 @@ class WoTScannerManager:
                         "import_error": repr(exc)}
             item["scan_phase"] = phase
             summary["modules"].append(item)
+            if self.data is not None:
+                try:
+                    record = self.data.build_scan_record(
+                        "module", name, LEVELS[3],
+                        source={"runtime": "WoT REPL", "scan_phase": phase},
+                        data=item,
+                        status="inspected" if item.get("import_ok") else "failed")
+                    self.data.upsert_record(LEVELS[3], record)
+                    summary["persisted"] = summary.get("persisted", 0) + 1
+                except Exception:
+                    self.logger.exception("Could not persist module scan: %s", name)
+                    summary["persistence_errors"] = summary.get("persistence_errors", 0) + 1
             scanned.add(name)
             completed += 1
             if item.get("import_ok"):
@@ -307,7 +319,14 @@ class WoTScannerManager:
             raise ScannerStateError("WOTDATA manager is not attached")
         if level not in LEVELS:
             raise ValueError("Unknown WOTDATA level")
-        return self.data.append_record(level, record, shard)
+        if not isinstance(record, dict):
+            raise TypeError("record must be a dictionary")
+        if not record.get("id") and record.get("record_type") and record.get("qualified_name"):
+            record = self.data.build_scan_record(
+                record["record_type"], record["qualified_name"], level,
+                source=record.get("source"), data=record.get("data"),
+                relations=record.get("relations"), status=record.get("status", "discovered"))
+        return self.data.upsert_record(level, record, shard)
 
     def complete_level(self, level, validated):
         if level != self.active_level() or not validated:
