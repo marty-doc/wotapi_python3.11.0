@@ -478,9 +478,9 @@ class REPLTools:
         from .repl_deep_probes import resource_directory_probe
         return self._probe(resource_directory_probe(directory, offset, limit))
 
-    def import_system_probe(self, max_cache=500):
+    def import_system_probe(self, max_cache=500, offset=0):
         from .repl_deep_probes import import_system_probe
-        return self._probe(import_system_probe(max_cache))
+        return self._probe(import_system_probe(max_cache, offset))
 
     def runtime_health_probe(self):
         from .repl_deep_probes import runtime_health_probe
