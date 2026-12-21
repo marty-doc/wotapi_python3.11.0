@@ -203,6 +203,16 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
         if kind == "RESOURCE_API":
             return manager.run_probe(
                 manager.repl.resource_api_probe(), "resource_api")
+        if kind == "ENGINE_TYPES":
+            return manager.run_probe(
+                manager.repl.engine_type_probe(
+                    payload.get("modules"), payload.get("max_classes", 300),
+                    payload.get("max_members", 300)), "engine_types")
+        if kind == "ENGINE_REGISTRIES":
+            return manager.run_probe(
+                manager.repl.engine_registry_probe(
+                    payload.get("max_modules", 300),
+                    payload.get("max_names", 250)), "engine_registries")
         if kind == "PACKED_DISCOVER":
             return manager.discover_packed_sections()
         if kind == "PACKED_INSPECT":
