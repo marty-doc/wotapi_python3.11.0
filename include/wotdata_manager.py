@@ -18,6 +18,12 @@ class WOTDataManager:
     def initialize(self):
         return self.tools.initialize()
 
+    def read_scan_state(self):
+        return self.tools.read_scan_state()
+
+    def write_scan_state(self, state):
+        return self.tools.write_scan_state(state)
+
     def health(self):
         return self.tools.health()
 
