@@ -773,16 +773,22 @@ class WOTDataTools:
 
     def find_duplicates(self, levels=None, key_fields=None, limit=1000):
         """Find duplicate records by stable identity or selected field tuple."""
-        fields = tuple(key_fields or ("id", "qualified_name"))
+        fields = tuple(key_fields or ())
         seen = {}
         duplicates = []
         for level, path, offset, line_number, record in self._record_locations(levels):
-            identity = tuple(
-                json.dumps(record.get(field), ensure_ascii=True, sort_keys=True)
-                for field in fields
-            )
-            if not any(record.get(field) is not None for field in fields):
+            if fields:
+                identity_values = tuple((field, record.get(field)) for field in fields)
+            else:
+                primary = (record.get("id") or record.get("record_id")
+                           or record.get("qualified_name"))
+                identity_values = (("identity", primary),)
+            if not any(value is not None for field, value in identity_values):
                 continue
+            identity = tuple(
+                (field, json.dumps(value, ensure_ascii=True, sort_keys=True))
+                for field, value in identity_values
+            )
             previous = seen.get(identity)
             current = {"level": level, "shard": path.relative_to(
                 self._level_dir(level)).as_posix(), "line": line_number,
