@@ -219,3 +219,73 @@
 [2026-12-21T08:58:32+02:00]   File "C:\Users\User\AppData\Local\Programs\Python\Python311\Lib\json\decoder.py", line 355, in raw_decode
 [2026-12-21T08:58:32+02:00]     raise JSONDecodeError("Expecting value", s, err.value) from None
 [2026-12-21T08:58:32+02:00] json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+[2026-12-21T09:01:08+02:00] APP_BOOT python=3.11.0 platform=win32
+[2026-12-21T09:01:10+02:00] Приложение запущено. Хранилище: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\wotdata
+[2026-12-21T09:01:10+02:00] Каталог исходников ZIP: не собран; модулей: 0
+[2026-12-21T09:01:10+02:00] Каталог ZIP: catalog is stale relative to configured reference sources
+[2026-12-21T09:01:10+02:00] Локальные исходники для разрешения co_filename: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\reference
+[2026-12-21T09:01:13+02:00] TASK_HEARTBEAT name=Проверка WoT REPL... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:13+02:00] TASK_START name=Проверка WoT REPL... memory_bytes=unknown run_id=cf962ec3c80844cab74ff500d1363c05
+[2026-12-21T09:01:13+02:00] REPL_START command_bytes=31
+[2026-12-21T09:01:13+02:00] REPL_END duration_sec=0.075 response_bytes=23 sequence=1
+[2026-12-21T09:01:13+02:00] REPL_START command_bytes=4172
+[2026-12-21T09:01:13+02:00] REPL_END duration_sec=0.120 response_bytes=27407 sequence=2
+[2026-12-21T09:01:13+02:00] REPL batch protocol probe: evidence saved (0.1 sec)
+[2026-12-21T09:01:13+02:00] REPL protocol verified: framed stdout, one-line Python batch and JSON marker.
+[2026-12-21T09:01:13+02:00] TASK_END name=Проверка WoT REPL... duration_sec=0.216 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:13+02:00] REPL готов: базовый обмен и batch JSON подтверждены; модуль sys доступен без вызова его функций.
+[2026-12-21T09:01:14+02:00] TASK_HEARTBEAT name=Проверка Ollama и загруженных моделей... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:14+02:00] TASK_START name=Проверка Ollama и загруженных моделей... memory_bytes=unknown run_id=4bd3676e884843158543a32d7dd9248c
+[2026-12-21T09:01:14+02:00] Ollama доступна. Модели: bge-m3:latest, qwen2.5-coder:3b
+[2026-12-21T09:01:14+02:00] Загружено в памяти Ollama: нет
+[2026-12-21T09:01:14+02:00] TASK_END name=Проверка Ollama и загруженных моделей... duration_sec=0.036 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:14+02:00] Проверка Ollama завершена.
+[2026-12-21T09:01:16+02:00] TASK_HEARTBEAT name=Сканирование lvl1_executable... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:16+02:00] TASK_START name=Сканирование lvl1_executable... memory_bytes=unknown run_id=8a630302a26642d9a4e312ef2c563e6a
+[2026-12-21T09:01:16+02:00] REPL: lvl1_executable — reviewed probe
+[2026-12-21T09:01:16+02:00] REPL_START command_bytes=183
+[2026-12-21T09:01:16+02:00] REPL_END duration_sec=0.124 response_bytes=215 sequence=3
+[2026-12-21T09:01:16+02:00] lvl1_executable: evidence saved (0.1 sec)
+[2026-12-21T09:01:16+02:00] TASK_END name=Сканирование lvl1_executable... duration_sec=0.145 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:16+02:00] lvl1_executable: REPL evidence saved; response_bytes=215.
+[2026-12-21T09:01:17+02:00] TASK_HEARTBEAT name=Сканирование lvl2_native_engine... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:17+02:00] TASK_START name=Сканирование lvl2_native_engine... memory_bytes=unknown run_id=c919f88140d54a68af6c64b709c497a8
+[2026-12-21T09:01:17+02:00] REPL: lvl2_native_engine — reviewed probe
+[2026-12-21T09:01:17+02:00] REPL_START command_bytes=4001
+[2026-12-21T09:01:17+02:00] REPL_END duration_sec=0.222 response_bytes=1822400 sequence=4
+[2026-12-21T09:01:17+02:00] lvl2_native_engine: evidence saved (0.3 sec)
+[2026-12-21T09:01:17+02:00] SOURCE REFERENCE HINTS: BigWorld; in-memory matches=3; omitted=0; statuses={"matched": 3}; source text was not added to wotdata.
+[2026-12-21T09:01:17+02:00] lvl2: structured native metadata saved for 6 modules.
+[2026-12-21T09:01:17+02:00] TASK_END name=Сканирование lvl2_native_engine... duration_sec=0.453 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:17+02:00] lvl2_native_engine: REPL evidence saved; response_bytes=1822400 structured_modules=6.
+[2026-12-21T09:01:18+02:00] TASK_HEARTBEAT name=Сканирование lvl3_python_runtime... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:18+02:00] TASK_START name=Сканирование lvl3_python_runtime... memory_bytes=unknown run_id=1d3e7c6f60074a688f739e8de01dad7a
+[2026-12-21T09:01:18+02:00] REPL: lvl3_python_runtime — reviewed probe
+[2026-12-21T09:01:18+02:00] REPL_START command_bytes=1111
+[2026-12-21T09:01:18+02:00] REPL_END duration_sec=0.108 response_bytes=640898 sequence=5
+[2026-12-21T09:01:18+02:00] lvl3_python_runtime: evidence saved (0.1 sec)
+[2026-12-21T09:01:18+02:00] TASK_END name=Сканирование lvl3_python_runtime... duration_sec=0.137 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:18+02:00] lvl3_python_runtime: REPL evidence saved; response_bytes=640898.
+[2026-12-21T09:01:19+02:00] TASK_HEARTBEAT name=Сканирование lvl4_python_client... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:19+02:00] TASK_START name=Сканирование lvl4_python_client... memory_bytes=unknown run_id=81a5daebe6b04d4a9d8a701f250f9ad8
+[2026-12-21T09:01:19+02:00] REPL: lvl4_python_client — reviewed probe
+[2026-12-21T09:01:19+02:00] REPL_START command_bytes=1513
+[2026-12-21T09:01:19+02:00] REPL_END duration_sec=0.064 response_bytes=640534 sequence=6
+[2026-12-21T09:01:19+02:00] lvl4_python_client: evidence saved (0.1 sec)
+[2026-12-21T09:01:19+02:00] TASK_END name=Сканирование lvl4_python_client... duration_sec=0.098 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:19+02:00] lvl4_python_client: REPL evidence saved; response_bytes=640534.
+[2026-12-21T09:01:20+02:00] TASK_HEARTBEAT name=Сканирование lvl5_data_resources... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:01:20+02:00] TASK_START name=Сканирование lvl5_data_resources... memory_bytes=unknown run_id=09249c10781d43aab563babb0f58ea90
+[2026-12-21T09:01:20+02:00] REPL: lvl5_data_resources — reviewed probe
+[2026-12-21T09:01:20+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:01:21+02:00] REPL_END duration_sec=0.227 response_bytes=71157 sequence=7
+[2026-12-21T09:01:21+02:00] lvl5_data_resources: evidence saved (0.2 sec)
+[2026-12-21T09:01:21+02:00] VFS inventory: starting bounded breadth-first path-only traversal; no leaf resource reads.
+[2026-12-21T09:01:21+02:00] REPL_START command_bytes=1583
+[2026-12-21T09:01:21+02:00] REPL_END duration_sec=0.097 response_bytes=3 sequence=8
+[2026-12-21T09:01:21+02:00] VFS: invalid REPL response for <root>; continuing safely.
+[2026-12-21T09:01:21+02:00] VFS: directory unavailable: <root> — Invalid/empty REPL VFS response: Expecting value: line 1 column 1 (char 0); preview='OK\n'
+[2026-12-21T09:01:21+02:00] VFS inventory: directories=1 entries=0 files=0 errors=1 remaining=0 complete=False
+[2026-12-21T09:01:21+02:00] lvl5 VFS result: {"complete": false, "depth_limited": 0, "directories": 1, "entries_seen": 0, "entry_limit_reached": false, "errors": 1, "failures_preview": [{"error": "Invalid/empty REPL VFS response: Expecting value: line 1 column 1 (char 0); preview='OK\\n'", "path": ""}], "files": 0, "queue_limited": 0, "remaining_directories": 0, "truncated_directories": 0, "unknown": 0}
+[2026-12-21T09:01:21+02:00] TASK_END name=Сканирование lvl5_data_resources... duration_sec=0.391 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:01:21+02:00] lvl5_data_resources: REPL evidence saved; response_bytes=71157.
