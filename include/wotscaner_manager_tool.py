@@ -539,6 +539,12 @@ class REPLTools:
         from .repl_deep_probes import wot_runtime_links_page_probe
         return self._probe(wot_runtime_links_page_probe(module_names, offset, limit))
 
+    def global_container_page_probe(
+            self, module_name, global_name, offset=0, limit=100):
+        from .repl_deep_probes import global_container_page_probe
+        return self._probe(global_container_page_probe(
+            module_name, global_name, offset, limit))
+
     def class_member_page_probe(self, qualified_name, offset=0, limit=100):
         from .repl_deep_probes import class_member_page_probe
         return self._probe(class_member_page_probe(
