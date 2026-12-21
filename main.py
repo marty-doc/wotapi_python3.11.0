@@ -29,11 +29,11 @@ class WoTBrowserApp:
   self.file_logger=FileLogger(BASE/"log.txt")
   self.diagnostics=DiagnosticManager(BASE/"logs",self.log)
   self._level_progress={}; self._level_status={}
-  root.title("WoT API Browser — Python 3.11 AI Scanner"); root.geometry("1040x740")
+  root.title("WoT API Browser — Python 3.11 REPL Scanner"); root.geometry("1040x740")
   self.config=json.loads((BASE/"config.json").read_text(encoding="utf-8"))
   rc,oc,sc=self.config["repl"],self.config["ollama"],self.config["research"]
   self.repl=REPLClient(rc["host"],rc["port"],rc["timeout_seconds"],rc["connect_timeout_seconds"],rc["max_command_bytes"],rc["max_response_bytes"])
-  self.ollama=OllamaClient(oc["base_url"],oc["timeout_seconds"])
+  self.ollama=None
   self.store=EvidenceStore(BASE/self.config["paths"]["knowledge_root"],sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_shards_per_level"])
   # Static client sources are deliberately excluded from the live REPL research path.
   self.client_reference=None
@@ -49,14 +49,13 @@ class WoTBrowserApp:
 
  def _build(self):
   outer=ttk.Frame(self.root,padding=12); outer.pack(fill="both",expand=True)
-  ttk.Label(outer,text="WoT API Browser — автономный ИИ-исследователь",font=("Segoe UI",16,"bold")).pack(anchor="w")
-  ttk.Label(outer,text="Python 3.11 x64 • Qwen2.5-Coder 3B • BGE-M3 • Read-only REPL").pack(anchor="w",pady=(2,12))
+  ttk.Label(outer,text="WoT API Browser — REPL Scanner",font=("Segoe UI",16,"bold")).pack(anchor="w")
+  ttk.Label(outer,text="Python 3.11 x64 • Read-only WoT REPL • WOTDATA on-demand").pack(anchor="w",pady=(2,12))
   conn=ttk.LabelFrame(outer,text="Подключения и автономное исследование",padding=8); conn.pack(fill="x")
   ttk.Button(conn,text="Проверить WoT REPL",command=self.test_repl).pack(side="left",padx=4)
   ttk.Button(conn,text="FULL SCAN — исследовать и построить базу знаний",command=self.run_full_scan).pack(side="left",padx=4)
   self.stop_button=ttk.Button(conn,text="Stop Scan",command=self.stop_scan,state="disabled")
   self.stop_button.pack(side="left",padx=4)
-  ttk.Button(conn,text="Проверить Ollama / модели",command=self.test_ollama).pack(side="left",padx=4)
   scans=ttk.LabelFrame(outer,text="Исследование — пять уровней",padding=8); scans.pack(fill="x",pady=8)
   for item in self.config["scan_levels"]:
    row=ttk.Frame(scans); row.pack(fill="x",pady=3)
