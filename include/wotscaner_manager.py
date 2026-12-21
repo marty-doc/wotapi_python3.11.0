@@ -511,6 +511,20 @@ class WoTScannerManager:
 
 
             elif level == LEVELS[1]:
+                # Reference candidates are recorded without importing them.
+                candidate_result = self.repl.run_probe(
+                    self.repl.native_interface_candidates_probe())
+                if not candidate_result.get("ok"):
+                    raise ScannerStateError(
+                        "native interface candidate probe failed: %s" %
+                        candidate_result.get("error", "unknown error"))
+                self._persist_observation(
+                    level, "NativeInterfaceCandidates", "native-interface-reference",
+                    "native_interface_candidates", candidate_result.get("data") or {})
+                summary["observations"] += 1
+                summary["records"] += 1
+                summary["operations"].append("native_interface_candidates")
+
                 # Discover component and runtime-link surfaces across every loaded
                 # module. Each REPL call handles a small module page; no imports.
                 for operation, record_type, probe_builder, label, progress_base in (
@@ -523,7 +537,7 @@ class WoTScannerManager:
                     page_index = 0
                     total_modules = None
                     while True:
-                        page = self.repl.run_probe(probe_builder(offset, 20))
+                        page = self.repl.run_probe(probe_builder(offset, 5))
                         if not page.get("ok"):
                             raise ScannerStateError(
                                 "%s page failed at offset %d: %s" %
