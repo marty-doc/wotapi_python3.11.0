@@ -35,6 +35,36 @@ class WOTDataTools:
         self.lock = threading.RLock()
         self._group_counts_cache = {}
 
+    def read_scan_state(self):
+        """Read the persistent scanner progression manifest, if present."""
+        path = self.root / "research_status.json"
+        if not path.is_file() or path.is_symlink():
+            return None
+        with path.open("r", encoding="utf-8") as stream:
+            state = json.load(stream)
+        if not isinstance(state, dict) or state.get("schema_version") != 1:
+            raise ValueError("Unsupported research_status.json schema")
+        if not isinstance(state.get("levels"), dict):
+            raise ValueError("Invalid research status levels")
+        return state
+
+    def write_scan_state(self, state):
+        """Atomically replace the persistent scanner progression manifest."""
+        if not isinstance(state, dict) or state.get("schema_version") != 1:
+            raise ValueError("Invalid scanner state document")
+        if not isinstance(state.get("levels"), dict):
+            raise ValueError("Scanner state must contain a levels object")
+        self.root.mkdir(parents=True, exist_ok=True)
+        path = self.root / "research_status.json"
+        temp = self.root / "research_status.json.tmp"
+        with temp.open("w", encoding="utf-8", newline="\\n") as stream:
+            json.dump(state, stream, ensure_ascii=False, indent=2, sort_keys=True)
+            stream.write("\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(str(temp), str(path))
+        return str(path)
+
     def initialize(self):
         """Create the level directories and their lightweight indexes."""
         self.root.mkdir(parents=True, exist_ok=True)
@@ -62,6 +92,23 @@ class WOTDataTools:
                 if not path.exists():
                     path.write_text(value, encoding="utf-8")
 
+        status_path = self.root / "research_status.json"
+        if not status_path.exists():
+            initial = {
+                "schema_version": 1,
+                "active_level": LEVELS[0],
+                "updated_at": None,
+                "levels": {
+                    level: {
+                        "status": "READY" if index == 0 else "LOCKED",
+                        "records": 0,
+                        "completed_at": None,
+                        "last_error": None,
+                    }
+                    for index, level in enumerate(LEVELS)
+                },
+            }
+            self.write_scan_state(initial)
         return list(LEVELS)
 
     def _level_dir(self, level):
