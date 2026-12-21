@@ -786,10 +786,10 @@ def global_container_page_probe(module_name, global_name, offset=0, limit=100):
         "if type(_value) is dict:\n"
         "    _keys = sorted(_value.keys(), key=lambda _x: "
         "(type(_x).__name__, id(_x)))\n"
-        "    _page = _keys[%d:%d]\n"
+        "    _page = _keys[%s:%s]\n"
         "    for _key in _page:\n"
         "        _simple = isinstance(_key, (str, unicode, int, long, float, bool))\n"
-        "        _rows.append({'index': %d + len(_rows), "
+        "        _rows.append({'index': %s + len(_rows), "
         "'key_type': type(_key).__name__, "
         "'key': repr(_key)[:200] if _simple else None, "
         "'value_type': type(_value[_key]).__name__})\n"
@@ -797,9 +797,9 @@ def global_container_page_probe(module_name, global_name, offset=0, limit=100):
         "    _items = list(_value)\n"
         "    if type(_value) in (set, frozenset):\n"
         "        _items.sort(key=lambda _x: (type(_x).__name__, id(_x)))\n"
-        "    _page = _items[%d:%d]\n"
+        "    _page = _items[%s:%s]\n"
         "    for _item in _page:\n"
-        "        _rows.append({'index': %d + len(_rows), "
+        "        _rows.append({'index': %s + len(_rows), "
         "'type': type(_item).__name__, "
         "'name': getattr(type(_item), '__name__', None), "
         "'module': getattr(type(_item), '__module__', None)})\n"
@@ -807,12 +807,12 @@ def global_container_page_probe(module_name, global_name, offset=0, limit=100):
         "    _items = []\n"
         "_total = len(_value) if _found and type(_value) in "
         "(dict, list, tuple, set, frozenset) else 0\n"
-        "_next = (%d + len(_rows)) if (%d + len(_rows)) < _total else None\n"
+        "_next = (%s + len(_rows)) if (%s + len(_rows)) < _total else None\n"
         "_wot_result['data'] = {'module': %s, 'name': %s, "
         "'found': _found, 'container_type': _kind, 'total_items': _total, "
-        "'offset': %d, 'page_size': %d, 'items': _rows, "
+        "'offset': %s, 'page_size': %s, 'items': _rows, "
         "'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (json.dumps(module_name), json.dumps(global_name),
-         json.dumps(global_name), offset, offset + limit, offset,
-         offset, offset + limit, offset, offset, offset,
-         json.dumps(module_name), json.dumps(global_name), offset, limit)
+         json.dumps(global_name), str(offset), str(offset + limit), str(offset),
+         str(offset), str(offset + limit), str(offset), str(offset), str(offset),
+         json.dumps(module_name), json.dumps(global_name), str(offset), str(limit))
