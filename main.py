@@ -14,6 +14,7 @@ from pathlib import Path
 from ai_assistant.repl_client import REPLClient
 from ai_assistant.ollama_client import OllamaClient
 from ai_assistant.store import EvidenceStore
+from ai_assistant.wotdata_manager import WOTDataManager
 from ai_assistant.scanner import ScanCoordinator
 from ai_assistant.knowledge_engine import KnowledgeEngine
 from ai_assistant.client_reference import ClientReferenceCatalog
@@ -41,8 +42,9 @@ class WoTBrowserApp:
   self.source_resolver=SourceReferenceResolver([BASE/p for p in source_roots],
    sc.get("max_source_file_bytes",4194304),sc.get("max_source_index_files",50000))
   self.repl.set_observer(self._log_repl_telemetry)
-  self.scanner=ScanCoordinator(self.repl,self.store,self.log,self.client_reference,
-   source_resolver=self.source_resolver)
+  self.scanner=ScanCoordinator(self.repl,self.store,self.log,None,
+   source_resolver=None)
+  self.wotdata=WOTDataManager(self.store,cache_records=64)
   self.scanner.set_diagnostics(self.diagnostics)
   self.knowledge=KnowledgeEngine(self.store.root,self.ollama,oc["chat_model"],oc["embedding_model"],self.log,sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_fact_shards"],sc["max_report_bytes"],
   sc.get("semantic_candidate_limit",5000),sc.get("hybrid_search",True))
@@ -76,6 +78,7 @@ class WoTBrowserApp:
   ttk.Combobox(ai,textvariable=self.search_level,state="readonly",width=24,
    values=["Все уровни"]+[x["id"] for x in self.config["scan_levels"]]).pack(side="left",padx=6)
   nav=ttk.Frame(outer); nav.pack(fill="x",pady=(0,6))
+  ttk.Button(nav,text="Load WOT DATA",command=self.load_wotdata).pack(side="left",padx=3)
   ttk.Button(nav,text="Состояние хранилища",command=self.show_storage_status).pack(side="left",padx=3)
   ttk.Button(nav,text="ИИ: следующая порция",command=self.run_analysis_batch).pack(side="left",padx=3)
   ttk.Button(nav,text="Каталог символов",command=self.show_symbol_catalog).pack(side="left",padx=3)
@@ -332,6 +335,24 @@ class WoTBrowserApp:
      prompt,options=self.config["ollama"].get("chat_options"))
    self.log("ИИ-анализ с BGE retrieval:\n"+answer); return "Семантический поиск и ИИ-анализ завершены."
   self._background("BGE-M3 ищет контекст; Qwen анализирует доказательства...",work)
+ def load_wotdata(self):
+  """Load only compact level counts; payloads are fetched on explicit selection."""
+  try:
+   overview=self.wotdata.overview()
+   lines=["WOTDATA overview — payloads are not loaded:"]
+   for item in overview["levels"]:
+    lines.append("%s (%d)"%(item["id"],item["records"]))
+   if overview["legacy_levels"]:
+    lines.append("Legacy evidence buckets (preserved):")
+    for key,count in sorted(overview["legacy_levels"].items()):
+     lines.append("%s (%d)"%(key,count))
+   lines.append("Total indexed records: %d"%overview["total_records"])
+   self.log("\n".join(lines))
+   self.status.set("WOTDATA: загружена только сводка; подробности читаются по запросу.")
+  except Exception as exc:
+   self.log("WOTDATA_LOAD_ERROR: %s\n%s"%(str(exc),traceback.format_exc()))
+   self.status.set("Ошибка чтения индекса WOTDATA; подробности в log.txt.")
+
  def show_storage_status(self):
   def work():
    stats=self.store.stats()
