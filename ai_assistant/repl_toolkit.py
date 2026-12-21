@@ -329,8 +329,8 @@ def build_getattr_probe(module_name, object_name, attribute_name):
     return (
         "import sys,types,json; _wot_m=sys.modules.get(%s); "
         "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
-        "_wot_o=_wot_ns.get(%s); _wot_found=hasattr(_wot_o,%s); "
-        "_wot_v=getattr(_wot_o,%s) if _wot_found else None; "
+        "_wot_o=_wot_ns.get(%s); _wot_s=object(); _wot_v=getattr(_wot_o,%s,_wot_s); "
+        "_wot_found=(_wot_v is not _wot_s); "
         "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'attribute':%s,"
         "'found':_wot_found,'value_type':(type(_wot_v).__name__ if _wot_found else None),"
         "'value_repr':(repr(_wot_v)[:2000] if _wot_found else None),"
