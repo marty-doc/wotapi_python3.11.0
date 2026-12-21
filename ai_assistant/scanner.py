@@ -186,7 +186,7 @@ class ScanCoordinator:
         return len(rows)
 
     def _run_vfs_inventory_if_available(self, response):
-        """Start bounded VFS path discovery only when passive lvl5 proves ResMgr loaded."""
+        """Start complete VFS path discovery only when passive lvl5 proves ResMgr loaded."""
         try:
             baseline = ast.literal_eval(response)
         except (ValueError, SyntaxError, TypeError):
@@ -194,7 +194,7 @@ class ScanCoordinator:
         if not isinstance(baseline, dict) or not baseline.get("resmgr_loaded"):
             self.log("VFS inventory skipped: passive lvl5 probe did not confirm an already-loaded ResMgr module.")
             return {"status": "not_started", "reason": "ResMgr not confirmed loaded"}
-        self.log("VFS inventory: starting bounded breadth-first path-only traversal; no leaf resource reads.")
+        self.log("VFS inventory: starting complete breadth-first path-only traversal; no leaf resource reads.")
         summary = inventory_vfs(
             self.repl, self.store, evidence_id,
             check_cancel=self._check_cancel, log=self.log,
