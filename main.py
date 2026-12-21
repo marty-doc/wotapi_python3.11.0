@@ -388,19 +388,21 @@ class App:
         self.logger.info("WOTDATA level tree loaded")
 
     def _open_tree_branch(self, event=None):
-        node = self.tree.focus()
-        if not node:
+        parent = self.tree.focus()
+        if not parent:
             return
-        tags = self.tree.item(node, "tags")
-        if "placeholder" not in tags:
+        tags = self.tree.item(parent, "tags")
+        if "level" not in tags and "type_group" not in tags:
             return
-        parent = self.tree.parent(node)
-        parent_tags = self.tree.item(parent, "tags") if parent else ()
-        self.tree.delete(node)
+        children = self.tree.get_children(parent)
+        if not children or "placeholder" not in self.tree.item(
+                children[0], "tags"):
+            return
+        self.tree.delete(children[0])
         try:
             page_size = int(self.config.get("storage", {}).get("page_size", 100))
-            if "level" in parent_tags:
-                level = parent_tags[1]
+            if "level" in tags:
+                level = tags[1]
                 groups = self.data.group_counts(level)
                 for kind in sorted(groups, key=lambda value: value.lower()):
                     group = self.tree.insert(
@@ -414,8 +416,8 @@ class App:
                                      tags=("empty",))
                 self._set_status("%s: %d object types." %
                                  (level, len(groups)))
-            elif "type_group" in parent_tags:
-                level, kind = parent_tags[1], parent_tags[2]
+            else:
+                level, kind = tags[1], tags[2]
                 records = self.data.read_page_by_type(
                     level, kind, 0, page_size)
                 for index, record in enumerate(records):
