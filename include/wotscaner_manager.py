@@ -526,6 +526,13 @@ class WoTScannerManager:
 
                 # Discover component and runtime-link surfaces across every loaded
                 # module. Each REPL call handles a small module page; no imports.
+                loaded_names_result = self.repl.run_probe(
+                    self.repl.loaded_module_names_probe())
+                if not loaded_names_result.get("ok"):
+                    raise ScannerStateError(
+                        "loaded module snapshot failed: %s" %
+                        loaded_names_result.get("error", "unknown error"))
+                loaded_names = loaded_names_result.get("data") or []
                 seen_classes = set()
                 for operation, record_type, probe_builder, label, progress_base in (
                     ("wot_components", "ComponentInventory",
@@ -537,7 +544,7 @@ class WoTScannerManager:
                     page_index = 0
                     total_modules = None
                     while True:
-                        page = self.repl.run_probe(probe_builder(offset, 5))
+                        page = self.repl.run_probe(probe_builder(loaded_names, offset, 5))
                         if not page.get("ok"):
                             raise ScannerStateError(
                                 "%s page failed at offset %d: %s" %
