@@ -78,7 +78,7 @@ class WOTDataTools:
             or not relative.parts
             or any(part in ("", ".", "..") for part in relative.parts)
             or relative.suffix.lower() not in ALLOWED_EXTENSIONS
-            or relative.name == "index.jsonl"
+            or relative.as_posix() == "index.jsonl"
         ):
             raise ValueError(
                 "WOTDATA accepts only .md, .json and .jsonl paths "
@@ -247,6 +247,16 @@ class WOTDataTools:
         value = str(value).strip()
         return value[:1].upper() + value[1:] if value else "Other"
 
+    @staticmethod
+    def _jsonl_paths(level_dir):
+        """Find JSONL data shards recursively, excluding only the level index."""
+        return sorted(
+            path for path in level_dir.rglob("*")
+            if path.is_file()
+            and path.suffix.lower() == ".jsonl"
+            and path.relative_to(level_dir).as_posix() != "index.jsonl"
+        )
+
     def _iter_records(self, level):
         """Yield valid dictionary records from every JSONL shard."""
         level_dir = self._level_dir(level)
@@ -254,10 +264,7 @@ class WOTDataTools:
             return
 
         with self.lock:
-            for path in sorted(level_dir.rglob("*.jsonl")):
-                if path.name == "index.jsonl":
-                    continue
-
+            for path in self._jsonl_paths(level_dir):
                 with path.open(
                     encoding="utf-8", errors="replace"
                 ) as stream:
@@ -275,10 +282,7 @@ class WOTDataTools:
         """Return cached record totals grouped by their inferred type."""
         level_dir = self._level_dir(level)
         with self.lock:
-            paths = sorted(
-                path for path in level_dir.rglob("*.jsonl")
-                if path.name != "index.jsonl"
-            )
+            paths = self._jsonl_paths(level_dir)
             signature = tuple(
                 (
                     path.relative_to(level_dir).as_posix(),
@@ -307,10 +311,7 @@ class WOTDataTools:
             raise ValueError("Page limit must be a positive integer")
 
         level_dir = self._level_dir(level)
-        paths = sorted(
-            path for path in level_dir.rglob("*.jsonl")
-            if path.name != "index.jsonl"
-        )
+        paths = self._jsonl_paths(level_dir)
         if cursor is None:
             names = [path.relative_to(level_dir).as_posix() for path in paths]
             shard_index = 0
@@ -328,7 +329,8 @@ class WOTDataTools:
                     or Path(name).is_absolute()
                     or ".." in Path(name).parts
                     or Path(name).suffix.lower() != ".jsonl"
-                    or Path(name).name == "index.jsonl"
+                    or Path(name).as_posix() != name
+                    or Path(name).as_posix() == "index.jsonl"
                     for name in names
                 )
                 or shard_name not in names

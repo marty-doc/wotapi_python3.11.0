@@ -13,6 +13,7 @@ from include.wotscaner_manager import WoTScannerManager
 from include.repl_tcp_transport import TCPREPLTransport
 
 BASE = Path(__file__).resolve().parent
+MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
 LEVEL_TITLES = (
     ("lvl1_architecture", "Level 1 — Architecture"),
     ("lvl2_components", "Level 2 — Components"),
@@ -660,14 +661,91 @@ class App:
         widget.configure(state="disabled")
 
     def _load_descriptions(self):
-        try:
-            if self.description_path.exists():
-                loaded = json.loads(
-                    self.description_path.read_text(encoding="utf-8"))
+        root = self.description_path.parent
+        candidates = []
+        if self.description_path.exists():
+            candidates.append(self.description_path)
+        numbered = []
+        for path in root.glob("descriptions*.json"):
+            suffix = path.stem[len("descriptions"):]
+            if suffix.isdigit():
+                numbered.append((int(suffix), path))
+        candidates.extend(path for _, path in sorted(numbered))
+
+        for path in candidates:
+            try:
+                loaded = json.loads(path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
-                    self.descriptions = loaded
+                    self.descriptions.update(loaded)
+            except Exception:
+                self.logger.exception(
+                    "Could not load descriptions file %s", path.name
+                )
+
+    def _save_descriptions(self):
+        """Write descriptions into sequential JSON files below 99 MB."""
+        root = self.description_path.parent
+        targets = []
+        temporary = []
+        fragments = []
+        current_size = 3
+        try:
+            def flush_chunk():
+                index = len(targets) + 1
+                payload = "{" + ",".join(fragments) + "}\\n"
+                target = root / ("descriptions%d.json" % index)
+                temp = root / ("descriptions%d.tmp.json" % index)
+                if len(payload.encode("utf-8")) > MAX_WOTDATA_FILE_BYTES:
+                    raise ValueError(
+                        "A descriptions shard exceeds the 99 MB file limit."
+                    )
+                temp.write_text(payload, encoding="utf-8")
+                targets.append(target)
+                temporary.append(temp)
+
+            for key, value in sorted(
+                self.descriptions.items(), key=lambda item: str(item[0])
+            ):
+                fragment = "%s:%s" % (
+                    json.dumps(str(key), ensure_ascii=False),
+                    json.dumps(value, ensure_ascii=False),
+                )
+                fragment_size = len(fragment.encode("utf-8"))
+                extra_size = fragment_size + (1 if fragments else 0)
+                if current_size + extra_size > MAX_WOTDATA_FILE_BYTES:
+                    if not fragments:
+                        raise ValueError(
+                            "One description exceeds the 99 MB file limit."
+                        )
+                    flush_chunk()
+                    fragments = []
+                    current_size = 3
+                    extra_size = fragment_size
+                if current_size + extra_size > MAX_WOTDATA_FILE_BYTES:
+                    raise ValueError(
+                        "One description exceeds the 99 MB file limit."
+                    )
+                fragments.append(fragment)
+                current_size += extra_size
+
+            if fragments or not targets:
+                flush_chunk()
+
+            for temp, target in zip(temporary, targets):
+                temp.replace(target)
+
+            for path in root.glob("descriptions*.json"):
+                if path == self.description_path:
+                    path.unlink()
+                    continue
+                suffix = path.stem[len("descriptions"):]
+                if suffix.isdigit() and int(suffix) > len(targets):
+                    path.unlink()
         except Exception:
-            self.logger.exception("Could not load descriptions file")
+            for path in temporary:
+                if path.exists():
+                    path.unlink()
+            raise
 
     def apply_description(self):
         record_id = self.selected_record_id
@@ -675,16 +753,8 @@ class App:
             return
         self.descriptions[record_id] = self.description.get(
             "1.0", "end-1c")
-        payload = json.dumps(
-            self.descriptions, ensure_ascii=False, indent=2) + "\n"
-        if len(payload.encode("utf-8")) > 99 * 1000 * 1000:
-            self._set_status("Description file exceeds the 99 MB limit.")
-            return
-        temp_path = self.description_path.with_name(
-            self.description_path.stem + ".tmp.json")
         try:
-            temp_path.write_text(payload, encoding="utf-8")
-            temp_path.replace(self.description_path)
+            self._save_descriptions()
             self.logger.info("Description saved for record %s", record_id)
             self.description_hint.set("Saved for ID: " + record_id)
             self._set_status("Description saved.")
