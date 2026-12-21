@@ -1,12 +1,15 @@
 """WoT API Scanner — main GUI and application bootstrap."""
 import json
 import logging
+import queue
+import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
 from pathlib import Path
 
 from include.wotdata_manager import WOTDataManager
 from include.wotscaner_manager import WoTScannerManager
+from include.repl_tcp_transport import TCPREPLTransport
 
 BASE = Path(__file__).resolve().parent
 LEVEL_TITLES = (
@@ -50,6 +53,8 @@ class App:
         self.logger = logger
         self.data = data
         self.scanner = WoTScannerManager(data, logger=logger)
+        self._connect_results = queue.Queue()
+        self._connect_worker = None
         self.records = {}
         self.descriptions = {}
         self.selected_record_id = None
@@ -64,6 +69,7 @@ class App:
         self._refresh_level_controls()
         self._set_status("Ready. Waiting for the in-game REPL connection.")
         self._update_repl_state()
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
     def _style(self):
         style = ttk.Style()
@@ -104,11 +110,18 @@ class App:
         self.repl_text = tk.StringVar(value="Not connected")
         ttk.Label(repl_row, textvariable=self.repl_text,
                   font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.connect_button = ttk.Button(
+            repl_row, text="Connect", command=self.connect_repl)
+        self.connect_button.pack(side="left", padx=(14, 4))
+        self.disconnect_button = ttk.Button(
+            repl_row, text="Disconnect", command=self.disconnect_repl,
+            state="disabled")
+        self.disconnect_button.pack(side="left", padx=4)
         ttk.Label(repl_row,
                   text="All inspection and imports are performed through the game REPL.",
                   foreground="#555").pack(side="left", padx=18)
         self.repl_detail = tk.StringVar(
-            value="Transport adapter is not configured yet.")
+            value="TCP target: 127.0.0.1:2222")
         ttk.Label(repl_box, textvariable=self.repl_detail,
                   foreground="#666").pack(anchor="w", pady=(5, 0))
 
@@ -227,24 +240,109 @@ class App:
     def _set_status(self, message):
         self.status.set(message)
 
+    def _transport_connected(self):
+        transport = getattr(self.scanner.repl, "transport", None)
+        return bool(transport is not None and
+                    getattr(transport, "connected", False))
+
     def _update_repl_state(self):
-        connected = getattr(self.scanner.repl, "transport", None) is not None
+        connected = self._transport_connected()
+        connecting = self._connect_worker is not None and self._connect_worker.is_alive()
         if connected:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#25834a")
             self.repl_text.set("Connected")
-            self.repl_detail.set("REPL transport is attached.")
+            transport = self.scanner.repl.transport
+            self.repl_detail.set(
+                "Connected to %s:%d — %s" %
+                (transport.host, transport.port,
+                 transport.hello or "WoT BigWorld REPL"))
+            self.connect_button.configure(state="disabled")
+            self.disconnect_button.configure(state="normal")
+        elif connecting:
+            self.repl_indicator.itemconfigure(self.repl_dot, fill="#b7791f")
+            self.repl_text.set("Connecting...")
+            self.repl_detail.set("Waiting for the server HELLO frame.")
+            self.connect_button.configure(state="disabled")
+            self.disconnect_button.configure(state="disabled")
         else:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#b7791f")
             self.repl_text.set("Not connected")
-            self.repl_detail.set(
-                "No REPL transport adapter is attached. Scan actions remain disabled.")
+            self.repl_detail.set("TCP target: %s:%s" %
+                (self.config.get("repl", {}).get("host", "127.0.0.1"),
+                 self.config.get("repl", {}).get("port", 2222)))
+            self.connect_button.configure(state="normal")
+            self.disconnect_button.configure(state="disabled")
+
+    def connect_repl(self):
+        if self._transport_connected():
+            return
+        if self._connect_worker is not None and self._connect_worker.is_alive():
+            return
+        repl_config = self.config.get("repl", {})
+        host = repl_config.get("host", "127.0.0.1")
+        port = int(repl_config.get("port", 2222))
+        timeout = float(repl_config.get("connect_timeout", 5.0))
+        self._set_status("Connecting to the in-game REPL at %s:%d..." %
+                         (host, port))
+        self._update_repl_state()
+
+        def worker():
+            transport = TCPREPLTransport(host, port, timeout)
+            try:
+                hello = transport.connect()
+                self._connect_results.put((True, transport, hello))
+            except Exception as exc:
+                transport.disconnect()
+                self._connect_results.put((False, None, str(exc)))
+
+        self._connect_worker = threading.Thread(
+            target=worker, name="WoT-REPL-connect", daemon=True)
+        self._connect_worker.start()
+        self.root.after(100, self._poll_connect_result)
+
+    def _poll_connect_result(self):
+        try:
+            success, transport, detail = self._connect_results.get_nowait()
+        except queue.Empty:
+            if self._connect_worker is not None and self._connect_worker.is_alive():
+                self.root.after(100, self._poll_connect_result)
+            else:
+                self._connect_worker = None
+                self._update_repl_state()
+            return
+        self._connect_worker = None
+        if success:
+            self.scanner.set_transport(transport)
+            self._set_status("REPL connected. Server handshake completed.")
+            self.logger.info("Connected to in-game REPL: %s", detail)
+        else:
+            self.scanner.set_transport(None)
+            self._set_status("REPL connection failed: %s" % detail)
+            self.logger.warning("REPL connection failed: %s", detail)
+        self._update_repl_state()
+        self._refresh_level_controls()
+
+    def disconnect_repl(self):
+        transport = getattr(self.scanner.repl, "transport", None)
+        if transport is not None:
+            try:
+                transport.disconnect()
+            except Exception:
+                self.logger.exception("Error while disconnecting REPL")
+        self.scanner.set_transport(None)
+        self._update_repl_state()
+        self._refresh_level_controls()
+        self._set_status("REPL disconnected.")
+
+    def _on_close(self):
+        self.disconnect_repl()
+        self.root.destroy()
 
     def _refresh_level_controls(self):
         active = self.scanner.active_level()
         for level, title in LEVEL_TITLES:
             button = self.level_buttons[level]
-            if level == active and getattr(
-                    self.scanner.repl, "transport", None) is not None:
+            if level == active and self._transport_connected():
                 button.configure(state="normal")
                 self.level_state[level].set("Ready")
             elif level == active:
@@ -258,7 +356,7 @@ class App:
         if level != self.scanner.active_level():
             self._set_status("Research levels must be completed in order.")
             return
-        if getattr(self.scanner.repl, "transport", None) is None:
+        if not self._transport_connected():
             self._set_status("Cannot scan: REPL transport is not connected.")
             self.logger.warning("Scan blocked for %s: no REPL transport", level)
             return
