@@ -60,10 +60,10 @@ class WoTScannerManager:
         }
 
     def capture_loaded_modules(self):
-        result = self.repl.run_probe(self.repl.module_inventory_probe())
+        result = self.repl.run_probe(self.repl.loaded_modules_probe())
         if not result.get("ok"):
             raise ScannerStateError(result.get("error", "Module inventory failed"))
-        return result.get("data", {}).get("loaded", [])
+        return result.get("data", [])
 
     def import_one(self, module_name):
         result = self.repl.run_probe(
