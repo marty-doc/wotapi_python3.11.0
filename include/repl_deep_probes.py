@@ -205,7 +205,6 @@ def import_system_probe(max_cache=500, offset=0):
     ) % (offset, offset + max_cache, offset, offset, offset, max_cache)
 
 
-
 def runtime_health_probe():
     """Read runtime counters and thread metadata; never capture frames or objects."""
     return (
@@ -242,8 +241,12 @@ def engine_api_probe():
         "    _members = []\n"
         "    for _key in sorted(_ns.keys()):\n"
         "        _value = _ns[_key]\n"
-        "        _members.append({'name': _key, 'type': type(_value).__name__, 'callable': callable(_value), 'module': getattr(type(_value), '__module__', None)})\n"
-        "    _modules[_name] = {'loaded': True, 'file': _ns.get('__file__'), 'member_count': len(_ns), 'members': _members, 'truncated': False}\n"
+        "        _members.append({'name': _key, 'type': type(_value).__name__, "
+        "'callable': callable(_value), 'module': "
+        "getattr(type(_value), '__module__', None)})\n"
+        "    _modules[_name] = {'loaded': True, 'file': _ns.get('__file__'), "
+        "'member_count': len(_ns), 'members': _members, "
+        "'truncated': False}\n"
         "_wot_result['data'] = _modules\n"
     )
 
@@ -258,18 +261,24 @@ def resource_api_probe():
         "for _key in sorted(getattr(_res, '__dict__', {}).keys()):\n"
         "    _value = _res.__dict__[_key]\n"
         "    if callable(_value):\n"
-        "        _api.append({'name': _key, 'type': type(_value).__name__, 'doc': (getattr(_value, '__doc__', None) or '')[:1200]})\n"
+        "        _api.append({'name': _key, 'type': type(_value).__name__, "
+        "'doc': (getattr(_value, '__doc__', None) or '')[:1200]})\n"
         "_section = getattr(_res, 'DataSection', None)\n"
         "_section_api = []\n"
         "if _section is not None:\n"
         "    for _key in sorted(dir(_section)):\n"
         "        try:\n"
-        "            _value = (_section.__dict__.get(_key) if hasattr(_section, '__dict__') else None)\n"
+        "            _value = (_section.__dict__.get(_key) "
+        "if hasattr(_section, '__dict__') else None)\n"
         "        except Exception: _value = None\n"
         "        _kind = type(_value).__name__ if _value is not None else 'native_or_inherited'\n"
         "        _section_api.append({'name': _key, 'type': _kind})\n"
-        "_wot_result['data'] = {'resmgr_functions': _api, 'resmgr_function_count': len(_api), 'datasection_type': repr(_section)[:1000], 'datasection_members': _section_api, 'truncated': False}\n"
+        "_wot_result['data'] = {'resmgr_functions': _api, "
+        "'resmgr_function_count': len(_api), "
+        "'datasection_type': repr(_section)[:1000], "
+        "'datasection_members': _section_api, 'truncated': False}\n"
     )
+
 
 def engine_type_probe(module_names=None, max_classes=300, max_members=300):
     """Inspect class metadata in selected already-loaded engine modules."""
@@ -328,7 +337,9 @@ def engine_registry_probe(max_modules=300, max_names=None, offset=0):
     )
     return (
         "import sys, re\n"
-        "_pattern = re.compile(r'(registry|register|component|manager|callback|event|descriptor|factory|provider|handler|controller)', re.I)\n"
+        "_pattern = re.compile("
+        "r'(registry|register|component|manager|callback|event|descriptor|factory|"
+        "provider|handler|controller)', re.I)\n"
         "_all_names = sorted(sys.modules.keys())\n"
         "_module_names = _all_names[" + str(offset) + ":" + str(offset + max_modules) + "]\n"
         "_rows = []\n"
@@ -340,11 +351,19 @@ def engine_registry_probe(max_modules=300, max_names=None, offset=0):
         "    _hits = []\n"
         + name_loop +
         "        _value = _ns[_key]\n"
-        "        _hits.append({'name': str(_key), 'type': type(_value).__name__, 'callable': callable(_value), 'is_type': isinstance(_value, type)})\n"
+        "        _hits.append({'name': str(_key), 'type': type(_value).__name__, "
+        "'callable': callable(_value), "
+        "'is_type': isinstance(_value, type)})\n"
         "    if _hits: _rows.append({'module': _module_name, 'matches': _hits})\n"
         "_next = (" + str(offset) + " + len(_module_names)) if (" + str(offset) + " + len(_module_names)) < len(_all_names) else None\n"
-        "_wot_result['data'] = {'modules_scanned': len(_module_names), 'total_modules': len(_all_names), 'offset': " + str(offset) + ", 'next_offset': _next, 'modules_with_matches': len(_rows), 'matches': _rows, 'names_truncated': False, 'truncated_modules': _next is not None}\n"
+        "_wot_result['data'] = {'modules_scanned': len(_module_names), "
+        "'total_modules': len(_all_names), 'offset': " + str(offset) +
+        ", 'next_offset': _next, 'modules_with_matches': len(_rows), "
+        "'matches': _rows, 'names_truncated': False, "
+        "'truncated_modules': _next is not None}\n"
     )
+
+
 def wot_component_probe(module_names=None, max_modules=40, max_classes=500,
                         max_members=400, max_globals=200, max_values=300):
     """Inspect loaded WoT component classes, descriptors and registries passively."""
@@ -670,14 +689,16 @@ def _loaded_pattern_page_probe(pattern, offset=0, limit=20):
 def wot_component_page_probe(offset=0, limit=20):
     """Page through all loaded modules for component/entity/descriptor surfaces."""
     return _loaded_pattern_page_probe(
-        r'(component|entity|vehicle|descriptor|property|controller|system|cgf|scriptcomponent|replicable|registry|factory|network|avatar|replica)',
+        r'(component|entity|vehicle|descriptor|property|controller|system|cgf|'
+        r'scriptcomponent|replicable|registry|factory|network|avatar|replica)',
         offset, limit)
 
 
 def wot_runtime_links_page_probe(offset=0, limit=20):
     """Page through all loaded modules for event/callback/resource/runtime links."""
     return _loaded_pattern_page_probe(
-        r'(event|callback|handler|listener|subscribe|dispatch|register|resource|load|manager|provider|controller|factory|replicat|network|message|rpc)',
+        r'(event|callback|handler|listener|subscribe|dispatch|register|resource|'
+        r'load|manager|provider|controller|factory|replicat|network|message|rpc)',
         offset, limit)
 
 
