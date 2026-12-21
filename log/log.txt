@@ -1,3 +1,7 @@
-2026-12-21 17:41:11,810 INFO [wotapi] Application initialized
-2026-12-21 17:41:14,605 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
-2026-12-21 17:41:16,533 INFO [wotapi] WOTDATA level tree loaded
+2026-12-21 21:50:50,393 INFO [wotapi] Application initialized; WOTDATA manager PID=1916
+2026-12-21 21:50:55,028 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
+2026-12-21 21:50:57,017 INFO [wotapi] Level scan requested: lvl1_architecture
+2026-12-21 21:50:57,915 INFO [wotapi] Level scan completed: lvl1_architecture; {'level': 'lvl1_architecture', 'observations': 7, 'records': 7, 'operations': ['capabilities', 'sys_path', 'import_system', 'runtime_health', 'engine_api', 'resource_api', 'engine_registries'], 'complete': True, 'next_level': 'lvl2_components', 'status': {'state': 'BUSY', 'active_level': 'lvl2_components', 'level_index': 1, 'levels': {'lvl1_architecture': 'COMPLETE', 'lvl2_components': 'READY', 'lvl3_packages': 'LOCKED', 'lvl4_modules': 'LOCKED', 'lvl5_types': 'LOCKED', 'lvl6_members': 'LOCKED', 'lvl7_objects': 'LOCKED', 'lvl8_implementation': 'LOCKED'}, 'task': {'level': 'lvl1_architecture'}, 'last_error': None, 'repl': {'connected': True, 'sequence': 7, 'transport': 'TCPREPLTransport'}}}
+2026-12-21 21:51:37,201 INFO [wotapi] Application initialized; WOTDATA manager PID=14536
+2026-12-21 21:51:40,467 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
+2026-12-21 21:51:42,191 INFO [wotapi] WOTDATA level tree loaded
