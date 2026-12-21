@@ -110,7 +110,7 @@ def function_detail_probe(qualified_name, include_bytecode=True):
 
 
 def resource_directory_probe(directory="", offset=0, limit=200):
-    path = str(directory or "").replace("\\\\", "/").strip("/")
+    path = str(directory or "").replace("\\", "/").strip("/")
     parts = [part for part in path.split("/") if part]
     if len(path) > MAX_PATH or any(part in (".", "..") for part in parts):
         raise ValueError("Unsafe resource directory")
