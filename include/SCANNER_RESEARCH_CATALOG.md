@@ -38,6 +38,7 @@ WoT Python 2.7 runtime.
 | `ENGINE_TYPES` | Inspect loaded engine classes, bases, MRO, metaclasses and member names | Passive |
 | `ENGINE_REGISTRIES` | Find registry/component/event/callback-like namespace names | Passive |
 | `WOT_COMPONENTS` | Inspect loaded WoT component classes, inheritance, descriptors and bounded registry collections | Passive |
+| `WOT_RUNTIME_LINKS` | Inspect loaded event, callback, subscription and resource-loading interfaces | Passive |
 | `PACKED_DISCOVER` | Discover ResMgr and DataSection API | Passive metadata read |
 | `PACKED_INSPECT` | Inspect a bounded DataSection tree, preserving child index and duplicate names | Read-only |
 
@@ -139,3 +140,23 @@ for globals whose names indicate components or registries (for example
 read instance properties, execute registration functions, or import missing
 modules. Missing modules are reported explicitly rather than treated as absent
 from the client.
+
+
+### WoT runtime links probe
+
+`WOT_RUNTIME_LINKS` inspects already-loaded `BigWorld`, `Event`,
+`PlayerEvents`, `Avatar`, component framework modules, and the resource
+loading modules. It records:
+
+- event/callback/subscription/resource-loading names in module and class
+  namespaces;
+- method code metadata (source filename, first line and argument names) when
+  a Python function code object is directly available;
+- class bases and MRO for event and loader types;
+- bounded summaries of named registration/loader collections and known event
+  object types.
+
+The probe does not call event objects, register or unregister listeners, run
+callbacks, load resources, or inspect arbitrary instance graphs. It does not
+read callback subscriber lists from live instances. Missing modules are
+reported separately; static reference findings are not promoted to live facts.
