@@ -374,8 +374,6 @@ class WoTScannerManager:
                      self.repl.capabilities_probe(), 12),
                     ("sys_path", "ImportArchitecture", "sys.path",
                      self.repl.sys_path_probe(), 24),
-                    ("import_system", "ImportSystem", "import-system",
-                     self.repl.import_system_probe(), 38),
                     ("runtime_health", "RuntimeHealth", "runtime-health",
                      self.repl.runtime_health_probe(), 52),
                     ("engine_api", "EngineAPI", "BigWorld",
@@ -414,6 +412,34 @@ class WoTScannerManager:
                     page_index += 1
                 self._emit("scan_progress", level=level, percent=94,
                            message="engine_registries complete")
+
+                # Persist all importer-cache entries in small REPL pages.
+                offset = 0
+                page_index = 0
+                while True:
+                    page = self.repl.run_probe(
+                        self.repl.import_system_probe(max_cache=400, offset=offset))
+                    if not page.get("ok"):
+                        raise ScannerStateError("import_system page failed: %s" %
+                                                page.get("error", "unknown error"))
+                    data = page.get("data") or {}
+                    data["page_index"] = page_index
+                    self._persist_observation(
+                        level, "ImportSystemPage",
+                        "import-system-page-%04d" % page_index,
+                        "import_system", data)
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append("import_system")
+                    next_offset = data.get("cache_next_offset")
+                    if next_offset is None:
+                        break
+                    if int(next_offset) <= offset:
+                        raise ScannerStateError("import_system pagination did not advance")
+                    offset = int(next_offset)
+                    page_index += 1
+                self._emit("scan_progress", level=level, percent=82,
+                           message="import_system complete")
 
             elif level == LEVELS[1]:
                 run_probe("wot_components", "ComponentInventory",
