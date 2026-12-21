@@ -37,6 +37,7 @@ WoT Python 2.7 runtime.
 | `RESOURCE_API` | Discover ResMgr and DataSection method surfaces | Passive |
 | `ENGINE_TYPES` | Inspect loaded engine classes, bases, MRO, metaclasses and member names | Passive |
 | `ENGINE_REGISTRIES` | Find registry/component/event/callback-like namespace names | Passive |
+| `WOT_COMPONENTS` | Inspect loaded WoT component classes, inheritance, descriptors and bounded registry collections | Passive |
 | `PACKED_DISCOVER` | Discover ResMgr and DataSection API | Passive metadata read |
 | `PACKED_INSPECT` | Inspect a bounded DataSection tree, preserving child index and duplicate names | Read-only |
 
@@ -120,3 +121,21 @@ live runtime relationship.
 - Do not call functions to infer their behavior.
 - Do not write to game resources or trigger gameplay actions.
 - Keep REPL operations sequential and use small result pages.
+
+
+### WoT component model probe
+
+`WOT_COMPONENTS` checks only the listed modules that are already present in
+`sys.modules`. Its defaults target the component framework and examples found
+in the WoT reference scripts: `Component`, `ComponentController`,
+`ComponentDescriptor`, `AutoProperty`, `DynamicScriptComponent`,
+`ScriptComponent`, battleground component loading, and `PlayerAvatar`.
+
+The result records class bases and MRO, direct class namespace member types,
+descriptor protocol flags, and safe descriptor backing metadata such as
+`fieldName` / `allowedType`. It also summarizes bounded collection contents
+for globals whose names indicate components or registries (for example
+`AVATAR_COMPONENTS`). It does not instantiate components, invoke descriptors,
+read instance properties, execute registration functions, or import missing
+modules. Missing modules are reported explicitly rather than treated as absent
+from the client.
