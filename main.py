@@ -491,7 +491,7 @@ class App:
                 self._set_status("%s: loaded %d %s records (first page)." %
                                  (level, len(records), kind))
             self.tree.update_idletasks()
-            self.root.after_idle(self._refresh_tree_scrollbars)
+            self._schedule_tree_scrollbar_refresh()
         except Exception:
             self.logger.exception("Failed to expand WOTDATA tree node")
             self._set_status("Could not expand this branch; see log/log.txt.")
