@@ -390,7 +390,7 @@ class WoTScannerManager:
                 while True:
                     page = self.repl.run_probe(
                         self.repl.engine_registry_probe(
-                            max_modules=100, offset=offset))
+                            max_modules=25, offset=offset))
                     if not page.get("ok"):
                         raise ScannerStateError("engine_registries page failed: %s" %
                                                 page.get("error", "unknown error"))
