@@ -535,6 +535,7 @@ class WoTScannerManager:
                     offset = 0
                     page_index = 0
                     total_modules = None
+                    seen_classes = set()
                     while True:
                         page = self.repl.run_probe(probe_builder(offset, 5))
                         if not page.get("ok"):
@@ -551,6 +552,62 @@ class WoTScannerManager:
                         summary["observations"] += 1
                         summary["records"] += 1
                         summary["operations"].append(operation)
+
+                        # Expand every discovered class into paged member and
+                        # descriptor metadata. Duplicate class targets are skipped.
+                        for module_row in data.get("modules", []):
+                            module_name = module_row.get("module")
+                            for class_row in module_row.get("classes", []):
+                                class_name = class_row.get("name")
+                                if not module_name or not class_name:
+                                    continue
+                                class_target = str(module_name) + "." + str(class_name)
+                                if class_target in seen_classes:
+                                    continue
+                                seen_classes.add(class_target)
+                                class_offset = 0
+                                class_page_index = 0
+                                while True:
+                                    class_page = self.repl.run_probe(
+                                        self.repl.class_member_page_probe(
+                                            class_target, class_offset, 100))
+                                    if not class_page.get("ok"):
+                                        raise ScannerStateError(
+                                            "class member page failed for %s: %s" %
+                                            (class_target,
+                                             class_page.get("error", "unknown error")))
+                                    class_data = class_page.get("data") or {}
+                                    if not class_data.get("found"):
+                                        self._persist_observation(
+                                            level, "ClassUnavailable",
+                                            class_target, "class_member_page",
+                                            class_data, status="unavailable")
+                                        summary["observations"] += 1
+                                        summary["records"] += 1
+                                        summary["operations"].append(
+                                            "class_member_page")
+                                        break
+                                    class_data["page_index"] = class_page_index
+                                    self._persist_observation(
+                                        level, "ClassMemberPage",
+                                        "%s-members-%04d" %
+                                        (class_target.replace(".", "-"),
+                                         class_page_index),
+                                        "class_member_page", class_data)
+                                    summary["observations"] += 1
+                                    summary["records"] += 1
+                                    summary["operations"].append(
+                                        "class_member_page")
+                                    class_next = class_data.get("next_offset")
+                                    if class_next is None:
+                                        break
+                                    if int(class_next) <= class_offset:
+                                        raise ScannerStateError(
+                                            "class member pagination did not advance: %s" %
+                                            class_target)
+                                    class_offset = int(class_next)
+                                    class_page_index += 1
+
                         next_offset = data.get("next_offset")
                         if next_offset is None:
                             break
