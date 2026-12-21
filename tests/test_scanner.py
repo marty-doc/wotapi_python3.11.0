@@ -58,6 +58,29 @@ class BrokenOllama:
 
 
 class FullScanTests(unittest.TestCase):
+    def test_lvl2_returns_compact_summary_not_raw_native_dump(self):
+        class NativeRepl(FakeRepl):
+            def request(self, source):
+                self.sources.append(source)
+                if source == get_scan_template("lvl2_native_engine"):
+                    payload = [{
+                        "module": "BigWorld",
+                        "loaded": True,
+                        "symbols": [{"name": "Vehicle", "kind": "pybind11_type",
+                                     "callable": True, "members": ["position"]}],
+                    }]
+                    return "WOT_NATIVE_JSON:" + json.dumps(payload)
+                return super().request(source)
+
+        repl, store = NativeRepl(), FakeStore()
+        scanner = ScanCoordinator(repl, store, lambda _message: None)
+        result = scanner.scan_level("lvl2_native_engine")
+        self.assertIn("evidence saved", result)
+        self.assertIn("structured_modules=1", result)
+        self.assertNotIn("WOT_NATIVE_JSON", result)
+        self.assertLess(len(result), 300)
+        self.assertTrue(store.rows)
+
     def test_connection_validates_real_batch_contract(self):
         repl, store = FakeRepl(), FakeStore()
         message = ScanCoordinator(repl, store, lambda _message: None).test_connection()
