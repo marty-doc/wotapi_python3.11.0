@@ -9,10 +9,10 @@ import ast
 import json
 from collections import deque
 
-MAX_DIRECTORIES = 250
+MAX_DIRECTORIES = 500
 MAX_ENTRIES_PER_DIRECTORY = 500
 MAX_DEPTH = 8
-MAX_TOTAL_ENTRIES = 20000
+MAX_TOTAL_ENTRIES = 100000
 EXCLUDED_ROOTS = frozenset(("mods", "res_mods"))
 
 
