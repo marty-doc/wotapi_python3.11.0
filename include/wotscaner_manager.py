@@ -534,6 +534,7 @@ class WoTScannerManager:
                         loaded_names_result.get("error", "unknown error"))
                 loaded_names = loaded_names_result.get("data") or []
                 seen_classes = set()
+                seen_globals = set()
                 for operation, record_type, probe_builder, label, progress_base in (
                     ("wot_components", "ComponentInventory",
                      self.repl.wot_component_page_probe, "component", 10),
@@ -559,6 +560,54 @@ class WoTScannerManager:
                         summary["observations"] += 1
                         summary["records"] += 1
                         summary["operations"].append(operation)
+
+                        # Expand module-level registry containers in pages.
+                        for module_row in data.get("modules", []):
+                            module_name = module_row.get("module")
+                            for global_row in module_row.get("globals", []):
+                                global_name = global_row.get("name")
+                                container_type = global_row.get("container_type")
+                                if (not module_name or not global_name or
+                                        not container_type or
+                                        global_row.get("item_count", 0) <= 0):
+                                    continue
+                                global_target = (str(module_name), str(global_name))
+                                if global_target in seen_globals:
+                                    continue
+                                seen_globals.add(global_target)
+                                global_offset = 0
+                                global_page_index = 0
+                                while True:
+                                    global_page = self.repl.run_probe(
+                                        self.repl.global_container_page_probe(
+                                            global_target[0], global_target[1],
+                                            global_offset, 100))
+                                    if not global_page.get("ok"):
+                                        raise ScannerStateError(
+                                            "global container page failed for %s.%s: %s" %
+                                            (global_target[0], global_target[1],
+                                             global_page.get("error", "unknown error")))
+                                    global_data = global_page.get("data") or {}
+                                    global_data["page_index"] = global_page_index
+                                    self._persist_observation(
+                                        level, "GlobalContainerPage",
+                                        "%s-%s-items-%04d" %
+                                        (global_target[0].replace(".", "-"),
+                                         global_target[1], global_page_index),
+                                        "global_container_page", global_data)
+                                    summary["observations"] += 1
+                                    summary["records"] += 1
+                                    summary["operations"].append(
+                                        "global_container_page")
+                                    global_next = global_data.get("next_offset")
+                                    if global_next is None:
+                                        break
+                                    if int(global_next) <= global_offset:
+                                        raise ScannerStateError(
+                                            "global container pagination did not advance: %s.%s" %
+                                            global_target)
+                                    global_offset = int(global_next)
+                                    global_page_index += 1
 
                         # Expand every discovered class into paged member and
                         # descriptor metadata. Duplicate class targets are skipped.
