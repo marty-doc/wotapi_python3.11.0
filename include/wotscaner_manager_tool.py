@@ -463,6 +463,22 @@ class REPLTools:
         from .repl_deep_probes import resource_directory_probe
         return self._probe(resource_directory_probe(directory, offset, limit))
 
+    def import_system_probe(self, max_cache=500):
+        from .repl_deep_probes import import_system_probe
+        return self._probe(import_system_probe(max_cache))
+
+    def runtime_health_probe(self):
+        from .repl_deep_probes import runtime_health_probe
+        return self._probe(runtime_health_probe())
+
+    def engine_api_probe(self):
+        from .repl_deep_probes import engine_api_probe
+        return self._probe(engine_api_probe())
+
+    def resource_api_probe(self):
+        from .repl_deep_probes import resource_api_probe
+        return self._probe(resource_api_probe())
+
     def module_inventory_probe(self):
         """Inventory loaded modules and discover modules in Python and BigWorld resource paths."""
         return self._probe(
