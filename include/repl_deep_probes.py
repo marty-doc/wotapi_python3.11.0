@@ -696,11 +696,22 @@ def wot_runtime_links_page_probe(module_names, offset=0, limit=5):
 
 
 def native_interface_candidates_probe():
-    """Cross-check reference native interfaces against already-loaded modules."""
+    """Cross-check native interface stub names against loaded modules only."""
     names = (
-        "Entity", "Physics", "VehicleComponents", "cgf_network",
-        "objects_hierarchy", "ResMgr", "CgfStateMachine", "GUI", "Math",
-        "BigWorld", "ScriptComponent", "DynamicScriptComponent")
+        "AnimationSequence", "BattleRoyaleAbilities", "BeamRibbonComponent",
+        "CGF", "CgfStateMachine", "Compound", "CompoundLib",
+        "CustomizationSlots", "DamageComponents", "DebugDrawer",
+        "Destructibles", "DynamicSceneCache", "EdgeDrawer", "Entity",
+        "GUI", "GameplayDebug", "GpuDecals", "Hangar", "InstantStatuses",
+        "LightComponents", "Math", "NetworkFilters", "OpenAutomateWrapper",
+        "Options", "Particle", "Physics", "Pixie", "PrefabEffectsAvailability",
+        "ResMgr", "Romp", "ScaleformFileLoader", "Sound", "Statuses", "Steam",
+        "UIComponents", "VSE", "VehicleComponents", "WGC", "WebRender",
+        "WhiteTigerComponents", "WoT", "_BWp", "_WWISE", "armor_inspector",
+        "cgf_modules.game_events", "cgf_modules.sequence_events",
+        "cgf_modules.variable_components", "cgf_network",
+        "game_loading_bindings", "objects_hierarchy", "vehicle_hierarchy",
+        "wg_debug")
     return (
         "import sys\n"
         "_names = %s\n"
@@ -710,11 +721,12 @@ def native_interface_candidates_probe():
         "    _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
         "    _rows.append({'name': _name, 'loaded': _module is not None, "
         "'file': _ns.get('__file__'), 'package': _ns.get('__package__')})\n"
-        "_wot_result['data'] = {'source': 'WoT native interface reference stubs', "
+        "_wot_result['data'] = {'source': 'izeberg/wot-src EU _stubs', "
+        "'reference_version': '2.4.2.5556', "
+        "'reference_url': 'https://github.com/izeberg/wot-src/tree/EU/_stubs', "
         "'verified_by': 'live REPL sys.modules lookup', 'imported': False, "
         "'candidates': _rows, 'candidate_count': len(_rows)}\n"
     ) % (json.dumps(names),)
-
 
 def class_member_page_probe(qualified_name, offset=0, limit=100):
     """Read complete class-member metadata in pages without invoking descriptors."""
