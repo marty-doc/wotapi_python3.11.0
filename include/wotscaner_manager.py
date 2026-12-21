@@ -88,7 +88,7 @@ class WoTScannerManager:
             "loaded_total": 0, "loaded_scanned": 0,
             "unloaded_total": 0, "unloaded_imported": 0,
             "unloaded_failed": 0, "dependency_loaded_scanned": 0,
-            "skipped": [], "modules": [], "packed_section": None,
+            "skipped": [], "packed_section": None,
             "complete": False,
         }
         scanned = set()
@@ -118,7 +118,8 @@ class WoTScannerManager:
                 item = {"name": name, "import_ok": False,
                         "import_error": repr(exc)}
             item["scan_phase"] = phase
-            summary["modules"].append(item)
+            # Module details are persisted immediately; do not retain the
+            # complete scan in the worker's memory.
             if self.data is not None:
                 try:
                     record = self.data.build_scan_record(
