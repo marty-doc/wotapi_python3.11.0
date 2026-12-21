@@ -383,3 +383,158 @@ class REPLTools:
             "sequence": self.sequence,
             "transport": type(transport).__name__ if transport else None,
         }
+
+
+    def module_inventory_probe(self):
+        """Classify loaded modules and discover importable candidates without importing them."""
+        return self._probe(
+            "import sys, pkgutil\n"
+            "loaded = []\n"
+            "loaded_names = set(sys.modules.keys())\n"
+            "package_paths = []\n"
+            "for name in sorted(loaded_names):\n"
+            "    module = sys.modules.get(name)\n"
+            "    if module is None: continue\n"
+            "    ns = getattr(module, '__dict__', {})\n"
+            "    path = ns.get('__path__')\n"
+            "    if path is not None:\n"
+            "        try: package_paths.extend(list(path))\n"
+            "        except Exception: pass\n"
+            "    loaded.append({'name': name, 'file': ns.get('__file__'), "
+            "'package': ns.get('__package__'), 'is_package': path is not None, "
+            "'path': list(path) if path is not None else None})\n"
+            "search_paths = []\n"
+            "for path in list(sys.path) + package_paths:\n"
+            "    if path not in search_paths: search_paths.append(path)\n"
+            "found = {}\n"
+            "for path in search_paths:\n"
+            "    try:\n"
+            "        for item in pkgutil.iter_modules([path]):\n"
+            "            name = item[1]\n"
+            "            if name not in found:\n"
+            "                found[name] = {'name': name, 'is_package': bool(item[2]), "
+            "'finder': repr(item[0]), 'search_path': path}\n"
+            "    except Exception: pass\n"
+            "candidates = [found[key] for key in sorted(found.keys())]\n"
+            "_wot_result['data'] = {'loaded': loaded, "
+            "'loaded_names': sorted(list(loaded_names)), "
+            "'candidates': candidates, "
+            "'unloaded_names': [x['name'] for x in candidates "
+            "if x['name'] not in loaded_names], "
+            "'search_paths': search_paths}\n"
+        )
+
+    def scan_module_probe(self, module_name, import_if_needed=False):
+        """Import one module if requested and inspect its namespace in the same REPL call."""
+        name = self.validate_name(module_name)
+        body = (
+            "import sys, importlib, traceback\n"
+            "name = %r\n"
+            "was_loaded = name in sys.modules\n"
+            "result = {'name': name, 'was_loaded': was_loaded, "
+            "'imported_now': False, 'import_ok': False}\n"
+            "try:\n"
+            "    if not was_loaded and %s:\n"
+            "        module = importlib.import_module(name)\n"
+            "        result['imported_now'] = True\n"
+            "    elif was_loaded:\n"
+            "        module = sys.modules.get(name)\n"
+            "    else:\n"
+            "        raise RuntimeError('Module is not loaded and import was not requested')\n"
+            "    ns = getattr(module, '__dict__', {})\n"
+            "    result.update({'import_ok': True, 'file': ns.get('__file__'), "
+            "'package': ns.get('__package__'), "
+            "'path': list(ns.get('__path__', [])) "
+            "if ns.get('__path__') is not None else None, "
+            "'module_type': type(module).__name__, 'members': []})\n"
+            "    for key in sorted(ns.keys()):\n"
+            "        value = ns[key]\n"
+            "        value_type = type(value)\n"
+            "        result['members'].append({'name': key, "
+            "'type': value_type.__name__, "
+            "'type_module': getattr(value_type, '__module__', None), "
+            "'callable': callable(value), 'repr': repr(value)[:600]})\n"
+            "except BaseException as exc:\n"
+            "    result['import_error'] = repr(exc)\n"
+            "    result['traceback'] = traceback.format_exc()\n"
+            "    result['import_ok'] = False\n"
+            "_wot_result['data'] = result\n"
+            % (name, "True" if import_if_needed else "False")
+        )
+        return self._probe(body)
+
+    def packed_section_discovery_probe(self):
+        """Locate PackedSection-like types and APIs without invoking arbitrary properties."""
+        return self._probe(
+            "import sys\n"
+            "hits = []\n"
+            "for module_name, module in sorted(sys.modules.items()):\n"
+            "    if module is None: continue\n"
+            "    ns = getattr(module, '__dict__', {})\n"
+            "    for key, value in ns.items():\n"
+            "        type_name = getattr(value, '__name__', type(value).__name__)\n"
+            "        label = str(key) + ' ' + str(type_name) + ' ' + str(module_name)\n"
+            "        if 'packedsection' in label.lower() or "
+            "'datasection' in label.lower() or "
+            "('section' in label.lower() and 'resmgr' in module_name.lower()):\n"
+            "            try: members = sorted(dict(value.__dict__).keys())\n"
+            "            except Exception: members = []\n"
+            "            hits.append({'module': module_name, 'name': key, "
+            "'type': type(value).__name__, 'qualified_type': "
+            "str(getattr(value, '__module__', '')) + '.' + str(type_name), "
+            "'members': members[:500], 'repr': repr(value)[:500]})\n"
+            "_wot_result['data'] = {'hits': hits, "
+            "'loaded_modules': [x for x in sorted(sys.modules.keys()) "
+            "if 'resmgr' in x.lower() or 'bigworld' in x.lower()]}\n"
+        )
+
+    def packed_section_probe(self, qualified_name, max_items=1000):
+        """Read a PackedSection/DataSection-like object using bounded public enumerators."""
+        name = self.validate_name(qualified_name)
+        max_items = max(1, min(int(max_items), 5000))
+        body = (
+            "import importlib\n"
+            "parts = %r.split('.')\n"
+            "obj = importlib.import_module(parts[0])\n"
+            "for part in parts[1:]: obj = getattr(obj, part)\n"
+            "result = {'target': %r, 'type': type(obj).__name__, "
+            "'type_module': getattr(type(obj), '__module__', None), "
+            "'dir': [], 'keys': None, 'items': None, 'children': None, "
+            "'read_methods': {}}\n"
+            "try: result['dir'] = sorted(dir(obj))\n"
+            "except Exception as exc: result['dir_error'] = repr(exc)\n"
+            "for method_name in ('keys', 'items', 'values', 'children'):\n"
+            "    try:\n"
+            "        method = getattr(obj, method_name)\n"
+            "        if callable(method):\n"
+            "            value = method()\n"
+            "            try: value = list(value)\n"
+            "            except Exception: value = repr(value)\n"
+            "            if isinstance(value, list):\n"
+            "                value = [repr(x)[:1000] for x in value[:%d]]\n"
+            "            result[method_name] = value\n"
+            "    except Exception as exc:\n"
+            "        result[method_name + '_error'] = repr(exc)\n"
+            "for method_name in ('asString', 'asInt', 'asLong', 'asFloat', "
+            "'asBool', 'asBinary', 'asBlob', 'readString', 'readInt', "
+            "'readFloat', 'readBool'):\n"
+            "    try:\n"
+            "        method = getattr(obj, method_name)\n"
+            "        result['read_methods'][method_name] = "
+            "{'callable': callable(method), 'repr': repr(method)[:300]}\n"
+            "    except Exception as exc:\n"
+            "        result['read_methods'][method_name] = {'error': repr(exc)}\n"
+            "result['repr'] = repr(obj)[:2000]\n"
+            "_wot_result['data'] = result\n"
+            % (name, name, max_items)
+        )
+        return self._probe(body)
+
+    def inventory_sequence(self):
+        """Capture runtime capabilities, import paths, loaded modules and candidates."""
+        return (
+            ("capabilities", self.capabilities_probe()),
+            ("sys_path", self.sys_path_probe()),
+            ("module_inventory", self.module_inventory_probe()),
+            ("packed_section_discovery", self.packed_section_discovery_probe()),
+        )
