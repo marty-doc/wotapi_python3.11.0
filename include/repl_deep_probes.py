@@ -28,7 +28,8 @@ def _resolve_loaded(name):
         "if _obj is None: raise LookupError('Top-level module is not loaded')\n"
         "for _part in _parts[1:]:\n"
         "    _ns = getattr(_obj, '__dict__', {})\n"
-        "    if _part not in _ns: raise LookupError('Member not present in direct namespace: ' + _part)\n"
+        "    if _part not in _ns:\n"
+        "        raise LookupError('Member not present in direct namespace: ' + _part)\n"
         "    _obj = _ns[_part]\n"
     ) % json.dumps(name)
 
@@ -67,7 +68,8 @@ def descriptor_probe(qualified_name):
         "        _v = getattr(_obj, _attr)\n"
         "        _out[_attr] = repr(_v)[:1200]\n"
         "    except Exception as _exc: _out[_attr + '_error'] = repr(_exc)\n"
-        "_out['is_data_descriptor'] = hasattr(type(_obj), '__set__') or hasattr(type(_obj), '__delete__')\n"
+        "_out['is_data_descriptor'] = (hasattr(type(_obj), '__set__') or "
+        "hasattr(type(_obj), '__delete__'))\n"
         "_wot_result['data'] = _out\n"
     ) % json.dumps(name)
 
