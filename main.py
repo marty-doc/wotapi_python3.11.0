@@ -136,13 +136,17 @@ class App:
             left_actions, text="Load WOT DATA", command=self.load_data)
         self.load_button.pack(anchor="w")
 
+        # Center status area: activity bar above the current status text.
+        status_area = ttk.Frame(action_row, relief="sunken", padding=(8, 5))
+        status_area.pack(side="left", fill="both", expand=True, padx=8)
+        status_area.grid_columnconfigure(0, weight=1)
+        self.status_progress = ttk.Progressbar(
+            status_area, mode="indeterminate", maximum=100)
+        self.status_progress.grid(row=0, column=0, sticky="ew", pady=(0, 4))
         self.status = tk.StringVar(value="")
-        status = ttk.Label(action_row, textvariable=self.status,
-                           style="Status.TLabel", relief="sunken",
-                           anchor="w")
-        # Stretch the status bar across all remaining width and the full
-        # height of the action row (including the REPL/load controls).
-        status.pack(side="left", fill="both", expand=True, padx=8)
+        status = ttk.Label(status_area, textvariable=self.status,
+                           style="Status.TLabel", anchor="w")
+        status.grid(row=1, column=0, sticky="ew")
 
         # Three equal work areas. Shared grid rows keep all viewports aligned.
         work = ttk.Frame(outer)
@@ -294,6 +298,7 @@ class App:
         timeout = float(repl_config.get("connect_timeout", 5.0))
         self._set_status("Connecting to the in-game REPL at %s:%d..." %
                          (host, port))
+        self.status_progress.start(12)
         self._update_repl_state()
 
         def worker():
@@ -321,6 +326,7 @@ class App:
                 self._update_repl_state()
             return
         self._connect_worker = None
+        self.status_progress.stop()
         if success:
             self.scanner.set_transport(transport)
             self._set_status("REPL connected. Server handshake completed.")
@@ -333,6 +339,7 @@ class App:
         self._refresh_level_controls()
 
     def disconnect_repl(self):
+        self.status_progress.stop()
         transport = getattr(self.scanner.repl, "transport", None)
         if transport is not None:
             try:
