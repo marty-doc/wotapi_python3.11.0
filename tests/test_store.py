@@ -87,6 +87,30 @@ class EvidenceStoreTests(unittest.TestCase):
         self.assertEqual(len(store.recent(10)), 1)
         store.close()
 
+    def test_existing_segments_above_old_limit_can_still_accept_append(self):
+        root = self.root / "legacy-over-limit"
+        store = EvidenceStore(root, max_file_bytes=4096, shard_bytes=512,
+                              max_shards_per_level=1)
+        try:
+            store.add("legacy-1", "lvl4_python_client", "probe-1", "x" * 80)
+            # Simulate an older installation that already has two segments.
+            folder = root / "lvl4_python_client"
+            second = folder / "evidence_000002.jsonl"
+            record = {"id": "legacy-2", "level": "lvl4_python_client",
+                      "created_utc": "2026-01-01T00:00:00+00:00",
+                      "source": "probe-2", "response": "y" * 80}
+            second.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            store.close()
+            store = EvidenceStore(root, max_file_bytes=4096, shard_bytes=512,
+                                  max_shards_per_level=1)
+            # The active second segment has room, so append must work even
+            # though the legacy segment count is already above the configured cap.
+            saved = store.add("legacy-3", "lvl4_python_client", "probe-3", "z" * 80)
+            self.assertEqual(Path(saved["file_path"]).name, "evidence_000002.jsonl")
+            self.assertEqual(len(store.recent(10, "lvl4_python_client")), 3)
+        finally:
+            store.close()
+
     def test_record_larger_than_target_segment_is_rejected(self):
         store = EvidenceStore(self.root / "oversized", max_file_bytes=4096,
                               shard_bytes=128, max_shards_per_level=1)
