@@ -114,24 +114,14 @@ class App:
             self.level_progress[level] = progress
             self.level_state[level] = state
 
-        # Compact shared toolbar: WOTDATA action on the left, REPL on the right.
+        # Left controls: REPL toggle above the WOTDATA load button.
         action_row = ttk.Frame(outer)
         action_row.pack(fill="x", pady=(0, 8))
-        self.load_button = ttk.Button(
-            action_row, text="Load WOT DATA", command=self.load_data)
-        self.load_button.pack(side="left")
+        left_actions = ttk.Frame(action_row)
+        left_actions.pack(side="left", anchor="w")
 
-        self.status = tk.StringVar(value="")
-        status = ttk.Label(action_row, textvariable=self.status,
-                           style="Status.TLabel", relief="sunken",
-                           anchor="w")
-        status.pack(side="left", fill="x", expand=True, padx=8)
-
-        repl_box = ttk.LabelFrame(action_row, text="REPL connection",
-                                  style="Section.TLabelframe", padding=(6, 2))
-        repl_box.pack(side="right")
-        repl_row = ttk.Frame(repl_box)
-        repl_row.pack(fill="x")
+        repl_row = ttk.Frame(left_actions)
+        repl_row.pack(anchor="w", pady=(0, 3))
         self.repl_indicator = tk.Canvas(
             repl_row, width=14, height=14, highlightthickness=0)
         self.repl_indicator.pack(side="left", padx=(1, 4))
@@ -141,6 +131,16 @@ class App:
             repl_row, text="Connect", command=self.toggle_repl,
             width=11)
         self.repl_button.pack(side="left", padx=2)
+
+        self.load_button = ttk.Button(
+            left_actions, text="Load WOT DATA", command=self.load_data)
+        self.load_button.pack(anchor="w")
+
+        self.status = tk.StringVar(value="")
+        status = ttk.Label(action_row, textvariable=self.status,
+                           style="Status.TLabel", relief="sunken",
+                           anchor="w")
+        status.pack(side="left", fill="x", expand=True, padx=8)
 
         # Three equal work areas. Shared grid rows keep all viewports aligned.
         work = ttk.Frame(outer)
