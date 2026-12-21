@@ -190,6 +190,19 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
                     payload.get("directory", ""), payload.get("offset", 0),
                     payload.get("limit", 200)),
                 "resource_page")
+        if kind == "IMPORT_SYSTEM":
+            return manager.run_probe(
+                manager.repl.import_system_probe(payload.get("max_cache", 500)),
+                "import_system")
+        if kind == "RUNTIME_HEALTH":
+            return manager.run_probe(
+                manager.repl.runtime_health_probe(), "runtime_health")
+        if kind == "ENGINE_API":
+            return manager.run_probe(
+                manager.repl.engine_api_probe(), "engine_api")
+        if kind == "RESOURCE_API":
+            return manager.run_probe(
+                manager.repl.resource_api_probe(), "resource_api")
         if kind == "PACKED_DISCOVER":
             return manager.discover_packed_sections()
         if kind == "PACKED_INSPECT":
