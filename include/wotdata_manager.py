@@ -6,3 +6,5 @@ class WOTDataManager:
  def counts(self): return self.tools.counts()
  def read_page(self,level,shard="records.jsonl",offset=0,limit=100): return self.tools.read_page(level,shard,offset,limit)
  def append_record(self,level,record,shard="records.jsonl"): return self.tools.append_record(level,record,shard)
+ def group_counts(self,level): return self.tools.group_counts(level)
+ def read_page_by_type(self,level,record_type,offset=0,limit=100): return self.tools.read_page_by_type(level,record_type,offset,limit)
