@@ -659,7 +659,7 @@ def _loaded_pattern_page_probe(pattern, module_names, offset=0, limit=5):
         "        elif _pattern.search(_key_text) or _pattern.search(type(_value).__name__):\n"
         "            _entry = {'name': _key_text, 'type': type(_value).__name__, "
         "'callable': callable(_value), 'module': getattr(type(_value), '__module__', None)}\n"
-            "            if type(_value) in (list, tuple, set, frozenset, dict):\n"
+        "            if type(_value) in (list, tuple, set, frozenset, dict):\n"
         "                _entry['item_count'] = len(_value)\n"
         "                _entry['container_type'] = type(_value).__name__\n"
         "            _globals.append(_entry)\n"
