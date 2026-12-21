@@ -190,7 +190,8 @@ class App:
         self.tree_y.grid(row=0, column=1, sticky="ns")
         self.tree_x.grid(row=2, column=0, sticky="ew")
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
-        self.tree.bind("<<TreeviewClose>>", self._refresh_tree_scrollbars)
+        self.tree.bind("<Configure>", self._schedule_tree_scrollbar_refresh)
+        self.tree.bind("<<TreeviewClose>>", self._schedule_tree_scrollbar_refresh)
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
         self._bind_mousewheel(self.tree)
 
@@ -381,10 +382,37 @@ class App:
         self.logger.info("Scan requested for %s; pipeline not enabled", level)
 
     def _refresh_tree_scrollbars(self, event=None):
-        """Synchronize both scrollbar thumbs with the current visible tree."""
-        self.tree.update_idletasks()
-        self.tree_x.set(*self.tree.xview())
-        self.tree_y.set(*self.tree.yview())
+        """Recalculate the tree's scrollable area from currently visible rows."""
+        try:
+            self.tree.update_idletasks()
+            viewport = max(90, self.tree.winfo_width())
+            required = viewport
+            font = self._tree_font
+
+            def visit(parent, depth):
+                nonlocal_required = [required]
+                for item in self.tree.get_children(parent):
+                    label = self.tree.item(item, "text")
+                    width = font.measure(str(label)) + 34 + depth * 20
+                    if width > nonlocal_required[0]:
+                        nonlocal_required[0] = width
+                    if self.tree.item(item, "open"):
+                        visit(item, depth + 1)
+                return nonlocal_required[0]
+
+            required = visit("", 0)
+            self._tree_content_width = required
+            self.tree.column("#0", width=required, minwidth=90, stretch=False)
+            self.tree.update_idletasks()
+            self.tree_x.set(*self.tree.xview())
+            self.tree_y.set(*self.tree.yview())
+        except tk.TclError:
+            pass
+
+    def _schedule_tree_scrollbar_refresh(self, event=None):
+        # TreeviewOpen/Close is raised during the state transition; refresh
+        # after Tk has completed the open/close and geometry recalculation.
+        self.root.after(60, self._refresh_tree_scrollbars)
 
     def _update_tree_content_width(self, label, depth):
         """Keep the tree column wide enough for its longest visible label."""
@@ -408,7 +436,7 @@ class App:
                              tags=("placeholder",))
             self._update_tree_content_width("Expand to view object types", 1)
         self.tree.update_idletasks()
-        self.root.after_idle(self._refresh_tree_scrollbars)
+        self._schedule_tree_scrollbar_refresh()
         self._set_status("WOTDATA loaded. Expand a level, then an object type.")
         self.logger.info("WOTDATA level tree loaded")
 
