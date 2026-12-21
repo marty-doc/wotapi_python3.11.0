@@ -413,6 +413,32 @@ class WoTScannerManager:
                 self._emit("scan_progress", level=level, percent=94,
                            message="engine_registries complete")
 
+                # Inventory every already-loaded module without importing it.
+                offset = 0
+                page_index = 0
+                while True:
+                    page = self.repl.run_probe(
+                        self.repl.loaded_module_page_probe(offset, 300))
+                    if not page.get("ok"):
+                        raise ScannerStateError("loaded_modules page failed: %s" %
+                                                page.get("error", "unknown error"))
+                    data = page.get("data") or {}
+                    data["page_index"] = page_index
+                    self._persist_observation(
+                        level, "LoadedModulePage",
+                        "loaded-modules-page-%04d" % page_index,
+                        "loaded_modules", data)
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append("loaded_modules")
+                    next_offset = data.get("next_offset")
+                    if next_offset is None:
+                        break
+                    if int(next_offset) <= offset:
+                        raise ScannerStateError("loaded_modules pagination did not advance")
+                    offset = int(next_offset)
+                    page_index += 1
+
                 # Persist all importer-cache entries in small REPL pages.
                 offset = 0
                 page_index = 0
