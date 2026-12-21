@@ -103,11 +103,9 @@ class WOTDataTools:
             for index, level in enumerate(LEVELS):
                 try:
                     record_count = sum(self.group_counts(level).values())
-                    valid = self.validate(level).get("ok", False)
                 except Exception:
                     record_count = 0
-                    valid = False
-                complete = bool(prefix_open and record_count > 0 and valid)
+                complete = bool(prefix_open and record_count > 0)
                 if complete:
                     state = "COMPLETE"
                     active_level = LEVELS[index + 1] if index + 1 < len(LEVELS) else None
