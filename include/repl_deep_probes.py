@@ -151,6 +151,14 @@ def resource_directory_probe(directory="", offset=0, limit=200):
     ) % (json.dumps(path), offset, limit)
 
 
+def loaded_module_names_probe():
+    """Capture one stable snapshot of loaded module names without importing."""
+    return (
+        "import sys\\n"
+        "_wot_result['data'] = sorted(sys.modules.keys())\\n"
+    )
+
+
 def loaded_module_page_probe(offset=0, limit=300):
     """Inventory already-loaded modules in bounded pages; never imports modules."""
     offset = max(0, int(offset))
@@ -608,14 +616,15 @@ def namespace_page_probe(qualified_name, offset=0, limit=200):
          json.dumps(name), offset, limit)
 
 
-def _loaded_pattern_page_probe(pattern, offset=0, limit=20):
-    """Search loaded module namespaces passively; return one bounded module page."""
+def _loaded_pattern_page_probe(pattern, module_names, offset=0, limit=5):
+    """Search a stable loaded-module snapshot; return one bounded module page."""
+    names = [str(item) for item in (module_names or [])]
     offset = max(0, int(offset))
-    limit = max(1, min(int(limit), 50))
+    limit = max(1, min(int(limit), 20))
     return (
         "import sys, re, types\n"
         "_pattern = re.compile(%s, re.I)\n"
-        "_all_names = sorted(sys.modules.keys())\n"
+        "_all_names = %s\n"
         "_names = _all_names[%d:%d]\n"
         "_rows = []\n"
         "_matched_modules = 0\n"
@@ -666,24 +675,24 @@ def _loaded_pattern_page_probe(pattern, offset=0, limit=20):
         "'next_offset': _next, 'modules_with_matches': _matched_modules, "
         "'class_count': _matched_classes, 'modules': _rows, "
         "'truncated': _next is not None}\n"
-    ) % (json.dumps(pattern), offset, offset + limit, offset, offset,
-         offset, limit)
+    ) % (json.dumps(pattern), json.dumps(names), offset, offset + limit,
+         offset, offset, offset, limit)
 
 
-def wot_component_page_probe(offset=0, limit=20):
-    """Page through all loaded modules for component/entity/descriptor surfaces."""
+def wot_component_page_probe(module_names, offset=0, limit=5):
+    """Page through a stable loaded-module snapshot for component surfaces."""
     return _loaded_pattern_page_probe(
         r'(component|entity|vehicle|descriptor|property|controller|system|cgf|'
         r'scriptcomponent|replicable|registry|factory|network|avatar|replica)',
-        offset, limit)
+        module_names, offset, limit)
 
 
-def wot_runtime_links_page_probe(offset=0, limit=20):
-    """Page through all loaded modules for event/callback/resource/runtime links."""
+def wot_runtime_links_page_probe(module_names, offset=0, limit=5):
+    """Page through a stable loaded-module snapshot for runtime links."""
     return _loaded_pattern_page_probe(
         r'(event|callback|handler|listener|subscribe|dispatch|register|resource|'
         r'load|manager|provider|controller|factory|replicat|network|message|rpc)',
-        offset, limit)
+        module_names, offset, limit)
 
 
 def native_interface_candidates_probe():
