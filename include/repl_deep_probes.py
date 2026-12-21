@@ -149,3 +149,100 @@ def resource_directory_probe(directory="", offset=0, limit=200):
         "'offset': _offset, 'limit': _limit, 'entries': _rows, "
         "'next_offset': _offset + len(_rows) if _offset + len(_rows) < _count else None}\n"
     ) % (json.dumps(path), offset, limit)
+
+
+def import_system_probe(max_cache=500):
+    """Inspect active import hooks and cached finders without importing modules."""
+    max_cache = max(1, min(int(max_cache), 1000))
+    return (
+        "import sys\n"
+        "_hooks = []\n"
+        "for _index, _hook in enumerate(list(sys.meta_path)[:200]):\n"
+        "    _hooks.append({'index': _index, 'type': type(_hook).__name__, "
+        "'repr': repr(_hook)[:1000], 'module': getattr(_hook, '__module__', None)})\n"
+        "_path_hooks = []\n"
+        "for _index, _hook in enumerate(list(sys.path_hooks)[:200]):\n"
+        "    _path_hooks.append({'index': _index, 'repr': repr(_hook)[:1000], "
+        "'module': getattr(_hook, '__module__', None)})\n"
+        "_cache = []\n"
+        "try:\n"
+        "    for _key in sorted(sys.path_importer_cache.keys(), key=lambda x: str(x))[:%d]:\n"
+        "        _finder = sys.path_importer_cache.get(_key)\n"
+        "        _cache.append({'path': str(_key), 'finder_type': type(_finder).__name__, "
+        "'finder': repr(_finder)[:800]})\n"
+        "except Exception as _exc: _cache_error = repr(_exc)\n"
+        "_wot_result['data'] = {'meta_path': _hooks, 'path_hooks': _path_hooks, "
+        "'path_importer_cache': _cache, 'cache_size': len(sys.path_importer_cache), "
+        "'cache_truncated': len(sys.path_importer_cache) > %d, "
+        "'cache_error': locals().get('_cache_error')}\n"
+    ) % (max_cache, max_cache)
+
+
+def runtime_health_probe():
+    """Read runtime counters and thread metadata; never capture frames or objects."""
+    return (
+        "import sys, gc, threading\n"
+        "_threads = []\n"
+        "try:\n"
+        "    for _thread in threading.enumerate()[:200]:\n"
+        "        _threads.append({'name': getattr(_thread, 'name', None), "
+        "'ident': getattr(_thread, 'ident', None), "
+        "'daemon': bool(getattr(_thread, 'daemon', False)), "
+        "'alive': bool(_thread.is_alive())})\n"
+        "except Exception as _exc: _thread_error = repr(_exc)\n"
+        "_wot_result['data'] = {'gc_enabled': gc.isenabled(), "
+        "'gc_counts': list(gc.get_count()), 'gc_threshold': list(gc.get_threshold()), "
+        "'gc_garbage_count': len(gc.garbage), "
+        "'thread_count': len(_threads), 'threads': _threads, "
+        "'thread_error': locals().get('_thread_error'), "
+        "'recursion_limit': sys.getrecursionlimit(), "
+        "'default_encoding': getattr(sys, 'getdefaultencoding', lambda: None)()}\n"
+    )
+
+
+def engine_api_probe():
+    """Inspect already-loaded BigWorld/ResMgr APIs without calling game functions."""
+    return (
+        "import sys\n"
+        "_modules = {}\n"
+        "for _name in ('BigWorld', 'ResMgr', 'Math', 'Keys', 'GUI', 'AvatarInputHandler'):\n"
+        "    _module = sys.modules.get(_name)\n"
+        "    if _module is None:\n"
+        "        _modules[_name] = {'loaded': False}\n"
+        "        continue\n"
+        "    _ns = getattr(_module, '__dict__', {})\n"
+        "    _members = []\n"
+        "    for _key in sorted(_ns.keys())[:2500]:\n"
+        "        _value = _ns[_key]\n"
+        "        _members.append({'name': _key, 'type': type(_value).__name__, "
+        "'callable': callable(_value), 'module': getattr(type(_value), '__module__', None)})\n"
+        "    _modules[_name] = {'loaded': True, 'file': _ns.get('__file__'), "
+        "'member_count': len(_ns), 'members': _members, "
+        "'truncated': len(_ns) > 2500}\n"
+        "_wot_result['data'] = _modules\n"
+    )
+
+
+def resource_api_probe():
+    """Discover ResMgr/DataSection method surfaces without mutating resources."""
+    return (
+        "import sys\n"
+        "_res = sys.modules.get('ResMgr')\n"
+        "if _res is None: raise LookupError('ResMgr is not already loaded')\n"
+        "_api = []\n"
+        "for _key in sorted(getattr(_res, '__dict__', {}).keys()):\n"
+        "    _value = _res.__dict__[_key]\n"
+        "    if callable(_value):\n"
+        "        _api.append({'name': _key, 'type': type(_value).__name__, "
+        "'doc': (getattr(_value, '__doc__', None) or '')[:1200]})\n"
+        "_section = getattr(_res, 'DataSection', None)\n"
+        "_section_api = []\n"
+        "if _section is not None:\n"
+        "    for _key in sorted(dir(_section))[:1000]:\n"
+        "        try: _value = _section.__dict__.get(_key) if hasattr(_section, '__dict__') else None\n"
+        "        except Exception: _value = None\n"
+        "        _section_api.append({'name': _key, 'type': type(_value).__name__ if _value is not None else 'native_or_inherited'})\n"
+        "_wot_result['data'] = {'resmgr_functions': _api[:3000], "
+        "'resmgr_function_count': len(_api), 'datasection_type': repr(_section)[:1000], "
+        "'datasection_members': _section_api}\n"
+    )
