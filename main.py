@@ -131,22 +131,10 @@ class App:
         self.repl_indicator.pack(side="left", padx=(1, 4))
         self.repl_dot = self.repl_indicator.create_oval(
             2, 2, 12, 12, fill="#b7791f", outline="")
-        self.repl_text = tk.StringVar(value="Not connected")
-        ttk.Label(repl_row, textvariable=self.repl_text,
-                  font=("Segoe UI", 9, "bold"), width=14,
-                  anchor="w").pack(side="left", padx=(0, 6))
-        self.connect_button = ttk.Button(
-            repl_row, text="Connect", command=self.connect_repl)
-        self.connect_button.pack(side="left", padx=2)
-        self.disconnect_button = ttk.Button(
-            repl_row, text="Disconnect", command=self.disconnect_repl,
-            state="disabled")
-        self.disconnect_button.pack(side="left", padx=2)
-        self.repl_detail = tk.StringVar(
-            value="TCP target: 127.0.0.1:2222")
-        ttk.Label(repl_row, textvariable=self.repl_detail,
-                  foreground="#666", width=42,
-                  anchor="w").pack(side="left", padx=(6, 1))
+        self.repl_button = ttk.Button(
+            repl_row, text="Connect", command=self.toggle_repl,
+            width=11)
+        self.repl_button.pack(side="left", padx=2)
 
         # Three equal work areas. Shared grid rows keep all viewports aligned.
         work = ttk.Frame(outer)
@@ -275,28 +263,19 @@ class App:
         connecting = self._connect_worker is not None and self._connect_worker.is_alive()
         if connected:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#25834a")
-            self.repl_text.set("Connected")
-            transport = self.scanner.repl.transport
-            self.repl_detail.set(
-                "Connected to %s:%d — %s" %
-                (transport.host, transport.port,
-                 transport.hello or "WoT BigWorld REPL"))
-            self.connect_button.configure(state="disabled")
-            self.disconnect_button.configure(state="normal")
+            self.repl_button.configure(text="Disconnect", state="normal")
         elif connecting:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#b7791f")
-            self.repl_text.set("Connecting...")
-            self.repl_detail.set("Waiting for the server HELLO frame.")
-            self.connect_button.configure(state="disabled")
-            self.disconnect_button.configure(state="disabled")
+            self.repl_button.configure(text="Connecting...", state="disabled")
         else:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#b7791f")
-            self.repl_text.set("Not connected")
-            self.repl_detail.set("TCP target: %s:%s" %
-                (self.config.get("repl", {}).get("host", "127.0.0.1"),
-                 self.config.get("repl", {}).get("port", 2222)))
-            self.connect_button.configure(state="normal")
-            self.disconnect_button.configure(state="disabled")
+            self.repl_button.configure(text="Connect", state="normal")
+
+    def toggle_repl(self):
+        if self._transport_connected():
+            self.disconnect_repl()
+        else:
+            self.connect_repl()
 
     def connect_repl(self):
         if self._transport_connected():
