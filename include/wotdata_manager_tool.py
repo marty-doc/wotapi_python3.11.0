@@ -28,6 +28,7 @@ class WOTDataTools:
     def __init__(self, root):
         self.root = Path(root)
         self.lock = threading.RLock()
+        self._group_counts_cache = {}
 
     def initialize(self):
         """Create the level directories and their lightweight indexes."""
@@ -93,6 +94,7 @@ class WOTDataTools:
                 stream.write(line + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
+            self._group_counts_cache.pop(level, None)
 
         return str(path)
 
@@ -136,10 +138,10 @@ class WOTDataTools:
 
     def counts(self):
         """Count valid dictionary records across all level shards."""
-        result = {}
-        for level in LEVELS:
-            result[level] = sum(1 for _ in self._iter_records(level))
-        return result
+        return {
+            level: sum(self.group_counts(level).values())
+            for level in LEVELS
+        }
 
     @staticmethod
     def _record_type(record):
@@ -194,14 +196,28 @@ class WOTDataTools:
                             yield record
 
     def group_counts(self, level):
-        """Return record totals grouped by their inferred type."""
-        result = {}
+        """Return cached record totals grouped by their inferred type."""
+        level_dir = self._level_dir(level)
+        with self.lock:
+            paths = sorted(
+                path for path in level_dir.glob("*.jsonl")
+                if path.name != "index.jsonl"
+            )
+            signature = tuple(
+                (path.name, path.stat().st_size, path.stat().st_mtime_ns)
+                for path in paths
+            )
+            cached = self._group_counts_cache.get(level)
+            if cached is not None and cached[0] == signature:
+                return dict(cached[1])
 
-        for record in self._iter_records(level):
-            kind = self._record_type(record)
-            result[kind] = result.get(kind, 0) + 1
+            result = {}
+            for record in self._iter_records(level):
+                kind = self._record_type(record)
+                result[kind] = result.get(kind, 0) + 1
 
-        return result
+            self._group_counts_cache[level] = (signature, dict(result))
+            return result
 
     def read_page_by_type_cursor(
         self, level, record_type, cursor=None, limit=100
@@ -216,16 +232,27 @@ class WOTDataTools:
             if path.name != "index.jsonl"
         )
         if cursor is None:
+            names = [path.name for path in paths]
             shard_index = 0
             position = 0
         else:
             if not isinstance(cursor, dict):
                 raise ValueError("Invalid page cursor")
+            names = cursor.get("shards")
             shard_name = cursor.get("shard")
             position = cursor.get("position")
-            names = [path.name for path in paths]
-            if shard_name not in names:
-                raise ValueError("Page cursor refers to an unknown shard")
+            if (
+                not isinstance(names, list)
+                or any(
+                    not isinstance(name, str)
+                    or Path(name).name != name
+                    or name == "index.jsonl"
+                    or not name.endswith(".jsonl")
+                    for name in names
+                )
+                or shard_name not in names
+            ):
+                raise ValueError("Page cursor refers to invalid shards")
             if (
                 not isinstance(position, int)
                 or isinstance(position, bool)
@@ -233,6 +260,9 @@ class WOTDataTools:
             ):
                 raise ValueError("Invalid page cursor position")
             shard_index = names.index(shard_name)
+            paths = [level_dir / name for name in names]
+            if any(not path.is_file() for path in paths):
+                raise ValueError("A shard from the page cursor is missing")
 
         records = []
         next_cursor = None
@@ -261,6 +291,7 @@ class WOTDataTools:
                             records.append(record)
                             continue
                         next_cursor = {
+                            "shards": names,
                             "shard": path.name,
                             "position": line_start,
                         }
