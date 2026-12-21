@@ -183,6 +183,7 @@ class ScanCoordinator:
             self.log("lvl2: structured native metadata saved for %d modules." % len(rows))
         else:
             self.log("lvl2: no valid WOT_NATIVE_JSON marker; raw transcript retained.")
+        return len(rows)
 
     def _run_vfs_inventory_if_available(self, response):
         """Start bounded VFS path discovery only when passive lvl5 proves ResMgr loaded."""
@@ -216,12 +217,19 @@ class ScanCoordinator:
                     response = self._execute(level_id, source, level_id)
             else:
                 response = self._execute(level_id, source, level_id)
+            native_rows = 0
             if level_id == "lvl2_native_engine":
-                self._save_native_evidence(response)
+                native_rows = self._save_native_evidence(response)
             if level_id == "lvl5_data_resources":
                 summary = self._run_vfs_inventory_if_available(response)
                 self.log("lvl5 VFS result: " + json.dumps(summary, ensure_ascii=True, sort_keys=True))
-            return response
+            response_bytes = len(response.encode("utf-8")) if isinstance(response, str) else 0
+            # Never return the raw REPL transcript to the Tk log widget. Native
+            # probes can legitimately return megabytes of symbol metadata.
+            detail = " structured_modules=%d" % native_rows if level_id == "lvl2_native_engine" else ""
+            return "%s: REPL evidence saved; response_bytes=%d%s." % (
+                level_id, response_bytes, detail
+            )
         except ScanCancelled:
             self.log("SCAN STOPPED: остановлено до следующей REPL-команды.")
             return "Остановлено пользователем."
