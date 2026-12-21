@@ -288,8 +288,9 @@ def build_resource_api_probe():
     """Inspect already-loaded resource/packing modules; do not call their APIs."""
     return (
         "import sys,types,json; _wot_targets=('ResMgr','BigWorld','BWUtil','ops_pack',"
-        "'component_bin_serializer','component_bin_deserializer','component_xml_deserializer',"
-        "'serialization','definitions','field'); "
+        "'serialization.component_bin_serializer','serialization.component_bin_deserializer',"
+        "'serialization.component_xml_deserializer','serialization.definitions','serialization.field',"
+        "'DictPackers','dog_tags_common.components_packer','zipfile','gzip','marshal','pickle','struct'); "
         "_wot_rows=[{'module':_wot_n,'loaded':sys.modules.get(_wot_n) is not None,"
         "'names':sorted([k for k in (sys.modules.get(_wot_n).__dict__ if isinstance(sys.modules.get(_wot_n),types.ModuleType) else {}).keys() if isinstance(k,(str,unicode))])[:4000],"
         "'doc':((sys.modules.get(_wot_n).__dict__.get('__doc__') or '')[:2000] if isinstance(sys.modules.get(_wot_n),types.ModuleType) else '')} for _wot_n in _wot_targets]; "
@@ -356,3 +357,31 @@ def build_directory_page_probe(path, offset=0, page_size=200):
         "'entries':_wot_rows},ensure_ascii=True))"
     ) % (_q(path), offset, offset + page_size, offset, page_size,
          offset + page_size, offset + page_size)
+
+
+# Explicit dispatcher used by ScanCoordinator. Dynamic operations are available
+# only by named opt-in IDs; there is no arbitrary source execution interface.
+PROBE_BUILDERS = {
+    "runtime.inventory": build_runtime_inventory_probe,
+    "namespace.module_dict": build_module_namespace_probe,
+    "object.classification": build_object_classification_probe,
+    "object.class_hierarchy": build_class_structure_probe,
+    "function.signature": build_function_detail_probe,
+    "documentation": build_documentation_probe,
+    "filesystem.directories": build_directory_listing_probe,
+    "function.bytecode": build_disassembly_probe,
+    "errors.contracts": build_error_capture_probe,
+    "resources.packed": build_resource_api_probe,
+    "object.type_statistics": build_gc_type_summary_probe,
+    "namespace.dir": build_dir_probe,
+    "namespace.attribute_lookup": build_getattr_probe,
+    "filesystem.directory_page": build_directory_page_probe,
+}
+
+
+def build_probe(probe_id, **params):
+    """Build one fixed, reviewed probe; reject unknown IDs and bad parameters."""
+    builder = PROBE_BUILDERS.get(probe_id)
+    if builder is None:
+        raise ValueError("Unknown REPL toolkit probe: %s" % probe_id)
+    return builder(**params)
