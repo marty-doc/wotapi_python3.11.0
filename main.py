@@ -80,6 +80,8 @@ class App:
         self._repl_connected = False
         self._connect_request_id = None
         self._disconnect_request_id = None
+        self._scan_request_id = None
+        self._active_scan_level = None
         self._data_callbacks = {}
         self.records = {}
         self.tree_actions = {}
@@ -362,6 +364,25 @@ class App:
                 payload = message.get("payload", {})
                 if kind == "HEARTBEAT":
                     continue
+                if kind == "EVENT":
+                    event_name = payload.get("event")
+                    event_data = payload.get("payload", {})
+                    if event_name == "scan_progress":
+                        level = event_data.get("level")
+                        percent = int(event_data.get("percent", 0))
+                        if level in self.level_progress:
+                            self.level_progress[level]["value"] = max(
+                                0, min(100, percent))
+                            self.level_state[level].set(
+                                "Scanning" if percent < 100 else "Finishing")
+                        message_text = event_data.get("message")
+                        if message_text:
+                            self._set_status("%s: %s (%d%%)" % (
+                                level, message_text, percent))
+                    elif event_name == "error":
+                        self.logger.error(
+                            "Scanner event error: %s", event_data.get("error"))
+                    continue
                 if request_id == self._connect_request_id:
                     self._connect_request_id = None
                     self.status_progress.stop()
@@ -379,6 +400,34 @@ class App:
                         self.logger.warning("REPL connection failed: %s",
                                             payload.get("error"))
                     self._update_repl_state()
+                    self._refresh_level_controls()
+                elif request_id == self._scan_request_id:
+                    level = self._active_scan_level
+                    self._scan_request_id = None
+                    self._active_scan_level = None
+                    self.status_progress.stop()
+                    if kind == "RESULT":
+                        result = payload.get("result", {})
+                        status = result.get("status")
+                        if isinstance(status, dict):
+                            self.scanner_status = status
+                        if level in self.level_progress:
+                            self.level_progress[level]["value"] = 100
+                            self.level_state[level].set("Complete")
+                        self._set_status(
+                            "Research completed: %s; saved %d records." % (
+                                level, result.get("records", 0)))
+                        self.logger.info("Level scan completed: %s; %s",
+                                         level, result)
+                    else:
+                        error = payload.get("error", "worker error")
+                        if level in self.level_state:
+                            self.level_state[level].set("Error — retry")
+                        self._set_status("Research failed at %s: %s" % (
+                            level, error))
+                        self.logger.error(
+                            "Level scan failed at %s: %s\n%s",
+                            level, error, payload.get("traceback", ""))
                     self._refresh_level_controls()
                 elif request_id == self._disconnect_request_id:
                     self._disconnect_request_id = None
@@ -399,8 +448,12 @@ class App:
             self.logger.exception("Failed to poll scanner process")
         scanner_state = self.scanner_worker.status().get("state")
         if (scanner_state in ("ERROR", "STOPPED") and
-                (self._connect_request_id is not None or self._repl_connected)):
+                (self._connect_request_id is not None
+                 or self._scan_request_id is not None
+                 or self._repl_connected)):
             self._connect_request_id = None
+            self._scan_request_id = None
+            self._active_scan_level = None
             self.status_progress.stop()
             self._repl_connected = False
             self._set_status("Scanner manager process is unavailable; see log/log.txt.")
@@ -435,18 +488,35 @@ class App:
 
     def _refresh_level_controls(self):
         active = self.scanner_status.get("active_level", LEVEL_TITLES[0][0])
+        states = self.scanner_status.get("levels", {})
+        busy = self._scan_request_id is not None
         for level, title in LEVEL_TITLES:
             button = self.level_buttons[level]
-            if level == active:
-                button.configure(state="disabled")
-                self.level_state[level].set(
-                    "Transport ready" if self._transport_connected()
-                    else "Waiting for REPL")
+            state = states.get(
+                level, "READY" if level == active else "LOCKED")
+            if level == active and self._transport_connected() and not busy:
+                button.configure(state="normal")
             else:
                 button.configure(state="disabled")
-                self.level_state[level].set("Locked")
+            labels = {
+                "READY": "Ready" if self._transport_connected()
+                         else "Waiting for REPL",
+                "RUNNING": "Scanning",
+                "COMPLETE": "Complete",
+                "ERROR": "Error — retry",
+                "REVIEW": "Needs review",
+                "LOCKED": "Locked",
+            }
+            if busy and level == self._active_scan_level:
+                label = "Scanning"
+            else:
+                label = labels.get(state, state.title())
+            self.level_state[level].set(label)
 
     def scan_request(self, level):
+        if self._scan_request_id is not None:
+            self._set_status("A research level is already running.")
+            return
         if level != self.scanner_status.get("active_level", LEVEL_TITLES[0][0]):
             self._set_status("Research levels must be completed in order.")
             return
@@ -454,8 +524,28 @@ class App:
             self._set_status("Cannot scan: REPL transport is not connected.")
             self.logger.warning("Scan blocked for %s: no REPL transport", level)
             return
-        self._set_status("REPL connected; research pipeline is not yet enabled.")
-        self.logger.info("Scan requested for %s; pipeline not enabled", level)
+        if self.scanner_worker.status().get("state") != "RUNNING":
+            self._set_status("Scanner manager is unavailable; see log/log.txt.")
+            return
+        options = self.config.get("research", {}).get("scan_options", {})
+        self._active_scan_level = level
+        self.level_progress[level]["value"] = 0
+        self.level_state[level].set("Starting")
+        self._set_status("Starting research: %s..." % level)
+        self.status_progress.start(12)
+        self._refresh_level_controls()
+        try:
+            self._scan_request_id = self.scanner_worker.send(
+                "SCAN_LEVEL", {"level": level, "options": options})
+            self.logger.info("Level scan requested: %s", level)
+        except Exception as exc:
+            self._scan_request_id = None
+            self._active_scan_level = None
+            self.status_progress.stop()
+            self.level_state[level].set("Error — retry")
+            self._set_status("Could not start research: %s" % exc)
+            self.logger.exception("Could not request level scan")
+        self._refresh_level_controls()
 
     def _refresh_tree_scrollbars(self, event=None):
         """Recalculate the tree's scrollable area from visible rows."""
