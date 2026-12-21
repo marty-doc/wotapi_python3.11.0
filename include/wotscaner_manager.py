@@ -226,9 +226,10 @@ class WoTScannerManager:
                 "error": packed.get("error")}
             summary["resource_discovery"] = data.get("resource_discovery", {})
             summary["processed"] = completed
-            summary["remaining"] = max(0, total - completed)
             summary["imports_pending"] = (
                 summary["unloaded_total"] if not import_unloaded else len(queue))
+            summary["remaining"] = (
+                max(0, total - completed) + summary["imports_pending"])
             summary["inventory_complete"] = True
             summary["complete"] = (
                 not queue and (bool(import_unloaded) or summary["unloaded_total"] == 0)
