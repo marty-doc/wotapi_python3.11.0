@@ -361,35 +361,6 @@ def build_directory_page_probe(path, offset=0, page_size=200):
          offset + page_size, offset + page_size)
 
 
-# Explicit dispatcher used by ScanCoordinator. Dynamic operations are available
-# only by named opt-in IDs; there is no arbitrary source execution interface.
-PROBE_BUILDERS = {
-    "runtime.inventory": build_runtime_inventory_probe,
-    "namespace.module_dict": build_module_namespace_probe,
-    "object.instance_dict": build_instance_dict_probe,
-    "object.classification": build_object_classification_probe,
-    "object.class_hierarchy": build_class_structure_probe,
-    "function.signature": build_function_detail_probe,
-    "documentation": build_documentation_probe,
-    "filesystem.directories": build_directory_listing_probe,
-    "function.bytecode": build_disassembly_probe,
-    "errors.contracts": build_error_capture_probe,
-    "resources.packed": build_resource_api_probe,
-    "resources.resmgr_section": build_resmgr_section_probe,
-    "namespace.dir": build_dir_probe,
-    "namespace.attribute_lookup": build_getattr_probe,
-    "filesystem.directory_page": build_directory_page_probe,
-}
-
-
-def build_probe(probe_id, **params):
-    """Build one fixed, reviewed probe; reject unknown IDs and bad parameters."""
-    builder = PROBE_BUILDERS.get(probe_id)
-    if builder is None:
-        raise ValueError("Unknown REPL toolkit probe: %s" % probe_id)
-    return builder(**params)
-
-
 def build_instance_dict_probe(module_name, object_name):
     """Read an already-existing object's raw __dict__; never call its methods."""
     module = _check(module_name, _MODULE, "module name")
@@ -423,3 +394,33 @@ def build_resmgr_section_probe(resource_path):
         "'child_keys':list(_wot_child_names) if isinstance(_wot_child_names,(list,tuple)) else [],"
         "'write_methods_called':False,'recursive_read':False},ensure_ascii=True))"
     ) % _q(resource_path)
+
+
+# Explicit dispatcher used by ScanCoordinator. Dynamic operations are available
+# only by named opt-in IDs; there is no arbitrary source execution interface.
+PROBE_BUILDERS = {
+    "runtime.inventory": build_runtime_inventory_probe,
+    "namespace.module_dict": build_module_namespace_probe,
+    "object.instance_dict": build_instance_dict_probe,
+    "object.classification": build_object_classification_probe,
+    "object.class_hierarchy": build_class_structure_probe,
+    "function.signature": build_function_detail_probe,
+    "documentation": build_documentation_probe,
+    "filesystem.directories": build_directory_listing_probe,
+    "function.bytecode": build_disassembly_probe,
+    "errors.contracts": build_error_capture_probe,
+    "resources.packed": build_resource_api_probe,
+    "resources.resmgr_section": build_resmgr_section_probe,
+    "namespace.dir": build_dir_probe,
+    "namespace.attribute_lookup": build_getattr_probe,
+    "filesystem.directory_page": build_directory_page_probe,
+}
+
+
+def build_probe(probe_id, **params):
+    """Build one fixed, reviewed probe; reject unknown IDs and bad parameters."""
+    builder = PROBE_BUILDERS.get(probe_id)
+    if builder is None:
+        raise ValueError("Unknown REPL toolkit probe: %s" % probe_id)
+    return builder(**params)
+
