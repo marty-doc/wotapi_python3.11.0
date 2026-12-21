@@ -133,7 +133,8 @@ class App:
             2, 2, 12, 12, fill="#b7791f", outline="")
         self.repl_text = tk.StringVar(value="Not connected")
         ttk.Label(repl_row, textvariable=self.repl_text,
-                  font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 6))
+                  font=("Segoe UI", 9, "bold"), width=14,
+                  anchor="w").pack(side="left", padx=(0, 6))
         self.connect_button = ttk.Button(
             repl_row, text="Connect", command=self.connect_repl)
         self.connect_button.pack(side="left", padx=2)
@@ -144,7 +145,8 @@ class App:
         self.repl_detail = tk.StringVar(
             value="TCP target: 127.0.0.1:2222")
         ttk.Label(repl_row, textvariable=self.repl_detail,
-                  foreground="#666").pack(side="left", padx=(6, 1))
+                  foreground="#666", width=42,
+                  anchor="w").pack(side="left", padx=(6, 1))
 
         # Three equal work areas. Shared grid rows keep all viewports aligned.
         work = ttk.Frame(outer)
