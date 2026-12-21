@@ -479,6 +479,14 @@ class REPLTools:
         from .repl_deep_probes import resource_api_probe
         return self._probe(resource_api_probe())
 
+    def engine_type_probe(self, module_names=None, max_classes=300, max_members=300):
+        from .repl_deep_probes import engine_type_probe
+        return self._probe(engine_type_probe(module_names, max_classes, max_members))
+
+    def engine_registry_probe(self, max_modules=300, max_names=250):
+        from .repl_deep_probes import engine_registry_probe
+        return self._probe(engine_registry_probe(max_modules, max_names))
+
     def module_inventory_probe(self):
         """Inventory loaded modules and discover modules in Python and BigWorld resource paths."""
         return self._probe(
