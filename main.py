@@ -187,7 +187,7 @@ class App:
                             xscrollcommand=tree_x.set)
         self.tree.grid(row=0, column=0, sticky="nsew")
         tree_y.grid(row=0, column=1, sticky="ns")
-        tree_x.grid(row=1, column=0, sticky="ew")
+        tree_x.grid(row=2, column=0, sticky="ew")
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
         self._bind_mousewheel(self.tree)
