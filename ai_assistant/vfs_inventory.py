@@ -27,57 +27,62 @@ def _safe_path(value):
 
 
 def build_directory_probe(directory):
-    """Build one fixed-shape REPL probe for a single VFS directory."""
+    """Build a single-statement REPL probe for one VFS directory.
+
+    The WoT TCP bridge compiles top-level input in single mode. Wrap the
+    multi-line, read-only probe in exec(<string literal>) so it remains one
+    valid interactive statement while retaining stdout capture.
+    """
     path = _safe_path(directory)
     if path is None:
         raise ValueError("Unsafe or excluded VFS path")
     literal = json.dumps(path, ensure_ascii=True)
-    return (
-        "import sys\n"
-        "_p = %s\n"
+    body = (
+        "import sys\\n"
+        "_p = %s\\n"
         "_r = {'directory': _p, 'entries': [], 'error': '', "
-        "'truncated': False}\n"
-        "_m = sys.modules.get('ResMgr')\n"
-        "if _m is None:\n"
-        " _r['error'] = 'ResMgr is not already loaded'\n"
-        "else:\n"
-        " try:\n"
-        "  _raw = _m.readDirectory(_p)\n"
-        "  _items = []\n"
-        "  if isinstance(_raw, (list, tuple)):\n"
-        "   for _x in _raw:\n"
-        "    if isinstance(_x, (list, tuple)): _items.extend(list(_x))\n"
-        "    else: _items.append(_x)\n"
-        "  elif _raw: _items = [_raw]\n"
-        "  if not _p and not _items:\n"
-        "   _root = _m.openSection('')\n"
-        "   if _root is not None:\n"
-        "    for _i in range(min(len(_root), %d)):\n"
-        "     _items.append(_root.child(_i).name)\n"
-        "  if len(_items) > %d: _r['truncated'] = True\n"
-        "  for _x in _items[:%d]:\n"
-        "   try: _n = unicode(_x).strip().replace(chr(92), '/')\n"
-        "   except Exception: _n = str(_x).strip().replace(chr(92), '/')\n"
-        "   _n = _n.strip('/')[:512]\n"
-        "   if not _n or any(_q == '..' for _q in _n.split('/')): continue\n"
-        "   _base = _p.rstrip('/')\n"
-        "   _full = _n if (_base and (_n == _base or _n.startswith(_base + '/'))) else ((_base + '/') if _base else '') + _n\n"
-        "   _parts = [x.lower() for x in _full.split('/') if x]\n"
-        "   if _parts and _parts[0] in ('mods', 'res_mods'): continue\n"
-        "   try: _d = bool(_m.isDir(_full))\n"
-        "   except Exception: _d = _n.endswith('/')\n"
-        "   try: _f = bool(_m.isFile(_full))\n"
-        "   except Exception: _f = not _d\n"
-        "   _leaf = _n.rsplit('/', 1)[-1]\n"
-        "   _ext = ('.' + _leaf.rsplit('.', 1)[-1].lower()) if '.' in _leaf else ''\n"
+        "'truncated': False}\\n"
+        "_m = sys.modules.get('ResMgr')\\n"
+        "if _m is None:\\n"
+        " _r['error'] = 'ResMgr is not already loaded'\\n"
+        "else:\\n"
+        " try:\\n"
+        "  _raw = _m.readDirectory(_p)\\n"
+        "  _items = []\\n"
+        "  if isinstance(_raw, (list, tuple)):\\n"
+        "   for _x in _raw:\\n"
+        "    if isinstance(_x, (list, tuple)): _items.extend(list(_x))\\n"
+        "    else: _items.append(_x)\\n"
+        "  elif _raw: _items = [_raw]\\n"
+        "  if not _p and not _items:\\n"
+        "   _root = _m.openSection('')\\n"
+        "   if _root is not None:\\n"
+        "    for _i in range(min(len(_root), %d)):\\n"
+        "     _items.append(_root.child(_i).name)\\n"
+        "  if len(_items) > %d: _r['truncated'] = True\\n"
+        "  for _x in _items[:%d]:\\n"
+        "   try: _n = unicode(_x).strip().replace(chr(92), '/')\\n"
+        "   except Exception: _n = str(_x).strip().replace(chr(92), '/')\\n"
+        "   _n = _n.strip('/')[:512]\\n"
+        "   if not _n or any(_q == '..' for _q in _n.split('/')): continue\\n"
+        "   _base = _p.rstrip('/')\\n"
+        "   _full = _n if (_base and (_n == _base or _n.startswith(_base + '/'))) else ((_base + '/') if _base else '') + _n\\n"
+        "   _parts = [x.lower() for x in _full.split('/') if x]\\n"
+        "   if _parts and _parts[0] in ('mods', 'res_mods'): continue\\n"
+        "   try: _d = bool(_m.isDir(_full))\\n"
+        "   except Exception: _d = _n.endswith('/')\\n"
+        "   try: _f = bool(_m.isFile(_full))\\n"
+        "   except Exception: _f = not _d\\n"
+        "   _leaf = _n.rsplit('/', 1)[-1]\\n"
+        "   _ext = ('.' + _leaf.rsplit('.', 1)[-1].lower()) if '.' in _leaf else ''\\n"
         "   _r['entries'].append({'path': _full, 'name': _n, "
         "'kind': 'directory' if _d else ('file' if _f else 'unknown'), "
-        "'extension': _ext})\n"
-        " except Exception as _e: _r['error'] = str(_e)[:1000]\n"
+        "'extension': _ext})\\n"
+        " except Exception as _e: _r['error'] = str(_e)[:1000]\\n"
         "print(repr(_r))"
     ) % (literal, MAX_ENTRIES_PER_DIRECTORY, MAX_ENTRIES_PER_DIRECTORY,
          MAX_ENTRIES_PER_DIRECTORY)
-
+    return "exec(%s)" % json.dumps(body, ensure_ascii=True)
 
 def parse_directory_response(response):
     """Validate one JSON response; never accept arbitrary Python expressions."""
