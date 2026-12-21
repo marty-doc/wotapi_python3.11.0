@@ -35,6 +35,8 @@ WoT Python 2.7 runtime.
 | `RUNTIME_HEALTH` | Read GC counters, recursion limit and thread metadata | Passive |
 | `ENGINE_API` | Inventory already-loaded BigWorld and engine module exports | Passive |
 | `RESOURCE_API` | Discover ResMgr and DataSection method surfaces | Passive |
+| `ENGINE_TYPES` | Inspect loaded engine classes, bases, MRO, metaclasses and member names | Passive |
+| `ENGINE_REGISTRIES` | Find registry/component/event/callback-like namespace names | Passive |
 | `PACKED_DISCOVER` | Discover ResMgr and DataSection API | Passive metadata read |
 | `PACKED_INSPECT` | Inspect a bounded DataSection tree, preserving child index and duplicate names | Read-only |
 
