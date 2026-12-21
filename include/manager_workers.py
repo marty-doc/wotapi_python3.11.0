@@ -4,8 +4,11 @@ Each manager owns its service instance in a separate process. Tk widgets and
 GUI objects never cross the process boundary.
 """
 import logging
+import queue
+import time
+import traceback
 
-from .manager_protocol import worker_loop
+from .manager_protocol import worker_loop, make_message, validate_message
 from .wotdata_manager import WOTDataManager
 from .wotscaner_manager import WoTScannerManager
 from .repl_tcp_transport import TCPREPLTransport
@@ -33,7 +36,7 @@ def _logger(name):
     return logger
 
 
-def data_manager_worker(inbox, outbox, root):
+def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None):
     """Own WOTDATA in one process and expose an explicit operation allowlist."""
     logger = _logger("wotapi.data.worker")
     manager = WOTDataManager(root, logger=logger)
@@ -56,17 +59,96 @@ def data_manager_worker(inbox, outbox, root):
         return getattr(manager, operation)(*args, **kwargs)
 
     try:
-        worker_loop(inbox, outbox, handle, component="wotdata_manager")
+        running = True
+        last_heartbeat = 0.0
+        while running:
+            now = time.time()
+            if now - last_heartbeat >= 2.0:
+                outbox.put(make_message(
+                    "HEARTBEAT", payload={"state": "RUNNING"},
+                    component="wotdata_manager"))
+                last_heartbeat = now
+            try:
+                message = inbox.get(timeout=0.25)
+            except queue.Empty:
+                continue
+            request_id = None
+            reply_queue = outbox
+            try:
+                message = validate_message(message)
+                request_id = message["id"]
+                if message["kind"] == "SHUTDOWN":
+                    outbox.put(make_message(
+                        "RESULT", request_id, {"result": {"stopped": True}},
+                        "wotdata_manager"))
+                    running = False
+                    continue
+                if message["kind"] == "SCANNER_CALL":
+                    if scanner_reply_queue is None:
+                        raise RuntimeError("Scanner persistence channel is unavailable")
+                    reply_queue = scanner_reply_queue
+                    result = handle("CALL", message["payload"])
+                else:
+                    result = handle(message["kind"], message["payload"])
+                reply_queue.put(make_message(
+                    "RESULT", request_id, {"result": result},
+                    "wotdata_manager"))
+            except BaseException as exc:
+                reply_queue.put(make_message(
+                    "ERROR", request_id,
+                    {"error": repr(exc), "traceback": traceback.format_exc()},
+                    "wotdata_manager"))
     finally:
         manager.close()
 
 
+class ScannerDataProxy:
+    """Synchronous, serialized RPC bridge from scanner to the data process."""
+    def __init__(self, inbox, reply_queue, timeout=120.0):
+        self.inbox = inbox
+        self.reply_queue = reply_queue
+        self.timeout = float(timeout)
+
+    def __getattr__(self, operation):
+        if operation.startswith("_") or operation not in DATA_OPERATIONS:
+            raise AttributeError(operation)
+        def invoke(*args, **kwargs):
+            message = make_message("SCANNER_CALL", payload={
+                "operation": operation, "args": list(args), "kwargs": kwargs
+            }, component="wotscaner_manager")
+            self.inbox.put(message)
+            deadline = time.time() + self.timeout
+            while True:
+                remaining = deadline - time.time()
+                if remaining <= 0:
+                    raise TimeoutError("WOTDATA RPC timed out: %s" % operation)
+                try:
+                    response = self.reply_queue.get(timeout=min(0.25, remaining))
+                except queue.Empty:
+                    continue
+                response = validate_message(response)
+                if response.get("id") != message["id"]:
+                    continue
+                payload = response.get("payload", {})
+                if response.get("kind") == "ERROR":
+                    raise RuntimeError("WOTDATA %s: %s" % (
+                        operation, payload.get("error", "worker error")))
+                if response.get("kind") != "RESULT":
+                    raise RuntimeError("Unexpected WOTDATA response")
+                return payload.get("result")
+        return invoke
+
+
 def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
-                           connect_timeout=5.0):
+                           connect_timeout=5.0, data_inbox=None,
+                           data_reply_queue=None):
     """Own the REPL socket and scanner in a separate process."""
     logger = _logger("wotapi.scanner.worker")
     transport = TCPREPLTransport(host, port, connect_timeout)
-    manager = WoTScannerManager(logger=logger)
+    data_proxy = (ScannerDataProxy(data_inbox, data_reply_queue)
+                  if data_inbox is not None and data_reply_queue is not None
+                  else None)
+    manager = WoTScannerManager(data_manager=data_proxy, logger=logger)
 
     def handle(kind, payload):
         if kind in ("HEALTH", "STATUS"):
