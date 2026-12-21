@@ -467,12 +467,92 @@ class WoTScannerManager:
                 self._emit("scan_progress", level=level, percent=82,
                            message="import_system complete")
 
+                # Page through core native namespaces, including nested ResMgr.DataSection.
+                namespace_targets = (
+                    "BigWorld", "ResMgr", "ResMgr.DataSection",
+                    "Math", "Keys", "GUI", "AvatarInputHandler")
+                for target_index, target_name in enumerate(namespace_targets):
+                    offset = 0
+                    page_index = 0
+                    while True:
+                        page = self.repl.run_probe(
+                            self.repl.namespace_page_probe(target_name, offset, 200))
+                        if not page.get("ok"):
+                            raise ScannerStateError(
+                                "namespace page failed for %s: %s" %
+                                (target_name, page.get("error", "unknown error")))
+                        data = page.get("data") or {}
+                        if not data.get("found"):
+                            self._persist_observation(
+                                level, "NamespaceUnavailable", target_name,
+                                "namespace_page", data, status="unavailable")
+                            summary["observations"] += 1
+                            summary["records"] += 1
+                            summary["operations"].append("namespace_page")
+                            break
+                        data["page_index"] = page_index
+                        self._persist_observation(
+                            level, "NamespacePage",
+                            "%s-page-%04d" % (target_name.replace(".", "-"), page_index),
+                            "namespace_page", data)
+                        summary["observations"] += 1
+                        summary["records"] += 1
+                        summary["operations"].append("namespace_page")
+                        next_offset = data.get("next_offset")
+                        if next_offset is None:
+                            break
+                        if int(next_offset) <= offset:
+                            raise ScannerStateError(
+                                "namespace pagination did not advance: %s" % target_name)
+                        offset = int(next_offset)
+                        page_index += 1
+                self._emit("scan_progress", level=level, percent=90,
+                           message="core namespaces complete")
+
+
             elif level == LEVELS[1]:
-                run_probe("wot_components", "ComponentInventory",
-                          "wot-components", self.repl.wot_component_probe(), 45)
-                run_probe("wot_runtime_links", "RuntimeLinks",
-                          "wot-runtime-links",
-                          self.repl.wot_runtime_links_probe(), 90)
+                # Discover component and runtime-link surfaces across every loaded
+                # module. Each REPL call handles a small module page; no imports.
+                for operation, record_type, probe_builder, label, progress_base in (
+                    ("wot_components", "ComponentInventory",
+                     self.repl.wot_component_page_probe, "component", 10),
+                    ("wot_runtime_links", "RuntimeLinks",
+                     self.repl.wot_runtime_links_page_probe, "runtime-links", 55),
+                ):
+                    offset = 0
+                    page_index = 0
+                    total_modules = None
+                    while True:
+                        page = self.repl.run_probe(probe_builder(offset, 20))
+                        if not page.get("ok"):
+                            raise ScannerStateError(
+                                "%s page failed at offset %d: %s" %
+                                (operation, offset, page.get("error", "unknown error")))
+                        data = page.get("data") or {}
+                        data["page_index"] = page_index
+                        total_modules = data.get("total_modules", total_modules)
+                        self._persist_observation(
+                            level, record_type,
+                            "%s-page-%05d" % (label, page_index),
+                            operation, data)
+                        summary["observations"] += 1
+                        summary["records"] += 1
+                        summary["operations"].append(operation)
+                        next_offset = data.get("next_offset")
+                        if next_offset is None:
+                            break
+                        if int(next_offset) <= offset:
+                            raise ScannerStateError(
+                                "%s pagination did not advance at offset %d" %
+                                (operation, offset))
+                        offset = int(next_offset)
+                        page_index += 1
+                        if page_index % 10 == 0:
+                            self._emit(
+                                "scan_progress", level=level,
+                                percent=min(98, progress_base + page_index),
+                                message="%s: %d/%s loaded modules" %
+                                (operation, offset, total_modules))
 
             elif level == LEVELS[2]:
                 loaded = self.repl.run_probe(self.repl.loaded_modules_probe())
