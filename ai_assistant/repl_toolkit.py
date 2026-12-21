@@ -79,7 +79,7 @@ CAPABILITIES = [
     {"id": "resources.resmgr", "level": 3, "risk": "api_discovery_first",
      "description": "discover ResMgr/DataSection APIs and signatures; read resource sections only after the live API is identified"},
     {"id": "resources.packed", "level": 4, "risk": "api_discovery_first",
-     "description": "packed resource/container metadata, section keys, binary/XML serializer APIs, ops_pack pack/unpack metadata"},
+     "description": "BigWorld ResMgr/DataSection resource containers and packed sections; ops_pack.packPascalString/unpackPascalString/initOpsFormatDef/OpsPacker/OpsUnpacker; serialization.ComponentBinSerializer.serialize, ComponentBinDeserializer.decode/hasItem, ComponentXmlDeserializer.decode; DictPackers.DictPacker/SimpleDictPacker/MergeDictPacker pack/unpack metadata; zipfile.ZipFile.namelist/infolist/read metadata. APIs are discovered first and invoked only through individually approved read operations."},
     {"id": "serialization.formats", "level": 4, "risk": "passive_api_discovery",
      "description": "json, marshal, pickle, struct, component_bin_serializer/deserializer, component_xml_deserializer, definitions and field schemas"},
     {"id": "events.subscriptions", "level": 6, "risk": "passive_if_container",
@@ -290,7 +290,9 @@ def build_resource_api_probe():
         "import sys,types,json; _wot_targets=('ResMgr','BigWorld','BWUtil','ops_pack',"
         "'serialization.component_bin_serializer','serialization.component_bin_deserializer',"
         "'serialization.component_xml_deserializer','serialization.definitions','serialization.field',"
-        "'DictPackers','dog_tags_common.components_packer','zipfile','gzip','marshal','pickle','struct'); "
+        "'common.serialization.component_bin_serializer','common.serialization.component_bin_deserializer',"
+        "'common.serialization.component_xml_deserializer','DictPackers','dog_tags_common.components_packer',"
+        "'zipfile','gzip','zlib','bz2','tarfile','marshal','pickle','struct'); "
         "_wot_rows=[{'module':_wot_n,'loaded':sys.modules.get(_wot_n) is not None,"
         "'names':sorted([k for k in (sys.modules.get(_wot_n).__dict__ if isinstance(sys.modules.get(_wot_n),types.ModuleType) else {}).keys() if isinstance(k,(str,unicode))])[:4000],"
         "'doc':((sys.modules.get(_wot_n).__dict__.get('__doc__') or '')[:2000] if isinstance(sys.modules.get(_wot_n),types.ModuleType) else '')} for _wot_n in _wot_targets]; "
