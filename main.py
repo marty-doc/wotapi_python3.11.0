@@ -126,8 +126,12 @@ class App:
         outer.pack(fill="both", expand=True)
 
         # One button and independent progress/status bar per research level.
-        scan_box = ttk.LabelFrame(outer, text="Research levels",
-                                 style="Section.TLabelframe", padding=8)
+        scan_box = ttk.LabelFrame(
+            outer,
+            text="Research levels",
+            style="Section.TLabelframe",
+            padding=8,
+        )
         scan_box.pack(fill="x", pady=(0, 8))
         self.level_buttons = {}
         self.level_progress = {}
