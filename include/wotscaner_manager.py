@@ -405,10 +405,15 @@ class WoTScannerManager:
 
     def scan_level(self, level, options=None):
         """Run one bounded, passive level plan and persist each observation."""
-        if level != self.active_level():
+        active_level = self.active_level()
+        refreshing_completed = (
+            level in LEVELS and self.level_states.get(level) == "COMPLETE"
+            and LEVELS.index(level) < self.level_index
+        )
+        if level != active_level and not refreshing_completed:
             raise ScannerStateError(
                 "Research must proceed in order; expected %s, got %s" %
-                (self.active_level(), level))
+                (active_level, level))
         if self.current_task:
             raise ScannerStateError("Scanner is already busy")
         if not self.repl.health().get("connected"):
@@ -886,18 +891,34 @@ class WoTScannerManager:
                 (operation, summary["operations"].count(operation))
                 for operation in set(summary["operations"]))
             summary["operations"] = sorted(set(summary["operations"]))
-            next_level = self.complete_level(level, True)
-            self._persist_progress(level, "COMPLETE", records=summary["records"])
+            if refreshing_completed:
+                # Refreshing a previously completed level updates its records
+                # without moving or resetting the sequential frontier.
+                self.level_states[level] = "COMPLETE"
+                self._persist_progress(level, "COMPLETE",
+                                       records=summary["records"])
+                next_level = self.active_level()
+            else:
+                next_level = self.complete_level(level, True)
+                self._persist_progress(level, "COMPLETE",
+                                       records=summary["records"])
             summary["complete"] = True
+            summary["refreshed"] = bool(refreshing_completed)
             summary["next_level"] = next_level
             summary["status"] = self.status()
             self._emit("scan_progress", level=level, percent=100,
                        message="Level completed")
             return summary
         except Exception as exc:
-            self.level_states[level] = "ERROR"
+            self.level_states[level] = (
+                "COMPLETE" if refreshing_completed else "ERROR")
             self.last_error = repr(exc)
-            self._persist_progress(level, "ERROR", error=repr(exc))
+            if not refreshing_completed:
+                self._persist_progress(level, "ERROR", error=repr(exc))
+            else:
+                self.logger.warning(
+                    "Refresh failed for previously completed level %s; "
+                    "preserving its completion marker", level)
             self.logger.exception("Level scan failed: %s", level)
             self._emit("error", level=level, operation="scan_level",
                        error=repr(exc))
