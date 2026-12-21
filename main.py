@@ -381,12 +381,11 @@ class App:
 
     def _update_tree_content_width(self, label, depth):
         """Keep the tree column wide enough for its longest visible label."""
-        try:
-            needed = self._tree_font.measure(str(label)) + 28 + (depth * 20)
-            if needed > self._tree_content_width:
-                self._tree_content_width = needed
-                self.tree.column("#0", width=self._tree_content_width,
-                                 minwidth=90, stretch=False)
+        needed = self._tree_font.measure(str(label)) + 28 + (depth * 20)
+        if needed > self._tree_content_width:
+            self._tree_content_width = needed
+            self.tree.column("#0", width=self._tree_content_width,
+                             minwidth=90, stretch=False)
 
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
