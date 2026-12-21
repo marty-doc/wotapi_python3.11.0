@@ -210,15 +210,16 @@ class EvidenceStore:
             match = _PATTERN.match(candidate.name)
             if match:
                 existing.append((int(match.group(1)), candidate))
-        if self.max_shards_per_level is not None and (
-                len(existing) > self.max_shards_per_level or (
-                    len(existing) == self.max_shards_per_level and
-                    (active is None or active.stat().st_size >= self.shard_bytes))):
-            raise RuntimeError("Knowledge capacity reached for %s: %d segments x %d bytes. "
-                               "Export or explicitly curate/archive old evidence; no evidence was deleted."
-                               % (level, self.max_shards_per_level, self.shard_bytes))
+        # Reuse the current segment before enforcing the creation limit. Older
+        # databases may already contain more segments than today's configured
+        # limit; that must not prevent appending to a segment that still has room.
         if active is not None and active.exists() and active.stat().st_size < self.shard_bytes:
             return active
+        if self.max_shards_per_level is not None and len(existing) >= self.max_shards_per_level:
+            raise RuntimeError("Knowledge capacity reached for %s: %d existing segments; "
+                               "configured maximum is %d x %d bytes. "
+                               "Export or explicitly curate/archive old evidence; no evidence was deleted."
+                               % (level, len(existing), self.max_shards_per_level, self.shard_bytes))
         number = max([x[0] for x in existing] or [0])
         path = folder / ("evidence_%06d.jsonl" % (number + 1))
         self._active_shards[level] = path
