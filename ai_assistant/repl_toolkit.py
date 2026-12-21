@@ -338,7 +338,7 @@ def build_getattr_probe(module_name, object_name, attribute_name):
         "'found':_wot_found,'value_type':(type(_wot_v).__name__ if _wot_found else None),"
         "'value_repr':(repr(_wot_v)[:2000] if _wot_found else None),"
         "'dynamic_attribute_access_may_have_run':True},ensure_ascii=True))"
-    ) % (_q(module), _q(name), _q(attribute), _q(attribute), _q(module), _q(name), _q(attribute))
+    ) % (_q(module), _q(name), _q(attribute), _q(module), _q(name), _q(attribute))
 
 
 def build_directory_page_probe(path, offset=0, page_size=200):
