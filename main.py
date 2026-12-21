@@ -70,17 +70,9 @@ class WoTBrowserApp:
    state=tk.StringVar(value="Ожидание"); ttk.Label(row,textvariable=state,width=18).pack(side="left")
    self._level_progress[item["id"]]=progress; self._level_status[item["id"]]=state
   ttk.Label(scans,text="REPL выполняется последовательно. ИИ анализирует доказательства; его вывод не исполняется.").pack(anchor="w",pady=(8,0))
-  ai=ttk.LabelFrame(outer,text="Семантический поиск и ИИ-анализ",padding=8); ai.pack(fill="x",pady=8)
-  self.question=tk.StringVar(value="Какие подсистемы и API подтверждены последними исследованиями?")
-  ttk.Entry(ai,textvariable=self.question).pack(side="left",fill="x",expand=True,padx=(0,6))
-  ttk.Button(ai,text="Найти и анализировать",command=self.analyze).pack(side="left")
-  self.search_level=tk.StringVar(value="Все уровни")
-  ttk.Combobox(ai,textvariable=self.search_level,state="readonly",width=24,
-   values=["Все уровни"]+[x["id"] for x in self.config["scan_levels"]]).pack(side="left",padx=6)
   nav=ttk.Frame(outer); nav.pack(fill="x",pady=(0,6))
   ttk.Button(nav,text="Load WOT DATA",command=self.load_wotdata).pack(side="left",padx=3)
   ttk.Button(nav,text="Состояние хранилища",command=self.show_storage_status).pack(side="left",padx=3)
-  ttk.Button(nav,text="ИИ: следующая порция",command=self.run_analysis_batch).pack(side="left",padx=3)
   ttk.Button(nav,text="Каталог символов",command=self.show_symbol_catalog).pack(side="left",padx=3)
   ttk.Button(nav,text="Обозреватель базы знаний",command=self.open_knowledge_browser).pack(side="left",padx=3)
   self.status=tk.StringVar(value="Готово. Сначала проверь подключения.")
@@ -255,7 +247,7 @@ class WoTBrowserApp:
 
  def run_full_scan(self):
   def work():
-   self._ensure_client_reference_catalog()
+   self.log("STATIC_REFERENCE_DISABLED: текущий scan использует только live REPL evidence.")
    model=self.config["ollama"]["chat_model"]
    research=self.config['research']
    self.scanner.set_level_callback(
@@ -286,13 +278,7 @@ class WoTBrowserApp:
      self.log("AI_STAGE_ERROR name=qwen_analysis_and_embedding error=%s; REPL evidence сохранены."%str(exc))
    else:
     self.log("AI_STAGE_SKIPPED name=qwen_analysis_and_embedding reason=disabled_by_config; REPL evidence сохранены.")
-   try:
-    self.log("AI_STAGE_START name=readable_knowledge_export")
-    with self.diagnostics.stage("readable_knowledge_export"):
-     self.knowledge.export_readable()
-    self.log("AI_STAGE_END name=readable_knowledge_export")
-   except Exception as exc:
-    self.log("AI_STAGE_ERROR name=readable_knowledge_export error=%s; REPL evidence и факты сохранены."%str(exc))
+   self.log("AI_STAGE_SKIPPED name=readable_knowledge_export reason=AI_helpers_deferred; REPL evidence сохранены.")
    if result["status"]=="stopped":
     return "Остановлено. Полученные данные сохранены; при следующем запуске сканер продолжит с последней контрольной точки. Исследовано модулей: %d; осталось: %d."%(result["modules_inspected"],result["uninspected_modules"])
    return "FULL SCAN завершён. Статус: %s. Проверено: %d; unavailable: %d; not_loaded: %d; осталось: %d."%(result["status"],result["modules_inspected"],result["modules_unavailable"],result["modules_not_loaded"],result["uninspected_modules"])
