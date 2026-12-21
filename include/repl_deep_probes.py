@@ -751,3 +751,52 @@ def class_member_page_probe(qualified_name, offset=0, limit=100):
         "'total_members': len(_keys), 'offset': %d, 'page_size': %d, "
         "'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (offset, offset + limit, offset, offset, json.dumps(name), offset, limit)
+
+
+def global_container_page_probe(module_name, global_name, offset=0, limit=100):
+    """Page through a loaded module's plain container without calling its values."""
+    module_name = _name(module_name)
+    global_name = _name(global_name)
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), 200))
+    return (
+        "import sys\n"
+        "_module = sys.modules.get(%s)\n"
+        "_ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "_found = %s in _ns\n"
+        "_value = _ns.get(%s) if _found else None\n"
+        "_kind = type(_value).__name__\n"
+        "_rows = []\n"
+        "if isinstance(_value, dict):\n"
+        "    _keys = sorted(_value.keys(), key=lambda _x: "
+        "(type(_x).__name__, id(_x)))\n"
+        "    _page = _keys[%d:%d]\n"
+        "    for _key in _page:\n"
+        "        _simple = isinstance(_key, (str, unicode, int, long, float, bool))\n"
+        "        _rows.append({'index': %d + len(_rows), "
+        "'key_type': type(_key).__name__, "
+        "'key': repr(_key)[:200] if _simple else None, "
+        "'value_type': type(_value[_key]).__name__})\n"
+        "elif isinstance(_value, (list, tuple, set, frozenset)):\n"
+        "    _items = list(_value)\n"
+        "    if isinstance(_value, (set, frozenset)):\n"
+        "        _items.sort(key=lambda _x: (type(_x).__name__, id(_x)))\n"
+        "    _page = _items[%d:%d]\n"
+        "    for _item in _page:\n"
+        "        _rows.append({'index': %d + len(_rows), "
+        "'type': type(_item).__name__, "
+        "'name': getattr(type(_item), '__name__', None), "
+        "'module': getattr(type(_item), '__module__', None)})\n"
+        "else:\n"
+        "    _items = []\n"
+        "_total = len(_value) if _found and isinstance("
+        "_value, (dict, list, tuple, set, frozenset)) else 0\n"
+        "_next = (%d + len(_rows)) if (%d + len(_rows)) < _total else None\n"
+        "_wot_result['data'] = {'module': %s, 'name': %s, "
+        "'found': _found, 'container_type': _kind, 'total_items': _total, "
+        "'offset': %d, 'page_size': %d, 'items': _rows, "
+        "'next_offset': _next, 'truncated': _next is not None}\n"
+    ) % (json.dumps(module_name), json.dumps(global_name),
+         json.dumps(global_name), offset, offset + limit, offset,
+         offset, offset + limit, offset, offset, offset, offset,
+         json.dumps(module_name), json.dumps(global_name), offset, limit)
