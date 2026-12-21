@@ -76,8 +76,8 @@ CAPABILITIES = [
      "description": "os.listdir, os.scandir where supported, stat/lstat, walk with depth and entry checkpoints"},
     {"id": "filesystem.modules", "level": 2, "risk": "read_only",
      "description": "module file paths, package paths, sys.path and importer cache; no local filesystem evidence is merged into REPL research"},
-    {"id": "resources.resmgr", "level": 3, "risk": "api_discovery_first",
-     "description": "discover ResMgr/DataSection APIs and signatures; read resource sections only after the live API is identified"},
+    {"id": "resources.resmgr", "level": 3, "risk": "read_only_resource_io_opt_in",
+     "description": "ResMgr.openSection(path) for a single explicitly selected resource; inspect DataSection type, available members and child keys without writing or extracting"},
     {"id": "resources.packed", "level": 4, "risk": "api_discovery_first",
      "description": "BigWorld ResMgr/DataSection resource containers and packed sections; ops_pack.packPascalString/unpackPascalString/initOpsFormatDef/OpsPacker/OpsUnpacker; serialization.ComponentBinSerializer.serialize, ComponentBinDeserializer.decode/hasItem, ComponentXmlDeserializer.decode; DictPackers.DictPacker/SimpleDictPacker/MergeDictPacker pack/unpack metadata; zipfile.ZipFile.namelist/infolist/read metadata. APIs are discovered first and invoked only through individually approved read operations."},
     {"id": "serialization.formats", "level": 4, "risk": "passive_api_discovery",
@@ -366,6 +366,7 @@ def build_directory_page_probe(path, offset=0, page_size=200):
 PROBE_BUILDERS = {
     "runtime.inventory": build_runtime_inventory_probe,
     "namespace.module_dict": build_module_namespace_probe,
+    "object.instance_dict": build_instance_dict_probe,
     "object.classification": build_object_classification_probe,
     "object.class_hierarchy": build_class_structure_probe,
     "function.signature": build_function_detail_probe,
@@ -374,6 +375,7 @@ PROBE_BUILDERS = {
     "function.bytecode": build_disassembly_probe,
     "errors.contracts": build_error_capture_probe,
     "resources.packed": build_resource_api_probe,
+    "resources.resmgr_section": build_resmgr_section_probe,
     "namespace.dir": build_dir_probe,
     "namespace.attribute_lookup": build_getattr_probe,
     "filesystem.directory_page": build_directory_page_probe,
@@ -386,3 +388,38 @@ def build_probe(probe_id, **params):
     if builder is None:
         raise ValueError("Unknown REPL toolkit probe: %s" % probe_id)
     return builder(**params)
+
+
+def build_instance_dict_probe(module_name, object_name):
+    """Read an already-existing object's raw __dict__; never call its methods."""
+    module = _check(module_name, _MODULE, "module name")
+    name = _check(object_name, _IDENTIFIER, "object name")
+    return (
+        "import sys,types,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
+        "_wot_o=_wot_ns.get(%s); _wot_d=getattr(_wot_o,'__dict__',None); "
+        "_wot_ok=isinstance(_wot_d,dict); "
+        "_wot_keys=sorted([k for k in (_wot_d.keys() if _wot_ok else ()) if isinstance(k,(str,unicode))]); "
+        "_wot_rows=[{'name':k,'type':type(_wot_d.get(k)).__name__,"
+        "'value_repr':repr(_wot_d.get(k))[:1000]} for k in _wot_keys]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'dict_available':_wot_ok,"
+        "'attribute_count':len(_wot_keys),'attributes':_wot_rows,'methods_called':False},ensure_ascii=True))"
+    ) % (_q(module), _q(name), _q(module), _q(name))
+
+
+def build_resmgr_section_probe(resource_path):
+    """Opt-in read of one BigWorld resource section; no writes or recursive walk."""
+    if not isinstance(resource_path, basestring) or not resource_path or len(resource_path) > 1024:
+        raise ValueError("Invalid resource path")
+    return (
+        "import ResMgr,types,json; _wot_path=%s; _wot_sec=ResMgr.openSection(_wot_path); "
+        "_wot_dir=sorted([x for x in dir(_wot_sec) if isinstance(x,(str,unicode))]) if _wot_sec is not None else []; "
+        "_wot_dict=getattr(_wot_sec,'__dict__',None) if _wot_sec is not None else None; "
+        "_wot_keys=getattr(_wot_sec,'keys',None) if _wot_sec is not None else None; "
+        "_wot_child_names=(_wot_keys() if callable(_wot_keys) else []); "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'resource_path':_wot_path,'found':_wot_sec is not None,"
+        "'section_type':(type(_wot_sec).__name__ if _wot_sec is not None else None),"
+        "'members':_wot_dir,'dict_names':(sorted([k for k in _wot_dict.keys() if isinstance(k,(str,unicode))]) if isinstance(_wot_dict,dict) else []),"
+        "'child_keys':list(_wot_child_names) if isinstance(_wot_child_names,(list,tuple)) else [],"
+        "'write_methods_called':False,'recursive_read':False},ensure_ascii=True))"
+    ) % _q(resource_path)
