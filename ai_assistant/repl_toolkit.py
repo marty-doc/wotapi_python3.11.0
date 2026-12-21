@@ -300,10 +300,59 @@ def build_resource_api_probe():
 def build_gc_type_summary_probe():
     """Bounded type statistics; avoids referrer traversal and recursive sizing."""
     return (
-        "import gc,types,json; _wot_objs=gc.get_objects(); "
-        "_wot_counts=dict((getattr(type(_wot_o),'__module__','?')+'.'+getattr(type(_wot_o),'__name__','?'),0) for _wot_o in _wot_objs); "
-        "_wot_counts={_wot_k:sum(1 for _wot_o in _wot_objs if getattr(type(_wot_o),'__module__','?')+'.'+getattr(type(_wot_o),'__name__','?')==_wot_k) for _wot_k in _wot_counts}; "
+        "import gc,types,json,collections; _wot_objs=gc.get_objects(); "
+        "_wot_counts=collections.Counter([getattr(type(_wot_o),'__module__','?')+'.'+getattr(type(_wot_o),'__name__','?') for _wot_o in _wot_objs]); "
         "_wot_top=sorted(_wot_counts.items(),key=lambda x:(-x[1],x[0]))[:300]; "
         "print('WOT_TOOLKIT_JSON:'+json.dumps({'gc_object_count':len(_wot_objs),'type_counts':_wot_top,"
         "'full_heap_walk':True,'referrers_walked':False},ensure_ascii=True))"
     )
+
+
+def build_dir_probe(module_name, object_name):
+    """Opt-in dir(obj); may invoke a custom __dir__ implementation."""
+    module = _check(module_name, _MODULE, "module name")
+    name = _check(object_name, _IDENTIFIER, "object name")
+    return (
+        "import sys,types,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
+        "_wot_o=_wot_ns.get(%s); _wot_names=sorted([x for x in dir(_wot_o) if isinstance(x,(str,unicode))]); "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'dir_names':_wot_names,"
+        "'count':len(_wot_names),'dynamic_dir_may_have_run':True},ensure_ascii=True))"
+    ) % (_q(module), _q(name), _q(module), _q(name))
+
+
+def build_getattr_probe(module_name, object_name, attribute_name):
+    """Opt-in getattr(obj, name); may execute __getattribute__/descriptor code."""
+    module = _check(module_name, _MODULE, "module name")
+    name = _check(object_name, _IDENTIFIER, "object name")
+    attribute = _check(attribute_name, _IDENTIFIER, "attribute name")
+    return (
+        "import sys,types,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
+        "_wot_o=_wot_ns.get(%s); _wot_found=hasattr(_wot_o,%s); "
+        "_wot_v=getattr(_wot_o,%s) if _wot_found else None; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'attribute':%s,"
+        "'found':_wot_found,'value_type':(type(_wot_v).__name__ if _wot_found else None),"
+        "'value_repr':(repr(_wot_v)[:2000] if _wot_found else None),"
+        "'dynamic_attribute_access_may_have_run':True},ensure_ascii=True))"
+    ) % (_q(module), _q(name), _q(attribute), _q(attribute), _q(module), _q(name), _q(attribute))
+
+
+def build_directory_page_probe(path, offset=0, page_size=200):
+    """Read one page from a directory; callers checkpoint offset between pages."""
+    if not isinstance(path, basestring) or not path or len(path) > 512:
+        raise ValueError("Invalid directory path")
+    offset = int(offset)
+    page_size = int(page_size)
+    if offset < 0 or page_size < 1 or page_size > 1000:
+        raise ValueError("Invalid directory page")
+    return (
+        "import os,json; _wot_p=%s; _wot_all=sorted(os.listdir(_wot_p)); "
+        "_wot_page=_wot_all[%d:%d]; "
+        "_wot_rows=[{'name':n,'is_dir':os.path.isdir(os.path.join(_wot_p,n)),"
+        "'is_file':os.path.isfile(os.path.join(_wot_p,n))} for n in _wot_page]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'path':_wot_p,'offset':%d,"
+        "'page_size':%d,'total':len(_wot_all),'next_offset':(%d if %d<len(_wot_all) else None),"
+        "'entries':_wot_rows},ensure_ascii=True))"
+    ) % (_q(path), offset, offset + page_size, offset, page_size,
+         offset + page_size, offset + page_size)
