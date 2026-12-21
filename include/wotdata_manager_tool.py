@@ -80,7 +80,10 @@ class WOTDataTools:
             or relative.suffix.lower() not in ALLOWED_EXTENSIONS
             or relative.name == "index.jsonl"
         ):
-            raise ValueError("WOTDATA accepts only .md, .json and .jsonl paths inside a level")
+            raise ValueError(
+                "WOTDATA accepts only .md, .json and .jsonl paths "
+                "inside a level"
+            )
         path = level_dir / relative
         if not path.resolve().is_relative_to(level_dir.resolve()):
             raise ValueError("WOTDATA path escapes its level directory")
@@ -96,7 +99,8 @@ class WOTDataTools:
         else:
             stem = path.stem
             first = 1
-        return path.with_name("%s%d%s" % (stem, first + number - 1, path.suffix))
+        name = "%s%d%s" % (stem, first + number - 1, path.suffix)
+        return path.with_name(name)
 
     def _next_append_path(self, requested, incoming_size):
         """Select a shard with room, creating unlimited numbered siblings."""
@@ -123,7 +127,9 @@ class WOTDataTools:
         requested = self._data_path(level_dir, shard)
         if requested.suffix.lower() != ".jsonl":
             raise ValueError("append_record accepts only .jsonl files")
-        line = json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n"
+        line = json.dumps(
+            record, ensure_ascii=False, separators=(",", ":")
+        ) + "\n"
         encoded_size = len(line.encode("utf-8"))
         with self.lock:
             path = self._next_append_path(requested, encoded_size)
@@ -141,7 +147,9 @@ class WOTDataTools:
         requested = self._data_path(level_dir, filename)
         suffix = requested.suffix.lower()
         if suffix == ".json":
-            payload = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+            payload = json.dumps(
+                document, ensure_ascii=False, indent=2, sort_keys=True
+            ) + "\n"
         elif suffix == ".md":
             if not isinstance(document, str):
                 raise TypeError("Markdown documents must be strings")
