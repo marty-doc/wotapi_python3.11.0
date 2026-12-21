@@ -230,6 +230,9 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
                         pending.append((child, depth + 1))
         _save_resume_state(state_path, pending, visited)
         if stop_for_entry_limit:
+            visited.discard(directory)
+            pending.appendleft((directory, depth))
+            _save_resume_state(state_path, pending, visited)
             break
         if totals["entries_seen"] >= MAX_TOTAL_ENTRIES and pending:
             totals["entry_limit_reached"] = True
