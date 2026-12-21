@@ -439,7 +439,8 @@ class App:
                     # refresh the authoritative manager state before enabling
                     # the next retry button. This also repairs stale active_level.
                     try:
-                        if self.scanner_worker.status().get("state") == "RUNNING":
+                        if (kind != "RESULT" and
+                                self.scanner_worker.status().get("state") == "RUNNING"):
                             self._status_request_id = self.scanner_worker.send(
                                 "STATUS", {})
                     except Exception:
