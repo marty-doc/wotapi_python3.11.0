@@ -146,30 +146,40 @@ class App:
         ttk.Label(repl_row, textvariable=self.repl_detail,
                   foreground="#666").pack(side="left", padx=(6, 1))
 
-        # Three resizable vertical work areas.
-        work = ttk.Panedwindow(outer, orient="horizontal")
+        # Three equal work areas: identical column widths and matching content heights.
+        work = ttk.Frame(outer)
         work.pack(fill="both", expand=True)
+        work.grid_columnconfigure(0, weight=1, uniform="work_panels")
+        work.grid_columnconfigure(1, weight=1, uniform="work_panels")
+        work.grid_columnconfigure(2, weight=1, uniform="work_panels")
+        work.grid_rowconfigure(1, weight=1)
 
         tree_panel = ttk.Frame(work, padding=(0, 0, 5, 0))
         details_panel = ttk.Frame(work, padding=(5, 0, 5, 0))
         description_panel = ttk.Frame(work, padding=(5, 0, 0, 0))
-        work.add(tree_panel, weight=1)
-        work.add(details_panel, weight=1)
-        work.add(description_panel, weight=1)
+        tree_panel.grid(row=0, column=0, sticky="nsew")
+        details_panel.grid(row=0, column=1, sticky="nsew")
+        description_panel.grid(row=0, column=2, sticky="nsew")
+        for panel in (tree_panel, details_panel, description_panel):
+            panel.grid_rowconfigure(1, weight=1)
+            panel.grid_columnconfigure(0, weight=1)
 
         ttk.Label(tree_panel, text="WOTDATA",
-                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
+                  font=("Segoe UI", 10, "bold")).grid(
+                      row=0, column=0, sticky="w", pady=(0, 5))
         tree_wrap = ttk.Frame(tree_panel)
-        tree_wrap.pack(fill="both", expand=True)
+        tree_wrap.grid(row=1, column=0, sticky="nsew")
+        tree_wrap.grid_rowconfigure(0, weight=1)
+        tree_wrap.grid_columnconfigure(0, weight=1)
         self.tree = ttk.Treeview(
             tree_wrap, columns=("kind", "count"), show="tree headings",
             selectmode="browse")
         self.tree.heading("#0", text="Knowledge base")
         self.tree.heading("kind", text="Type")
         self.tree.heading("count", text="Records")
-        self.tree.column("#0", width=235, minwidth=150)
-        self.tree.column("kind", width=85, minwidth=65, anchor="w")
-        self.tree.column("count", width=65, minwidth=50, anchor="e")
+        self.tree.column("#0", width=235, minwidth=90)
+        self.tree.column("kind", width=85, minwidth=45, anchor="w")
+        self.tree.column("count", width=65, minwidth=40, anchor="e")
         tree_y = ttk.Scrollbar(tree_wrap, orient="vertical",
                                command=self.tree.yview)
         tree_x = ttk.Scrollbar(tree_wrap, orient="horizontal",
@@ -179,32 +189,35 @@ class App:
         self.tree.grid(row=0, column=0, sticky="nsew")
         tree_y.grid(row=0, column=1, sticky="ns")
         tree_x.grid(row=1, column=0, sticky="ew")
-        tree_wrap.rowconfigure(0, weight=1)
-        tree_wrap.columnconfigure(0, weight=1)
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
         self._bind_mousewheel(self.tree)
 
         ttk.Label(details_panel, text="Selected record",
-                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
+                  font=("Segoe UI", 10, "bold")).grid(
+                      row=0, column=0, sticky="w", pady=(0, 5))
         self.details = tk.Text(details_panel, wrap="word", state="disabled",
                                font=("Consolas", 9), padx=8, pady=8,
                                undo=False)
         details_scroll = ttk.Scrollbar(
             details_panel, orient="vertical", command=self.details.yview)
         self.details.configure(yscrollcommand=details_scroll.set)
-        self.details.pack(side="left", fill="both", expand=True)
-        details_scroll.pack(side="right", fill="y")
+        self.details.grid(row=1, column=0, sticky="nsew")
+        details_scroll.grid(row=1, column=1, sticky="ns")
         self._bind_mousewheel(self.details)
 
         description_header = ttk.Frame(description_panel)
-        description_header.pack(fill="x", pady=(0, 5))
+        description_header.grid(row=0, column=0, sticky="ew", pady=(0, 5))
         ttk.Label(description_header, text="Description",
                   font=("Segoe UI", 10, "bold")).pack(side="left")
         self.apply_button = ttk.Button(
             description_header, text="Apply", command=self.apply_description,
             state="disabled")
         self.apply_button.pack(side="right")
+        self.description_hint = tk.StringVar(
+            value="Select a record to view or edit its description.")
+        ttk.Label(description_header, textvariable=self.description_hint,
+                  foreground="#666").pack(side="left", padx=(8, 0))
         self.description = tk.Text(
             description_panel, wrap="word", font=("Segoe UI", 10),
             padx=8, pady=8, undo=True)
@@ -212,13 +225,9 @@ class App:
             description_panel, orient="vertical",
             command=self.description.yview)
         self.description.configure(yscrollcommand=desc_scroll.set)
-        self.description.pack(side="left", fill="both", expand=True)
-        desc_scroll.pack(side="right", fill="y")
+        self.description.grid(row=1, column=0, sticky="nsew")
+        desc_scroll.grid(row=1, column=1, sticky="ns")
         self._bind_mousewheel(self.description)
-        self.description_hint = tk.StringVar(
-            value="Select a record to view or edit its description.")
-        ttk.Label(description_panel, textvariable=self.description_hint,
-                  foreground="#666").pack(anchor="w", pady=(6, 0))
 
         self.status = tk.StringVar(value="")
         status = ttk.Label(outer, textvariable=self.status,
