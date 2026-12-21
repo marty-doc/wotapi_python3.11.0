@@ -522,7 +522,10 @@ class App:
             button = self.level_buttons[level]
             state = states.get(
                 level, "READY" if level == active else "LOCKED")
-            if level == active and self._transport_connected() and not busy:
+            # Completed levels remain available for refresh scans. The
+            # first incomplete level is the only forward-progress target.
+            if ((state == "COMPLETE" or level == active) and
+                    self._transport_connected() and not busy):
                 button.configure(state="normal")
             else:
                 button.configure(state="disabled")
@@ -545,8 +548,11 @@ class App:
         if self._scan_request_id is not None:
             self._set_status("A research level is already running.")
             return
-        if level != self.scanner_status.get("active_level", LEVEL_TITLES[0][0]):
-            self._set_status("Research levels must be completed in order.")
+        states = self.scanner_status.get("levels", {})
+        active = self.scanner_status.get("active_level", LEVEL_TITLES[0][0])
+        if level != active and states.get(level) != "COMPLETE":
+            self._set_status(
+                "Only completed levels can be refreshed out of sequence.")
             return
         if not self._transport_connected():
             self._set_status("Cannot scan: REPL transport is not connected.")
