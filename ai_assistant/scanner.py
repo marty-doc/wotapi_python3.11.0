@@ -16,6 +16,7 @@ from .native_evidence import parse_native_probe
 from .vfs_inventory import inventory_vfs
 from .module_inventory import build_module_inventories, parse_builtin_module_names
 from .import_discovery import build_import_source, parse_import_result, merge_candidate_names
+from .repl_toolkit import capability_catalog
 from .research_loop import (
     MAX_MODULE_INSPECTIONS,
     build_batch_source,
@@ -48,6 +49,20 @@ class ScanCoordinator:
         self._source_resolution_status = {}
         self._source_resolution_pending = {}
         self._source_resolution_omitted = {}
+        # This is a capability plan only. The scanner still obtains all
+        # research evidence from live REPL responses.
+        self.toolkit_capabilities = capability_catalog()
+
+    def get_toolkit_capabilities(self, level=None):
+        """Return available REPL observation tools, optionally for one depth."""
+        if level is None:
+            return [dict(item) for item in self.toolkit_capabilities]
+        try:
+            level = int(level)
+        except (TypeError, ValueError):
+            raise ValueError("Invalid research level")
+        return [dict(item) for item in self.toolkit_capabilities
+                if item.get("level") == level]
 
     def set_diagnostics(self, diagnostics):
         self.diagnostics = diagnostics
