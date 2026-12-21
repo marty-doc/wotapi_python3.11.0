@@ -574,7 +574,6 @@ class REPLTools:
             "            if len(resource_report['errors']) < 200:\n"
             "                resource_report['errors'].append(\n"
             "                    {'path': current_path, 'error': repr(exc)})\n"
-            "                    {'path': current_path, 'error': repr(exc)})\n"
             "            return\n"
             "        resource_report['directories'] += 1\n"
             "        name_set = set([str(x) for x in names])\n"
