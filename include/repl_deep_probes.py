@@ -154,8 +154,8 @@ def resource_directory_probe(directory="", offset=0, limit=200):
 def loaded_module_names_probe():
     """Capture one stable snapshot of loaded module names without importing."""
     return (
-        "import sys\\n"
-        "_wot_result['data'] = sorted(sys.modules.keys())\\n"
+        "import sys\n"
+        "_wot_result['data'] = sorted(sys.modules.keys())\n"
     )
 
 
