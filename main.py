@@ -121,6 +121,12 @@ class App:
             action_row, text="Load WOT DATA", command=self.load_data)
         self.load_button.pack(side="left")
 
+        self.status = tk.StringVar(value="")
+        status = ttk.Label(action_row, textvariable=self.status,
+                           style="Status.TLabel", relief="sunken",
+                           anchor="w")
+        status.pack(side="left", fill="x", expand=True, padx=8)
+
         repl_box = ttk.LabelFrame(action_row, text="REPL connection",
                                   style="Section.TLabelframe", padding=(6, 2))
         repl_box.pack(side="right")
@@ -223,11 +229,6 @@ class App:
                   foreground="#666").grid(
                       row=2, column=0, sticky="w", pady=(3, 0))
 
-        self.status = tk.StringVar(value="")
-        status = ttk.Label(outer, textvariable=self.status,
-                           style="Status.TLabel", relief="sunken",
-                           anchor="w")
-        status.pack(fill="x", pady=(8, 0))
 
     @staticmethod
     def _bind_mousewheel(widget):
