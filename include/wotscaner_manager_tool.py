@@ -177,8 +177,9 @@ class REPLTools:
     def module_probe(self, module_name):
         name = self.validate_name(module_name)
         return self._probe(
-            "import importlib, types\n"
-            "module = importlib.import_module(%r)\n"
+            "import sys, types\n"
+            "module = sys.modules.get(%r)\n"
+            "if module is None: raise LookupError('Module is not already loaded')\n"
             "ns = getattr(module, '__dict__', {})\n"
             "items = []\n"
             "for key in sorted(ns.keys()):\n"
@@ -197,9 +198,10 @@ class REPLTools:
     def class_probe(self, qualified_name):
         name = self.validate_name(qualified_name)
         return self._probe(
-            "import importlib, inspect\n"
+            "import sys, inspect\n"
             "parts = %r.split('.')\n"
-            "obj = importlib.import_module(parts[0])\n"
+            "obj = sys.modules.get(parts[0])\n"
+            "if obj is None: raise LookupError('Top-level module is not already loaded')\n"
             "for part in parts[1:]: obj = getattr(obj, part)\n"
             "if not inspect.isclass(obj):\n"
             "    raise TypeError('Target is not a class/type')\n"
@@ -228,9 +230,10 @@ class REPLTools:
     def object_probe(self, qualified_name, include_values=False):
         name = self.validate_name(qualified_name)
         body = (
-            "import importlib, inspect\n"
+            "import sys, inspect\n"
             "parts = %r.split('.')\n"
-            "obj = importlib.import_module(parts[0])\n"
+            "obj = sys.modules.get(parts[0])\n"
+            "if obj is None: raise LookupError('Top-level module is not already loaded')\n"
             "for part in parts[1:]: obj = getattr(obj, part)\n"
             "result = {'name': %r, 'type': type(obj).__name__, "
             "'type_module': getattr(type(obj), '__module__', None), "
@@ -296,9 +299,10 @@ class REPLTools:
     def source_probe(self, qualified_name):
         name = self.validate_name(qualified_name)
         return self._probe(
-            "import importlib, inspect\n"
+            "import sys, inspect\n"
             "parts = %r.split('.')\n"
-            "obj = importlib.import_module(parts[0])\n"
+            "obj = sys.modules.get(parts[0])\n"
+            "if obj is None: raise LookupError('Top-level module is not already loaded')\n"
             "for part in parts[1:]: obj = getattr(obj, part)\n"
             "result = {}\n"
             "for label, func in (('source', inspect.getsource), "
@@ -311,8 +315,9 @@ class REPLTools:
     def package_probe(self, package_name):
         name = self.validate_name(package_name)
         return self._probe(
-            "import importlib, pkgutil\n"
-            "pkg = importlib.import_module(%r)\n"
+            "import sys, pkgutil\n"
+            "pkg = sys.modules.get(%r)\n"
+            "if pkg is None: raise LookupError('Package is not already loaded; use IMPORT_ONE first')\n"
             "paths = list(getattr(pkg, '__path__', []))\n"
             "items = []\n"
             "for path in paths:\n"
@@ -326,8 +331,9 @@ class REPLTools:
     def globals_probe(self, module_name):
         name = self.validate_name(module_name)
         return self._probe(
-            "import importlib\n"
-            "mod = importlib.import_module(%r)\n"
+            "import sys\n"
+            "mod = sys.modules.get(%r)\n"
+            "if mod is None: raise LookupError('Module is not already loaded')\n"
             "ns = getattr(mod, '__dict__', {})\n"
             "_wot_result['data'] = {'globals': sorted(ns.keys()), "
             "'builtins': sorted(ns.get('__builtins__', {}).keys()) "
@@ -352,10 +358,11 @@ class REPLTools:
         if level == LEVEL_NAMES[4]:
             return self.class_probe(target)
         if level == LEVEL_NAMES[5]:
-            return self.object_probe(target, bool(options.get("evaluate_values")))
+            return self.descriptor_probe(target)
         if level == LEVEL_NAMES[6]:
-            return self.function_probe(target, bool(options.get("include_source")))
-        return self.source_probe(target)
+            return self.object_probe(target, False)
+        return self.function_detail_probe(
+            target, bool(options.get("include_bytecode", True)))
 
     def inventory_sequence(self):
         """Return the safe baseline probes in the required execution order."""
