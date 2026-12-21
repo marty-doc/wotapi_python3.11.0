@@ -163,7 +163,7 @@ class App:
         work.pack(fill="both", expand=True)
         for column in range(3):
             work.grid_columnconfigure(column, weight=1, uniform="work_panels")
-        work.grid_rowconfigure(1, weight=1)
+        work.grid_rowconfigure(0, weight=1)
 
         tree_panel = ttk.Frame(work, padding=(4, 0, 4, 0))
         details_panel = ttk.Frame(work, padding=(4, 0, 4, 0))
@@ -187,9 +187,11 @@ class App:
                   font=self.ui_font, anchor="center").grid(
                       row=0, column=1, sticky="nsew")
         tree_wrap = ttk.Frame(tree_panel)
-        tree_wrap.grid(row=1, column=0, sticky="nsew")
+        tree_wrap.grid(row=1, column=0, rowspan=2, sticky="nsew")
         tree_wrap.grid_rowconfigure(0, weight=1)
+        tree_wrap.grid_rowconfigure(1, minsize=24, weight=0)
         tree_wrap.grid_columnconfigure(0, weight=1)
+        tree_wrap.grid_columnconfigure(1, minsize=18, weight=0)
         # Compact single-column hierarchy: level -> object type (total) -> records.
         self.tree = ttk.Treeview(
             tree_wrap, show="tree", selectmode="browse")
@@ -199,12 +201,12 @@ class App:
         self.tree_y = ttk.Scrollbar(
             tree_wrap, orient="vertical", command=self.tree.yview)
         self.tree_x = ttk.Scrollbar(
-            tree_panel, orient="horizontal", command=self.tree.xview)
+            tree_wrap, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=self.tree_y.set,
                             xscrollcommand=self.tree_x.set)
         self.tree.grid(row=0, column=0, sticky="nsew")
         self.tree_y.grid(row=0, column=1, sticky="ns")
-        self.tree_x.grid(row=2, column=0, sticky="ew")
+        self.tree_x.grid(row=1, column=0, sticky="ew")
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
         self.tree.bind("<Configure>", self._schedule_tree_scrollbar_refresh)
         self.tree.bind("<<TreeviewClose>>", self._schedule_tree_scrollbar_refresh)
@@ -217,14 +219,14 @@ class App:
         self.details = tk.Text(
             details_panel, wrap="none", state="disabled",
             font=self.ui_font, padx=8, pady=8, undo=False)
-        details_y = ttk.Scrollbar(
+        self.details_y = ttk.Scrollbar(
             details_panel, orient="vertical", command=self.details.yview)
         details_x = ttk.Scrollbar(
             details_panel, orient="horizontal", command=self.details.xview)
-        self.details.configure(yscrollcommand=details_y.set,
+        self.details.configure(yscrollcommand=self.details_y.set,
                                xscrollcommand=details_x.set)
         self.details.grid(row=1, column=0, sticky="nsew")
-        details_y.grid(row=1, column=1, sticky="ns")
+        self.details_y.grid(row=1, column=1, sticky="ns")
         details_x.grid(row=2, column=0, sticky="ew")
         self._bind_mousewheel(self.details)
 
@@ -241,12 +243,12 @@ class App:
         self.description = tk.Text(
             description_panel, wrap="word", font=self.ui_font,
             padx=8, pady=8, undo=True)
-        desc_scroll = ttk.Scrollbar(
+        self.description_y = ttk.Scrollbar(
             description_panel, orient="vertical",
             command=self.description.yview)
-        self.description.configure(yscrollcommand=desc_scroll.set)
+        self.description.configure(yscrollcommand=self.description_y.set)
         self.description.grid(row=1, column=0, sticky="nsew")
-        desc_scroll.grid(row=1, column=1, sticky="ns")
+        self.description_y.grid(row=1, column=1, sticky="ns")
         self._bind_mousewheel(self.description)
         self.description_hint = tk.StringVar(
             value="Select a record to view or edit its description.")
@@ -419,8 +421,6 @@ class App:
             self._tree_content_width = required
             self.tree.column("#0", width=required, minwidth=90, stretch=False)
             self.tree.update_idletasks()
-            self.tree_x.set(*self.tree.xview())
-            self.tree_y.set(*self.tree.yview())
         except tk.TclError:
             pass
 
