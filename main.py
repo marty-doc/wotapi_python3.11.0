@@ -99,7 +99,7 @@ class App:
         outer = ttk.Frame(self.root, padding=10)
         outer.pack(fill="both", expand=True)
 
-        # Research controls: one button and one independent progress/status bar per level.
+        # One button and independent progress/status bar per research level.
         scan_box = ttk.LabelFrame(outer, text="Research levels",
                                  style="Section.TLabelframe", padding=8)
         scan_box.pack(fill="x", pady=(0, 8))
@@ -192,7 +192,7 @@ class App:
         tree_wrap.grid_rowconfigure(1, minsize=24, weight=0)
         tree_wrap.grid_columnconfigure(0, weight=1)
         tree_wrap.grid_columnconfigure(1, minsize=18, weight=0)
-        # Compact single-column hierarchy: level -> object type (total) -> records.
+        # Compact hierarchy: level -> object type (total) -> records.
         self.tree = ttk.Treeview(
             tree_wrap, show="tree", selectmode="browse")
         self.tree.column("#0", width=300, minwidth=90, stretch=False)
@@ -209,7 +209,9 @@ class App:
         self.tree_x.grid(row=1, column=0, sticky="ew")
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
         self.tree.bind("<Configure>", self._schedule_tree_scrollbar_refresh)
-        self.tree.bind("<<TreeviewClose>>", self._schedule_tree_scrollbar_refresh)
+        self.tree.bind(
+            "<<TreeviewClose>>", self._schedule_tree_scrollbar_refresh
+        )
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
         self._bind_mousewheel(self.tree)
 
@@ -259,7 +261,7 @@ class App:
 
     @staticmethod
     def _bind_mousewheel(widget):
-        """Route wheel input only to the work area currently under the pointer."""
+        """Route wheel input to the work area under the pointer."""
         def on_mousewheel(event):
             if getattr(event, "num", None) == 4:
                 widget.yview_scroll(-1, "units")
@@ -288,7 +290,10 @@ class App:
 
     def _update_repl_state(self):
         connected = self._transport_connected()
-        connecting = self._connect_worker is not None and self._connect_worker.is_alive()
+        connecting = (
+            self._connect_worker is not None
+            and self._connect_worker.is_alive()
+        )
         if connected:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#25834a")
             self.repl_button.configure(text="Disconnect", state="normal")
@@ -308,7 +313,10 @@ class App:
     def connect_repl(self):
         if self._transport_connected():
             return
-        if self._connect_worker is not None and self._connect_worker.is_alive():
+        if (
+            self._connect_worker is not None
+            and self._connect_worker.is_alive()
+        ):
             return
         repl_config = self.config.get("repl", {})
         host = repl_config.get("host", "127.0.0.1")
@@ -337,7 +345,10 @@ class App:
         try:
             success, transport, detail = self._connect_results.get_nowait()
         except queue.Empty:
-            if self._connect_worker is not None and self._connect_worker.is_alive():
+            if (
+                self._connect_worker is not None
+                and self._connect_worker.is_alive()
+            ):
                 self.root.after(100, self._poll_connect_result)
             else:
                 self._connect_worker = None
@@ -392,15 +403,19 @@ class App:
             return
         if not self._transport_connected():
             self._set_status("Cannot scan: REPL transport is not connected.")
-            self.logger.warning("Scan blocked for %s: no REPL transport", level)
+            self.logger.warning(
+                "Scan blocked for %s: no REPL transport", level
+            )
             return
-        # The real research pipeline is intentionally not represented as complete
-        # until the REPL transport and validated level workflow are implemented.
-        self._set_status("REPL connected; research pipeline is not yet enabled.")
+        # Do not report scanning as complete until the REPL research
+        # pipeline and validated level workflow are implemented.
+        self._set_status(
+            "REPL connected; research pipeline is not yet enabled."
+        )
         self.logger.info("Scan requested for %s; pipeline not enabled", level)
 
     def _refresh_tree_scrollbars(self, event=None):
-        """Recalculate the tree's scrollable area from currently visible rows."""
+        """Recalculate the tree's scrollable area from visible rows."""
         try:
             self.tree.update_idletasks()
             viewport = max(90, self.tree.winfo_width())
@@ -452,7 +467,9 @@ class App:
             self._update_tree_content_width("Expand to view object types", 1)
         self.tree.update_idletasks()
         self._schedule_tree_scrollbar_refresh()
-        self._set_status("WOTDATA loaded. Expand a level, then an object type.")
+        self._set_status(
+            "WOTDATA loaded. Expand a level, then an object type."
+        )
         self.logger.info("WOTDATA level tree loaded")
 
     def _open_tree_branch(self, event=None):
@@ -468,7 +485,9 @@ class App:
             return
         self.tree.delete(children[0])
         try:
-            page_size = int(self.config.get("storage", {}).get("page_size", 100))
+            page_size = int(
+                self.config.get("storage", {}).get("page_size", 100)
+            )
             if "level" in tags:
                 level = tags[1]
                 groups = self.data.group_counts(level)
@@ -484,7 +503,8 @@ class App:
                     self._update_tree_content_width(
                         "Expand to view records", 2)
                 if not groups:
-                    self.tree.insert(parent, "end", text="No records in this level",
+                    self.tree.insert(
+                        parent, "end", text="No records in this level",
                                      tags=("empty",))
                 self._set_status("%s: %d object types." %
                                  (level, len(groups)))
@@ -520,7 +540,9 @@ class App:
         if node not in self.records:
             self.selected_record_id = None
             self.apply_button.configure(state="disabled")
-            self.description_hint.set("Select a record to edit its description.")
+            self.description_hint.set(
+                "Select a record to edit its description."
+            )
             self._set_text(self.details, "")
             self.description.delete("1.0", "end")
             return
@@ -573,7 +595,9 @@ class App:
             self.description_hint.set("Saved for ID: " + record_id)
             self._set_status("Description saved.")
         except Exception:
-            self.logger.exception("Could not save description for %s", record_id)
+            self.logger.exception(
+                "Could not save description for %s", record_id
+            )
             self._set_status("Description save failed; see log/log.txt.")
             messagebox.showerror(
                 "Save error", "Could not save Description. See log/log.txt.")

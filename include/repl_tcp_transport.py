@@ -1,4 +1,7 @@
-"""TCP transport for the in-game WoT BigWorld REPL (Python 3.11 client side)."""
+"""TCP transport for the in-game WoT BigWorld REPL.
+
+This module runs on the Python 3.11 application side.
+"""
 import socket
 import threading
 
