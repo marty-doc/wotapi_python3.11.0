@@ -393,13 +393,15 @@ class App:
                                      payload.get("error", "unknown error"))
         except Exception:
             self.logger.exception("Failed to poll scanner process")
-        if (self._connect_request_id is not None and
-                self.scanner_worker.status().get("state") in ("ERROR", "STOPPED")):
+        scanner_state = self.scanner_worker.status().get("state")
+        if (scanner_state in ("ERROR", "STOPPED") and
+                (self._connect_request_id is not None or self._repl_connected)):
             self._connect_request_id = None
             self.status_progress.stop()
             self._repl_connected = False
             self._set_status("Scanner manager process is unavailable; see log/log.txt.")
             self._update_repl_state()
+            self._refresh_level_controls()
         if self.root.winfo_exists():
             self.root.after(100, self._poll_scanner_messages)
 
