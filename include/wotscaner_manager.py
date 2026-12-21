@@ -78,6 +78,9 @@ class WoTScannerManager:
             raise ScannerStateError("Scanner is already executing a task")
         if max_modules is not None and int(max_modules) < 1:
             raise ValueError("max_modules must be positive")
+        if import_unloaded and max_modules is None:
+            raise ValueError(
+                "Explicit imports require a finite max_modules batch limit")
         self.current_task = "module_inventory"
         self.last_error = None
         self.started_at = time.time()
