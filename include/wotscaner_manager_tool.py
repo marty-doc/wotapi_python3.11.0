@@ -523,6 +523,20 @@ class REPLTools:
             module_names, max_modules, max_classes, max_members,
             max_globals, max_items))
 
+
+
+    def namespace_page_probe(self, qualified_name, offset=0, limit=200):
+        from .repl_deep_probes import namespace_page_probe
+        return self._probe(namespace_page_probe(qualified_name, offset, limit))
+
+    def wot_component_page_probe(self, offset=0, limit=20):
+        from .repl_deep_probes import wot_component_page_probe
+        return self._probe(wot_component_page_probe(offset, limit))
+
+    def wot_runtime_links_page_probe(self, offset=0, limit=20):
+        from .repl_deep_probes import wot_runtime_links_page_probe
+        return self._probe(wot_runtime_links_page_probe(offset, limit))
+
     def runtime_objects_probe(self, module_names=None, max_modules=40,
                               max_objects=1000):
         """Summarize existing module-global objects without invoking them."""
