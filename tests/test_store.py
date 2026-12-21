@@ -76,16 +76,19 @@ class EvidenceStoreTests(unittest.TestCase):
         self.assertEqual(self.store.recent(10)[0]["id"], "rebuild-me")
 
 
-    def test_segment_count_is_hard_bounded(self):
-        store = EvidenceStore(self.root / "bounded", max_file_bytes=4096,
+    def test_segment_count_is_not_artificially_bounded(self):
+        store = EvidenceStore(self.root / "unbounded-segments", max_file_bytes=4096,
                               shard_bytes=512, max_shards_per_level=1)
-        store.add("one", "lvl1_executable", "probe", "x" * 90)
-        with self.assertRaisesRegex(RuntimeError, "Knowledge capacity reached"):
-            store.add("two", "lvl1_executable", "probe", "y" * 90)
-        files = list((self.root / "bounded" / "lvl1_executable").glob("evidence_*.jsonl"))
-        self.assertEqual(len(files), 1)
-        self.assertEqual(len(store.recent(10)), 1)
-        store.close()
+        try:
+            for index in range(8):
+                store.add("unbounded-%d" % index, "lvl1_architecture",
+                          "probe", "x" * 100)
+            files = list((self.root / "unbounded-segments" /
+                          "lvl1_architecture").glob("evidence_*.jsonl"))
+            self.assertGreater(len(files), 1)
+            self.assertEqual(len(store.recent(20, "lvl1_architecture")), 8)
+        finally:
+            store.close()
 
     def test_existing_segments_above_old_limit_can_still_accept_append(self):
         root = self.root / "legacy-over-limit"
@@ -181,24 +184,32 @@ class EvidenceStoreTests(unittest.TestCase):
 
 
 
-    def test_zero_shard_limit_uses_safe_default_instead_of_unlimited_files(self):
-        store = EvidenceStore(self.root / "bounded-default", max_file_bytes=4096,
-                              shard_bytes=512, max_shards_per_level=0)
+    def test_canonical_eight_levels_and_lazy_pages(self):
+        from ai_assistant.store import CANONICAL_LEVELS
+        self.assertEqual(len(CANONICAL_LEVELS), 8)
+        for index in range(5):
+            self.store.add("lazy-%d" % index, "lvl4_modules", "repl-module",
+                           "payload-%d" % index)
+        first, cursor = self.store.page_level("lvl4_modules", 0, 2)
+        second, next_cursor = self.store.page_level("lvl4_modules", cursor, 2)
+        third, final_cursor = self.store.page_level("lvl4_modules", next_cursor, 2)
+        self.assertEqual(len(first), 2)
+        self.assertEqual(len(second), 2)
+        self.assertEqual(len(third), 1)
+        self.assertEqual(self.store.get(first[0]["id"])["id"], first[0]["id"])
+        self.assertEqual(self.store.level_summary()["lvl4_modules"]["records"], 5)
+
+    def test_segment_count_setting_is_ignored_for_compatibility(self):
+        store = EvidenceStore(self.root / "compat", max_file_bytes=4096,
+                              shard_bytes=512, max_shards_per_level=1)
         try:
-            self.assertEqual(store.max_shards_per_level, 16)
-            for index in range(16):
-                store.add("bounded-%02d" % index, "lvl4_python_client",
-                          "probe-%02d" % index, "x" * 100)
-            with self.assertRaisesRegex(RuntimeError, "Knowledge capacity reached"):
-                store.add("bounded-overflow", "lvl4_python_client",
-                          "probe-overflow", "x" * 100)
-            folder = self.root / "bounded-default" / "lvl4_python_client"
-            files = sorted(folder.glob("evidence_*.jsonl"))
-            self.assertEqual(len(files), 16)
-            self.assertLessEqual(max(path.stat().st_size for path in files), 512)
-            self.assertEqual(len(store.recent(50, "lvl4_python_client")), 16)
+            self.assertIsNone(store.max_shards_per_level)
+            for index in range(8):
+                store.add("compat-%d" % index, "lvl4_modules", "probe", "x" * 100)
+            self.assertEqual(len(store.recent(20, "lvl4_modules")), 8)
         finally:
             store.close()
+
 
 if __name__ == "__main__":
     unittest.main()
