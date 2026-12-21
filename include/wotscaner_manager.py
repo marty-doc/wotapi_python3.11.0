@@ -97,6 +97,10 @@ class WoTScannerManager:
         queued = set()
         completed = 0
         total = 0
+        existing_record_ids = (
+            set(self.data.record_ids(LEVELS[3]))
+            if self.data is not None else set()
+        )
 
         def emit_progress(name, phase):
             self._emit("module_progress", module=name, phase=phase,
@@ -127,7 +131,12 @@ class WoTScannerManager:
                         source={"runtime": "WoT REPL", "scan_phase": phase},
                         data=item,
                         status="inspected" if item.get("import_ok") else "failed")
-                    self.data.upsert_record(LEVELS[3], record)
+                    record_id = record.get("id")
+                    if record_id in existing_record_ids:
+                        self.data.upsert_record(LEVELS[3], record)
+                    else:
+                        self.data.append_record(LEVELS[3], record)
+                        existing_record_ids.add(record_id)
                     summary["persisted"] = summary.get("persisted", 0) + 1
                 except Exception:
                     self.logger.exception("Could not persist module scan: %s", name)
