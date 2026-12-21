@@ -100,14 +100,18 @@ class EvidenceStore:
         return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
     def _discover_active_shards(self):
+        # Keep only the highest-numbered path per level; do not retain a
+        # directory-sized list of shard paths in memory.
         for level in LEVELS:
-            found = []
+            best_number, best_path = 0, None
             for path in (self.root / level).glob("evidence_*.jsonl"):
                 match = _PATTERN.match(path.name)
                 if match:
-                    found.append((int(match.group(1)), path))
-            if found:
-                self._active_shards[level] = max(found, key=lambda x: x[0])[1]
+                    number = int(match.group(1))
+                    if number > best_number:
+                        best_number, best_path = number, path
+            if best_path is not None:
+                self._active_shards[level] = best_path
 
     def _write_manifest(self):
         temp = self.manifest_path.with_suffix(".json.tmp")
@@ -209,11 +213,12 @@ class EvidenceStore:
     def _next_shard(self, level):
         active = self._active_shards.get(level)
         folder = self.root / level
-        existing = []
+        existing_count, highest_number = 0, 0
         for candidate in folder.glob("evidence_*.jsonl"):
             match = _PATTERN.match(candidate.name)
             if match:
-                existing.append((int(match.group(1)), candidate))
+                existing_count += 1
+                highest_number = max(highest_number, int(match.group(1)))
         # Reuse the current segment before enforcing the creation limit. Older
         # databases may already contain more segments than today's configured
         # limit; that must not prevent appending to a segment that still has room.
@@ -224,8 +229,7 @@ class EvidenceStore:
                                "configured maximum is %d x %d bytes. "
                                "Export or explicitly curate/archive old evidence; no evidence was deleted."
                                % (level, len(existing), self.max_shards_per_level, self.shard_bytes))
-        number = max([x[0] for x in existing] or [0])
-        path = folder / ("evidence_%06d.jsonl" % (number + 1))
+        path = folder / ("evidence_%06d.jsonl" % (highest_number + 1))
         self._active_shards[level] = path
         return path
 
@@ -383,9 +387,15 @@ class EvidenceStore:
                 "WHERE source<>? AND source NOT LIKE ? AND source NOT LIKE ?",
                 excluded).fetchone()[0]
             for level in sorted(LEVELS):
-                files = list((self.root / level).glob("evidence_*.jsonl"))
-                size = sum(p.stat().st_size for p in files)
-                result["levels"][level] = {"files": len(files), "bytes": size}
+                file_count, size = 0, 0
+                for path in (self.root / level).glob("evidence_*.jsonl"):
+                    if _PATTERN.match(path.name):
+                        file_count += 1
+                        try:
+                            size += path.stat().st_size
+                        except OSError:
+                            pass
+                result["levels"][level] = {"files": file_count, "bytes": size}
                 result["total_bytes"] += size
         return result
 
