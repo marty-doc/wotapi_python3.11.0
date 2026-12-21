@@ -89,7 +89,7 @@ class TCPREPLTransport:
         header = bytearray()
         while True:
             char = cls._recv_exact(sock, 1)
-            if char == b"\\n":
+            if char == b"\n":
                 break
             header.extend(char)
             if len(header) > 128:
@@ -123,7 +123,7 @@ class TCPREPLTransport:
                 raise ConnectionError("REPL is not connected")
             self._command_id += 1
             command_id = self._command_id
-            header = ("COMMAND %d %d\\n" %
+            header = ("COMMAND %d %d\n" %
                       (command_id, len(payload))).encode("ascii")
             try:
                 sock.sendall(header + payload)
