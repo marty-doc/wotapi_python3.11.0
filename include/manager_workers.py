@@ -18,6 +18,7 @@ DATA_OPERATIONS = frozenset((
     "update_record", "delete_record", "find_related", "validate",
     "rebuild_indexes", "export_jsonl", "import_jsonl", "group_counts",
     "health", "upsert_record", "find_duplicates", "remove_document",
+    "build_scan_record", "add_relation", "find_by_relation",
 ))
 
 
@@ -90,7 +91,8 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
             return manager.discover_packed_sections()
         if kind == "PACKED_INSPECT":
             return manager.inspect_packed_section(
-                payload.get("target"), payload.get("max_items", 1000))
+                payload.get("target"), payload.get("max_items", 1000),
+                payload.get("max_depth", 5), payload.get("include_binary", False))
         if kind == "PROBE":
             return manager.run_probe(payload.get("source", ""),
                                      payload.get("operation", "custom"))

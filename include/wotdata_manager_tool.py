@@ -602,7 +602,7 @@ class WOTDataTools:
         return bool(self._rewrite_shard(location["level"], location["shard"], transform))
 
     def find_related(self, record_id, levels=None):
-        """Find inbound/outbound links using common relation field names."""
+        """Find inbound/outbound links in scalar fields, lists, and explicit relation edges."""
         target = self.get_record(record_id, levels)
         if target is None:
             return {"target": None, "outbound": [], "inbound": []}
@@ -617,6 +617,11 @@ class WOTDataTools:
                 related_values.update(str(item) for item in value)
             elif value is not None:
                 related_values.add(str(value))
+        explicit_edges = record.get("relations", [])
+        if isinstance(explicit_edges, list):
+            for edge in explicit_edges:
+                if isinstance(edge, dict) and edge.get("target_id") is not None:
+                    related_values.add(str(edge.get("target_id")))
         outbound = []
         inbound = []
         for level, path, offset, line_number, item in self._record_locations(levels):
@@ -631,8 +636,104 @@ class WOTDataTools:
                     refs.extend(str(x) for x in value)
                 elif value is not None:
                     refs.append(str(value))
+            edges = item.get("relations", [])
+            if isinstance(edges, list):
+                for edge in edges:
+                    if isinstance(edge, dict) and edge.get("target_id") is not None:
+                        refs.append(str(edge.get("target_id")))
             if str(record_id) in refs:
                 inbound.append({"level": level, "id": item_id, "record": item})
+        return {"target": target, "outbound": outbound, "inbound": inbound}
+
+    def build_scan_record(self, record_type, qualified_name, level,
+                          source=None, data=None, relations=None,
+                          status="discovered"):
+        """Create a consistent, stable record envelope for scanner discoveries."""
+        self._level_dir(level)
+        if not isinstance(record_type, str) or not record_type.strip():
+            raise ValueError("record_type must be a non-empty string")
+        if not isinstance(qualified_name, str) or not qualified_name.strip():
+            raise ValueError("qualified_name must be a non-empty string")
+        if source is not None and not isinstance(source, dict):
+            raise TypeError("source must be a dictionary")
+        if data is not None and not isinstance(data, dict):
+            raise TypeError("data must be a dictionary")
+        if relations is not None and not isinstance(relations, list):
+            raise TypeError("relations must be a list")
+        identity = record_type.strip().lower() + ":" + qualified_name.strip()
+        return {
+            "schema_version": 2,
+            "id": identity,
+            "record_type": record_type.strip(),
+            "qualified_name": qualified_name.strip(),
+            "status": status,
+            "source": dict(source or {}),
+            "data": dict(data or {}),
+            "relations": list(relations or []),
+        }
+
+    def add_relation(self, source_id, target_id, relation,
+                     metadata=None, levels=None):
+        """Add a typed graph edge to a source record without duplicating it."""
+        if not source_id or not target_id or not relation:
+            raise ValueError("source_id, target_id and relation are required")
+        source = self.get_record(source_id, levels)
+        if source is None:
+            raise KeyError("Source record not found: %s" % source_id)
+        record = dict(source["record"])
+        edges = list(record.get("relations") or [])
+        edge = {"type": str(relation), "target_id": str(target_id)}
+        if metadata:
+            if not isinstance(metadata, dict):
+                raise TypeError("metadata must be a dictionary")
+            edge["metadata"] = dict(metadata)
+        signature = (edge["type"], edge["target_id"])
+        exists = False
+        for current in edges:
+            if isinstance(current, dict) and (
+                    current.get("type"), str(current.get("target_id"))) == signature:
+                exists = True
+                break
+        if exists:
+            return False
+        edges.append(edge)
+        return self.update_record(source_id, {"relations": edges}, [source["level"]])
+
+    def find_by_relation(self, record_id, relation=None, direction="both", levels=None):
+        """Resolve typed graph edges in either direction."""
+        if direction not in ("outbound", "inbound", "both"):
+            raise ValueError("direction must be outbound, inbound or both")
+        target = self.get_record(record_id, levels)
+        if target is None:
+            return {"target": None, "outbound": [], "inbound": []}
+        outbound = []
+        inbound = []
+        target_record = target["record"]
+        for edge in target_record.get("relations", []) or []:
+            if not isinstance(edge, dict):
+                continue
+            if relation is not None and edge.get("type") != relation:
+                continue
+            outbound.append({"relation": edge.get("type"),
+                             "target_id": edge.get("target_id"),
+                             "metadata": edge.get("metadata")})
+        if direction in ("inbound", "both"):
+            for level, path, offset, line_number, record in self._record_locations(levels):
+                for edge in record.get("relations", []) or []:
+                    if not isinstance(edge, dict):
+                        continue
+                    if str(edge.get("target_id")) != str(record_id):
+                        continue
+                    if relation is not None and edge.get("type") != relation:
+                        continue
+                    inbound.append({"level": level, "source_id": self._record_id(record),
+                                    "relation": edge.get("type"),
+                                    "metadata": edge.get("metadata"),
+                                    "record": record})
+        if direction == "inbound":
+            outbound = []
+        elif direction == "outbound":
+            inbound = []
         return {"target": target, "outbound": outbound, "inbound": inbound}
 
     def validate(self, level=None):

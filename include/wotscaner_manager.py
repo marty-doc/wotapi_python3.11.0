@@ -73,92 +73,149 @@ class WoTScannerManager:
         return result.get("data")
 
     def scan_module_inventory(self, max_modules=None):
-        """Study all loaded modules first, then import and study unloaded modules one at a time."""
+        """Study all loaded modules first, then import each unloaded candidate sequentially."""
         if self.current_task:
             raise ScannerStateError("Scanner is already executing a task")
+        if max_modules is not None and int(max_modules) < 1:
+            raise ValueError("max_modules must be positive")
         self.current_task = "module_inventory"
         self.last_error = None
+        self.started_at = time.time()
         summary = {
             "loaded_total": 0, "loaded_scanned": 0,
             "unloaded_total": 0, "unloaded_imported": 0,
-            "unloaded_failed": 0, "modules": [],
-            "packed_section": None,
+            "unloaded_failed": 0, "dependency_loaded_scanned": 0,
+            "skipped": [], "modules": [], "packed_section": None,
+            "complete": False,
         }
-        try:
-            inventory = self.repl.run_probe(self.repl.module_inventory_probe())
-            if not inventory.get("ok"):
-                raise ScannerStateError("Could not enumerate modules: %s" %
-                                         inventory.get("error"))
-            data = inventory.get("data", {})
-            loaded = [item.get("name") for item in data.get("loaded", [])
-                      if item.get("name")]
-            candidates = [item.get("name") for item in data.get("candidates", [])
-                          if item.get("name")]
-            loaded_set = set(loaded)
-            unloaded = [name for name in candidates if name not in loaded_set]
-            summary["loaded_total"] = len(loaded)
-            summary["unloaded_total"] = len(unloaded)
-            total = len(loaded) + len(unloaded)
-            completed = 0
+        scanned = set()
+        loaded_names = set()
+        queue = []
+        queued = set()
+        completed = 0
+        total = 0
 
-            def scan_one(name, import_if_needed):
-                nonlocal completed
+        def emit_progress(name, phase):
+            self._emit("module_progress", module=name, phase=phase,
+                       completed=completed, total=total,
+                       percent=int((completed * 100.0) / max(1, total)))
+
+        def scan_one(name, phase, import_if_needed):
+            nonlocal completed, total
+            if name in scanned:
+                return None
+            try:
                 probe = self.repl.run_probe(
                     self.repl.scan_module_probe(name, import_if_needed))
                 item = probe.get("data", {}) if probe.get("ok") else {
                     "name": name, "import_ok": False,
-                    "import_error": probe.get("error", "Probe failed")}
-                item["scan_phase"] = "loaded" if not import_if_needed else "unloaded"
-                summary["modules"].append(item)
-                completed += 1
-                if item.get("import_ok"):
-                    if import_if_needed:
-                        summary["unloaded_imported"] += 1
-                    else:
-                        summary["loaded_scanned"] += 1
-                elif import_if_needed:
-                    summary["unloaded_failed"] += 1
-                self._emit("module_progress", module=name, phase=item["scan_phase"],
-                           completed=completed, total=total,
-                           percent=int((completed * 100.0) / max(1, total)))
-                return item
+                    "import_error": probe.get("error", "Module probe failed"),
+                    "traceback": probe.get("traceback")}
+            except Exception as exc:
+                item = {"name": name, "import_ok": False,
+                        "import_error": repr(exc)}
+            item["scan_phase"] = phase
+            summary["modules"].append(item)
+            scanned.add(name)
+            completed += 1
+            if item.get("import_ok"):
+                if phase == "loaded":
+                    summary["loaded_scanned"] += 1
+                elif phase == "unloaded":
+                    summary["unloaded_imported"] += 1
+                else:
+                    summary["dependency_loaded_scanned"] += 1
+            elif phase == "unloaded":
+                summary["unloaded_failed"] += 1
+            emit_progress(name, phase)
+            for newly_loaded in item.get("newly_loaded_modules", []):
+                if newly_loaded and newly_loaded not in scanned and newly_loaded not in queued:
+                    queue.insert(0, (newly_loaded, "dependency_loaded", False))
+                    queued.add(newly_loaded)
+                    loaded_names.add(newly_loaded)
+                    total += 1
+            return item
 
-            # Critical order: inspect everything already loaded before importing candidates.
+        try:
+            inventory = self.repl.run_probe(self.repl.module_inventory_probe())
+            if not inventory.get("ok"):
+                raise ScannerStateError("Module discovery failed: %s" %
+                                         inventory.get("error"))
+            data = inventory.get("data", {})
+            loaded = [item.get("name") for item in data.get("loaded", [])
+                      if item.get("name")]
+            loaded_names = set(loaded)
+            candidates = data.get("candidates", [])
+            candidate_names = []
+            for candidate in candidates:
+                name = candidate.get("name")
+                if not name or name in candidate_names:
+                    continue
+                candidate_names.append(name)
+                if not candidate.get("importable", True):
+                    summary["skipped"].append({
+                        "name": name,
+                        "reason": "Native extension discovered through ResMgr; "
+                                  "BigWorld resource importer does not load C extensions.",
+                        "origins": candidate.get("origins", [])})
+                    continue
+                if name not in loaded_names:
+                    queue.append((name, "unloaded", True))
+                    queued.add(name)
+            summary["loaded_total"] = len(loaded)
+            summary["unloaded_total"] = len([
+                name for name in candidate_names
+                if name not in loaded_names
+                and not any(x.get("name") == name for x in summary["skipped"])])
+            total = len(loaded) + len(queue)
+
+            # Phase A: inspect every module already present in sys.modules.
             for name in loaded:
                 if max_modules is not None and completed >= int(max_modules):
                     break
-                scan_one(name, False)
+                scan_one(name, "loaded", False)
 
-            if max_modules is None or completed < int(max_modules):
-                for name in unloaded:
-                    if max_modules is not None and completed >= int(max_modules):
-                        break
-                    # Exactly one import-and-inspect REPL request at a time.
-                    item = scan_one(name, True)
-                    if item.get("import_ok") and item.get("path"):
+            # Phase B: import and inspect one unloaded module at a time.
+            # Modules loaded transitively by an import are inspected before the
+            # next explicit import, and are never imported a second time.
+            while queue and (max_modules is None or completed < int(max_modules)):
+                name, phase, import_flag = queue.pop(0)
+                queued.discard(name)
+                if name in scanned:
+                    continue
+                if name in loaded_names and import_flag:
+                    phase = "dependency_loaded"
+                    import_flag = False
+                item = scan_one(name, phase, import_flag)
+                if item is not None and phase == "unloaded" and item.get("import_ok"):
+                    # Re-enumerate the imported package's own __path__ using
+                    # both pkgutil and the BigWorld resource filesystem.
+                    if item.get("path"):
                         try:
                             package_result = self.repl.run_probe(
                                 self.repl.package_probe(name))
                             if package_result.get("ok"):
                                 for child in package_result.get("data", {}).get("children", []):
                                     child_name = name + "." + child.get("name", "")
-                                    if child_name and child_name not in candidates:
-                                        candidates.append(child_name)
-                                        summary["unloaded_total"] += 1
+                                    if child_name and child_name not in scanned and child_name not in queued:
+                                        queue.append((child_name, "unloaded", True))
+                                        queued.add(child_name)
                                         total += 1
                         except Exception:
-                            self.logger.exception("Could not enumerate package children: %s", name)
+                            self.logger.exception(
+                                "Could not enumerate imported package: %s", name)
 
             packed = self.repl.run_probe(self.repl.packed_section_discovery_probe())
             summary["packed_section"] = packed.get("data") if packed.get("ok") else {
                 "error": packed.get("error")}
-            summary["complete"] = (
-                completed >= total if max_modules is None else completed >= int(max_modules))
+            summary["resource_discovery"] = data.get("resource_discovery", {})
             summary["processed"] = completed
             summary["remaining"] = max(0, total - completed)
+            summary["complete"] = (
+                not queue if max_modules is None else completed >= int(max_modules))
             self._emit("module_inventory_complete", **{
                 key: value for key, value in summary.items()
-                if key not in ("modules", "packed_section")})
+                if key not in ("modules", "packed_section", "skipped")})
             return summary
         except Exception as exc:
             self.last_error = repr(exc)
@@ -175,9 +232,11 @@ class WoTScannerManager:
             raise ScannerStateError(result.get("error", "PackedSection discovery failed"))
         return result.get("data")
 
-    def inspect_packed_section(self, qualified_name, max_items=1000):
+    def inspect_packed_section(self, resource_path, max_items=1000,
+                               max_depth=5, include_binary=False):
         result = self.repl.run_probe(
-            self.repl.packed_section_probe(qualified_name, max_items))
+            self.repl.packed_section_probe(resource_path, max_items,
+                                           max_depth, include_binary))
         if not result.get("ok"):
             raise ScannerStateError(result.get("error", "PackedSection inspection failed"))
         return result.get("data")

@@ -65,6 +65,18 @@ class WOTDataManager:
     def find_related(self, record_id, levels=None):
         return self.tools.find_related(record_id, levels)
 
+    def build_scan_record(self, record_type, qualified_name, level,
+                          source=None, data=None, relations=None,
+                          status="discovered"):
+        return self.tools.build_scan_record(
+            record_type, qualified_name, level, source, data, relations, status)
+
+    def add_relation(self, source_id, target_id, relation, metadata=None, levels=None):
+        return self.tools.add_relation(source_id, target_id, relation, metadata, levels)
+
+    def find_by_relation(self, record_id, relation=None, direction="both", levels=None):
+        return self.tools.find_by_relation(record_id, relation, direction, levels)
+
     def upsert_record(self, level, record, shard="records.jsonl", id_field="id"):
         return self.tools.upsert_record(level, record, shard, id_field)
 
