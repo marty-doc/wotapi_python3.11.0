@@ -209,8 +209,8 @@ class WoTScannerManager:
                             if package_result.get("ok"):
                                 for child in package_result.get("data", {}).get("children", []):
                                     child_name = name + "." + child.get("name", "")
-                                     if (child_name and child_name not in scanned
-                                             and child_name not in queued):
+                                    if (child_name and child_name not in scanned
+                                            and child_name not in queued):
                                         queue.append((child_name, "unloaded", True))
                                         queued.add(child_name)
                                         total += 1
