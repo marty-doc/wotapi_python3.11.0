@@ -141,7 +141,7 @@ class WOTDataTools:
             self._group_counts_cache.pop(level, None)
         return str(path)
 
-    def write_document(self, level, document, filename, overwrite=False):
+    def write_document(self, level, document, filename):
         """Write an immutable Markdown or JSON document to a numbered file."""
         level_dir = self._level_dir(level)
         requested = self._data_path(level_dir, filename)
@@ -159,29 +159,17 @@ class WOTDataTools:
         if len(payload.encode("utf-8")) > MAX_FILE_BYTES:
             raise ValueError("A single WOTDATA document exceeds 99 MB")
         with self.lock:
-            path = requested if overwrite else None
-            if overwrite:
-                temp = requested.with_name(requested.name + ".tmp")
-                requested.parent.mkdir(parents=True, exist_ok=True)
-                with temp.open("wb") as stream:
-                    stream.write(payload.encode("utf-8"))
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.replace(str(temp), str(requested))
-                path = requested
-            else:
-                number = 1
-                while True:
-                    candidate = self._numbered_sibling(requested, number)
-                    if not candidate.exists():
-                        path = candidate
-                        break
-                    number += 1
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as stream:
-                    stream.write(payload.encode("utf-8"))
-                    stream.flush()
-                    os.fsync(stream.fileno())
+            number = 1
+            while True:
+                path = self._numbered_sibling(requested, number)
+                if not path.exists():
+                    break
+                number += 1
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as stream:
+                stream.write(payload.encode("utf-8"))
+                stream.flush()
+                os.fsync(stream.fileno())
         return str(path)
 
     def read_page(
