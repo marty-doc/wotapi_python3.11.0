@@ -73,18 +73,27 @@ class App:
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
     def _style(self):
+        ui = self.config.get("ui", {})
+        family = ui.get("font_family", "Courier New")
+        size = int(ui.get("font_size", 8))
+        weight = ui.get("font_weight", "normal")
+        self.ui_font = tkfont.Font(
+            family=family, size=size, weight=weight)
+        # Tk widgets and ttk widgets inherit one shared application font.
+        self.root.option_add("*Font", self.ui_font)
+        self.root.option_add("*Text.Font", self.ui_font)
         style = ttk.Style()
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("AppTitle.TLabel", font=("Segoe UI", 17, "bold"))
-        style.configure("Section.TLabelframe.Label",
-                        font=("Segoe UI", 9, "bold"))
-        style.configure("Level.TButton", padding=(7, 6))
-        style.configure("Status.TLabel", padding=(8, 4))
-        style.configure("Treeview", rowheight=25, font=("Segoe UI", 9))
-        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"))
+        style.configure(".", font=self.ui_font)
+        style.configure("AppTitle.TLabel", font=self.ui_font)
+        style.configure("Section.TLabelframe.Label", font=self.ui_font)
+        style.configure("Level.TButton", font=self.ui_font, padding=(7, 6))
+        style.configure("Status.TLabel", font=self.ui_font, padding=(8, 4))
+        style.configure("Treeview", rowheight=20, font=self.ui_font)
+        style.configure("Treeview.Heading", font=self.ui_font)
 
     def _build_layout(self):
         outer = ttk.Frame(self.root, padding=10)
@@ -175,7 +184,7 @@ class App:
             tree_header, text="Tool", width=7, command=lambda: None)
         self.tool_button.grid(row=0, column=0, sticky="w")
         ttk.Label(tree_header, text="Wot data",
-                  font=("Segoe UI", 10, "bold"), anchor="center").grid(
+                  font=self.ui_font, anchor="center").grid(
                       row=0, column=1, sticky="nsew")
         tree_wrap = ttk.Frame(tree_panel)
         tree_wrap.grid(row=1, column=0, sticky="nsew")
@@ -186,7 +195,7 @@ class App:
             tree_wrap, show="tree", selectmode="browse")
         self.tree.column("#0", width=300, minwidth=90, stretch=False)
         self._tree_content_width = 300
-        self._tree_font = tkfont.Font(family="Segoe UI", size=9)
+        self._tree_font = self.ui_font
         self.tree_y = ttk.Scrollbar(
             tree_wrap, orient="vertical", command=self.tree.yview)
         self.tree_x = ttk.Scrollbar(
@@ -207,7 +216,7 @@ class App:
                       row=0, column=0, sticky="nsew", pady=(0, 5))
         self.details = tk.Text(
             details_panel, wrap="none", state="disabled",
-            font=("Consolas", 9), padx=8, pady=8, undo=False)
+            font=self.ui_font, padx=8, pady=8, undo=False)
         details_y = ttk.Scrollbar(
             details_panel, orient="vertical", command=self.details.yview)
         details_x = ttk.Scrollbar(
@@ -223,14 +232,14 @@ class App:
         description_header.grid(row=0, column=0, sticky="ew", pady=(0, 5))
         description_header.pack_propagate(False)
         ttk.Label(description_header, text="Selected description",
-                  font=("Segoe UI", 10, "bold")).place(
+                  font=self.ui_font).place(
                       relx=0.5, rely=0.5, anchor="center")
         self.apply_button = ttk.Button(
             description_header, text="Apply", command=self.apply_description,
             state="disabled", width=6, padding=(2, 1))
         self.apply_button.pack(side="right", anchor="center")
         self.description = tk.Text(
-            description_panel, wrap="word", font=("Segoe UI", 10),
+            description_panel, wrap="word", font=self.ui_font,
             padx=8, pady=8, undo=True)
         desc_scroll = ttk.Scrollbar(
             description_panel, orient="vertical",
