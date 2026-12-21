@@ -31,6 +31,10 @@ WoT Python 2.7 runtime.
 | `DESCRIPTOR` | Inspect descriptor protocol and property metadata without invoking it | Passive metadata read |
 | `FUNCTION_DETAIL` | Inspect function metadata, code object, arguments and optional bytecode | Passive metadata read |
 | `RESOURCE_PAGE` | Read one bounded page of children from an existing ResMgr directory | Read-only |
+| `IMPORT_SYSTEM` | Inspect meta-path hooks, path hooks and finder cache | Passive |
+| `RUNTIME_HEALTH` | Read GC counters, recursion limit and thread metadata | Passive |
+| `ENGINE_API` | Inventory already-loaded BigWorld and engine module exports | Passive |
+| `RESOURCE_API` | Discover ResMgr and DataSection method surfaces | Passive |
 | `PACKED_DISCOVER` | Discover ResMgr and DataSection API | Passive metadata read |
 | `PACKED_INSPECT` | Inspect a bounded DataSection tree, preserving child index and duplicate names | Read-only |
 
