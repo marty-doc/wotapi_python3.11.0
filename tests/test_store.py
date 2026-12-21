@@ -99,7 +99,7 @@ class EvidenceStoreTests(unittest.TestCase):
             record = {"id": "legacy-2", "level": "lvl4_python_client",
                       "created_utc": "2026-01-01T00:00:00+00:00",
                       "source": "probe-2", "response": "y" * 80}
-            second.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            second.write_text(json.dumps(record) + "\n", encoding="utf-8")
             store.close()
             store = EvidenceStore(root, max_file_bytes=4096, shard_bytes=512,
                                   max_shards_per_level=1)
