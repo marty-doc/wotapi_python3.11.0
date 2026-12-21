@@ -8,9 +8,8 @@ import tkinter.font as tkfont
 from tkinter import messagebox, ttk
 from pathlib import Path
 
-from include.wotdata_manager import WOTDataManager
-from include.wotscaner_manager import WoTScannerManager
-from include.repl_tcp_transport import TCPREPLTransport
+from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
+from include.manager_workers import data_manager_worker, scanner_manager_worker
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -42,9 +41,15 @@ def bootstrap():
             "%(asctime)s %(levelname)s [%(name)s] %(message)s"))
         logger.addHandler(handler)
 
-    data = WOTDataManager(BASE / config["paths"]["wotdata"], logger)
-    data.initialize()
-    logger.info("Application initialized")
+    data_root = BASE / config["paths"]["wotdata"]
+    data_worker = ProcessWorker(
+        data_manager_worker, args=(str(data_root),),
+        name="wotdata-manager", logger=logger)
+    data_worker.start()
+    data_worker.call("HEALTH", {}, timeout=120.0)
+    data = ProcessDataManagerProxy(data_worker, data_root)
+    logger.info("Application initialized; WOTDATA manager PID=%s",
+                data_worker.status().get("pid"))
     return config, logger, data
 
 
@@ -54,14 +59,25 @@ class App:
         self.config = config
         self.logger = logger
         self.data = data
-        self.scanner = WoTScannerManager(data, logger=logger)
-        self._connect_results = queue.Queue()
-        self._connect_worker = None
+        self.data_worker = data.worker
+        repl_config = self.config.get("repl", {})
+        self.scanner_worker = ProcessWorker(
+            scanner_manager_worker,
+            args=(repl_config.get("host", "127.0.0.1"),
+                  int(repl_config.get("port", 2222)),
+                  float(repl_config.get("connect_timeout", 5.0))),
+            name="wotscaner-manager", logger=logger)
+        self.scanner_worker.start()
+        self.scanner_status = {"active_level": LEVEL_TITLES[0][0],
+                               "levels": {}, "state": "IDLE"}
+        self._repl_connected = False
+        self._connect_request_id = None
+        self._disconnect_request_id = None
         self.records = {}
         self.tree_actions = {}
         self.descriptions = {}
         self.selected_record_id = None
-        self.description_path = data.tools.root / "descriptions.json"
+        self.description_path = data.root / "descriptions.json"
         self._load_descriptions()
 
         root.title(config["app"].get("name", "WoT API Scanner"))
@@ -286,16 +302,11 @@ class App:
         self.status.set(message)
 
     def _transport_connected(self):
-        transport = getattr(self.scanner.repl, "transport", None)
-        return bool(transport is not None and
-                    getattr(transport, "connected", False))
+        return bool(self._repl_connected)
 
     def _update_repl_state(self):
         connected = self._transport_connected()
-        connecting = (
-            self._connect_worker is not None
-            and self._connect_worker.is_alive()
-        )
+        connecting = self._connect_request_id is not None
         if connected:
             self.repl_indicator.itemconfigure(self.repl_dot, fill="#25834a")
             self.repl_button.configure(text="Disconnect", state="normal")
@@ -313,81 +324,95 @@ class App:
             self.connect_repl()
 
     def connect_repl(self):
-        if self._transport_connected():
-            return
-        if (
-            self._connect_worker is not None
-            and self._connect_worker.is_alive()
-        ):
+        if self._transport_connected() or self._connect_request_id is not None:
             return
         repl_config = self.config.get("repl", {})
         host = repl_config.get("host", "127.0.0.1")
         port = int(repl_config.get("port", 2222))
-        timeout = float(repl_config.get("connect_timeout", 5.0))
         self._set_status("Connecting to the in-game REPL at %s:%d..." %
                          (host, port))
         self.status_progress.start(12)
         self._update_repl_state()
-
-        def worker():
-            transport = TCPREPLTransport(host, port, timeout)
-            try:
-                hello = transport.connect()
-                self._connect_results.put((True, transport, hello))
-            except Exception as exc:
-                transport.disconnect()
-                self._connect_results.put((False, None, str(exc)))
-
-        self._connect_worker = threading.Thread(
-            target=worker, name="WoT-REPL-connect", daemon=True)
-        self._connect_worker.start()
-        self.root.after(100, self._poll_connect_result)
-
-    def _poll_connect_result(self):
         try:
-            success, transport, detail = self._connect_results.get_nowait()
-        except queue.Empty:
-            if (
-                self._connect_worker is not None
-                and self._connect_worker.is_alive()
-            ):
-                self.root.after(100, self._poll_connect_result)
-            else:
-                self._connect_worker = None
-                self._update_repl_state()
-            return
-        self._connect_worker = None
-        self.status_progress.stop()
-        if success:
-            self.scanner.set_transport(transport)
-            self._set_status("REPL connected. Server handshake completed.")
-            self.logger.info("Connected to in-game REPL: %s", detail)
-        else:
-            self.scanner.set_transport(None)
-            self._set_status("REPL connection failed: %s" % detail)
-            self.logger.warning("REPL connection failed: %s", detail)
-        self._update_repl_state()
-        self._refresh_level_controls()
+            self._connect_request_id = self.scanner_worker.send("CONNECT", {})
+        except Exception as exc:
+            self.status_progress.stop()
+            self._set_status("REPL connection request failed: %s" % exc)
+            self.logger.exception("Could not request REPL connection")
+        self.root.after(100, self._poll_scanner_messages)
+
+    def _poll_scanner_messages(self):
+        try:
+            messages = self.scanner_worker.poll()
+            for message in messages:
+                kind = message.get("kind")
+                request_id = message.get("id")
+                payload = message.get("payload", {})
+                if kind == "HEARTBEAT":
+                    continue
+                if request_id == self._connect_request_id:
+                    self._connect_request_id = None
+                    self.status_progress.stop()
+                    if kind == "RESULT":
+                        result = payload.get("result", {})
+                        self._repl_connected = bool(result.get("connected"))
+                        self.scanner_status = result.get("status") or self.scanner_status
+                        self._set_status("REPL connected. Server handshake completed.")
+                        self.logger.info("Connected to in-game REPL: %s",
+                                         result.get("hello"))
+                    else:
+                        self._repl_connected = False
+                        self._set_status("REPL connection failed: %s" %
+                                         payload.get("error", "worker error"))
+                        self.logger.warning("REPL connection failed: %s",
+                                            payload.get("error"))
+                    self._update_repl_state()
+                    self._refresh_level_controls()
+                elif request_id == self._disconnect_request_id:
+                    self._disconnect_request_id = None
+                    self._repl_connected = False
+                    self._update_repl_state()
+                    self._refresh_level_controls()
+                elif kind == "RESULT":
+                    result = payload.get("result")
+                    if isinstance(result, dict) and "active_level" in result:
+                        self.scanner_status.update(result)
+                elif kind == "ERROR":
+                    self.logger.error("Scanner worker error: %s",
+                                       payload.get("traceback", payload.get("error")))
+                    self._set_status("Scanner error: %s" %
+                                     payload.get("error", "unknown error"))
+        except Exception:
+            self.logger.exception("Failed to poll scanner process")
+        if self.root.winfo_exists():
+            self.root.after(100, self._poll_scanner_messages)
 
     def disconnect_repl(self):
         self.status_progress.stop()
-        transport = getattr(self.scanner.repl, "transport", None)
-        if transport is not None:
+        if self.scanner_worker.status().get("state") == "RUNNING":
             try:
-                transport.disconnect()
+                self._disconnect_request_id = self.scanner_worker.send("DISCONNECT", {})
             except Exception:
-                self.logger.exception("Error while disconnecting REPL")
-        self.scanner.set_transport(None)
+                self.logger.exception("Could not request REPL disconnect")
+        self._repl_connected = False
         self._update_repl_state()
         self._refresh_level_controls()
-        self._set_status("REPL disconnected.")
+        self._set_status("REPL disconnect requested.")
 
     def _on_close(self):
-        self.disconnect_repl()
+        try:
+            self.disconnect_repl()
+            self.scanner_worker.close()
+        except Exception:
+            self.logger.exception("Error stopping scanner process")
+        try:
+            self.data_worker.close()
+        except Exception:
+            self.logger.exception("Error stopping WOTDATA process")
         self.root.destroy()
 
     def _refresh_level_controls(self):
-        active = self.scanner.active_level()
+        active = self.scanner_status.get("active_level", LEVEL_TITLES[0][0])
         for level, title in LEVEL_TITLES:
             button = self.level_buttons[level]
             if level == active:
@@ -400,20 +425,14 @@ class App:
                 self.level_state[level].set("Locked")
 
     def scan_request(self, level):
-        if level != self.scanner.active_level():
+        if level != self.scanner_status.get("active_level", LEVEL_TITLES[0][0]):
             self._set_status("Research levels must be completed in order.")
             return
         if not self._transport_connected():
             self._set_status("Cannot scan: REPL transport is not connected.")
-            self.logger.warning(
-                "Scan blocked for %s: no REPL transport", level
-            )
+            self.logger.warning("Scan blocked for %s: no REPL transport", level)
             return
-        # Do not report scanning as complete until the REPL research
-        # pipeline and validated level workflow are implemented.
-        self._set_status(
-            "REPL connected; research pipeline is not yet enabled."
-        )
+        self._set_status("REPL connected; research pipeline is not yet enabled.")
         self.logger.info("Scan requested for %s; pipeline not enabled", level)
 
     def _refresh_tree_scrollbars(self, event=None):
@@ -772,7 +791,8 @@ class App:
 def main():
     config, logger, data = bootstrap()
     root = tk.Tk()
-    App(root, config, logger, data)
+    app = App(root, config, logger, data)
+    app.root.after(100, app._poll_scanner_messages)
     root.mainloop()
 
 
