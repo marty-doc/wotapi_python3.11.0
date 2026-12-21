@@ -249,3 +249,73 @@ def resource_api_probe():
         "'resmgr_function_count': len(_api), 'datasection_type': repr(_section)[:1000], "
         "'datasection_members': _section_api}\n"
     )
+
+def engine_type_probe(module_names=None, max_classes=300, max_members=300):
+    """Inspect class metadata in selected already-loaded engine modules."""
+    names = module_names or (
+        "BigWorld", "ResMgr", "Math", "GUI", "AvatarInputHandler",
+        "PlayerAvatar", "Account", "Entity", "Vehicle")
+    names = [_name(item) for item in names]
+    max_classes = max(1, min(int(max_classes), 1000))
+    max_members = max(1, min(int(max_members), 1000))
+    return (
+        "import sys\n"
+        "_names = %s\n"
+        "_classes = []\n"
+        "_missing = []\n"
+        "for _module_name in _names:\n"
+        "    _module = sys.modules.get(_module_name)\n"
+        "    if _module is None:\n"
+        "        _missing.append(_module_name)\n"
+        "        continue\n"
+        "    _ns = getattr(_module, '__dict__', {})\n"
+        "    for _key in sorted(_ns.keys()):\n"
+        "        _value = _ns[_key]\n"
+        "        if not isinstance(_value, type): continue\n"
+        "        _bases = []\n"
+        "        for _base in getattr(_value, '__bases__', ()):\n"
+        "            _bases.append({'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)})\n"
+        "        _mro = []\n"
+        "        for _base in getattr(_value, '__mro__', ())[:50]:\n"
+        "            _mro.append({'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)})\n"
+        "        _class_ns = getattr(_value, '__dict__', {})\n"
+        "        _members = sorted(_class_ns.keys())[:%d]\n"
+        "        _classes.append({'name': _key, 'module': _module_name, "
+        "'bases': _bases, 'mro': _mro, 'metaclass': type(_value).__name__, "
+        "'member_count': len(_class_ns), 'members': _members, "
+        "'members_truncated': len(_class_ns) > %d})\n"
+        "        if len(_classes) >= %d: break\n"
+        "    if len(_classes) >= %d: break\n"
+        "_wot_result['data'] = {'classes': _classes, 'class_count': len(_classes), "
+        "'missing_modules': _missing, 'truncated': len(_classes) >= %d}\n"
+    ) % (json.dumps(names), max_members, max_members, max_classes,
+         max_classes, max_classes)
+
+
+def engine_registry_probe(max_modules=300, max_names=250):
+    """Find registry-like names in loaded WoT modules without reading values."""
+    max_modules = max(1, min(int(max_modules), 500))
+    max_names = max(1, min(int(max_names), 1000))
+    return (
+        "import sys, re\n"
+        "_pattern = re.compile(r'(registry|register|component|manager|callback|event|"
+        "descriptor|factory|provider|handler|controller)', re.I)\n"
+        "_rows = []\n"
+        "_module_names = sorted(sys.modules.keys())[:%d]\n"
+        "for _module_name in _module_names:\n"
+        "    _module = sys.modules.get(_module_name)\n"
+        "    _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "    _hits = []\n"
+        "    for _key in sorted(_ns.keys()):\n"
+        "        if _pattern.search(str(_key)):\n"
+        "            _value = _ns[_key]\n"
+        "            _hits.append({'name': str(_key), 'type': type(_value).__name__, "
+        "'callable': callable(_value), 'is_type': isinstance(_value, type)})\n"
+        "            if len(_hits) >= %d: break\n"
+        "    if _hits: _rows.append({'module': _module_name, 'matches': _hits})\n"
+        "_wot_result['data'] = {'modules_scanned': len(_module_names), "
+        "'modules_with_matches': len(_rows), 'matches': _rows, "
+        "'truncated_modules': len(sys.modules) > %d}\n"
+    ) % (max_modules, max_names, max_modules)
