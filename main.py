@@ -1,50 +1,395 @@
-"""WoT API Scanner: clean GUI entry point."""
-import json, logging
-from pathlib import Path
+"""WoT API Scanner — main GUI and application bootstrap."""
+import json
+import logging
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
+from pathlib import Path
+
 from include.wotdata_manager import WOTDataManager
 from include.wotscaner_manager import WoTScannerManager
-BASE=Path(__file__).resolve().parent
+
+BASE = Path(__file__).resolve().parent
+LEVEL_TITLES = (
+    ("lvl1_architecture", "Level 1 — Architecture"),
+    ("lvl2_components", "Level 2 — Components"),
+    ("lvl3_packages", "Level 3 — Packages"),
+    ("lvl4_modules", "Level 4 — Modules"),
+    ("lvl5_types", "Level 5 — Types"),
+    ("lvl6_members", "Level 6 — Members"),
+    ("lvl7_objects", "Level 7 — Runtime objects"),
+    ("lvl8_implementation", "Level 8 — Implementation"),
+)
+
+
 def bootstrap():
- config=json.loads((BASE/"main_config.json").read_text(encoding="utf-8"))
- for folder in ("include","old","log","wotdata"): (BASE/folder).mkdir(exist_ok=True)
- log_file=BASE/"log"/"log.txt"
- if not log_file.exists(): log_file.touch()
- logger=logging.getLogger("wotapi"); logger.setLevel(logging.DEBUG)
- if not logger.handlers:
-  h=logging.FileHandler(str(log_file),encoding="utf-8")
-  h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s")); logger.addHandler(h)
- data=WOTDataManager(BASE/config["paths"]["wotdata"],logger); data.initialize()
- logger.info("Application initialized; AI and local source research are disabled")
- return config,logger,data
+    config_path = BASE / "main_config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    for folder in ("include", "old", "log", "wotdata"):
+        (BASE / folder).mkdir(parents=True, exist_ok=True)
+
+    log_file = BASE / config["paths"].get("log_file", "log/log.txt")
+    log_file.parent.mkdir(parents=True, exist_ok=True)
+    logger = logging.getLogger("wotapi")
+    logger.setLevel(logging.DEBUG)
+    if not logger.handlers:
+        handler = logging.FileHandler(str(log_file), encoding="utf-8")
+        handler.setFormatter(logging.Formatter(
+            "%(asctime)s %(levelname)s [%(name)s] %(message)s"))
+        logger.addHandler(handler)
+
+    data = WOTDataManager(BASE / config["paths"]["wotdata"], logger)
+    data.initialize()
+    logger.info("Application initialized")
+    return config, logger, data
+
+
 class App:
- def __init__(self,root,config,logger,data):
-  self.root=root; self.logger=logger; self.data=data; self.scanner=WoTScannerManager(data,logger=logger)
-  root.title(config["app"]["name"]); root.geometry("1100x720")
-  self.status=tk.StringVar(value="WOTDATA ready; REPL transport not connected")
-  bar=ttk.Frame(root,padding=8); bar.pack(fill="x")
-  ttk.Label(bar,text="WoT API Scanner",font=("Segoe UI",16,"bold")).pack(anchor="w")
-  levels=ttk.Frame(bar); levels.pack(fill="x",pady=6)
-  for level in config["levels"]: ttk.Button(levels,text="Scan "+level,command=lambda x=level:self.scan_request(x)).pack(side="left",padx=2)
-  ttk.Button(bar,text="Load WOT DATA",command=self.load_data).pack(anchor="w")
-  panes=ttk.Panedwindow(root,orient="horizontal"); panes.pack(fill="both",expand=True,padx=8,pady=8)
-  self.tree=ttk.Treeview(panes); self.details=tk.Text(panes,wrap="word"); self.description=tk.Text(panes,wrap="word")
-  panes.add(self.tree,weight=1); panes.add(self.details,weight=2); panes.add(self.description,weight=2)
-  self.tree.bind("<<TreeviewSelect>>",self.select)
-  ttk.Label(root,textvariable=self.status,anchor="w",relief="sunken").pack(fill="x",side="bottom")
- def scan_request(self,level):
-  self.status.set("REPL transport required: "+level); self.logger.info("Scan requested for %s; no transport configured",level)
- def load_data(self):
-  self.tree.delete(*self.tree.get_children())
-  for level,count in self.data.counts().items(): self.tree.insert("","end",text="%s (%d)"%(level,count),values=(level,))
-  self.status.set("WOTDATA level summary loaded")
- def select(self,event=None):
-  item=self.tree.selection()
-  if not item:return
-  level=self.tree.item(item[0],"values")[0]
-  self.details.delete("1.0","end"); self.details.insert("end","Level: "+level+"\nRecord details will appear here when records are selected.")
-  self.description.delete("1.0","end")
+    def __init__(self, root, config, logger, data):
+        self.root = root
+        self.config = config
+        self.logger = logger
+        self.data = data
+        self.scanner = WoTScannerManager(data, logger=logger)
+        self.records = {}
+        self.descriptions = {}
+        self.selected_record_id = None
+        self.description_path = data.tools.root / "descriptions.json"
+        self._load_descriptions()
+
+        root.title(config["app"].get("name", "WoT API Scanner"))
+        root.geometry("1420x880")
+        root.minsize(1080, 680)
+        self._style()
+        self._build_layout()
+        self._refresh_level_controls()
+        self._set_status("Ready. Waiting for the in-game REPL connection.")
+        self._update_repl_state()
+
+    def _style(self):
+        style = ttk.Style()
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure("AppTitle.TLabel", font=("Segoe UI", 17, "bold"))
+        style.configure("Section.TLabelframe.Label",
+                        font=("Segoe UI", 9, "bold"))
+        style.configure("Level.TButton", padding=(7, 6))
+        style.configure("Status.TLabel", padding=(8, 4))
+        style.configure("Treeview", rowheight=25, font=("Segoe UI", 9))
+        style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"))
+
+    def _build_layout(self):
+        outer = ttk.Frame(self.root, padding=10)
+        outer.pack(fill="both", expand=True)
+
+        header = ttk.Frame(outer)
+        header.pack(fill="x", pady=(0, 8))
+        ttk.Label(header, text="WoT API Scanner",
+                  style="AppTitle.TLabel").pack(side="left")
+        ttk.Label(header, text="REPL-only research  •  8 research levels",
+                  foreground="#555").pack(side="right", padx=4)
+
+        # REPL connection/status area.
+        repl_box = ttk.LabelFrame(outer, text="REPL connection",
+                                  style="Section.TLabelframe", padding=8)
+        repl_box.pack(fill="x", pady=(0, 8))
+        repl_row = ttk.Frame(repl_box)
+        repl_row.pack(fill="x")
+        self.repl_indicator = tk.Canvas(
+            repl_row, width=14, height=14, highlightthickness=0)
+        self.repl_indicator.pack(side="left", padx=(2, 7))
+        self.repl_dot = self.repl_indicator.create_oval(
+            2, 2, 12, 12, fill="#b7791f", outline="")
+        self.repl_text = tk.StringVar(value="Not connected")
+        ttk.Label(repl_row, textvariable=self.repl_text,
+                  font=("Segoe UI", 9, "bold")).pack(side="left")
+        ttk.Label(repl_row,
+                  text="All inspection and imports are performed through the game REPL.",
+                  foreground="#555").pack(side="left", padx=18)
+        self.repl_detail = tk.StringVar(
+            value="Transport adapter is not configured yet.")
+        ttk.Label(repl_box, textvariable=self.repl_detail,
+                  foreground="#666").pack(anchor="w", pady=(5, 0))
+
+        # Research controls: one button and one independent progress/status bar per level.
+        scan_box = ttk.LabelFrame(outer, text="Research levels",
+                                 style="Section.TLabelframe", padding=8)
+        scan_box.pack(fill="x", pady=(0, 8))
+        self.level_buttons = {}
+        self.level_progress = {}
+        self.level_state = {}
+        for level, title in LEVEL_TITLES:
+            line = ttk.Frame(scan_box)
+            line.pack(fill="x", pady=2)
+            button = ttk.Button(
+                line, text="Scan " + title, style="Level.TButton",
+                command=lambda value=level: self.scan_request(value),
+                width=29)
+            button.pack(side="left")
+            progress = ttk.Progressbar(line, mode="determinate",
+                                       maximum=100, length=250)
+            progress.pack(side="left", fill="x", expand=True, padx=(10, 8))
+            state = tk.StringVar(value="Locked")
+            ttk.Label(line, textvariable=state, width=18,
+                      anchor="w").pack(side="right")
+            self.level_buttons[level] = button
+            self.level_progress[level] = progress
+            self.level_state[level] = state
+
+        action_row = ttk.Frame(outer)
+        action_row.pack(fill="x", pady=(0, 8))
+        self.load_button = ttk.Button(
+            action_row, text="Load WOT DATA", command=self.load_data)
+        self.load_button.pack(side="left")
+        ttk.Label(
+            action_row,
+            text="Loads the saved index first; records are opened by branch.",
+            foreground="#666").pack(side="left", padx=10)
+
+        # Three resizable vertical work areas.
+        work = ttk.Panedwindow(outer, orient="horizontal")
+        work.pack(fill="both", expand=True)
+
+        tree_panel = ttk.Frame(work, padding=(0, 0, 5, 0))
+        details_panel = ttk.Frame(work, padding=(5, 0, 5, 0))
+        description_panel = ttk.Frame(work, padding=(5, 0, 0, 0))
+        work.add(tree_panel, weight=30)
+        work.add(details_panel, weight=35)
+        work.add(description_panel, weight=35)
+
+        ttk.Label(tree_panel, text="WOTDATA",
+                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
+        tree_wrap = ttk.Frame(tree_panel)
+        tree_wrap.pack(fill="both", expand=True)
+        self.tree = ttk.Treeview(
+            tree_wrap, columns=("kind", "count"), show="tree headings",
+            selectmode="browse")
+        self.tree.heading("#0", text="Knowledge base")
+        self.tree.heading("kind", text="Type")
+        self.tree.heading("count", text="Records")
+        self.tree.column("#0", width=235, minwidth=150)
+        self.tree.column("kind", width=85, minwidth=65, anchor="w")
+        self.tree.column("count", width=65, minwidth=50, anchor="e")
+        tree_y = ttk.Scrollbar(tree_wrap, orient="vertical",
+                               command=self.tree.yview)
+        tree_x = ttk.Scrollbar(tree_wrap, orient="horizontal",
+                               command=self.tree.xview)
+        self.tree.configure(yscrollcommand=tree_y.set,
+                            xscrollcommand=tree_x.set)
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        tree_y.grid(row=0, column=1, sticky="ns")
+        tree_x.grid(row=1, column=0, sticky="ew")
+        tree_wrap.rowconfigure(0, weight=1)
+        tree_wrap.columnconfigure(0, weight=1)
+        self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
+        self.tree.bind("<<TreeviewSelect>>", self.select_record)
+
+        ttk.Label(details_panel, text="Selected record",
+                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
+        self.details = tk.Text(details_panel, wrap="word", state="disabled",
+                               font=("Consolas", 9), padx=8, pady=8,
+                               undo=False)
+        details_scroll = ttk.Scrollbar(
+            details_panel, orient="vertical", command=self.details.yview)
+        self.details.configure(yscrollcommand=details_scroll.set)
+        self.details.pack(side="left", fill="both", expand=True)
+        details_scroll.pack(side="right", fill="y")
+
+        ttk.Label(description_panel, text="Description",
+                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
+        self.description = tk.Text(
+            description_panel, wrap="word", font=("Segoe UI", 10),
+            padx=8, pady=8, undo=True)
+        desc_scroll = ttk.Scrollbar(
+            description_panel, orient="vertical",
+            command=self.description.yview)
+        self.description.configure(yscrollcommand=desc_scroll.set)
+        self.description.pack(side="left", fill="both", expand=True)
+        desc_scroll.pack(side="right", fill="y")
+        desc_actions = ttk.Frame(description_panel)
+        desc_actions.pack(fill="x", pady=(6, 0))
+        self.apply_button = ttk.Button(
+            desc_actions, text="Apply", command=self.apply_description,
+            state="disabled")
+        self.apply_button.pack(side="right")
+        self.description_hint = tk.StringVar(
+            value="Select a record to view or edit its description.")
+        ttk.Label(desc_actions, textvariable=self.description_hint,
+                  foreground="#666").pack(side="left")
+
+        self.status = tk.StringVar(value="")
+        status = ttk.Label(outer, textvariable=self.status,
+                           style="Status.TLabel", relief="sunken",
+                           anchor="w")
+        status.pack(fill="x", pady=(8, 0))
+
+    def _set_status(self, message):
+        self.status.set(message)
+
+    def _update_repl_state(self):
+        connected = getattr(self.scanner.repl, "transport", None) is not None
+        if connected:
+            self.repl_indicator.itemconfigure(self.repl_dot, fill="#25834a")
+            self.repl_text.set("Connected")
+            self.repl_detail.set("REPL transport is attached.")
+        else:
+            self.repl_indicator.itemconfigure(self.repl_dot, fill="#b7791f")
+            self.repl_text.set("Not connected")
+            self.repl_detail.set(
+                "No REPL transport adapter is attached. Scan actions remain disabled.")
+
+    def _refresh_level_controls(self):
+        active = self.scanner.active_level()
+        for level, title in LEVEL_TITLES:
+            button = self.level_buttons[level]
+            if level == active and getattr(
+                    self.scanner.repl, "transport", None) is not None:
+                button.configure(state="normal")
+                self.level_state[level].set("Ready")
+            elif level == active:
+                button.configure(state="disabled")
+                self.level_state[level].set("Waiting for REPL")
+            else:
+                button.configure(state="disabled")
+                self.level_state[level].set("Locked")
+
+    def scan_request(self, level):
+        if level != self.scanner.active_level():
+            self._set_status("Research levels must be completed in order.")
+            return
+        if getattr(self.scanner.repl, "transport", None) is None:
+            self._set_status("Cannot scan: REPL transport is not connected.")
+            self.logger.warning("Scan blocked for %s: no REPL transport", level)
+            return
+        # The real research pipeline is intentionally not represented as complete
+        # until the REPL transport and validated level workflow are implemented.
+        self._set_status("REPL connected; research pipeline is not yet enabled.")
+        self.logger.info("Scan requested for %s; pipeline not enabled", level)
+
+    def load_data(self):
+        self.tree.delete(*self.tree.get_children())
+        counts = self.data.counts()
+        for level, title in LEVEL_TITLES:
+            node = self.tree.insert(
+                "", "end", text=title,
+                values=("Level", counts.get(level, 0)), tags=("level",))
+            self.tree.insert(node, "end", text="Expand to load records",
+                             values=("", ""), tags=("placeholder",))
+        self._set_status("WOTDATA index loaded. Expand a level to read its records.")
+        self.logger.info("WOTDATA level index loaded")
+
+    def _open_tree_branch(self, event=None):
+        selection = self.tree.focus()
+        if not selection:
+            return
+        values = self.tree.item(selection, "values")
+        if not values or values[0] != "Level":
+            return
+        children = self.tree.get_children(selection)
+        if children and self.tree.item(children[0], "tags") == ("placeholder",):
+            self.tree.delete(children[0])
+        else:
+            return
+        level = next((key for key, title in LEVEL_TITLES
+                      if title == self.tree.item(selection, "text")), None)
+        if not level:
+            return
+        try:
+            page_size = int(self.config.get("storage", {}).get("page_size", 100))
+            records = self.data.read_page(level, "records.jsonl", 0, page_size)
+            for index, record in enumerate(records):
+                record_id = str(record.get("id", ""))
+                label = (record.get("name") or record.get("qualified_name")
+                         or record.get("module") or record.get("title")
+                         or record_id or "Record %d" % (index + 1))
+                node = self.tree.insert(
+                    selection, "end", text=str(label),
+                    values=("Record", ""),
+                    tags=("record",))
+                self.records[node] = (level, record)
+            if not records:
+                self.tree.insert(selection, "end", text="No records in this level",
+                                 values=("", ""), tags=("placeholder",))
+            self._set_status("%s: loaded %d records (first page)." %
+                             (level, len(records)))
+        except Exception:
+            self.logger.exception("Failed to load WOTDATA level %s", level)
+            self._set_status("Could not load this WOTDATA branch; see log/log.txt.")
+
+    def select_record(self, event=None):
+        selection = self.tree.selection()
+        if not selection:
+            return
+        node = selection[0]
+        if node not in self.records:
+            self.selected_record_id = None
+            self.apply_button.configure(state="disabled")
+            self.description_hint.set("Select a record to edit its description.")
+            self._set_text(self.details, "")
+            self.description.delete("1.0", "end")
+            return
+        level, record = self.records[node]
+        record_id = str(record.get("id", ""))
+        self.selected_record_id = record_id if record_id else None
+        self._set_text(self.details, json.dumps(
+            record, ensure_ascii=False, indent=2, sort_keys=True))
+        self.description.delete("1.0", "end")
+        if self.selected_record_id is not None:
+            self.description.insert(
+                "1.0", self.descriptions.get(self.selected_record_id, ""))
+            self.apply_button.configure(state="normal")
+            self.description_hint.set("ID: " + self.selected_record_id)
+        else:
+            self.apply_button.configure(state="disabled")
+            self.description_hint.set(
+                "This record has no stable ID; description cannot be saved.")
+
+    @staticmethod
+    def _set_text(widget, value):
+        widget.configure(state="normal")
+        widget.delete("1.0", "end")
+        widget.insert("1.0", value)
+        widget.configure(state="disabled")
+
+    def _load_descriptions(self):
+        try:
+            if self.description_path.exists():
+                loaded = json.loads(
+                    self.description_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    self.descriptions = loaded
+        except Exception:
+            self.logger.exception("Could not load descriptions file")
+
+    def apply_description(self):
+        record_id = self.selected_record_id
+        if not record_id:
+            return
+        self.descriptions[record_id] = self.description.get(
+            "1.0", "end-1c")
+        temp_path = self.description_path.with_suffix(".json.tmp")
+        try:
+            temp_path.write_text(json.dumps(
+                self.descriptions, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8")
+            temp_path.replace(self.description_path)
+            self.logger.info("Description saved for record %s", record_id)
+            self.description_hint.set("Saved for ID: " + record_id)
+            self._set_status("Description saved.")
+        except Exception:
+            self.logger.exception("Could not save description for %s", record_id)
+            self._set_status("Description save failed; see log/log.txt.")
+            messagebox.showerror(
+                "Save error", "Could not save Description. See log/log.txt.")
+
+
 def main():
- config,logger,data=bootstrap(); root=tk.Tk(); App(root,config,logger,data); root.mainloop()
-if __name__=="__main__": main()
+    config, logger, data = bootstrap()
+    root = tk.Tk()
+    App(root, config, logger, data)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
