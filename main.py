@@ -5,7 +5,7 @@ import queue
 import threading
 import tkinter as tk
 import tkinter.font as tkfont
-from tkinter import ttk, messagebox
+from tkinter import messagebox, ttk
 from pathlib import Path
 
 from include.wotdata_manager import WOTDataManager
@@ -28,7 +28,7 @@ LEVEL_TITLES = (
 def bootstrap():
     config_path = BASE / "main_config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    for folder in ("include", "old", "log", "wotdata"):
+    for folder in ("include", "log", "wotdata"):
         (BASE / folder).mkdir(parents=True, exist_ok=True)
 
     log_file = BASE / config["paths"].get("log_file", "log/log.txt")
@@ -488,6 +488,8 @@ class App:
             page_size = int(
                 self.config.get("storage", {}).get("page_size", 100)
             )
+            if page_size < 1:
+                raise ValueError("Storage page_size must be positive")
             if "level" in tags:
                 level = tags[1]
                 groups = self.data.group_counts(level)
@@ -530,6 +532,19 @@ class App:
             self._schedule_tree_scrollbar_refresh()
         except Exception:
             self.logger.exception("Failed to expand WOTDATA tree node")
+            # Restore a retryable placeholder instead of leaving a dead branch.
+            for child in self.tree.get_children(parent):
+                self.records.pop(child, None)
+                self.tree.delete(child)
+            if self.tree.exists(parent):
+                placeholder = (
+                    "Expand to view object types"
+                    if "level" in tags else "Expand to view records"
+                )
+                self.tree.insert(
+                    parent, "end", text=placeholder, tags=("placeholder",)
+                )
+            self._schedule_tree_scrollbar_refresh()
             self._set_status("Could not expand this branch; see log/log.txt.")
 
     def select_record(self, event=None):

@@ -129,26 +129,10 @@ class WOTDataTools:
         return records
 
     def counts(self):
-        """Count non-empty JSONL records without retaining file contents."""
+        """Count valid dictionary records across all level shards."""
         result = {}
-
         for level in LEVELS:
-            level_dir = self.root / level
-            total = 0
-
-            if level_dir.exists():
-                for path in level_dir.glob("*.jsonl"):
-                    if path.name == "index.jsonl":
-                        continue
-                    with path.open(
-                        encoding="utf-8", errors="replace"
-                    ) as stream:
-                        total += sum(
-                            1 for line in stream if line.strip()
-                        )
-
-            result[level] = total
-
+            result[level] = sum(1 for _ in self._iter_records(level))
         return result
 
     @staticmethod
