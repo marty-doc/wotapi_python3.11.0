@@ -1,7 +1,9 @@
 import ast
 import codeop
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from ai_assistant.vfs_inventory import (
     build_directory_probe, inventory_vfs, parse_directory_response,
@@ -30,8 +32,9 @@ class FakeRepl:
 
 
 class FakeStore:
-    def __init__(self):
+    def __init__(self, root=None):
         self.rows = []
+        self.root = Path(root) if root is not None else None
 
     def add(self, *args):
         self.rows.append(args)
@@ -116,8 +119,8 @@ class VFSInventoryTests(unittest.TestCase):
     def test_global_entry_limit_includes_directories_and_stops_at_exact_cap(self):
         rows = {"": {"directory": "", "entries": [
             {"path": "d%02d" % index, "name": "d%02d" % index,
-             "kind": "directory"} for index in range(50)], "error": ""}}
-        for directory_index in range(50):
+             "kind": "directory"} for index in range(250)], "error": ""}}
+        for directory_index in range(250):
             directory = "d%02d" % directory_index
             rows[directory] = {"directory": directory, "entries": [
                 {"path": "%s/f%03d.py" % (directory, index),
@@ -128,10 +131,36 @@ class VFSInventoryTests(unittest.TestCase):
             repl, store, lambda level, source, payload: source,
             log=lambda _message: None,
         )
-        self.assertEqual(summary["entries_seen"], 20000)
+        self.assertEqual(summary["entries_seen"], 100000)
         self.assertTrue(summary["entry_limit_reached"])
         self.assertFalse(summary["complete"])
-        self.assertLessEqual(summary["entries_seen"], 20000)
+        self.assertLessEqual(summary["entries_seen"], 100000)
+
+
+    def test_inventory_resumes_saved_directory_queue(self):
+        rows = {
+            '': {'directory': '', 'entries': [
+                {'path': 'a', 'name': 'a', 'kind': 'directory'},
+                {'path': 'b', 'name': 'b', 'kind': 'directory'}], 'error': ''},
+            'a': {'directory': 'a', 'entries': [
+                {'path': 'a/child', 'name': 'child', 'kind': 'directory'}], 'error': ''},
+            'b': {'directory': 'b', 'entries': [], 'error': ''},
+            'a/child': {'directory': 'a/child', 'entries': [], 'error': ''},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            store = FakeStore(directory)
+            first_repl = FakeRepl(rows)
+            first = inventory_vfs(first_repl, store, lambda level, source, payload: source,
+                                  log=lambda _message: None, max_directories=2)
+            self.assertEqual(first_repl.paths, ['', 'a'])
+            self.assertEqual(first['remaining_directories'], 1)
+            second_repl = FakeRepl(rows)
+            second = inventory_vfs(second_repl, store, lambda level, source, payload: source,
+                                   log=lambda _message: None, max_directories=2)
+            self.assertEqual(second_repl.paths, ['b'])
+            self.assertTrue(second['resumed_from_checkpoint'])
+            self.assertEqual(second['remaining_directories'], 0)
+            self.assertTrue(second['complete'])
 
 
 if __name__ == "__main__":
