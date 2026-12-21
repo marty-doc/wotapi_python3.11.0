@@ -948,6 +948,7 @@ class WoTScannerManager:
         if self.level_states[level] == "ERROR":
             self.level_states[level] = "READY"
             self.last_error = None
+            self._persist_progress(level, "READY")
         return level
 
     def reset_progress(self, confirm=False):
@@ -959,5 +960,7 @@ class WoTScannerManager:
         self.level_states = dict((level, "LOCKED") for level in LEVELS)
         self.level_states[LEVELS[0]] = "READY"
         self.last_error = None
+        for level in LEVELS:
+            self._persist_progress(level, self.level_states[level])
         self._emit("progress_reset")
         return self.status()
