@@ -180,16 +180,17 @@ class App:
         self.tree.column("#0", width=300, minwidth=90, stretch=False)
         self._tree_content_width = 300
         self._tree_font = tkfont.Font(family="Segoe UI", size=9)
-        tree_y = ttk.Scrollbar(tree_wrap, orient="vertical",
-                               command=self.tree.yview)
-        tree_x = ttk.Scrollbar(
+        self.tree_y = ttk.Scrollbar(
+            tree_wrap, orient="vertical", command=self.tree.yview)
+        self.tree_x = ttk.Scrollbar(
             tree_panel, orient="horizontal", command=self.tree.xview)
-        self.tree.configure(yscrollcommand=tree_y.set,
-                            xscrollcommand=tree_x.set)
+        self.tree.configure(yscrollcommand=self.tree_y.set,
+                            xscrollcommand=self.tree_x.set)
         self.tree.grid(row=0, column=0, sticky="nsew")
-        tree_y.grid(row=0, column=1, sticky="ns")
-        tree_x.grid(row=2, column=0, sticky="ew")
+        self.tree_y.grid(row=0, column=1, sticky="ns")
+        self.tree_x.grid(row=2, column=0, sticky="ew")
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
+        self.tree.bind("<<TreeviewClose>>", self._refresh_tree_scrollbars)
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
         self._bind_mousewheel(self.tree)
 
@@ -379,6 +380,12 @@ class App:
         self._set_status("REPL connected; research pipeline is not yet enabled.")
         self.logger.info("Scan requested for %s; pipeline not enabled", level)
 
+    def _refresh_tree_scrollbars(self, event=None):
+        """Synchronize both scrollbar thumbs with the current visible tree."""
+        self.tree.update_idletasks()
+        self.tree_x.set(*self.tree.xview())
+        self.tree_y.set(*self.tree.yview())
+
     def _update_tree_content_width(self, label, depth):
         """Keep the tree column wide enough for its longest visible label."""
         needed = self._tree_font.measure(str(label)) + 28 + (depth * 20)
@@ -401,6 +408,7 @@ class App:
                              tags=("placeholder",))
             self._update_tree_content_width("Expand to view object types", 1)
         self.tree.update_idletasks()
+        self.root.after_idle(self._refresh_tree_scrollbars)
         self._set_status("WOTDATA loaded. Expand a level, then an object type.")
         self.logger.info("WOTDATA level tree loaded")
 
@@ -456,6 +464,7 @@ class App:
                 self._set_status("%s: loaded %d %s records (first page)." %
                                  (level, len(records), kind))
             self.tree.update_idletasks()
+            self.root.after_idle(self._refresh_tree_scrollbars)
         except Exception:
             self.logger.exception("Failed to expand WOTDATA tree node")
             self._set_status("Could not expand this branch; see log/log.txt.")
