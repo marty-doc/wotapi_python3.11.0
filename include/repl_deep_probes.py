@@ -728,6 +728,7 @@ def native_interface_candidates_probe():
         "'candidates': _rows, 'candidate_count': len(_rows)}\n"
     ) % (json.dumps(names),)
 
+
 def class_member_page_probe(qualified_name, offset=0, limit=100):
     """Read complete class-member metadata in pages without invoking descriptors."""
     name = _name(qualified_name)
