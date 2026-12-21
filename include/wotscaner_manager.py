@@ -154,8 +154,8 @@ class WoTScannerManager:
         try:
             inventory = self.repl.run_probe(self.repl.module_inventory_probe())
             if not inventory.get("ok"):
-                raise ScannerStateError("Module discovery failed: %s" %
-                                         inventory.get("error"))
+                raise ScannerStateError(
+                    "Module discovery failed: %s" % inventory.get("error"))
             data = inventory.get("data", {})
             loaded = [item.get("name") for item in data.get("loaded", [])
                       if item.get("name")]
