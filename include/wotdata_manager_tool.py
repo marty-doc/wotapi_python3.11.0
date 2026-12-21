@@ -57,9 +57,9 @@ class WOTDataTools:
         self.root.mkdir(parents=True, exist_ok=True)
         path = self.root / "research_status.json"
         temp = self.root / "research_status.json.tmp"
-        with temp.open("w", encoding="utf-8", newline="\\n") as stream:
+        with temp.open("w", encoding="utf-8", newline="\n") as stream:
             json.dump(state, stream, ensure_ascii=False, indent=2, sort_keys=True)
-            stream.write("\\n")
+            stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(str(temp), str(path))
