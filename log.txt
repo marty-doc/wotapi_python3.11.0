@@ -707,3 +707,1058 @@
 [2026-12-21T09:10:12+02:00] lvl5 VFS result: {"complete": false, "depth_limited": 0, "directories": 189, "entries_seen": 20000, "entry_limit_reached": true, "errors": 0, "failures_preview": [], "files": 17986, "queue_limited": 0, "remaining_directories": 1826, "truncated_directories": 6, "unknown": 0}
 [2026-12-21T09:10:12+02:00] TASK_END name=Сканирование lvl5_data_resources... duration_sec=22.152 memory_bytes=unknown memory_delta_bytes=unknown
 [2026-12-21T09:10:12+02:00] lvl5_data_resources: REPL evidence saved; response_bytes=71157.
+[2026-12-21T09:22:53+02:00] APP_BOOT python=3.11.0 platform=win32
+[2026-12-21T09:22:57+02:00] Приложение запущено. Хранилище: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\wotdata
+[2026-12-21T09:22:57+02:00] Каталог исходников ZIP: не собран; модулей: 0
+[2026-12-21T09:22:57+02:00] Каталог ZIP: catalog is stale relative to configured reference sources
+[2026-12-21T09:22:57+02:00] Локальные исходники для разрешения co_filename: D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\reference
+[2026-12-21T09:23:02+02:00] TASK_HEARTBEAT name=Проверка WoT REPL... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:23:02+02:00] TASK_START name=Проверка WoT REPL... memory_bytes=unknown run_id=3ede40c0f6524020b7ebbe1477e7cbe3
+[2026-12-21T09:23:02+02:00] REPL_START command_bytes=31
+[2026-12-21T09:23:02+02:00] REPL_END duration_sec=0.127 response_bytes=23 sequence=1
+[2026-12-21T09:23:02+02:00] REPL_START command_bytes=4172
+[2026-12-21T09:23:02+02:00] REPL_END duration_sec=0.119 response_bytes=27407 sequence=2
+[2026-12-21T09:23:02+02:00] REPL batch protocol probe: evidence saved (0.1 sec)
+[2026-12-21T09:23:02+02:00] REPL protocol verified: framed stdout, one-line Python batch and JSON marker.
+[2026-12-21T09:23:02+02:00] TASK_END name=Проверка WoT REPL... duration_sec=0.276 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:23:02+02:00] REPL готов: базовый обмен и batch JSON подтверждены; модуль sys доступен без вызова его функций.
+[2026-12-21T09:23:03+02:00] TASK_HEARTBEAT name=Проверка Ollama и загруженных моделей... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:23:03+02:00] TASK_START name=Проверка Ollama и загруженных моделей... memory_bytes=unknown run_id=162b8cdb9a3a4005acc42cc8d62122da
+[2026-12-21T09:23:03+02:00] Ollama доступна. Модели: bge-m3:latest, qwen2.5-coder:3b
+[2026-12-21T09:23:03+02:00] Загружено в памяти Ollama: нет
+[2026-12-21T09:23:03+02:00] TASK_END name=Проверка Ollama и загруженных моделей... duration_sec=0.023 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:23:03+02:00] Проверка Ollama завершена.
+[2026-12-21T09:23:06+02:00] TASK_HEARTBEAT name=Сканирование lvl5_data_resources... elapsed_sec=0.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:23:06+02:00] TASK_START name=Сканирование lvl5_data_resources... memory_bytes=unknown run_id=6aeab4dc268048ac8986ca4587209f8e
+[2026-12-21T09:23:06+02:00] REPL: lvl5_data_resources — reviewed probe
+[2026-12-21T09:23:06+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:06+02:00] REPL_END duration_sec=0.223 response_bytes=71157 sequence=3
+[2026-12-21T09:23:06+02:00] lvl5_data_resources: evidence saved (0.2 sec)
+[2026-12-21T09:23:06+02:00] VFS inventory: starting bounded breadth-first path-only traversal; no leaf resource reads.
+[2026-12-21T09:23:06+02:00] REPL_START command_bytes=1631
+[2026-12-21T09:23:06+02:00] REPL_END duration_sec=0.097 response_bytes=6016 sequence=4
+[2026-12-21T09:23:06+02:00] REPL_START command_bytes=1634
+[2026-12-21T09:23:06+02:00] REPL_END duration_sec=0.114 response_bytes=5085 sequence=5
+[2026-12-21T09:23:06+02:00] REPL_START command_bytes=1638
+[2026-12-21T09:23:06+02:00] REPL_END duration_sec=0.114 response_bytes=1877 sequence=6
+[2026-12-21T09:23:06+02:00] REPL_START command_bytes=1638
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.115 response_bytes=3061 sequence=7
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1639
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.115 response_bytes=1166 sequence=8
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1638
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.119 response_bytes=20507 sequence=9
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1634
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.058 response_bytes=565 sequence=10
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1639
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.115 response_bytes=15404 sequence=11
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1637
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.112 response_bytes=8075 sequence=12
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1635
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.112 response_bytes=407 sequence=13
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1635
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.119 response_bytes=733 sequence=14
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1638
+[2026-12-21T09:23:07+02:00] REPL_END duration_sec=0.115 response_bytes=73 sequence=15
+[2026-12-21T09:23:07+02:00] REPL_START command_bytes=1637
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.115 response_bytes=7069 sequence=16
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1639
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.113 response_bytes=1073 sequence=17
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.115 response_bytes=267 sequence=18
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1640
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.115 response_bytes=51695 sequence=19
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.106 response_bytes=1182 sequence=20
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.114 response_bytes=1665 sequence=21
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1641
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.069 response_bytes=906 sequence=22
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.117 response_bytes=627 sequence=23
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1641
+[2026-12-21T09:23:08+02:00] REPL_END duration_sec=0.114 response_bytes=2060 sequence=24
+[2026-12-21T09:23:08+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.115 response_bytes=199 sequence=25
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.116 response_bytes=1312 sequence=26
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.115 response_bytes=33695 sequence=27
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.108 response_bytes=9168 sequence=28
+[2026-12-21T09:23:09+02:00] VFS progress: directories=25 queued=254 files=1233 errors=0
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.110 response_bytes=2589 sequence=29
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.114 response_bytes=24289 sequence=30
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.100 response_bytes=18304 sequence=31
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:09+02:00] REPL_END duration_sec=0.100 response_bytes=5355 sequence=32
+[2026-12-21T09:23:09+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.102 response_bytes=3483 sequence=33
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.105 response_bytes=312 sequence=34
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.064 response_bytes=557 sequence=35
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.115 response_bytes=5467 sequence=36
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.114 response_bytes=8350 sequence=37
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.114 response_bytes=4707 sequence=38
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.114 response_bytes=22303 sequence=39
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.109 response_bytes=5498 sequence=40
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:10+02:00] REPL_END duration_sec=0.111 response_bytes=5081 sequence=41
+[2026-12-21T09:23:10+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.101 response_bytes=21568 sequence=42
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.106 response_bytes=17259 sequence=43
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.108 response_bytes=15311 sequence=44
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.107 response_bytes=12223 sequence=45
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.108 response_bytes=4396 sequence=46
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.109 response_bytes=4951 sequence=47
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.060 response_bytes=3456 sequence=48
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.112 response_bytes=1147 sequence=49
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:11+02:00] REPL_END duration_sec=0.110 response_bytes=314 sequence=50
+[2026-12-21T09:23:11+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.106 response_bytes=671 sequence=51
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.109 response_bytes=671 sequence=52
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.109 response_bytes=1276 sequence=53
+[2026-12-21T09:23:12+02:00] VFS progress: directories=50 queued=1455 files=1638 errors=0
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.107 response_bytes=671 sequence=54
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.059 response_bytes=671 sequence=55
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.111 response_bytes=913 sequence=56
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.107 response_bytes=314 sequence=57
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.110 response_bytes=533 sequence=58
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:12+02:00] REPL_END duration_sec=0.109 response_bytes=671 sequence=59
+[2026-12-21T09:23:12+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.109 response_bytes=790 sequence=60
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.059 response_bytes=314 sequence=61
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.108 response_bytes=443 sequence=62
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.106 response_bytes=324 sequence=63
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.111 response_bytes=333 sequence=64
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.109 response_bytes=333 sequence=65
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.108 response_bytes=333 sequence=66
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.109 response_bytes=321 sequence=67
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:13+02:00] REPL_END duration_sec=0.111 response_bytes=417 sequence=68
+[2026-12-21T09:23:13+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.058 response_bytes=199 sequence=69
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1641
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.109 response_bytes=284 sequence=70
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.109 response_bytes=315 sequence=71
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.107 response_bytes=327 sequence=72
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.109 response_bytes=1623 sequence=73
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.108 response_bytes=185 sequence=74
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.058 response_bytes=754 sequence=75
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.111 response_bytes=1246 sequence=76
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:14+02:00] REPL_END duration_sec=0.108 response_bytes=321 sequence=77
+[2026-12-21T09:23:14+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.109 response_bytes=321 sequence=78
+[2026-12-21T09:23:15+02:00] VFS progress: directories=75 queued=1509 files=1654 errors=0
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.105 response_bytes=199 sequence=79
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.108 response_bytes=315 sequence=80
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.059 response_bytes=324 sequence=81
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.109 response_bytes=330 sequence=82
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.108 response_bytes=315 sequence=83
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.109 response_bytes=223 sequence=84
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.109 response_bytes=1426 sequence=85
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.111 response_bytes=796 sequence=86
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:15+02:00] REPL_END duration_sec=0.060 response_bytes=760 sequence=87
+[2026-12-21T09:23:15+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.108 response_bytes=798 sequence=88
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.110 response_bytes=314 sequence=89
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.109 response_bytes=314 sequence=90
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.110 response_bytes=333 sequence=91
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.109 response_bytes=333 sequence=92
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.109 response_bytes=321 sequence=93
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.109 response_bytes=324 sequence=94
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.110 response_bytes=461 sequence=95
+[2026-12-21T09:23:16+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:16+02:00] REPL_END duration_sec=0.046 response_bytes=321 sequence=96
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.109 response_bytes=327 sequence=97
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.109 response_bytes=336 sequence=98
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.109 response_bytes=324 sequence=99
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1641
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.108 response_bytes=312 sequence=100
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.111 response_bytes=318 sequence=101
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.060 response_bytes=223 sequence=102
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.109 response_bytes=333 sequence=103
+[2026-12-21T09:23:17+02:00] VFS progress: directories=100 queued=1523 files=1686 errors=0
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:17+02:00] REPL_END duration_sec=0.105 response_bytes=333 sequence=104
+[2026-12-21T09:23:17+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.108 response_bytes=333 sequence=105
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.108 response_bytes=333 sequence=106
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.109 response_bytes=330 sequence=107
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.111 response_bytes=5071 sequence=108
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.068 response_bytes=30730 sequence=109
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.168 response_bytes=30876 sequence=110
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.105 response_bytes=31594 sequence=111
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.105 response_bytes=20964 sequence=112
+[2026-12-21T09:23:18+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:18+02:00] REPL_END duration_sec=0.106 response_bytes=31482 sequence=113
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.101 response_bytes=16140 sequence=114
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.107 response_bytes=30611 sequence=115
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.095 response_bytes=23256 sequence=116
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.157 response_bytes=23279 sequence=117
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.160 response_bytes=23708 sequence=118
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.106 response_bytes=29978 sequence=119
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:19+02:00] REPL_END duration_sec=0.104 response_bytes=35517 sequence=120
+[2026-12-21T09:23:19+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.105 response_bytes=30849 sequence=121
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.105 response_bytes=31594 sequence=122
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.106 response_bytes=31596 sequence=123
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.104 response_bytes=22490 sequence=124
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.123 response_bytes=21130 sequence=125
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.134 response_bytes=30602 sequence=126
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.164 response_bytes=211 sequence=127
+[2026-12-21T09:23:20+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:20+02:00] REPL_END duration_sec=0.127 response_bytes=30630 sequence=128
+[2026-12-21T09:23:21+02:00] VFS progress: directories=125 queued=1571 files=5303 errors=0
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.168 response_bytes=32565 sequence=129
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.104 response_bytes=30952 sequence=130
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:21+02:00] TASK_HEARTBEAT name=Сканирование lvl5_data_resources... elapsed_sec=15.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.104 response_bytes=217 sequence=131
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.113 response_bytes=41188 sequence=132
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.105 response_bytes=42994 sequence=133
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.051 response_bytes=42306 sequence=134
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.103 response_bytes=37066 sequence=135
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:21+02:00] REPL_END duration_sec=0.103 response_bytes=30772 sequence=136
+[2026-12-21T09:23:21+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.106 response_bytes=213 sequence=137
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.109 response_bytes=32557 sequence=138
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.105 response_bytes=34492 sequence=139
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.104 response_bytes=31060 sequence=140
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.104 response_bytes=32507 sequence=141
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.105 response_bytes=33292 sequence=142
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.104 response_bytes=32533 sequence=143
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:22+02:00] REPL_END duration_sec=0.103 response_bytes=16276 sequence=144
+[2026-12-21T09:23:22+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.108 response_bytes=30376 sequence=145
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.109 response_bytes=30716 sequence=146
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.107 response_bytes=78052 sequence=147
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.106 response_bytes=78052 sequence=148
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.104 response_bytes=77050 sequence=149
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.049 response_bytes=32960 sequence=150
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.155 response_bytes=54786 sequence=151
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.048 response_bytes=35711 sequence=152
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:23+02:00] REPL_END duration_sec=0.102 response_bytes=30629 sequence=153
+[2026-12-21T09:23:23+02:00] VFS progress: directories=150 queued=1625 files=11256 errors=0
+[2026-12-21T09:23:23+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.158 response_bytes=78327 sequence=154
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.102 response_bytes=77509 sequence=155
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.045 response_bytes=217 sequence=156
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.162 response_bytes=77509 sequence=157
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.105 response_bytes=30415 sequence=158
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.103 response_bytes=32134 sequence=159
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.052 response_bytes=31158 sequence=160
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:24+02:00] REPL_END duration_sec=0.104 response_bytes=30958 sequence=161
+[2026-12-21T09:23:24+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.105 response_bytes=30394 sequence=162
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.105 response_bytes=31108 sequence=163
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.105 response_bytes=34870 sequence=164
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.103 response_bytes=37066 sequence=165
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.101 response_bytes=31264 sequence=166
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.104 response_bytes=30897 sequence=167
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.105 response_bytes=32230 sequence=168
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:25+02:00] REPL_END duration_sec=0.104 response_bytes=31808 sequence=169
+[2026-12-21T09:23:25+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.105 response_bytes=31878 sequence=170
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.103 response_bytes=30625 sequence=171
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.105 response_bytes=32236 sequence=172
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.104 response_bytes=30708 sequence=173
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.103 response_bytes=22875 sequence=174
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.105 response_bytes=32226 sequence=175
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.104 response_bytes=30310 sequence=176
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.104 response_bytes=31025 sequence=177
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1669
+[2026-12-21T09:23:26+02:00] REPL_END duration_sec=0.104 response_bytes=34496 sequence=178
+[2026-12-21T09:23:26+02:00] VFS progress: directories=175 queued=1687 files=17149 errors=0
+[2026-12-21T09:23:26+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.101 response_bytes=2048 sequence=179
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.109 response_bytes=4988 sequence=180
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.109 response_bytes=15800 sequence=181
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.037 response_bytes=3350 sequence=182
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.107 response_bytes=3662 sequence=183
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.107 response_bytes=3636 sequence=184
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.107 response_bytes=39928 sequence=185
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.153 response_bytes=18929 sequence=186
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1642
+[2026-12-21T09:23:27+02:00] REPL_END duration_sec=0.052 response_bytes=2743 sequence=187
+[2026-12-21T09:23:27+02:00] REPL_START command_bytes=1643
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.107 response_bytes=2394 sequence=188
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.109 response_bytes=2502 sequence=189
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.101 response_bytes=9529 sequence=190
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.093 response_bytes=14522 sequence=191
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.106 response_bytes=805 sequence=192
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.057 response_bytes=1692 sequence=193
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.102 response_bytes=423 sequence=194
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.106 response_bytes=1123 sequence=195
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1645
+[2026-12-21T09:23:28+02:00] REPL_END duration_sec=0.106 response_bytes=286 sequence=196
+[2026-12-21T09:23:28+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.104 response_bytes=1021 sequence=197
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.106 response_bytes=1321 sequence=198
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.054 response_bytes=781 sequence=199
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.103 response_bytes=2123 sequence=200
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.102 response_bytes=2181 sequence=201
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1644
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.104 response_bytes=1079 sequence=202
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.104 response_bytes=2745 sequence=203
+[2026-12-21T09:23:29+02:00] VFS progress: directories=200 queued=1864 files=18062 errors=0
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.099 response_bytes=539 sequence=204
+[2026-12-21T09:23:29+02:00] REPL_START command_bytes=1647
+[2026-12-21T09:23:29+02:00] REPL_END duration_sec=0.103 response_bytes=369 sequence=205
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.106 response_bytes=187 sequence=206
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.059 response_bytes=598 sequence=207
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.105 response_bytes=1941 sequence=208
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.103 response_bytes=378 sequence=209
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.105 response_bytes=195 sequence=210
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.101 response_bytes=191 sequence=211
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.053 response_bytes=183 sequence=212
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.105 response_bytes=2684 sequence=213
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:30+02:00] REPL_END duration_sec=0.103 response_bytes=681 sequence=214
+[2026-12-21T09:23:30+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.105 response_bytes=555 sequence=215
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.088 response_bytes=191 sequence=216
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.104 response_bytes=1988 sequence=217
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.053 response_bytes=367 sequence=218
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.105 response_bytes=758 sequence=219
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.104 response_bytes=199 sequence=220
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.104 response_bytes=1456 sequence=221
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.105 response_bytes=942 sequence=222
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1646
+[2026-12-21T09:23:31+02:00] REPL_END duration_sec=0.105 response_bytes=175 sequence=223
+[2026-12-21T09:23:31+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.104 response_bytes=466 sequence=224
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.102 response_bytes=199 sequence=225
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.049 response_bytes=205 sequence=226
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.105 response_bytes=288 sequence=227
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.106 response_bytes=715 sequence=228
+[2026-12-21T09:23:32+02:00] VFS progress: directories=225 queued=1871 files=18148 errors=0
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.092 response_bytes=196 sequence=229
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.106 response_bytes=666 sequence=230
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.051 response_bytes=205 sequence=231
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:32+02:00] REPL_END duration_sec=0.106 response_bytes=561 sequence=232
+[2026-12-21T09:23:32+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.106 response_bytes=203 sequence=233
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.105 response_bytes=181 sequence=234
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.102 response_bytes=432 sequence=235
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.107 response_bytes=562 sequence=236
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.055 response_bytes=228 sequence=237
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.104 response_bytes=206 sequence=238
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1648
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.105 response_bytes=10677 sequence=239
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.102 response_bytes=961 sequence=240
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:33+02:00] REPL_END duration_sec=0.103 response_bytes=6351 sequence=241
+[2026-12-21T09:23:33+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.089 response_bytes=195 sequence=242
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.105 response_bytes=372 sequence=243
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.057 response_bytes=537 sequence=244
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.104 response_bytes=977 sequence=245
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.106 response_bytes=1949 sequence=246
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.103 response_bytes=1345 sequence=247
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.104 response_bytes=1209 sequence=248
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.101 response_bytes=197 sequence=249
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:34+02:00] REPL_END duration_sec=0.093 response_bytes=9707 sequence=250
+[2026-12-21T09:23:34+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.102 response_bytes=6170 sequence=251
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1674
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.049 response_bytes=637 sequence=252
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.105 response_bytes=1009 sequence=253
+[2026-12-21T09:23:35+02:00] VFS progress: directories=250 queued=1915 files=18416 errors=0
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.104 response_bytes=2218 sequence=254
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.106 response_bytes=481 sequence=255
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.097 response_bytes=3133 sequence=256
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.046 response_bytes=2061 sequence=257
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.090 response_bytes=6325 sequence=258
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:35+02:00] REPL_END duration_sec=0.103 response_bytes=1397 sequence=259
+[2026-12-21T09:23:35+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.106 response_bytes=577 sequence=260
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.106 response_bytes=449 sequence=261
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.053 response_bytes=411 sequence=262
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:36+02:00] TASK_HEARTBEAT name=Сканирование lvl5_data_resources... elapsed_sec=30.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.105 response_bytes=305 sequence=263
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.105 response_bytes=885 sequence=264
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1671
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.106 response_bytes=688 sequence=265
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.106 response_bytes=6903 sequence=266
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.052 response_bytes=1305 sequence=267
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:36+02:00] REPL_END duration_sec=0.104 response_bytes=392 sequence=268
+[2026-12-21T09:23:36+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.105 response_bytes=2085 sequence=269
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.090 response_bytes=866 sequence=270
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.106 response_bytes=859 sequence=271
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.054 response_bytes=203 sequence=272
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.105 response_bytes=1667 sequence=273
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.105 response_bytes=307 sequence=274
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.106 response_bytes=1281 sequence=275
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.093 response_bytes=2769 sequence=276
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.053 response_bytes=2107 sequence=277
+[2026-12-21T09:23:37+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:37+02:00] REPL_END duration_sec=0.106 response_bytes=625 sequence=278
+[2026-12-21T09:23:38+02:00] VFS progress: directories=275 queued=1949 files=18652 errors=0
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.104 response_bytes=3471 sequence=279
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1650
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.105 response_bytes=769 sequence=280
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.103 response_bytes=746 sequence=281
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.105 response_bytes=431 sequence=282
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1675
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.057 response_bytes=2641 sequence=283
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1670
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.104 response_bytes=679 sequence=284
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1671
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.104 response_bytes=634 sequence=285
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1668
+[2026-12-21T09:23:38+02:00] REPL_END duration_sec=0.101 response_bytes=805 sequence=286
+[2026-12-21T09:23:38+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.105 response_bytes=315 sequence=287
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1669
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.105 response_bytes=531 sequence=288
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.056 response_bytes=618 sequence=289
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1671
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.106 response_bytes=789 sequence=290
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.105 response_bytes=606 sequence=291
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.103 response_bytes=895 sequence=292
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.104 response_bytes=471 sequence=293
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1669
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.103 response_bytes=370 sequence=294
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1668
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.055 response_bytes=479 sequence=295
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:39+02:00] REPL_END duration_sec=0.105 response_bytes=364 sequence=296
+[2026-12-21T09:23:39+02:00] REPL_START command_bytes=1669
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.105 response_bytes=376 sequence=297
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.104 response_bytes=1125 sequence=298
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.103 response_bytes=589 sequence=299
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.057 response_bytes=327 sequence=300
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.105 response_bytes=1333 sequence=301
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.106 response_bytes=1067 sequence=302
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.105 response_bytes=471 sequence=303
+[2026-12-21T09:23:40+02:00] VFS progress: directories=300 queued=1935 files=18778 errors=0
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.104 response_bytes=864 sequence=304
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:40+02:00] REPL_END duration_sec=0.053 response_bytes=373 sequence=305
+[2026-12-21T09:23:40+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.106 response_bytes=741 sequence=306
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.103 response_bytes=349 sequence=307
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.105 response_bytes=1111 sequence=308
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.098 response_bytes=1150 sequence=309
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.058 response_bytes=504 sequence=310
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.106 response_bytes=805 sequence=311
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1671
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.106 response_bytes=400 sequence=312
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.101 response_bytes=344 sequence=313
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:41+02:00] REPL_END duration_sec=0.094 response_bytes=591 sequence=314
+[2026-12-21T09:23:41+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.052 response_bytes=314 sequence=315
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.106 response_bytes=1695 sequence=316
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.104 response_bytes=533 sequence=317
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.104 response_bytes=4618 sequence=318
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1649
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.101 response_bytes=24424 sequence=319
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.100 response_bytes=505 sequence=320
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.044 response_bytes=499 sequence=321
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.105 response_bytes=357 sequence=322
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:42+02:00] REPL_END duration_sec=0.105 response_bytes=211 sequence=323
+[2026-12-21T09:23:42+02:00] REPL_START command_bytes=1651
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.105 response_bytes=435 sequence=324
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1674
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.104 response_bytes=1449 sequence=325
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.105 response_bytes=1142 sequence=326
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.105 response_bytes=362 sequence=327
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.054 response_bytes=507 sequence=328
+[2026-12-21T09:23:43+02:00] VFS progress: directories=325 queued=1944 files=19113 errors=0
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.106 response_bytes=853 sequence=329
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.104 response_bytes=575 sequence=330
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1675
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.105 response_bytes=1123 sequence=331
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:43+02:00] REPL_END duration_sec=0.106 response_bytes=467 sequence=332
+[2026-12-21T09:23:43+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.056 response_bytes=1408 sequence=333
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.104 response_bytes=2059 sequence=334
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.103 response_bytes=350 sequence=335
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.103 response_bytes=463 sequence=336
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.104 response_bytes=4488 sequence=337
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.104 response_bytes=375 sequence=338
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.105 response_bytes=411 sequence=339
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.056 response_bytes=8691 sequence=340
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1670
+[2026-12-21T09:23:44+02:00] REPL_END duration_sec=0.104 response_bytes=607 sequence=341
+[2026-12-21T09:23:44+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.104 response_bytes=463 sequence=342
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.103 response_bytes=335 sequence=343
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.104 response_bytes=1999 sequence=344
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.104 response_bytes=207 sequence=345
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.054 response_bytes=337 sequence=346
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.105 response_bytes=221 sequence=347
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1676
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.103 response_bytes=639 sequence=348
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.103 response_bytes=195 sequence=349
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:45+02:00] REPL_END duration_sec=0.105 response_bytes=877 sequence=350
+[2026-12-21T09:23:45+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.106 response_bytes=1247 sequence=351
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.104 response_bytes=1515 sequence=352
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.044 response_bytes=1326 sequence=353
+[2026-12-21T09:23:46+02:00] VFS progress: directories=350 queued=1963 files=19291 errors=0
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.103 response_bytes=225 sequence=354
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.104 response_bytes=2965 sequence=355
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.103 response_bytes=4279 sequence=356
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.103 response_bytes=4391 sequence=357
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.059 response_bytes=3215 sequence=358
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:46+02:00] REPL_END duration_sec=0.107 response_bytes=23843 sequence=359
+[2026-12-21T09:23:46+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.101 response_bytes=5489 sequence=360
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.105 response_bytes=3038 sequence=361
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.104 response_bytes=1774 sequence=362
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.100 response_bytes=3565 sequence=363
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.106 response_bytes=3293 sequence=364
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.104 response_bytes=3897 sequence=365
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.105 response_bytes=3657 sequence=366
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.053 response_bytes=4279 sequence=367
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:47+02:00] REPL_END duration_sec=0.104 response_bytes=1131 sequence=368
+[2026-12-21T09:23:47+02:00] REPL_START command_bytes=1668
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.102 response_bytes=4685 sequence=369
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.102 response_bytes=3392 sequence=370
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.105 response_bytes=10233 sequence=371
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1674
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.101 response_bytes=4671 sequence=372
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.105 response_bytes=3124 sequence=373
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.093 response_bytes=3858 sequence=374
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.054 response_bytes=3919 sequence=375
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.104 response_bytes=4103 sequence=376
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:48+02:00] REPL_END duration_sec=0.105 response_bytes=4142 sequence=377
+[2026-12-21T09:23:48+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.099 response_bytes=3810 sequence=378
+[2026-12-21T09:23:49+02:00] VFS progress: directories=375 queued=2028 files=19994 errors=0
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.104 response_bytes=3787 sequence=379
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.106 response_bytes=3393 sequence=380
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.051 response_bytes=3558 sequence=381
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.103 response_bytes=4059 sequence=382
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.104 response_bytes=3606 sequence=383
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.104 response_bytes=3183 sequence=384
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.102 response_bytes=3622 sequence=385
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:49+02:00] REPL_END duration_sec=0.055 response_bytes=4059 sequence=386
+[2026-12-21T09:23:49+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.104 response_bytes=3943 sequence=387
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.104 response_bytes=3606 sequence=388
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.103 response_bytes=3242 sequence=389
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.103 response_bytes=4059 sequence=390
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.103 response_bytes=3145 sequence=391
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.105 response_bytes=4445 sequence=392
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.053 response_bytes=3038 sequence=393
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.104 response_bytes=3579 sequence=394
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:50+02:00] REPL_END duration_sec=0.103 response_bytes=3535 sequence=395
+[2026-12-21T09:23:50+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.103 response_bytes=3893 sequence=396
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.103 response_bytes=3503 sequence=397
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.103 response_bytes=4103 sequence=398
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:51+02:00] TASK_HEARTBEAT name=Сканирование lvl5_data_resources... elapsed_sec=45.0 worker_alive=true; текущая операция ещё не вернула управление.
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.102 response_bytes=2861 sequence=399
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.054 response_bytes=3301 sequence=400
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.100 response_bytes=3929 sequence=401
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1671
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.102 response_bytes=4426 sequence=402
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.103 response_bytes=4433 sequence=403
+[2026-12-21T09:23:51+02:00] VFS progress: directories=400 queued=2104 files=20548 errors=0
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:51+02:00] REPL_END duration_sec=0.102 response_bytes=3645 sequence=404
+[2026-12-21T09:23:51+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.102 response_bytes=4142 sequence=405
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.052 response_bytes=3781 sequence=406
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.104 response_bytes=3718 sequence=407
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.101 response_bytes=4142 sequence=408
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.102 response_bytes=3645 sequence=409
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.103 response_bytes=3771 sequence=410
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.103 response_bytes=3787 sequence=411
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.104 response_bytes=3681 sequence=412
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:52+02:00] REPL_END duration_sec=0.053 response_bytes=4059 sequence=413
+[2026-12-21T09:23:52+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.103 response_bytes=3574 sequence=414
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.104 response_bytes=3753 sequence=415
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.104 response_bytes=3787 sequence=416
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.099 response_bytes=4275 sequence=417
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.103 response_bytes=3574 sequence=418
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.104 response_bytes=2965 sequence=419
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.052 response_bytes=2861 sequence=420
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1670
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.104 response_bytes=3651 sequence=421
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:53+02:00] REPL_END duration_sec=0.104 response_bytes=4071 sequence=422
+[2026-12-21T09:23:53+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.103 response_bytes=5247 sequence=423
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.102 response_bytes=3865 sequence=424
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.107 response_bytes=4041 sequence=425
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.056 response_bytes=3645 sequence=426
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.098 response_bytes=3574 sequence=427
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.102 response_bytes=4249 sequence=428
+[2026-12-21T09:23:54+02:00] VFS progress: directories=425 queued=2183 files=21116 errors=0
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.102 response_bytes=3503 sequence=429
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.105 response_bytes=3598 sequence=430
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:23:54+02:00] REPL_END duration_sec=0.103 response_bytes=3574 sequence=431
+[2026-12-21T09:23:54+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.054 response_bytes=4341 sequence=432
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.102 response_bytes=5601 sequence=433
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1652
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.157 response_bytes=30171 sequence=434
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.049 response_bytes=3697 sequence=435
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.102 response_bytes=4297 sequence=436
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.103 response_bytes=1933 sequence=437
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.103 response_bytes=3729 sequence=438
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.096 response_bytes=3097 sequence=439
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:55+02:00] REPL_END duration_sec=0.103 response_bytes=3913 sequence=440
+[2026-12-21T09:23:55+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.052 response_bytes=4341 sequence=441
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.103 response_bytes=4057 sequence=442
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.102 response_bytes=4131 sequence=443
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.102 response_bytes=3346 sequence=444
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.103 response_bytes=3051 sequence=445
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.057 response_bytes=3623 sequence=446
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.104 response_bytes=3520 sequence=447
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.103 response_bytes=3481 sequence=448
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:56+02:00] REPL_END duration_sec=0.102 response_bytes=3875 sequence=449
+[2026-12-21T09:23:56+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.104 response_bytes=3410 sequence=450
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.058 response_bytes=3169 sequence=451
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.102 response_bytes=3410 sequence=452
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.103 response_bytes=3623 sequence=453
+[2026-12-21T09:23:57+02:00] VFS progress: directories=450 queued=2258 files=21861 errors=0
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.103 response_bytes=4527 sequence=454
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.102 response_bytes=4412 sequence=455
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.103 response_bytes=3552 sequence=456
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.103 response_bytes=3481 sequence=457
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:57+02:00] REPL_END duration_sec=0.051 response_bytes=4727 sequence=458
+[2026-12-21T09:23:57+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.103 response_bytes=4495 sequence=459
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.102 response_bytes=3946 sequence=460
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.104 response_bytes=3725 sequence=461
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.091 response_bytes=3717 sequence=462
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.055 response_bytes=3449 sequence=463
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.103 response_bytes=5213 sequence=464
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.100 response_bytes=4578 sequence=465
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1654
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.092 response_bytes=3307 sequence=466
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:58+02:00] REPL_END duration_sec=0.103 response_bytes=4017 sequence=467
+[2026-12-21T09:23:58+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.104 response_bytes=3997 sequence=468
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.049 response_bytes=4088 sequence=469
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.103 response_bytes=4230 sequence=470
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.088 response_bytes=3378 sequence=471
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.103 response_bytes=3520 sequence=472
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.103 response_bytes=5601 sequence=473
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.049 response_bytes=3520 sequence=474
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.100 response_bytes=4681 sequence=475
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1655
+[2026-12-21T09:23:59+02:00] REPL_END duration_sec=0.103 response_bytes=4815 sequence=476
+[2026-12-21T09:23:59+02:00] REPL_START command_bytes=1656
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.104 response_bytes=3569 sequence=477
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.101 response_bytes=2084 sequence=478
+[2026-12-21T09:24:00+02:00] VFS progress: directories=475 queued=2333 files=22458 errors=0
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.101 response_bytes=4233 sequence=479
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.037 response_bytes=3110 sequence=480
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.112 response_bytes=4120 sequence=481
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.101 response_bytes=2573 sequence=482
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1658
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.103 response_bytes=4163 sequence=483
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1661
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.102 response_bytes=3228 sequence=484
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:24:00+02:00] REPL_END duration_sec=0.099 response_bytes=3875 sequence=485
+[2026-12-21T09:24:00+02:00] REPL_START command_bytes=1653
+[2026-12-21T09:24:01+02:00] REPL_END duration_sec=0.103 response_bytes=71891 sequence=486
+[2026-12-21T09:24:01+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:24:01+02:00] REPL_END duration_sec=0.060 response_bytes=3476 sequence=487
+[2026-12-21T09:24:01+02:00] REPL_START command_bytes=1666
+[2026-12-21T09:24:01+02:00] REPL_END duration_sec=0.103 response_bytes=4115 sequence=488
+[2026-12-21T09:24:01+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:24:01+02:00] REPL_END duration_sec=0.101 response_bytes=4013 sequence=489
+[2026-12-21T09:24:01+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:24:01+02:00] REPL_END duration_sec=0.103 response_bytes=5379 sequence=490
+[2026-12-21T09:24:01+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:24:01+02:00] REPL_END duration_sec=0.086 response_bytes=626 sequence=491
+[2026-12-21T09:24:01+02:00] REPL_START command_bytes=1657
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.102 response_bytes=2432 sequence=492
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1669
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.090 response_bytes=4445 sequence=493
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1660
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.048 response_bytes=1733 sequence=494
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1665
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.102 response_bytes=3541 sequence=495
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.090 response_bytes=4681 sequence=496
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1659
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.102 response_bytes=4301 sequence=497
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.102 response_bytes=4305 sequence=498
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.103 response_bytes=3629 sequence=499
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1662
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.051 response_bytes=3941 sequence=500
+[2026-12-21T09:24:02+02:00] REPL_START command_bytes=1664
+[2026-12-21T09:24:02+02:00] REPL_END duration_sec=0.102 response_bytes=4085 sequence=501
+[2026-12-21T09:24:03+02:00] REPL_START command_bytes=1663
+[2026-12-21T09:24:03+02:00] REPL_END duration_sec=0.102 response_bytes=3904 sequence=502
+[2026-12-21T09:24:03+02:00] REPL_START command_bytes=1667
+[2026-12-21T09:24:03+02:00] REPL_END duration_sec=0.102 response_bytes=3474 sequence=503
+[2026-12-21T09:24:03+02:00] VFS progress: directories=500 queued=2406 files=23448 errors=0
+[2026-12-21T09:24:03+02:00] VFS inventory batch: directories=500 entries=26353 files=23448 errors=0 remaining=2406 resumed=False complete=False
+[2026-12-21T09:24:03+02:00] lvl5 VFS result: {"complete": false, "depth_limited": 0, "directories": 500, "entries_seen": 26353, "entry_limit_reached": false, "errors": 0, "failures_preview": [], "files": 23448, "queue_limited": 0, "remaining_directories": 2406, "resumed_from_checkpoint": false, "truncated_directories": 7, "unknown": 0}
+[2026-12-21T09:24:03+02:00] TASK_END name=Сканирование lvl5_data_resources... duration_sec=56.953 memory_bytes=unknown memory_delta_bytes=unknown
+[2026-12-21T09:24:03+02:00] lvl5_data_resources: REPL evidence saved; response_bytes=71157.
