@@ -253,6 +253,7 @@ class WOTDataTools:
         return sorted(
             path for path in level_dir.rglob("*")
             if path.is_file()
+            and not path.is_symlink()
             and path.suffix.lower() == ".jsonl"
             and path.relative_to(level_dir).as_posix() != "index.jsonl"
         )
