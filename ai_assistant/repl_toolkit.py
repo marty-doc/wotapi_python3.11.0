@@ -1,161 +1,315 @@
-"""Reviewed, read-only REPL introspection command builders.
+"""Python 2.7-compatible, REPL-only introspection toolkit.
 
-Generated snippets are Python 2.7-compatible for the embedded WoT runtime.
-They inspect only explicitly named, already-loaded objects and never invoke
-discovered callables, properties, descriptors, import hooks or constructors.
+The reference/scripts tree is a capability/design reference only. All research
+facts must come from the live WoT REPL. Builders below are fixed templates;
+user-controlled names and paths are inserted only as quoted data.
+
+Safety model:
+* passive namespace/code metadata is the default;
+* no arbitrary callable, constructor, property getter or event is invoked;
+* dynamic getattr/dir and resource APIs are explicitly marked as potentially
+  executing client code and are not part of automatic scans;
+* error-based signatures are captured from naturally occurring failures. The
+  toolkit never manufactures calls with missing arguments.
 """
-from __future__ import annotations
+from __future__ import absolute_import
 
+import json
 import re
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _MODULE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
+MAX_NAME = 240
 
 
-def _checked_name(value, pattern, label):
-    if not isinstance(value, str) or not pattern.match(value):
+def _check(value, pattern, label):
+    if not isinstance(value, basestring) or not value or len(value) > MAX_NAME or not pattern.match(value):
         raise ValueError("Invalid %s" % label)
     return value
 
 
-def _literal(value):
-    # Names are validated identifiers/dotted identifiers, so repr is safe.
-    return repr(value)
+def _q(value):
+    return json.dumps(value, ensure_ascii=True)
+
+
+# Capability catalogue. A capability is a plan for a REPL observation, not
+# proof that the corresponding API exists in this particular client runtime.
+CAPABILITIES = [
+    {"id": "runtime.inventory", "level": 1, "risk": "passive",
+     "description": "sys.modules, sys.builtin_module_names, sys.meta_path, sys.path, sys.prefix, sys.version, sys.platform"},
+    {"id": "runtime.importers", "level": 1, "risk": "passive",
+     "description": "sys.path_hooks, sys.path_importer_cache, importer/finder/loader types and module specs where available"},
+    {"id": "namespace.module_dict", "level": 2, "risk": "passive",
+     "description": "module __dict__, __name__, __file__, __package__, __path__, __all__, __doc__"},
+    {"id": "namespace.dir", "level": 2, "risk": "dynamic",
+     "description": "dir(obj), recorded separately because __dir__ may execute code"},
+    {"id": "namespace.mapping", "level": 2, "risk": "passive_if_dict",
+     "description": "vars(obj) / obj.__dict__ only when the raw dictionary is already available"},
+    {"id": "namespace.attribute_lookup", "level": 2, "risk": "dynamic",
+     "description": "getattr(obj, name), guarded and opt-in because __getattribute__, __getattr__ and descriptors may execute"},
+    {"id": "object.classification", "level": 3, "risk": "passive",
+     "description": "type, isinstance against builtin types, inspect predicates, type module/name"},
+    {"id": "object.class_hierarchy", "level": 4, "risk": "passive",
+     "description": "__bases__, __mro__, metaclass, class namespace and inherited member origins"},
+    {"id": "object.slots_descriptors", "level": 4, "risk": "passive",
+     "description": "__slots__, member/getset descriptors, property fget/fset/fdel metadata without invoking getters"},
+    {"id": "function.signature", "level": 5, "risk": "passive",
+     "description": "inspect.getargspec, func_code/__code__, defaults, kwdefaults when present, annotations when present"},
+    {"id": "function.code_object", "level": 5, "risk": "passive",
+     "description": "co_argcount, co_varnames, co_names, co_consts types, co_freevars, co_cellvars, co_flags, co_filename, co_firstlineno"},
+    {"id": "function.bytecode", "level": 5, "risk": "passive",
+     "description": "dis.Bytecode where supported, disassemble/code bytes, opcode names and line tables"},
+    {"id": "function.source", "level": 5, "risk": "passive_best_effort",
+     "description": "inspect.getsource, getsourcelines, getsourcefile, getfile, linecache; unavailable source is recorded"},
+    {"id": "documentation", "level": 5, "risk": "passive_best_effort",
+     "description": "__doc__, pydoc.getdoc, pydoc.render_doc, module/class/function documentation"},
+    {"id": "object.references", "level": 6, "risk": "bounded_expensive",
+     "description": "gc.get_objects, gc.get_referrers, gc.get_referents, sys.getrefcount, weakref metadata; bounded and opt-in"},
+    {"id": "object.type_statistics", "level": 6, "risk": "bounded_expensive",
+     "description": "type counts and shallow object-size estimates; never recursively walk the entire heap by default"},
+    {"id": "filesystem.directories", "level": 2, "risk": "read_only",
+     "description": "os.listdir, os.scandir where supported, stat/lstat, walk with depth and entry checkpoints"},
+    {"id": "filesystem.modules", "level": 2, "risk": "read_only",
+     "description": "module file paths, package paths, sys.path and importer cache; no local filesystem evidence is merged into REPL research"},
+    {"id": "resources.resmgr", "level": 3, "risk": "api_discovery_first",
+     "description": "discover ResMgr/DataSection APIs and signatures; read resource sections only after the live API is identified"},
+    {"id": "resources.packed", "level": 4, "risk": "api_discovery_first",
+     "description": "packed resource/container metadata, section keys, binary/XML serializer APIs, ops_pack pack/unpack metadata"},
+    {"id": "serialization.formats", "level": 4, "risk": "passive_api_discovery",
+     "description": "json, marshal, pickle, struct, component_bin_serializer/deserializer, component_xml_deserializer, definitions and field schemas"},
+    {"id": "events.subscriptions", "level": 6, "risk": "passive_if_container",
+     "description": "Event/listener collections, weak method proxies, registered callback identities; never call, add, remove or clear handlers"},
+    {"id": "state_machines", "level": 6, "risk": "passive_api_discovery",
+     "description": "states, transitions, events, observers, validators and node relationships"},
+    {"id": "components.entities", "level": 6, "risk": "passive_api_discovery",
+     "description": "component descriptors, entity/component registries, interfaces and composition roots"},
+    {"id": "network.protocol", "level": 7, "risk": "passive_api_discovery",
+     "description": "network component classes, message/serializer metadata and schema names; no network sends"},
+    {"id": "errors.contracts", "level": 7, "risk": "capture_only",
+     "description": "TypeError/AttributeError/KeyError/ImportError/NotImplementedError from naturally occurring REPL probes, including expected names and types"},
+    {"id": "runtime.state", "level": 7, "risk": "passive_snapshot",
+     "description": "already-existing runtime object state and relationships, avoiding getters, mutation and broad heap traversal"},
+    {"id": "execution.trace", "level": 8, "risk": "passive_code_metadata",
+     "description": "bytecode, call names, constants, exception tables where available, line mapping; no execution tracing hooks installed"},
+    {"id": "execution.calls", "level": 8, "risk": "capture_only",
+     "description": "call relationships inferred from code metadata and observed traces already produced by the client; no monkey-patching"},
+]
+
+
+def capability_catalog():
+    """Return a copy suitable for storing in the research plan."""
+    return [dict(item) for item in CAPABILITIES]
+
+
+def build_runtime_inventory_probe():
+    """Snapshot Python runtime and module inventories without importing modules."""
+    return (
+        "import sys,types,json; "
+        "_wot_loaded=sorted([n for n in sys.modules.keys() if isinstance(n,(str,unicode))]); "
+        "_wot_builtin=sorted([n for n in getattr(sys,'builtin_module_names',()) if isinstance(n,(str,unicode))]); "
+        "_wot_meta=[]; "
+        "_wot_meta=[{'type':type(x).__name__,'module':getattr(type(x),'__module__',None),'name':getattr(type(x),'__name__',None)} for x in getattr(sys,'meta_path',())]; "
+        "_wot_hooks=[{'type':type(x).__name__,'module':getattr(type(x),'__module__',None),'name':getattr(type(x),'__name__',None)} for x in getattr(sys,'path_hooks',())]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'version':list(sys.version_info),'version_text':sys.version,"
+        "'platform':sys.platform,'prefix':getattr(sys,'prefix',None),'executable':getattr(sys,'executable',None),"
+        "'path':list(sys.path),'loaded_modules':_wot_loaded,'loaded_count':len(_wot_loaded),"
+        "'builtin_modules':_wot_builtin,'builtin_count':len(_wot_builtin),"
+        "'meta_path':_wot_meta,'path_hooks':_wot_hooks,"
+        "'importer_cache_keys':sorted([x for x in getattr(sys,'path_importer_cache',{}).keys() if isinstance(x,(str,unicode))]),"
+        "'imports_performed':False},ensure_ascii=True))"
+    )
 
 
 def build_module_namespace_probe(module_name):
-    """Read a loaded module's namespace, metadata and symbol types."""
-    name = _checked_name(module_name, _MODULE, "module name")
+    name = _check(module_name, _MODULE, "module name")
     return (
-        "import sys, types, json; "
-        "_wot_name=%s; _wot_obj=sys.modules.get(_wot_name); "
-        "_wot_dict=(getattr(_wot_obj,'__dict__',None) if isinstance(_wot_obj,types.ModuleType) else None); "
-        "_wot_isdict=isinstance(_wot_dict,dict); "
-        "_wot_names=sorted([k for k in (_wot_dict.keys() if _wot_isdict else ()) if isinstance(k,(str,unicode))]); "
-        "_wot_rows=[{'name':k,'type':type(_wot_dict.get(k)).__name__,'callable':callable(_wot_dict.get(k)),"
-        "'module':getattr(_wot_dict.get(k),'__module__',None),"
-        "'doc':(getattr(_wot_dict.get(k),'__doc__',None) or '')[:2000]} for k in _wot_names]; "
-        "print('WOT_TOOLKIT_JSON:'+json.dumps({'target':_wot_name,'loaded':_wot_obj is not None,"
-        "'object_type':(type(_wot_obj).__name__ if _wot_obj is not None else None),"
-        "'file':(getattr(_wot_obj,'__file__',None) if _wot_obj is not None else None),"
-        "'package':(getattr(_wot_obj,'__package__',None) if _wot_obj is not None else None),"
-        "'path':(list(getattr(_wot_obj,'__path__',()) or ()) if _wot_obj is not None else []),"
-        "'all':(list(getattr(_wot_obj,'__all__',()) or ()) if _wot_obj is not None else []),"
-        "'namespace_count':len(_wot_names),'namespace_names':_wot_names,'symbols':_wot_rows,"
-        "'dict_readable':_wot_isdict,'callables_invoked':False,'descriptors_invoked':False},ensure_ascii=True))"
-    ) % _literal(name)
+        "import sys,types,json; _wot_name=%s; _wot_obj=sys.modules.get(_wot_name); "
+        "_wot_ns=(_wot_obj.__dict__ if isinstance(_wot_obj,types.ModuleType) else None); "
+        "_wot_keys=sorted([k for k in (_wot_ns.keys() if isinstance(_wot_ns,dict) else ()) if isinstance(k,(str,unicode))]); "
+        "_wot_rows=[{'name':k,'type':type(_wot_ns.get(k)).__name__,'module':getattr(type(_wot_ns.get(k)),'__module__',None),"
+        "'callable':callable(_wot_ns.get(k)),'doc':((getattr(_wot_ns.get(k),'__doc__',None) or '')[:1000])} for k in _wot_keys]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':_wot_name,'loaded':_wot_obj is not None,"
+        "'file':(_wot_ns.get('__file__') if isinstance(_wot_ns,dict) else None),"
+        "'package':(_wot_ns.get('__package__') if isinstance(_wot_ns,dict) else None),"
+        "'path':(list(_wot_ns.get('__path__',()) or ()) if isinstance(_wot_ns,dict) else []),"
+        "'all':(list(_wot_ns.get('__all__',()) or ()) if isinstance(_wot_ns,dict) else []),"
+        "'doc':((_wot_ns.get('__doc__') or '') if isinstance(_wot_ns,dict) else ''),"
+        "'namespace_count':len(_wot_keys),'namespace_names':_wot_keys,'symbols':_wot_rows,"
+        "'callables_invoked':False},ensure_ascii=True))"
+    ) % _q(name)
 
 
-def build_object_namespace_probe(module_name, object_name):
-    """Resolve one module-dictionary name and inspect its type without calling it."""
-    module = _checked_name(module_name, _MODULE, "module name")
-    obj = _checked_name(object_name, _IDENTIFIER, "object name")
+def build_object_classification_probe(module_name, object_name):
+    module = _check(module_name, _MODULE, "module name")
+    obj = _check(object_name, _IDENTIFIER, "object name")
     return (
-        "import sys, types, inspect, json; "
-        "_wot_module=sys.modules.get(%s); "
-        "_wot_ns=(getattr(_wot_module,'__dict__',None) if isinstance(_wot_module,types.ModuleType) else None); "
-        "_wot_present=isinstance(_wot_ns,dict) and %s in _wot_ns; "
-        "_wot_obj=(_wot_ns.get(%s) if _wot_present else None); "
-        "_wot_type=type(_wot_obj) if _wot_present else None; "
-        "_wot_code=(getattr(_wot_obj,'func_code',None) or getattr(_wot_obj,'__code__',None)) if _wot_present else None; "
-        "_wot_rows={'module':%s,'name':%s,'present':_wot_present,"
-        "'type_name':(_wot_type.__name__ if _wot_type is not None else None),"
-        "'type_module':(getattr(_wot_type,'__module__',None) if _wot_type is not None else None),"
-        "'is_module':bool(_wot_present and inspect.ismodule(_wot_obj)),"
-        "'is_class':bool(_wot_present and inspect.isclass(_wot_obj)),"
-        "'is_function':bool(_wot_present and inspect.isfunction(_wot_obj)),"
-        "'is_method':bool(_wot_present and inspect.ismethod(_wot_obj)),"
-        "'is_builtin':bool(_wot_present and inspect.isbuiltin(_wot_obj)),"
-        "'is_routine':bool(_wot_present and inspect.isroutine(_wot_obj)),"
-        "'is_data_descriptor':bool(_wot_present and inspect.isdatadescriptor(_wot_obj)),"
-        "'doc':((getattr(_wot_obj,'__doc__',None) or '')[:4000] if _wot_present else ''),"
-        "'dict_names':(sorted([k for k in _wot_obj.__dict__.keys() if isinstance(k,(str,unicode))]) "
-        "if _wot_present and isinstance(getattr(_wot_obj,'__dict__',None),dict) else []),"
-        "'bases':([getattr(x,'__name__','?') for x in getattr(_wot_obj,'__bases__',())] "
-        "if _wot_present and inspect.isclass(_wot_obj) else []),"
-        "'mro':([getattr(x,'__name__','?') for x in getattr(_wot_obj,'__mro__',())] "
-        "if _wot_present and inspect.isclass(_wot_obj) else []),"
-        "'code':({'argcount':getattr(_wot_code,'co_argcount',None),"
-        "'varnames':list(getattr(_wot_code,'co_varnames',())),"
-        "'names':list(getattr(_wot_code,'co_names',())),"
-        "'constants_count':len(getattr(_wot_code,'co_consts',())),"
-        "'constants_types':[type(x).__name__ for x in getattr(_wot_code,'co_consts',())],"
-        "'filename':getattr(_wot_code,'co_filename',None),"
-        "'firstlineno':getattr(_wot_code,'co_firstlineno',None),"
+        "import sys,types,inspect,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else None); "
+        "_wot_found=isinstance(_wot_ns,dict) and %s in _wot_ns; "
+        "_wot_o=(_wot_ns.get(%s) if _wot_found else None); _wot_t=(type(_wot_o) if _wot_found else None); "
+        "_wot_code=(getattr(_wot_o,'func_code',None) or getattr(_wot_o,'__code__',None)) if _wot_found else None; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'found':_wot_found,"
+        "'type_name':(getattr(_wot_t,'__name__',None) if _wot_t else None),"
+        "'type_module':(getattr(_wot_t,'__module__',None) if _wot_t else None),"
+        "'is_module':bool(_wot_found and inspect.ismodule(_wot_o)),"
+        "'is_class':bool(_wot_found and inspect.isclass(_wot_o)),"
+        "'is_function':bool(_wot_found and inspect.isfunction(_wot_o)),"
+        "'is_method':bool(_wot_found and inspect.ismethod(_wot_o)),"
+        "'is_builtin':bool(_wot_found and inspect.isbuiltin(_wot_o)),"
+        "'is_routine':bool(_wot_found and inspect.isroutine(_wot_o)),"
+        "'is_generator':bool(_wot_found and inspect.isgeneratorfunction(_wot_o)),"
+        "'is_property':bool(_wot_found and isinstance(_wot_o,property)),"
+        "'is_data_descriptor':bool(_wot_found and inspect.isdatadescriptor(_wot_o)),"
+        "'isclass_oldstyle':bool(_wot_found and getattr(types,'ClassType',None) is not None and isinstance(_wot_o,types.ClassType)),"
+        "'doc':((getattr(_wot_o,'__doc__',None) or '')[:5000] if _wot_found else ''),"
+        "'callable':bool(_wot_found and callable(_wot_o)),"
+        "'code':({'argcount':getattr(_wot_code,'co_argcount',None),'nlocals':getattr(_wot_code,'co_nlocals',None),"
+        "'varnames':list(getattr(_wot_code,'co_varnames',())),'names':list(getattr(_wot_code,'co_names',())),"
+        "'freevars':list(getattr(_wot_code,'co_freevars',())),'cellvars':list(getattr(_wot_code,'co_cellvars',())),"
+        "'const_types':[type(x).__name__ for x in getattr(_wot_code,'co_consts',())],"
+        "'filename':getattr(_wot_code,'co_filename',None),'firstlineno':getattr(_wot_code,'co_firstlineno',None),"
+        "'flags':getattr(_wot_code,'co_flags',None),'stacksize':getattr(_wot_code,'co_stacksize',None),"
         "'bytecode_length':len(getattr(_wot_code,'co_code',''))} if _wot_code is not None else None),"
-        "'callables_invoked':False,'property_getters_invoked':False}; "
-        "print('WOT_TOOLKIT_JSON:'+json.dumps(_wot_rows,ensure_ascii=True))"
-    ) % (_literal(module), _literal(obj), _literal(obj), _literal(module), _literal(obj))
+        "'callables_invoked':False},ensure_ascii=True))"
+    ) % (_q(module), _q(obj), _q(obj), _q(module), _q(obj))
 
 
-def build_directory_listing_probe(path_expression):
-    """List one literal directory path; no recursion and no file contents read."""
-    if not isinstance(path_expression, str) or not path_expression or len(path_expression) > 512:
-        raise ValueError("Invalid directory path")
-    # Treat the supplied path as data, never as executable Python.
+def build_class_structure_probe(module_name, class_name):
+    module = _check(module_name, _MODULE, "module name")
+    name = _check(class_name, _IDENTIFIER, "class name")
     return (
-        "import os, json; _wot_path=%s; "
-        "_wot_rows=[]; "
-        "try:\n"
-        " _wot_names=sorted(os.listdir(_wot_path)); "
-        " _wot_rows=[{'name':n,'is_dir':os.path.isdir(os.path.join(_wot_path,n)),"
-        "'is_file':os.path.isfile(os.path.join(_wot_path,n))} for n in _wot_names]; "
-        " _wot_error=None\n"
-        "except Exception as _wot_exc:\n"
-        " _wot_error=type(_wot_exc).__name__+': '+str(_wot_exc)\n"
-        "print('WOT_TOOLKIT_JSON:'+json.dumps({'path':_wot_path,'entries':_wot_rows,"
-        "'count':len(_wot_rows),'error':_wot_error},ensure_ascii=True))"
-    ) % _literal(path_expression)
+        "import sys,types,inspect,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else None); "
+        "_wot_c=(_wot_ns.get(%s) if isinstance(_wot_ns,dict) else None); "
+        "_wot_isclass=inspect.isclass(_wot_c); _wot_dict=(_wot_c.__dict__ if _wot_isclass else {}); "
+        "_wot_members=sorted([k for k in _wot_dict.keys() if isinstance(k,(str,unicode))]); "
+        "_wot_rows=[{'name':k,'type':type(_wot_dict.get(k)).__name__,"
+        "'callable':callable(_wot_dict.get(k)),'property':isinstance(_wot_dict.get(k),property),"
+        "'doc':((getattr(_wot_dict.get(k),'__doc__',None) or '')[:2000]),"
+        "'getter':bool(getattr(_wot_dict.get(k),'fget',None)) if isinstance(_wot_dict.get(k),property) else False,"
+        "'setter':bool(getattr(_wot_dict.get(k),'fset',None)) if isinstance(_wot_dict.get(k),property) else False} for k in _wot_members]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'class':%s,'is_class':_wot_isclass,"
+        "'bases':[getattr(x,'__name__','?') for x in getattr(_wot_c,'__bases__',())] if _wot_isclass else [],"
+        "'mro':[getattr(x,'__name__','?') for x in getattr(_wot_c,'__mro__',())] if _wot_isclass else [],"
+        "'metaclass':type(_wot_c).__name__ if _wot_isclass else None,"
+        "'slots':list(_wot_dict.get('__slots__',())) if _wot_isclass and isinstance(_wot_dict.get('__slots__',()),(list,tuple)) else _wot_dict.get('__slots__') if _wot_isclass else None,"
+        "'member_count':len(_wot_members),'members':_wot_rows,'getters_invoked':False},ensure_ascii=True))"
+    ) % (_q(module), _q(name), _q(module), _q(name))
+
+
+def build_function_detail_probe(module_name, function_name):
+    module = _check(module_name, _MODULE, "module name")
+    name = _check(function_name, _IDENTIFIER, "function name")
+    return (
+        "import sys,types,inspect,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else None); "
+        "_wot_f=(_wot_ns.get(%s) if isinstance(_wot_ns,dict) else None); "
+        "_wot_code=(getattr(_wot_f,'func_code',None) or getattr(_wot_f,'__code__',None)); "
+        "_wot_args=None; _wot_arg_error=None; "
+        "try: _wot_args=inspect.getargspec(_wot_f) if inspect.isfunction(_wot_f) or inspect.ismethod(_wot_f) else None\n"
+        "except Exception as _wot_e: _wot_arg_error=type(_wot_e).__name__+': '+str(_wot_e)\n"
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'type':type(_wot_f).__name__,"
+        "'is_function':inspect.isfunction(_wot_f),'is_method':inspect.ismethod(_wot_f),"
+        "'argspec':repr(_wot_args) if _wot_args is not None else None,'args_error':_wot_arg_error,"
+        "'defaults':repr(getattr(_wot_f,'func_defaults',None))[:4000],"
+        "'kwdefaults':repr(getattr(_wot_f,'__kwdefaults__',None))[:2000],"
+        "'annotations':repr(getattr(_wot_f,'__annotations__',None))[:4000],"
+        "'doc':(getattr(_wot_f,'__doc__',None) or '')[:8000],"
+        "'globals_names':sorted([k for k in getattr(_wot_f,'func_globals',{}).keys() if isinstance(k,(str,unicode))])[:2000],"
+        "'closure_count':len(getattr(_wot_f,'func_closure',()) or ()),"
+        "'code':({'argcount':_wot_code.co_argcount,'varnames':list(_wot_code.co_varnames),"
+        "'names':list(_wot_code.co_names),'const_types':[type(x).__name__ for x in _wot_code.co_consts],"
+        "'const_repr':[repr(x)[:500] for x in _wot_code.co_consts[:200]],"
+        "'freevars':list(_wot_code.co_freevars),'cellvars':list(_wot_code.co_cellvars),"
+        "'flags':_wot_code.co_flags,'filename':_wot_code.co_filename,"
+        "'firstlineno':_wot_code.co_firstlineno,'bytecode_length':len(_wot_code.co_code)} if _wot_code is not None else None),"
+        "'target_called':False},ensure_ascii=True))"
+    ) % (_q(module), _q(name), _q(module), _q(name))
 
 
 def build_documentation_probe(module_name, object_name=None):
-    """Read exposed documentation only; pydoc/inspect fallbacks are guarded."""
-    module = _checked_name(module_name, _MODULE, "module name")
+    module = _check(module_name, _MODULE, "module name")
     if object_name is not None:
-        object_name = _checked_name(object_name, _IDENTIFIER, "object name")
-    target = (
-        "_wot_ns.get(%s)" % _literal(object_name)
-        if object_name is not None else "_wot_module"
+        object_name = _check(object_name, _IDENTIFIER, "object name")
+    target = "_wot_ns.get(%s)" % _q(object_name) if object_name else "_wot_m"
+    return (
+        "import sys,types,inspect,pydoc,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else None); "
+        "_wot_o=(%s if isinstance(_wot_ns,dict) else None); _wot_errors=[]; _wot_source=None; _wot_lines=None; "
+        "try: _wot_source=inspect.getsource(_wot_o)[:20000] if _wot_o is not None else None\n"
+        "except Exception as _wot_e: _wot_errors.append('getsource:'+type(_wot_e).__name__+':'+str(_wot_e)[:300])\n"
+        "try: _wot_lines=inspect.getsourcelines(_wot_o)[1] if _wot_o is not None else None\n"
+        "except Exception as _wot_e: _wot_errors.append('getsourcelines:'+type(_wot_e).__name__+':'+str(_wot_e)[:300])\n"
+        "try: _wot_file=inspect.getsourcefile(_wot_o) or inspect.getfile(_wot_o) if _wot_o is not None else None\n"
+        "except Exception as _wot_e: _wot_file=None; _wot_errors.append('getfile:'+type(_wot_e).__name__)\n"
+        "try: _wot_doc=pydoc.getdoc(_wot_o)[:12000] if _wot_o is not None else ''\n"
+        "except Exception as _wot_e: _wot_doc=''; _wot_errors.append('pydoc:'+type(_wot_e).__name__)\n"
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'doc':_wot_doc,"
+        "'source':_wot_source,'source_first_line':_wot_lines,'file':_wot_file,"
+        "'errors':_wot_errors,'target_called':False},ensure_ascii=True))"
+    ) % (_q(module), target, _q(module), _q(object_name))
+
+
+def build_directory_listing_probe(path):
+    if not isinstance(path, basestring) or not path or len(path) > 512:
+        raise ValueError("Invalid directory path")
+    return (
+        "import os,json; _wot_p=%s; _wot_rows=[]; _wot_error=None; "
+        "try: _wot_names=sorted(os.listdir(_wot_p)); _wot_rows=[{'name':n,"
+        "'is_dir':os.path.isdir(os.path.join(_wot_p,n)),'is_file':os.path.isfile(os.path.join(_wot_p,n))} for n in _wot_names]\n"
+        "except Exception as _wot_e: _wot_error=type(_wot_e).__name__+': '+str(_wot_e)\n"
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'path':_wot_p,'count':len(_wot_rows),'entries':_wot_rows,'error':_wot_error},ensure_ascii=True))"
+    ) % _q(path)
+
+
+def build_disassembly_probe(module_name, function_name):
+    module = _check(module_name, _MODULE, "module name")
+    name = _check(function_name, _IDENTIFIER, "function name")
+    return (
+        "import sys,types,dis,json; _wot_m=sys.modules.get(%s); "
+        "_wot_ns=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
+        "_wot_f=_wot_ns.get(%s); _wot_c=(getattr(_wot_f,'func_code',None) or getattr(_wot_f,'__code__',None)); "
+        "_wot_out=''; _wot_err=None; "
+        "try:\n _wot_s=__import__('StringIO').StringIO(); dis.dis(_wot_c,file=_wot_s); _wot_out=_wot_s.getvalue()[:24000]\n"
+        "except Exception as _wot_e: _wot_err=type(_wot_e).__name__+': '+str(_wot_e)\n"
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'disassembly':_wot_out,'error':_wot_err,'function_called':False},ensure_ascii=True))"
+    ) % (_q(module), _q(name), _q(module), _q(name))
+
+
+def build_error_capture_probe():
+    """Read the most recent interpreter exception only if sys.exc_info exposes one."""
+    return (
+        "import sys,traceback,json; _wot_t,_wot_v,_wot_tb=sys.exc_info(); "
+        "_wot_text=''.join(traceback.format_exception(_wot_t,_wot_v,_wot_tb))[-12000:] if _wot_t else ''; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'active_exception':(_wot_t.__name__ if _wot_t else None),"
+        "'message':(str(_wot_v)[:4000] if _wot_v is not None else ''),"
+        "'traceback':_wot_text,'expected_names':[],"
+        "'note':'Capture only; no deliberately incomplete call was executed.'},ensure_ascii=True))"
     )
-    return (
-        "import sys, types, pydoc, inspect, json; "
-        "_wot_module=sys.modules.get(%s); "
-        "_wot_ns=(getattr(_wot_module,'__dict__',None) if isinstance(_wot_module,types.ModuleType) else None); "
-        "_wot_obj=(%s if isinstance(_wot_ns,dict) else None); "
-        "_wot_doc=(getattr(_wot_obj,'__doc__',None) or '') if _wot_obj is not None else ''; "
-        "_wot_help=''; _wot_sig=None; _wot_file=None; _wot_errors=[]; "
-        "try: _wot_help=pydoc.getdoc(_wot_obj)[:12000] if _wot_obj is not None else ''\n"
-        "except Exception as _wot_exc: _wot_errors.append('pydoc:'+type(_wot_exc).__name__)\n"
-        "try: _wot_file=inspect.getsourcefile(_wot_obj) or inspect.getfile(_wot_obj) if _wot_obj is not None else None\n"
-        "except Exception as _wot_exc: _wot_errors.append('file:'+type(_wot_exc).__name__)\n"
-        "try:\n"
-        " _wot_spec=inspect.getargspec(_wot_obj) if _wot_obj is not None and (inspect.isfunction(_wot_obj) or inspect.ismethod(_wot_obj)) else None\n"
-        " _wot_sig=repr(_wot_spec) if _wot_spec is not None else None\n"
-        "except Exception as _wot_exc: _wot_errors.append('argspec:'+type(_wot_exc).__name__)\n"
-        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,'doc':_wot_doc[:12000],"
-        "'pydoc':_wot_help,'file':_wot_file,'argspec':_wot_sig,'errors':_wot_errors,"
-        "'callables_invoked':False},ensure_ascii=True))"
-    ) % (_literal(module), target, _literal(module), _literal(object_name))
 
 
-def build_expected_shape_probe(module_name, object_name):
-    """Extract expected argument names without calling the target."""
-    module = _checked_name(module_name, _MODULE, "module name")
-    obj = _checked_name(object_name, _IDENTIFIER, "object name")
+def build_resource_api_probe():
+    """Inspect already-loaded resource/packing modules; do not call their APIs."""
     return (
-        "import sys, types, inspect, json; "
-        "_wot_m=sys.modules.get(%s); _wot_ns=(getattr(_wot_m,'__dict__',None) if isinstance(_wot_m,types.ModuleType) else None); "
-        "_wot_o=(_wot_ns.get(%s) if isinstance(_wot_ns,dict) else None); "
-        "_wot_code=(getattr(_wot_o,'func_code',None) or getattr(_wot_o,'__code__',None)) if _wot_o is not None else None; "
-        "_wot_spec=None; _wot_error=None; "
-        "try:\n"
-        " _wot_spec=inspect.getargspec(_wot_o) if _wot_o is not None and (inspect.isfunction(_wot_o) or inspect.ismethod(_wot_o)) else None\n"
-        "except Exception as _wot_exc:\n"
-        " _wot_error=type(_wot_exc).__name__+': '+str(_wot_exc)\n"
-        "print('WOT_TOOLKIT_JSON:'+json.dumps({'module':%s,'name':%s,"
-        "'argspec':(repr(_wot_spec) if _wot_spec is not None else None),"
-        "'arg_names':(list(getattr(_wot_code,'co_varnames',())[:getattr(_wot_code,'co_argcount',0)]) if _wot_code is not None else []),"
-        "'defaults_count':len(getattr(_wot_o,'func_defaults',()) or ()) if _wot_o is not None else None,"
-        "'code_names':list(getattr(_wot_code,'co_names',())) if _wot_code is not None else [],"
-        "'error':_wot_error,'target_called':False},ensure_ascii=True))"
-    ) % (_literal(module), _literal(obj), _literal(module), _literal(obj))
+        "import sys,types,json; _wot_targets=('ResMgr','BigWorld','BWUtil','ops_pack',"
+        "'component_bin_serializer','component_bin_deserializer','component_xml_deserializer',"
+        "'serialization','definitions','field'); _wot_rows=[]; "
+        "for _wot_n in _wot_targets:\n"
+        " _wot_m=sys.modules.get(_wot_n); _wot_d=(_wot_m.__dict__ if isinstance(_wot_m,types.ModuleType) else {}); "
+        " _wot_rows.append({'module':_wot_n,'loaded':_wot_m is not None,'names':sorted([k for k in _wot_d.keys() if isinstance(k,(str,unicode))])[:4000],"
+        "'doc':(_wot_d.get('__doc__') or '')[:2000]})\n"
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'resource_modules':_wot_rows,'resource_calls_performed':False},ensure_ascii=True))"
+    )
+
+
+def build_gc_type_summary_probe():
+    """Bounded type statistics; avoids referrer traversal and recursive sizing."""
+    return (
+        "import gc,types,json; _wot_objs=gc.get_objects(); _wot_counts={}; "
+        "for _wot_o in _wot_objs:\n"
+        " _wot_t=type(_wot_o); _wot_k=getattr(_wot_t,'__module__','?')+'.'+getattr(_wot_t,'__name__','?'); "
+        " _wot_counts[_wot_k]=_wot_counts.get(_wot_k,0)+1\n"
+        "_wot_top=sorted(_wot_counts.items(),key=lambda x:(-x[1],x[0]))[:300]; "
+        "print('WOT_TOOLKIT_JSON:'+json.dumps({'gc_object_count':len(_wot_objs),'type_counts':_wot_top,"
+        "'full_heap_walk':True,'referrers_walked':False},ensure_ascii=True))"
+    )
