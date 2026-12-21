@@ -63,24 +63,30 @@ class REPLTools:
     @staticmethod
     def _probe(body, token=None):
         token = token or uuid.uuid4().hex
-        # body is a trusted probe assembled by this module, never user code.
-        return (
-            "import json, sys, traceback\n"
-            "_wot_result = {'token': %r, 'ok': True, 'data': None}\n" % token
-            + "try:\n"
+        if not isinstance(body, str):
+            raise TypeError("Probe body must be source text")
+        # The in-game REPL accepts one physical command reliably.  Keep the
+        # complete probe in a string and execute it through one-line exec().
+        # This avoids interactive-console continuation handling for compound
+        # statements (try/for/def) while preserving Python 2.7 compatibility.
+        script = (
+            "import json, sys, traceback\\n"
+            "_wot_result = {'token': %r, 'ok': True, 'data': None}\\n" % token
+            + "try:\\n"
             + "".join("    " + line if line.strip() else line
                       for line in body.splitlines(True))
-            + "except BaseException as _wot_exc:\n"
+            + "except BaseException as _wot_exc:\\n"
             + "    _wot_result = {'token': %r, 'ok': False, "
-              "'error': repr(_wot_exc), 'traceback': traceback.format_exc()}\n"
+              "'error': repr(_wot_exc), 'traceback': traceback.format_exc()}\\n"
               % token
-            + "try:\n"
+            + "try:\\n"
             + "    print(%r + json.dumps(_wot_result, "
-              "ensure_ascii=True, default=lambda x: repr(x)))\n"
+              "ensure_ascii=True, default=lambda x: repr(x)))\\n"
               % OUTPUT_MARKER
-            + "except BaseException:\n"
-            + "    print(%r + repr(_wot_result))\n" % OUTPUT_MARKER
+            + "except BaseException:\\n"
+            + "    print(%r + repr(_wot_result))\\n" % OUTPUT_MARKER
         )
+        return "exec(%r)" % script
 
     @staticmethod
     def decode_result(output):
