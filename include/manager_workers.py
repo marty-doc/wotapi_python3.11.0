@@ -149,6 +149,7 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
     data_proxy = (ScannerDataProxy(data_inbox, data_reply_queue)
                   if data_inbox is not None and data_reply_queue is not None
                   else None)
+
     def scanner_event(event):
         outbox.put(make_message(
             "EVENT", payload=event, component="wotscaner_manager"))
