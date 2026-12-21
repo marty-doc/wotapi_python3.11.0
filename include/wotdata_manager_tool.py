@@ -89,7 +89,7 @@ class WOTDataTools:
     @staticmethod
     def _numbered_sibling(path, number):
         """Return a numbered sibling, preserving an existing numeric suffix."""
-        match = re.match(r"^(.*?)(\\d+)$", path.stem)
+        match = re.match(r"^(.*?)(\d+)$", path.stem)
         if match:
             stem = match.group(1)
             first = int(match.group(2))
