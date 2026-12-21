@@ -382,11 +382,38 @@ class WoTScannerManager:
                      self.repl.engine_api_probe(), 66),
                     ("resource_api", "ResourceAPI", "ResMgr",
                      self.repl.resource_api_probe(), 80),
-                    ("engine_registries", "EngineRegistries", "engine-registries",
-                     self.repl.engine_registry_probe(), 94),
                 )
                 for operation, record_type, name, source, percent in plan:
                     run_probe(operation, record_type, name, source, percent)
+
+                # Inspect every loaded module in deterministic bounded pages.
+                offset = 0
+                page_index = 0
+                while True:
+                    page = self.repl.run_probe(
+                        self.repl.engine_registry_probe(
+                            max_modules=100, max_names=250, offset=offset))
+                    if not page.get("ok"):
+                        raise ScannerStateError("engine_registries page failed: %s" %
+                                                page.get("error", "unknown error"))
+                    data = page.get("data") or {}
+                    data["page_index"] = page_index
+                    self._persist_observation(
+                        level, "EngineRegistryPage",
+                        "engine-registries-page-%04d" % page_index,
+                        "engine_registries", data)
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append("engine_registries")
+                    next_offset = data.get("next_offset")
+                    if next_offset is None:
+                        break
+                    if int(next_offset) <= offset:
+                        raise ScannerStateError("engine_registries pagination did not advance")
+                    offset = int(next_offset)
+                    page_index += 1
+                self._emit("scan_progress", level=level, percent=94,
+                           message="engine_registries complete")
 
             elif level == LEVELS[1]:
                 run_probe("wot_components", "ComponentInventory",
