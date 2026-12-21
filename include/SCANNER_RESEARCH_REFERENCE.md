@@ -204,3 +204,36 @@ These files are static reference evidence, not proof that each class/module is
 loaded in a particular live session. The `WOT_COMPONENTS` operation is the
 passive runtime counterpart: it inspects loaded module namespaces and class
 dictionaries only, and reports missing modules separately.
+
+
+## 7. Event, callback and asynchronous resource-loading model
+
+The static WoT reference scripts add these concrete patterns:
+
+- `common/Event.py` defines `Event`, `SafeEvent`, `LateEvent`,
+  `Handler`, `EventManager`, `SuspendedEvent`, `ContextEvent`,
+  `EventsSubscriber` and `EventCallback`. Event subscriptions use
+  `+=` / `-=` or explicit context subscribe/unsubscribe methods.
+- `client_common/script_component/ScriptComponent.py` and
+  `DynamicScriptComponent.py` subscribe to `g_playerEvents.onAvatarReady`
+  and later unsubscribe. The dynamic component also uses a weak callback
+  wrapper and removes its listener during destruction / leaving the world.
+- `client/battleground/component_loading.py` stores weak references to the
+  component system, prepares weak callbacks, invokes BigWorld's foreground or
+  background resource-list loading API, and assigns constructed components
+  after loading completes.
+- `client/Avatar.py` exposes lifecycle and streamed-data callbacks and uses
+  BigWorld resource loading, scheduled callbacks and cancellation APIs.
+
+This implies a relationship model richer than simple class inheritance:
+`subscribes_to`, `unsubscribes_from`, `callbacks_to`,
+`loads_resource`, `completes_load_for`, `owns_component` and
+`lifecycle_hook`. The scanner must infer these edges only from explicit
+static code evidence or observed runtime metadata, and retain the evidence
+source and confidence.
+
+The new `WOT_RUNTIME_LINKS` probe is the passive runtime counterpart. It
+inspects loaded module/class namespaces and function code metadata. It does
+not call events, run callbacks, trigger resource loading, or enumerate live
+subscriber instances. Runtime presence and static source evidence remain
+separate.
