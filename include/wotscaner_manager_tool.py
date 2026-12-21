@@ -487,9 +487,13 @@ class REPLTools:
         from .repl_deep_probes import engine_registry_probe
         return self._probe(engine_registry_probe(max_modules, max_names))
 
-    def wot_component_probe(self, module_names=None, **limits):
+    def wot_component_probe(self, module_names=None, max_modules=40,
+                             max_classes=500, max_members=400,
+                             max_globals=200, max_values=300):
         from .repl_deep_probes import wot_component_probe
-        return self._probe(wot_component_probe(module_names, **limits))
+        return self._probe(wot_component_probe(
+            module_names, max_modules, max_classes, max_members,
+            max_globals, max_values))
 
     def module_inventory_probe(self):
         """Inventory loaded modules and discover modules in Python and BigWorld resource paths."""
