@@ -94,19 +94,42 @@ class WOTDataTools:
 
         status_path = self.root / "research_status.json"
         if not status_path.exists():
+            # One-time migration: preserve previously collected, valid data.
+            # Existing records cannot prove a perfect scan, but they are a
+            # useful completion signal for installations predating this file.
+            entries = {}
+            prefix_open = True
+            active_level = LEVELS[0]
+            for index, level in enumerate(LEVELS):
+                try:
+                    record_count = sum(self.group_counts(level).values())
+                    valid = self.validate(level).get("ok", False)
+                except Exception:
+                    record_count = 0
+                    valid = False
+                complete = bool(prefix_open and record_count > 0 and valid)
+                if complete:
+                    state = "COMPLETE"
+                    active_level = LEVELS[index + 1] if index + 1 < len(LEVELS) else None
+                else:
+                    if prefix_open:
+                        active_level = level
+                    prefix_open = False
+                    state = "LOCKED"
+                entries[level] = {
+                    "status": state,
+                    "records": record_count,
+                    "completed_at": None,
+                    "last_error": None,
+                    "migration": "inferred_from_existing_valid_records" if complete else None,
+                }
+            if active_level is not None:
+                entries[active_level]["status"] = "READY"
             initial = {
                 "schema_version": 1,
-                "active_level": LEVELS[0],
-                "updated_at": None,
-                "levels": {
-                    level: {
-                        "status": "READY" if index == 0 else "LOCKED",
-                        "records": 0,
-                        "completed_at": None,
-                        "last_error": None,
-                    }
-                    for index, level in enumerate(LEVELS)
-                },
+                "active_level": active_level,
+                "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "levels": entries,
             }
             self.write_scan_state(initial)
         return list(LEVELS)
