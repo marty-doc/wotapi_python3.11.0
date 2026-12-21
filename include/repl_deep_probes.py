@@ -704,3 +704,54 @@ def native_interface_candidates_probe():
         "'verified_by': 'live REPL sys.modules lookup', 'imported': False, "
         "'candidates': _rows, 'candidate_count': len(_rows)}\n"
     ) % (json.dumps(names),)
+
+
+def class_member_page_probe(qualified_name, offset=0, limit=100):
+    """Read complete class-member metadata in pages without invoking descriptors."""
+    name = _name(qualified_name)
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), 200))
+    return (
+        _resolve_loaded(name) +
+        "_is_class = isinstance(_obj, type) or type(_obj).__name__ == 'classobj'\n"
+        "_ns = getattr(_obj, '__dict__', {}) if _is_class else {}\n"
+        "_keys = sorted([str(_key) for _key in _ns.keys()])\n"
+        "_page = _keys[%d:%d]\n"
+        "_rows = []\n"
+        "for _key in _page:\n"
+        "    _member = _ns.get(_key)\n"
+        "    _member_type = type(_member)\n"
+        "    _type_ns = getattr(_member_type, '__dict__', {})\n"
+        "    _descriptor = {'get': '__get__' in _type_ns, "
+        "'set': '__set__' in _type_ns, 'delete': '__delete__' in _type_ns}\n"
+        "    _row = {'name': _key, 'type': _member_type.__name__, "
+        "'callable': callable(_member), 'is_class': "
+        "isinstance(_member, type) or _member_type.__name__ == 'classobj', "
+        "'descriptor': _descriptor}\n"
+        "    _member_ns = getattr(_member, '__dict__', None)\n"
+        "    if isinstance(_member_ns, dict):\n"
+        "        _state = {}\n"
+        "        for _state_key in ('fieldName', 'allowedType'):\n"
+        "            if _state_key in _member_ns:\n"
+        "                _state_value = _member_ns[_state_key]\n"
+        "                if isinstance(_state_value, (str, unicode, int, long, "
+        "float, bool)) or _state_value is None:\n"
+        "                    _state[_state_key] = _state_value\n"
+        "                else:\n"
+        "                    _state[_state_key] = {'type': type(_state_value).__name__, "
+        "'name': getattr(_state_value, '__name__', None), "
+        "'module': getattr(_state_value, '__module__', None)}\n"
+        "        if _state: _row['descriptor_state'] = _state\n"
+        "    _rows.append(_row)\n"
+        "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
+        "_wot_result['data'] = {'target': %s, 'found': _is_class, "
+        "'class_type': type(_obj).__name__, 'bases': ["
+        "{'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)} "
+        "for _base in getattr(_obj, '__bases__', ())], "
+        "'mro': [{'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)} "
+        "for _base in getattr(_obj, '__mro__', ())], "
+        "'total_members': len(_keys), 'offset': %d, 'page_size': %d, "
+        "'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+    ) % (offset, offset + limit, offset, offset, json.dumps(name), offset, limit)
