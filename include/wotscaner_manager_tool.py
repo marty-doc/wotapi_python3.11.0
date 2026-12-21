@@ -498,9 +498,9 @@ class REPLTools:
         from .repl_deep_probes import engine_type_probe
         return self._probe(engine_type_probe(module_names, max_classes, max_members))
 
-    def engine_registry_probe(self, max_modules=300, max_names=250):
+    def engine_registry_probe(self, max_modules=300, max_names=250, offset=0):
         from .repl_deep_probes import engine_registry_probe
-        return self._probe(engine_registry_probe(max_modules, max_names))
+        return self._probe(engine_registry_probe(max_modules, max_names, offset))
 
     def wot_component_probe(
             self, module_names=None, max_modules=40, max_classes=500,
