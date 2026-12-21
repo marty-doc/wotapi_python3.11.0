@@ -526,6 +526,7 @@ class WoTScannerManager:
 
                 # Discover component and runtime-link surfaces across every loaded
                 # module. Each REPL call handles a small module page; no imports.
+                seen_classes = set()
                 for operation, record_type, probe_builder, label, progress_base in (
                     ("wot_components", "ComponentInventory",
                      self.repl.wot_component_page_probe, "component", 10),
@@ -535,7 +536,6 @@ class WoTScannerManager:
                     offset = 0
                     page_index = 0
                     total_modules = None
-                    seen_classes = set()
                     while True:
                         page = self.repl.run_probe(probe_builder(offset, 5))
                         if not page.get("ok"):
