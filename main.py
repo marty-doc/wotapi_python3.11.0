@@ -57,6 +57,7 @@ class App:
         self._connect_results = queue.Queue()
         self._connect_worker = None
         self.records = {}
+        self.tree_actions = {}
         self.descriptions = {}
         self.selected_record_id = None
         self.description_path = data.tools.root / "descriptions.json"
@@ -458,6 +459,7 @@ class App:
         self.tree.column("#0", width=self._tree_content_width,
                          minwidth=90, stretch=False)
         self.records.clear()
+        self.tree_actions.clear()
         for level, title in LEVEL_TITLES:
             node = self.tree.insert(
                 "", "end", text=title, tags=("level", level))
@@ -477,6 +479,9 @@ class App:
         if not parent:
             return
         tags = self.tree.item(parent, "tags")
+        if parent in self.tree_actions:
+            self._load_next_tree_page(parent)
+            return
         if "level" not in tags and "type_group" not in tags:
             return
         children = self.tree.get_children(parent)
@@ -512,22 +517,13 @@ class App:
                                  (level, len(groups)))
             else:
                 level, kind = tags[1], tags[2]
-                records = self.data.read_page_by_type(
-                    level, kind, 0, page_size)
-                for index, record in enumerate(records):
-                    record_id = str(record.get("id", ""))
-                    label = (record.get("name") or record.get("qualified_name")
-                             or record.get("module") or record.get("title")
-                             or record_id or "Record %d" % (index + 1))
-                    item = self.tree.insert(
-                        parent, "end", text=str(label), tags=("record",))
-                    self._update_tree_content_width(label, 2)
-                    self.records[item] = (level, record)
-                if not records:
-                    self.tree.insert(parent, "end", text="No records",
-                                     tags=("empty",))
-                self._set_status("%s: loaded %d %s records (first page)." %
-                                 (level, len(records), kind))
+                records, cursor = self.data.read_page_by_type_cursor(
+                    level, kind, None, page_size)
+                self._insert_record_page(parent, level, kind, records, cursor)
+                self._set_status("%s: loaded %d %s records%s." % (
+                    level, len(records), kind,
+                    "; more available" if cursor else ""
+                ))
             self.tree.update_idletasks()
             self._schedule_tree_scrollbar_refresh()
         except Exception:
@@ -535,6 +531,7 @@ class App:
             # Restore a retryable placeholder instead of leaving a dead branch.
             for child in self.tree.get_children(parent):
                 self.records.pop(child, None)
+                self.tree_actions.pop(child, None)
                 self.tree.delete(child)
             if self.tree.exists(parent):
                 placeholder = (
@@ -546,6 +543,84 @@ class App:
                 )
             self._schedule_tree_scrollbar_refresh()
             self._set_status("Could not expand this branch; see log/log.txt.")
+
+    def _insert_record_page(
+        self, parent, level, kind, records, cursor
+    ):
+        """Append one page of records and an expandable continuation node."""
+        for index, record in enumerate(records):
+            record_id = str(record.get("id", ""))
+            label = (
+                record.get("name") or record.get("qualified_name")
+                or record.get("module") or record.get("title")
+                or record_id or "Record %d" % (index + 1)
+            )
+            item = self.tree.insert(
+                parent, "end", text=str(label), tags=("record",)
+            )
+            self._update_tree_content_width(label, 2)
+            self.records[item] = (level, record)
+
+        if cursor is not None:
+            more = self.tree.insert(
+                parent, "end", text="Load next page...",
+                tags=("next_page",)
+            )
+            self.tree.insert(
+                more, "end", text="Open to load the next page",
+                tags=("placeholder",)
+            )
+            self.tree_actions[more] = {
+                "level": level,
+                "kind": kind,
+                "cursor": cursor,
+            }
+            self._update_tree_content_width("Load next page...", 2)
+        elif not records and not self.tree.get_children(parent):
+            self.tree.insert(
+                parent, "end", text="No records", tags=("empty",)
+            )
+
+    def _load_next_tree_page(self, action_node):
+        """Load the next page into the existing type group."""
+        action = self.tree_actions.pop(action_node, None)
+        if action is None:
+            return
+        parent = self.tree.parent(action_node)
+        try:
+            page_size = int(
+                self.config.get("storage", {}).get("page_size", 100)
+            )
+            if page_size < 1:
+                raise ValueError("Storage page_size must be positive")
+            self.tree.delete(action_node)
+            records, cursor = self.data.read_page_by_type_cursor(
+                action["level"], action["kind"], action["cursor"], page_size
+            )
+            self._insert_record_page(
+                parent, action["level"], action["kind"], records, cursor
+            )
+            self._set_status(
+                "%s: loaded another %d %s records%s." % (
+                    action["level"], len(records), action["kind"],
+                    "; more available" if cursor else ""
+                )
+            )
+            self.tree.update_idletasks()
+            self._schedule_tree_scrollbar_refresh()
+        except Exception:
+            self.logger.exception("Failed to load next WOTDATA page")
+            if self.tree.exists(action_node):
+                self.tree.delete(action_node)
+            retry = self.tree.insert(
+                parent, "end", text="Retry loading next page",
+                tags=("next_page",)
+            )
+            self.tree.insert(
+                retry, "end", text="Open to retry", tags=("placeholder",)
+            )
+            self.tree_actions[retry] = action
+            self._set_status("Could not load next page; see log/log.txt.")
 
     def select_record(self, event=None):
         selection = self.tree.selection()

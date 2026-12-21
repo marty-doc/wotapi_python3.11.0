@@ -33,3 +33,10 @@ class WOTDataManager:
         return self.tools.read_page_by_type(
             level, record_type, offset, limit
         )
+
+    def read_page_by_type_cursor(
+        self, level, record_type, cursor=None, limit=100
+    ):
+        return self.tools.read_page_by_type_cursor(
+            level, record_type, cursor, limit
+        )

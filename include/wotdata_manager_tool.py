@@ -169,22 +169,23 @@ class WOTDataTools:
         if not level_dir.exists():
             return
 
-        for path in sorted(level_dir.glob("*.jsonl")):
-            if path.name == "index.jsonl":
-                continue
+        with self.lock:
+            for path in sorted(level_dir.glob("*.jsonl")):
+                if path.name == "index.jsonl":
+                    continue
 
-            with path.open(
-                encoding="utf-8", errors="replace"
-            ) as stream:
-                for line in stream:
-                    if not line.strip():
-                        continue
-                    try:
-                        record = json.loads(line)
-                    except ValueError:
-                        continue
-                    if isinstance(record, dict):
-                        yield record
+                with path.open(
+                    encoding="utf-8", errors="replace"
+                ) as stream:
+                    for line in stream:
+                        if not line.strip():
+                            continue
+                        try:
+                            record = json.loads(line)
+                        except ValueError:
+                            continue
+                        if isinstance(record, dict):
+                            yield record
 
     def group_counts(self, level):
         """Return record totals grouped by their inferred type."""
