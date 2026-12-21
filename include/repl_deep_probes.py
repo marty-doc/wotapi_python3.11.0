@@ -28,9 +28,15 @@ def _resolve_loaded(name):
         "if _obj is None: raise LookupError('Top-level module is not loaded')\n"
         "for _part in _parts[1:]:\n"
         "    _ns = getattr(_obj, '__dict__', {})\n"
-        "    if _part not in _ns:\n"
-        "        raise LookupError('Member not present in direct namespace: ' + _part)\n"
-        "    _obj = _ns[_part]\n"
+        "    if _part in _ns:\n"
+        "        _obj = _ns[_part]\n"
+        "    elif isinstance(_obj, type):\n"
+        "        for _base in getattr(_obj, '__mro__', ()):\n"
+        "            if _part in getattr(_base, '__dict__', {}):\n"
+        "                _obj = _base.__dict__[_part]\n"
+        "                break\n"
+        "        else: raise LookupError('Inherited member not found: ' + _part)\n"
+        "    else: raise LookupError('Member not present in direct namespace: ' + _part)\n"
     ) % json.dumps(name)
 
 
