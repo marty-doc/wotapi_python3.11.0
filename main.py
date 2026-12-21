@@ -80,6 +80,7 @@ class App:
         self._repl_connected = False
         self._connect_request_id = None
         self._disconnect_request_id = None
+        self._data_callbacks = {}
         self.records = {}
         self.tree_actions = {}
         self.descriptions = {}
@@ -350,6 +351,7 @@ class App:
 
     def _poll_scanner_messages(self):
         try:
+            self._poll_data_messages()
             messages = self.scanner_worker.poll()
             for message in messages:
                 kind = message.get("kind")
@@ -508,6 +510,92 @@ class App:
         )
         self.logger.info("WOTDATA level tree loaded")
 
+    def _request_data(self, operation, args, callback):
+        """Queue a WOTDATA request; callbacks run later on the Tk thread."""
+        try:
+            request_id = self.data_worker.send("CALL", {
+                "operation": operation, "args": list(args), "kwargs": {}
+            })
+            self._data_callbacks[request_id] = callback
+            return request_id
+        except Exception as exc:
+            callback(None, exc)
+            return None
+
+    def _poll_data_messages(self):
+        try:
+            for message in self.data_worker.poll():
+                if message.get("kind") == "HEARTBEAT":
+                    continue
+                callback = self._data_callbacks.pop(message.get("id"), None)
+                if callback is None:
+                    continue
+                payload = message.get("payload", {})
+                if message.get("kind") == "RESULT":
+                    callback(payload.get("result"), None)
+                else:
+                    callback(None, RuntimeError(
+                        "%s: %s" % (payload.get("error", "WOTDATA error"),
+                                    payload.get("traceback", ""))))
+            if self.data_worker.status().get("state") in ("ERROR", "STOPPED"):
+                if self._data_callbacks:
+                    callbacks = list(self._data_callbacks.values())
+                    self._data_callbacks.clear()
+                    error = RuntimeError("WOTDATA manager process is unavailable")
+                    for callback in callbacks:
+                        callback(None, error)
+        except Exception:
+            self.logger.exception("Failed to poll WOTDATA process")
+
+    def _clear_tree_loading(self, parent):
+        if not self.tree.exists(parent):
+            return
+        for child in self.tree.get_children(parent):
+            if "loading" in self.tree.item(child, "tags"):
+                self.tree.delete(child)
+
+    def _finish_level_groups(self, parent, level, groups, error):
+        self._clear_tree_loading(parent)
+        if error is not None:
+            self.logger.error("Failed to load WOTDATA groups for %s: %s",
+                              level, error)
+            self.tree.insert(parent, "end",
+                             text="Expand to retry loading object types",
+                             tags=("placeholder",))
+            self._set_status("Could not load WOTDATA groups; see log/log.txt.")
+            return
+        for kind in sorted(groups, key=lambda value: value.lower()):
+            group_label = "%s (%s)" % (kind, groups[kind])
+            group = self.tree.insert(
+                parent, "end", text=group_label,
+                tags=("type_group", level, kind))
+            self._update_tree_content_width(group_label, 1)
+            self.tree.insert(group, "end", text="Expand to view records",
+                             tags=("placeholder",))
+            self._update_tree_content_width("Expand to view records", 2)
+        if not groups:
+            self.tree.insert(parent, "end", text="No records in this level",
+                             tags=("empty",))
+        self._set_status("%s: %d object types." % (level, len(groups)))
+        self.tree.update_idletasks()
+        self._schedule_tree_scrollbar_refresh()
+
+    def _finish_record_page(self, parent, level, kind, result, error):
+        self._clear_tree_loading(parent)
+        if error is not None:
+            self.logger.error("Failed to load %s records in %s: %s",
+                              kind, level, error)
+            self.tree.insert(parent, "end", text="Expand to retry loading records",
+                             tags=("placeholder",))
+            self._set_status("Could not load WOTDATA records; see log/log.txt.")
+            return
+        records, cursor = result
+        self._insert_record_page(parent, level, kind, records, cursor)
+        self._set_status("%s: loaded %d %s records%s." % (
+            level, len(records), kind, "; more available" if cursor else ""))
+        self.tree.update_idletasks()
+        self._schedule_tree_scrollbar_refresh()
+
     def _open_tree_branch(self, event=None):
         parent = self.tree.focus()
         if not parent:
@@ -522,61 +610,25 @@ class App:
         if not children or "placeholder" not in self.tree.item(
                 children[0], "tags"):
             return
+        page_size = int(self.config.get("storage", {}).get("page_size", 100))
+        if page_size < 1:
+            self._set_status("Storage page_size must be positive.")
+            return
         self.tree.delete(children[0])
-        try:
-            page_size = int(
-                self.config.get("storage", {}).get("page_size", 100)
-            )
-            if page_size < 1:
-                raise ValueError("Storage page_size must be positive")
-            if "level" in tags:
-                level = tags[1]
-                groups = self.data.group_counts(level)
-                for kind in sorted(groups, key=lambda value: value.lower()):
-                    group_label = "%s (%s)" % (kind, groups[kind])
-                    group = self.tree.insert(
-                        parent, "end", text=group_label,
-                        tags=("type_group", level, kind))
-                    self._update_tree_content_width(group_label, 1)
-                    self.tree.insert(
-                        group, "end", text="Expand to view records",
-                        tags=("placeholder",))
-                    self._update_tree_content_width(
-                        "Expand to view records", 2)
-                if not groups:
-                    self.tree.insert(
-                        parent, "end", text="No records in this level",
-                                     tags=("empty",))
-                self._set_status("%s: %d object types." %
-                                 (level, len(groups)))
-            else:
-                level, kind = tags[1], tags[2]
-                records, cursor = self.data.read_page_by_type_cursor(
-                    level, kind, None, page_size)
-                self._insert_record_page(parent, level, kind, records, cursor)
-                self._set_status("%s: loaded %d %s records%s." % (
-                    level, len(records), kind,
-                    "; more available" if cursor else ""
-                ))
-            self.tree.update_idletasks()
-            self._schedule_tree_scrollbar_refresh()
-        except Exception:
-            self.logger.exception("Failed to expand WOTDATA tree node")
-            # Restore a retryable placeholder instead of leaving a dead branch.
-            for child in self.tree.get_children(parent):
-                self.records.pop(child, None)
-                self.tree_actions.pop(child, None)
-                self.tree.delete(child)
-            if self.tree.exists(parent):
-                placeholder = (
-                    "Expand to view object types"
-                    if "level" in tags else "Expand to view records"
-                )
-                self.tree.insert(
-                    parent, "end", text=placeholder, tags=("placeholder",)
-                )
-            self._schedule_tree_scrollbar_refresh()
-            self._set_status("Could not expand this branch; see log/log.txt.")
+        self.tree.insert(parent, "end", text="Loading...",
+                         tags=("loading",))
+        if "level" in tags:
+            level = tags[1]
+            self._request_data(
+                "group_counts", [level],
+                lambda result, error: self._finish_level_groups(
+                    parent, level, result or {}, error))
+        else:
+            level, kind = tags[1], tags[2]
+            self._request_data(
+                "read_page_by_type_cursor", [level, kind, None, page_size],
+                lambda result, error: self._finish_record_page(
+                    parent, level, kind, result, error))
 
     def _insert_record_page(
         self, parent, level, kind, records, cursor
@@ -616,45 +668,44 @@ class App:
             )
 
     def _load_next_tree_page(self, action_node):
-        """Load the next page into the existing type group."""
+        """Load the next WOTDATA page asynchronously without blocking Tk."""
         action = self.tree_actions.pop(action_node, None)
         if action is None:
             return
         parent = self.tree.parent(action_node)
-        try:
-            page_size = int(
-                self.config.get("storage", {}).get("page_size", 100)
-            )
-            if page_size < 1:
-                raise ValueError("Storage page_size must be positive")
+        page_size = int(self.config.get("storage", {}).get("page_size", 100))
+        if page_size < 1:
+            self._set_status("Storage page_size must be positive.")
+            self.tree_actions[action_node] = action
+            return
+        self.tree.item(action_node, text="Loading next page...")
+        self._request_data(
+            "read_page_by_type_cursor",
+            [action["level"], action["kind"], action["cursor"], page_size],
+            lambda result, error: self._finish_next_tree_page(
+                action_node, parent, action, result, error))
+
+    def _finish_next_tree_page(self, action_node, parent, action, result, error):
+        if self.tree.exists(action_node):
             self.tree.delete(action_node)
-            records, cursor = self.data.read_page_by_type_cursor(
-                action["level"], action["kind"], action["cursor"], page_size
-            )
-            self._insert_record_page(
-                parent, action["level"], action["kind"], records, cursor
-            )
-            self._set_status(
-                "%s: loaded another %d %s records%s." % (
-                    action["level"], len(records), action["kind"],
-                    "; more available" if cursor else ""
-                )
-            )
-            self.tree.update_idletasks()
-            self._schedule_tree_scrollbar_refresh()
-        except Exception:
-            self.logger.exception("Failed to load next WOTDATA page")
-            if self.tree.exists(action_node):
-                self.tree.delete(action_node)
+        if error is not None:
+            self.logger.error("Failed to load next WOTDATA page: %s", error)
             retry = self.tree.insert(
                 parent, "end", text="Retry loading next page",
-                tags=("next_page",)
-            )
-            self.tree.insert(
-                retry, "end", text="Open to retry", tags=("placeholder",)
-            )
+                tags=("next_page",))
+            self.tree.insert(retry, "end", text="Open to retry",
+                             tags=("placeholder",))
             self.tree_actions[retry] = action
             self._set_status("Could not load next page; see log/log.txt.")
+            return
+        records, cursor = result
+        self._insert_record_page(
+            parent, action["level"], action["kind"], records, cursor)
+        self._set_status("%s: loaded another %d %s records%s." % (
+            action["level"], len(records), action["kind"],
+            "; more available" if cursor else ""))
+        self.tree.update_idletasks()
+        self._schedule_tree_scrollbar_refresh()
 
     def select_record(self, event=None):
         selection = self.tree.selection()
