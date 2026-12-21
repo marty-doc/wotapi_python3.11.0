@@ -509,7 +509,6 @@ class WoTScannerManager:
                 self._emit("scan_progress", level=level, percent=90,
                            message="core namespaces complete")
 
-
             elif level == LEVELS[1]:
                 # Reference candidates are recorded without importing them.
                 candidate_result = self.repl.run_probe(
