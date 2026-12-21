@@ -26,6 +26,71 @@ class WoTScannerManager:
         self.last_error = None
         self.started_at = None
         self.completed_at = None
+        self._restore_progress()
+
+    def _restore_progress(self):
+        """Restore only the contiguous, successfully completed level prefix."""
+        if self.data is None:
+            return
+        try:
+            saved = self.data.read_scan_state()
+        except Exception:
+            self.logger.exception("Could not read persistent research status")
+            return
+        if not isinstance(saved, dict):
+            return
+        saved_levels = saved.get("levels", {})
+        completed = 0
+        restored = {}
+        for index, level in enumerate(LEVELS):
+            entry = saved_levels.get(level, {})
+            state = entry.get("status") if isinstance(entry, dict) else None
+            if state == "COMPLETE" and index == completed:
+                restored[level] = "COMPLETE"
+                completed += 1
+            else:
+                restored[level] = "LOCKED"
+        self.level_index = completed
+        if completed < len(LEVELS):
+            next_level = LEVELS[completed]
+            entry = saved_levels.get(next_level, {})
+            saved_status = entry.get("status") if isinstance(entry, dict) else None
+            restored[next_level] = "ERROR" if saved_status == "ERROR" else "READY"
+            if saved_status == "RUNNING":
+                self.last_error = "Previous scan was interrupted; retry this level."
+        self.level_states = restored
+        self.logger.info("Restored research progression: %d completed levels",
+                         self.level_index)
+
+    def _persist_progress(self, level=None, status=None, records=None, error=None):
+        """Persist level state after each meaningful scanner transition."""
+        if self.data is None:
+            return
+        try:
+            saved = self.data.read_scan_state() or {
+                "schema_version": 1, "levels": {}}
+            entries = saved.setdefault("levels", {})
+            for name in LEVELS:
+                entries.setdefault(name, {
+                    "status": "LOCKED", "records": 0,
+                    "completed_at": None, "last_error": None})
+            if level is not None:
+                entry = entries[level]
+                entry["status"] = status or self.level_states.get(level, "LOCKED")
+                entry["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+                if records is not None:
+                    entry["records"] = int(records)
+                if status == "COMPLETE":
+                    entry["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+                    entry["last_error"] = None
+                elif error is not None:
+                    entry["last_error"] = str(error)
+            saved["schema_version"] = 1
+            saved["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            saved["active_level"] = self.active_level()
+            self.data.write_scan_state(saved)
+        except Exception:
+            self.logger.exception("Could not persist research progression")
 
     def _emit(self, event, **payload):
         message = {"component": "scanner", "event": event,
@@ -332,6 +397,7 @@ class WoTScannerManager:
         options = options or {}
         self.current_task = {"level": level}
         self.level_states[level] = "RUNNING"
+        self._persist_progress(level, "RUNNING")
         self.last_error = None
         self.started_at = time.time()
         self._emit("scan_progress", level=level, percent=0,
@@ -801,6 +867,7 @@ class WoTScannerManager:
                 for operation in set(summary["operations"]))
             summary["operations"] = sorted(set(summary["operations"]))
             next_level = self.complete_level(level, True)
+            self._persist_progress(level, "COMPLETE", records=summary["records"])
             summary["complete"] = True
             summary["next_level"] = next_level
             summary["status"] = self.status()
@@ -810,6 +877,7 @@ class WoTScannerManager:
         except Exception as exc:
             self.level_states[level] = "ERROR"
             self.last_error = repr(exc)
+            self._persist_progress(level, "ERROR", error=repr(exc))
             self.logger.exception("Level scan failed: %s", level)
             self._emit("error", level=level, operation="scan_level",
                        error=repr(exc))
@@ -869,6 +937,7 @@ class WoTScannerManager:
         next_level = self.active_level()
         if next_level is not None:
             self.level_states[next_level] = "READY"
+        self._persist_progress(level, "COMPLETE")
         self._emit("level_completed", level=level, next_level=next_level)
         return next_level
 
