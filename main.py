@@ -4,6 +4,7 @@ import logging
 import queue
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import ttk, messagebox
 from pathlib import Path
 
@@ -176,7 +177,9 @@ class App:
         # Compact single-column hierarchy: level -> object type (total) -> records.
         self.tree = ttk.Treeview(
             tree_wrap, show="tree", selectmode="browse")
-        self.tree.column("#0", width=300, minwidth=90, stretch=True)
+        self.tree.column("#0", width=300, minwidth=90, stretch=False)
+        self._tree_content_width = 300
+        self._tree_font = tkfont.Font(family="Segoe UI", size=9)
         tree_y = ttk.Scrollbar(tree_wrap, orient="vertical",
                                command=self.tree.yview)
         tree_x = ttk.Scrollbar(
@@ -376,14 +379,29 @@ class App:
         self._set_status("REPL connected; research pipeline is not yet enabled.")
         self.logger.info("Scan requested for %s; pipeline not enabled", level)
 
+    def _update_tree_content_width(self, label, depth):
+        """Keep the tree column wide enough for its longest visible label."""
+        try:
+            needed = self._tree_font.measure(str(label)) + 28 + (depth * 20)
+            if needed > self._tree_content_width:
+                self._tree_content_width = needed
+                self.tree.column("#0", width=self._tree_content_width,
+                                 minwidth=90, stretch=False)
+
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
+        self._tree_content_width = 300
+        self.tree.column("#0", width=self._tree_content_width,
+                         minwidth=90, stretch=False)
         self.records.clear()
         for level, title in LEVEL_TITLES:
             node = self.tree.insert(
                 "", "end", text=title, tags=("level", level))
+            self._update_tree_content_width(title, 0)
             self.tree.insert(node, "end", text="Expand to view object types",
                              tags=("placeholder",))
+            self._update_tree_content_width("Expand to view object types", 1)
+        self.tree.update_idletasks()
         self._set_status("WOTDATA loaded. Expand a level, then an object type.")
         self.logger.info("WOTDATA level tree loaded")
 
@@ -405,12 +423,16 @@ class App:
                 level = tags[1]
                 groups = self.data.group_counts(level)
                 for kind in sorted(groups, key=lambda value: value.lower()):
+                    group_label = "%s (%s)" % (kind, groups[kind])
                     group = self.tree.insert(
-                        parent, "end", text="%s (%s)" % (kind, groups[kind]),
+                        parent, "end", text=group_label,
                         tags=("type_group", level, kind))
+                    self._update_tree_content_width(group_label, 1)
                     self.tree.insert(
                         group, "end", text="Expand to view records",
                         tags=("placeholder",))
+                    self._update_tree_content_width(
+                        "Expand to view records", 2)
                 if not groups:
                     self.tree.insert(parent, "end", text="No records in this level",
                                      tags=("empty",))
@@ -427,12 +449,14 @@ class App:
                              or record_id or "Record %d" % (index + 1))
                     item = self.tree.insert(
                         parent, "end", text=str(label), tags=("record",))
+                    self._update_tree_content_width(label, 2)
                     self.records[item] = (level, record)
                 if not records:
                     self.tree.insert(parent, "end", text="No records",
                                      tags=("empty",))
                 self._set_status("%s: loaded %d %s records (first page)." %
                                  (level, len(records), kind))
+            self.tree.update_idletasks()
         except Exception:
             self.logger.exception("Failed to expand WOTDATA tree node")
             self._set_status("Could not expand this branch; see log/log.txt.")
