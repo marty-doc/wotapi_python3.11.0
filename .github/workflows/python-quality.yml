@@ -1,0 +1,54 @@
+name: Python quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  syntax-and-style:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile active Python sources
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path(".")
+          errors = []
+          checked = 0
+
+          for path in sorted(root.rglob("*.py")):
+              if "old" in path.parts or ".git" in path.parts:
+                  continue
+              if "__pycache__" in path.parts:
+                  continue
+              checked += 1
+              try:
+                  source = path.read_text(encoding="utf-8")
+                  compile(source, str(path), "exec")
+              except Exception as exc:
+                  errors.append((str(path), str(exc)))
+
+          print("Checked %d active Python files." % checked)
+          for path, error in errors:
+              print("%s: %s" % (path, error))
+          if errors:
+              raise SystemExit(1)
+          PY
+
+      - name: Install PEP 8 checker
+        run: python -m pip install --disable-pip-version-check pycodestyle
+
+      - name: Run PEP 8 checks
+        run: python -m pycodestyle --max-line-length=99 --exclude=old,.git,__pycache__ .
