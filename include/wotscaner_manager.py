@@ -469,7 +469,7 @@ class WoTScannerManager:
                           "loaded-function-code",
                           self.repl.implementation_inventory_probe(
                               max_modules=options.get("max_modules", 100),
-                              max_functions=options.get("max_functions", 1200)), 94)
+                              max_functions=options.get("max_functions", 800)), 94)
 
             next_level = self.complete_level(level, True)
             summary["complete"] = True
