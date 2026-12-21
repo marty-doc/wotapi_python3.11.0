@@ -146,12 +146,11 @@ class App:
         ttk.Label(repl_row, textvariable=self.repl_detail,
                   foreground="#666").pack(side="left", padx=(6, 1))
 
-        # Three equal work areas: identical column widths and matching content heights.
+        # Three equal work areas with aligned content fields and independent scrollbars.
         work = ttk.Frame(outer)
         work.pack(fill="both", expand=True)
-        work.grid_columnconfigure(0, weight=1, uniform="work_panels")
-        work.grid_columnconfigure(1, weight=1, uniform="work_panels")
-        work.grid_columnconfigure(2, weight=1, uniform="work_panels")
+        for column in range(3):
+            work.grid_columnconfigure(column, weight=1, uniform="work_panels")
         work.grid_rowconfigure(1, weight=1)
 
         tree_panel = ttk.Frame(work, padding=(0, 0, 5, 0))
@@ -196,14 +195,18 @@ class App:
         ttk.Label(details_panel, text="Selected record",
                   font=("Segoe UI", 10, "bold")).grid(
                       row=0, column=0, sticky="w", pady=(0, 5))
-        self.details = tk.Text(details_panel, wrap="word", state="disabled",
-                               font=("Consolas", 9), padx=8, pady=8,
-                               undo=False)
-        details_scroll = ttk.Scrollbar(
+        self.details = tk.Text(
+            details_panel, wrap="none", state="disabled",
+            font=("Consolas", 9), padx=8, pady=8, undo=False)
+        details_y = ttk.Scrollbar(
             details_panel, orient="vertical", command=self.details.yview)
-        self.details.configure(yscrollcommand=details_scroll.set)
+        details_x = ttk.Scrollbar(
+            details_panel, orient="horizontal", command=self.details.xview)
+        self.details.configure(yscrollcommand=details_y.set,
+                               xscrollcommand=details_x.set)
         self.details.grid(row=1, column=0, sticky="nsew")
-        details_scroll.grid(row=1, column=1, sticky="ns")
+        details_y.grid(row=1, column=1, sticky="ns")
+        details_x.grid(row=2, column=0, sticky="ew")
         self._bind_mousewheel(self.details)
 
         description_header = ttk.Frame(description_panel)
@@ -214,10 +217,6 @@ class App:
             description_header, text="Apply", command=self.apply_description,
             state="disabled")
         self.apply_button.pack(side="right")
-        self.description_hint = tk.StringVar(
-            value="Select a record to view or edit its description.")
-        ttk.Label(description_header, textvariable=self.description_hint,
-                  foreground="#666").pack(side="left", padx=(8, 0))
         self.description = tk.Text(
             description_panel, wrap="word", font=("Segoe UI", 10),
             padx=8, pady=8, undo=True)
@@ -228,6 +227,11 @@ class App:
         self.description.grid(row=1, column=0, sticky="nsew")
         desc_scroll.grid(row=1, column=1, sticky="ns")
         self._bind_mousewheel(self.description)
+        self.description_hint = tk.StringVar(
+            value="Select a record to view or edit its description.")
+        ttk.Label(description_panel, textvariable=self.description_hint,
+                  foreground="#666").grid(
+                      row=2, column=0, sticky="w", pady=(5, 0))
 
         self.status = tk.StringVar(value="")
         status = ttk.Label(outer, textvariable=self.status,
