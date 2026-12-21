@@ -173,15 +173,10 @@ class App:
         tree_wrap.grid(row=1, column=0, sticky="nsew")
         tree_wrap.grid_rowconfigure(0, weight=1)
         tree_wrap.grid_columnconfigure(0, weight=1)
+        # Compact single-column hierarchy: level -> object type (total) -> records.
         self.tree = ttk.Treeview(
-            tree_wrap, columns=("kind", "count"), show="tree headings",
-            selectmode="browse")
-        self.tree.heading("#0", text="Knowledge base")
-        self.tree.heading("kind", text="Type")
-        self.tree.heading("count", text="Records")
-        self.tree.column("#0", width=235, minwidth=90)
-        self.tree.column("kind", width=85, minwidth=45, anchor="w")
-        self.tree.column("count", width=65, minwidth=40, anchor="e")
+            tree_wrap, show="tree", selectmode="browse")
+        self.tree.column("#0", width=300, minwidth=90, stretch=True)
         tree_y = ttk.Scrollbar(tree_wrap, orient="vertical",
                                command=self.tree.yview)
         tree_x = ttk.Scrollbar(
@@ -383,53 +378,62 @@ class App:
 
     def load_data(self):
         self.tree.delete(*self.tree.get_children())
-        counts = self.data.counts()
+        self.records.clear()
         for level, title in LEVEL_TITLES:
             node = self.tree.insert(
-                "", "end", text=title,
-                values=("Level", counts.get(level, 0)), tags=("level",))
-            self.tree.insert(node, "end", text="Expand to load records",
-                             values=("", ""), tags=("placeholder",))
-        self._set_status("WOTDATA index loaded. Expand a level to read its records.")
-        self.logger.info("WOTDATA level index loaded")
+                "", "end", text=title, tags=("level", level))
+            self.tree.insert(node, "end", text="Expand to view object types",
+                             tags=("placeholder",))
+        self._set_status("WOTDATA loaded. Expand a level, then an object type.")
+        self.logger.info("WOTDATA level tree loaded")
 
     def _open_tree_branch(self, event=None):
-        selection = self.tree.focus()
-        if not selection:
+        node = self.tree.focus()
+        if not node:
             return
-        values = self.tree.item(selection, "values")
-        if not values or values[0] != "Level":
+        tags = self.tree.item(node, "tags")
+        if "placeholder" not in tags:
             return
-        children = self.tree.get_children(selection)
-        if children and self.tree.item(children[0], "tags") == ("placeholder",):
-            self.tree.delete(children[0])
-        else:
-            return
-        level = next((key for key, title in LEVEL_TITLES
-                      if title == self.tree.item(selection, "text")), None)
-        if not level:
-            return
+        parent = self.tree.parent(node)
+        parent_tags = self.tree.item(parent, "tags") if parent else ()
+        self.tree.delete(node)
         try:
             page_size = int(self.config.get("storage", {}).get("page_size", 100))
-            records = self.data.read_page(level, "records.jsonl", 0, page_size)
-            for index, record in enumerate(records):
-                record_id = str(record.get("id", ""))
-                label = (record.get("name") or record.get("qualified_name")
-                         or record.get("module") or record.get("title")
-                         or record_id or "Record %d" % (index + 1))
-                node = self.tree.insert(
-                    selection, "end", text=str(label),
-                    values=("Record", ""),
-                    tags=("record",))
-                self.records[node] = (level, record)
-            if not records:
-                self.tree.insert(selection, "end", text="No records in this level",
-                                 values=("", ""), tags=("placeholder",))
-            self._set_status("%s: loaded %d records (first page)." %
-                             (level, len(records)))
+            if "level" in parent_tags:
+                level = parent_tags[1]
+                groups = self.data.group_counts(level)
+                for kind in sorted(groups, key=lambda value: value.lower()):
+                    group = self.tree.insert(
+                        parent, "end", text="%s (%s)" % (kind, groups[kind]),
+                        tags=("type_group", level, kind))
+                    self.tree.insert(
+                        group, "end", text="Expand to view records",
+                        tags=("placeholder",))
+                if not groups:
+                    self.tree.insert(parent, "end", text="No records in this level",
+                                     tags=("empty",))
+                self._set_status("%s: %d object types." %
+                                 (level, len(groups)))
+            elif "type_group" in parent_tags:
+                level, kind = parent_tags[1], parent_tags[2]
+                records = self.data.read_page_by_type(
+                    level, kind, 0, page_size)
+                for index, record in enumerate(records):
+                    record_id = str(record.get("id", ""))
+                    label = (record.get("name") or record.get("qualified_name")
+                             or record.get("module") or record.get("title")
+                             or record_id or "Record %d" % (index + 1))
+                    item = self.tree.insert(
+                        parent, "end", text=str(label), tags=("record",))
+                    self.records[item] = (level, record)
+                if not records:
+                    self.tree.insert(parent, "end", text="No records",
+                                     tags=("empty",))
+                self._set_status("%s: loaded %d %s records (first page)." %
+                                 (level, len(records), kind))
         except Exception:
-            self.logger.exception("Failed to load WOTDATA level %s", level)
-            self._set_status("Could not load this WOTDATA branch; see log/log.txt.")
+            self.logger.exception("Failed to expand WOTDATA tree node")
+            self._set_status("Could not expand this branch; see log/log.txt.")
 
     def select_record(self, event=None):
         selection = self.tree.selection()
