@@ -675,11 +675,15 @@ class App:
             return
         self.descriptions[record_id] = self.description.get(
             "1.0", "end-1c")
-        temp_path = self.description_path.with_suffix(".json.tmp")
+        payload = json.dumps(
+            self.descriptions, ensure_ascii=False, indent=2) + "\n"
+        if len(payload.encode("utf-8")) > 99 * 1024 * 1024:
+            self._set_status("Description file exceeds the 99 MB limit.")
+            return
+        temp_path = self.description_path.with_name(
+            self.description_path.stem + ".tmp.json")
         try:
-            temp_path.write_text(json.dumps(
-                self.descriptions, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8")
+            temp_path.write_text(payload, encoding="utf-8")
             temp_path.replace(self.description_path)
             self.logger.info("Description saved for record %s", record_id)
             self.description_hint.set("Saved for ID: " + record_id)
