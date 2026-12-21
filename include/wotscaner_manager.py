@@ -295,6 +295,196 @@ class WoTScannerManager:
             self.current_task = None
             self.completed_at = time.time()
 
+    def _persist_observation(self, level, record_type, qualified_name,
+                             operation, data, status="inspected"):
+        if self.data is None:
+            raise ScannerStateError("WOTDATA manager is not attached")
+        if not isinstance(data, dict):
+            data = {"items": data}
+        record = self.data.build_scan_record(
+            record_type, qualified_name, level,
+            source={"kind": "live_repl", "runtime": "WoT Python 2.7",
+                    "operation": operation},
+            data=data, status=status)
+        return self.data.upsert_record(level, record)
+
+    def scan_level(self, level, options=None):
+        """Run one bounded, passive level plan and persist each observation."""
+        if level != self.active_level():
+            raise ScannerStateError(
+                "Research must proceed in order; expected %s, got %s" %
+                (self.active_level(), level))
+        if self.current_task:
+            raise ScannerStateError("Scanner is already busy")
+        if not self.repl.health().get("connected"):
+            raise ScannerStateError("REPL transport is not connected")
+
+        options = options or {}
+        self.current_task = {"level": level}
+        self.level_states[level] = "RUNNING"
+        self.last_error = None
+        self.started_at = time.time()
+        self._emit("scan_progress", level=level, percent=0,
+                   message="Preparing passive research")
+        summary = {"level": level, "observations": 0, "records": 0,
+                   "operations": [], "complete": False}
+
+        def save_result(operation, record_type, name, result):
+            if not result.get("ok"):
+                raise ScannerStateError(
+                    "%s failed: %s" % (operation, result.get("error", "unknown error")))
+            data = result.get("data")
+            if not isinstance(data, dict):
+                data = {"items": data}
+            self._persist_observation(level, record_type, name, operation, data)
+            summary["observations"] += 1
+            summary["records"] += 1
+            summary["operations"].append(operation)
+
+        def run_probe(operation, record_type, name, source, percent):
+            result = self.repl.run_probe(source)
+            save_result(operation, record_type, name, result)
+            self._emit("scan_progress", level=level, percent=percent,
+                       message=operation)
+
+        try:
+            if level == LEVELS[0]:
+                plan = (
+                    ("capabilities", "RuntimeCapabilities", "runtime",
+                     self.repl.capabilities_probe(), 12),
+                    ("sys_path", "ImportArchitecture", "sys.path",
+                     self.repl.sys_path_probe(), 24),
+                    ("import_system", "ImportSystem", "import-system",
+                     self.repl.import_system_probe(), 38),
+                    ("runtime_health", "RuntimeHealth", "runtime-health",
+                     self.repl.runtime_health_probe(), 52),
+                    ("engine_api", "EngineAPI", "BigWorld",
+                     self.repl.engine_api_probe(), 66),
+                    ("resource_api", "ResourceAPI", "ResMgr",
+                     self.repl.resource_api_probe(), 80),
+                    ("engine_registries", "EngineRegistries", "engine-registries",
+                     self.repl.engine_registry_probe(), 94),
+                )
+                for operation, record_type, name, source, percent in plan:
+                    run_probe(operation, record_type, name, source, percent)
+
+            elif level == LEVELS[1]:
+                run_probe("wot_components", "ComponentInventory",
+                          "wot-components", self.repl.wot_component_probe(), 45)
+                run_probe("wot_runtime_links", "RuntimeLinks",
+                          "wot-runtime-links",
+                          self.repl.wot_runtime_links_probe(), 90)
+
+            elif level == LEVELS[2]:
+                loaded = self.repl.run_probe(self.repl.loaded_modules_probe())
+                if not loaded.get("ok"):
+                    raise ScannerStateError(
+                        "Loaded module inventory failed: %s" % loaded.get("error"))
+                packages = [item for item in (loaded.get("data") or [])
+                            if item.get("path") is not None]
+                self._persist_observation(
+                    level, "PackageInventory", "loaded-packages",
+                    "loaded_modules", {"package_count": len(packages)})
+                summary["observations"] += 1
+                summary["records"] += 1
+                total = len(packages)
+                for index, item in enumerate(packages):
+                    name = item.get("name")
+                    if not name:
+                        continue
+                    result = self.repl.run_probe(self.repl.package_probe(name))
+                    if not result.get("ok"):
+                        self._persist_observation(
+                            level, "Package", name, "package_probe",
+                            {"name": name, "error": result.get("error"),
+                             "status": "failed"}, status="failed")
+                    else:
+                        data = result.get("data") or {}
+                        data["module_file"] = item.get("file")
+                        self._persist_observation(
+                            level, "Package", name, "package_probe", data)
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    percent = 10 + int((80.0 * (index + 1)) / max(1, total))
+                    self._emit("scan_progress", level=level, percent=percent,
+                               message="Package %s" % name)
+
+            elif level == LEVELS[3]:
+                # Passive only: inspect already-loaded modules; never import candidates.
+                self.current_task = None
+                module_summary = self.scan_module_inventory(
+                    max_modules=options.get("max_modules"),
+                    import_unloaded=False)
+                self.current_task = {"level": level}
+                self._persist_observation(
+                    level, "ModuleInventorySummary", "loaded-module-inventory",
+                    "scan_module_inventory", module_summary)
+                summary["observations"] += 1
+                summary["records"] += 1
+                summary["module_summary"] = {
+                    key: module_summary.get(key) for key in (
+                        "loaded_total", "loaded_scanned", "unloaded_total",
+                        "unloaded_imported", "unloaded_failed", "processed",
+                        "inventory_complete", "complete", "persisted",
+                        "persistence_errors")}
+                if not module_summary.get("inventory_complete"):
+                    raise ScannerStateError("Module inventory did not complete")
+
+            elif level == LEVELS[4]:
+                run_probe("engine_types", "TypeInventory", "engine-types",
+                          self.repl.engine_type_probe(
+                              max_classes=options.get("max_classes", 1000),
+                              max_members=options.get("max_members", 1000)), 48)
+                run_probe("wot_components", "ComponentTypes",
+                          "wot-component-types", self.repl.wot_component_probe(
+                              max_classes=options.get("max_classes", 1000),
+                              max_members=options.get("max_members", 1000)), 92)
+
+            elif level == LEVELS[5]:
+                run_probe("wot_runtime_links", "MemberInventory",
+                          "runtime-members", self.repl.wot_runtime_links_probe(
+                              max_classes=options.get("max_classes", 1000),
+                              max_members=options.get("max_members", 1000)), 90)
+
+            elif level == LEVELS[6]:
+                run_probe("component_objects", "RuntimeObjectInventory",
+                          "component-runtime-objects",
+                          self.repl.wot_component_probe(
+                              max_classes=options.get("max_classes", 1000),
+                              max_members=options.get("max_members", 1000),
+                              max_globals=options.get("max_globals", 1000),
+                              max_values=options.get("max_values", 1000)), 55)
+                run_probe("runtime_health", "RuntimeObjectHealth",
+                          "runtime-object-health",
+                          self.repl.runtime_health_probe(), 92)
+
+            else:
+                run_probe("implementation_links", "ImplementationInventory",
+                          "runtime-implementation",
+                          self.repl.wot_runtime_links_probe(
+                              max_classes=options.get("max_classes", 1000),
+                              max_members=options.get("max_members", 1000),
+                              max_globals=options.get("max_globals", 1000),
+                              max_items=options.get("max_items", 500)), 90)
+
+            next_level = self.complete_level(level, True)
+            summary["complete"] = True
+            summary["next_level"] = next_level
+            summary["status"] = self.status()
+            self._emit("scan_progress", level=level, percent=100,
+                       message="Level completed")
+            return summary
+        except Exception as exc:
+            self.level_states[level] = "ERROR"
+            self.last_error = repr(exc)
+            self.logger.exception("Level scan failed: %s", level)
+            self._emit("error", level=level, operation="scan_level",
+                       error=repr(exc))
+            raise
+        finally:
+            self.current_task = None
+            self.completed_at = time.time()
+
     def research_target(self, level, target, options=None):
         if level != self.active_level():
             raise ScannerStateError(
