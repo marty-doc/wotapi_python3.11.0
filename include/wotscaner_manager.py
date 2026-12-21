@@ -451,30 +451,25 @@ class WoTScannerManager:
 
             elif level == LEVELS[6]:
                 summary["coverage"] = (
-                    "Known component registries and safe runtime health only; "
-                    "no arbitrary heap or GC traversal.")
-                run_probe("component_objects", "RuntimeObjectInventory",
-                          "component-runtime-objects",
-                          self.repl.wot_component_probe(
-                              max_classes=options.get("max_classes", 1000),
-                              max_members=options.get("max_members", 1000),
-                              max_globals=options.get("max_globals", 1000),
-                              max_values=options.get("max_values", 1000)), 55)
+                    "Existing globals in selected WoT modules; no arbitrary "
+                    "heap or GC traversal and no property evaluation.")
+                run_probe("runtime_objects", "RuntimeObjectInventory",
+                          "runtime-objects",
+                          self.repl.runtime_objects_probe(
+                              max_objects=options.get("max_objects", 1000)), 72)
                 run_probe("runtime_health", "RuntimeObjectHealth",
                           "runtime-object-health",
-                          self.repl.runtime_health_probe(), 92)
+                          self.repl.runtime_health_probe(), 94)
 
             else:
                 summary["coverage"] = (
-                    "Bounded function and callback metadata exposed by known "
-                    "runtime surfaces; no callable invocation or full decompilation.")
-                run_probe("implementation_links", "ImplementationInventory",
-                          "runtime-implementation",
-                          self.repl.wot_runtime_links_probe(
-                              max_classes=options.get("max_classes", 1000),
-                              max_members=options.get("max_members", 1000),
-                              max_globals=options.get("max_globals", 1000),
-                              max_items=options.get("max_items", 500)), 90)
+                    "Loaded Python function code objects and bounded bytecode "
+                    "metadata; callables are never executed.")
+                run_probe("implementation_inventory", "ImplementationInventory",
+                          "loaded-function-code",
+                          self.repl.implementation_inventory_probe(
+                              max_modules=options.get("max_modules", 100),
+                              max_functions=options.get("max_functions", 1200)), 94)
 
             next_level = self.complete_level(level, True)
             summary["complete"] = True
