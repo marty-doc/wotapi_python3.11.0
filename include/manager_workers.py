@@ -112,6 +112,7 @@ class ScannerDataProxy:
     def __getattr__(self, operation):
         if operation.startswith("_") or operation not in DATA_OPERATIONS:
             raise AttributeError(operation)
+
         def invoke(*args, **kwargs):
             message = make_message("SCANNER_CALL", payload={
                 "operation": operation, "args": list(args), "kwargs": kwargs
