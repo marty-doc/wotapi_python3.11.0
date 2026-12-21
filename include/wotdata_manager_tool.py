@@ -66,8 +66,14 @@ class WOTDataTools:
     @staticmethod
     def _shard_path(level_dir, shard):
         path = level_dir / shard
-        if path.parent != level_dir or path.name in ("", ".", ".."):
-            raise ValueError("Shard must be a file in its level directory")
+        if (
+            path.parent != level_dir
+            or path.name in ("", ".", "..", "index.jsonl")
+            or path.suffix.lower() != ".jsonl"
+        ):
+            raise ValueError(
+                "Shard must be a non-index JSONL file in its level directory"
+            )
         return path
 
     def append_record(self, level, record, shard="records.jsonl"):
@@ -196,6 +202,71 @@ class WOTDataTools:
             result[kind] = result.get(kind, 0) + 1
 
         return result
+
+    def read_page_by_type_cursor(
+        self, level, record_type, cursor=None, limit=100
+    ):
+        """Read filtered pages from byte offsets without rescanning old rows."""
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+            raise ValueError("Page limit must be a positive integer")
+
+        level_dir = self._level_dir(level)
+        paths = sorted(
+            path for path in level_dir.glob("*.jsonl")
+            if path.name != "index.jsonl"
+        )
+        if cursor is None:
+            shard_index = 0
+            position = 0
+        else:
+            if not isinstance(cursor, dict):
+                raise ValueError("Invalid page cursor")
+            shard_name = cursor.get("shard")
+            position = cursor.get("position")
+            names = [path.name for path in paths]
+            if shard_name not in names:
+                raise ValueError("Page cursor refers to an unknown shard")
+            if (
+                not isinstance(position, int)
+                or isinstance(position, bool)
+                or position < 0
+            ):
+                raise ValueError("Invalid page cursor position")
+            shard_index = names.index(shard_name)
+
+        records = []
+        next_cursor = None
+        with self.lock:
+            for index in range(shard_index, len(paths)):
+                path = paths[index]
+                start = position if index == shard_index else 0
+                with path.open("rb") as stream:
+                    stream.seek(start)
+                    while True:
+                        line_start = stream.tell()
+                        raw = stream.readline()
+                        if not raw:
+                            break
+                        try:
+                            record = json.loads(
+                                raw.decode("utf-8", errors="replace")
+                            )
+                        except ValueError:
+                            continue
+                        if not isinstance(record, dict):
+                            continue
+                        if self._record_type(record) != record_type:
+                            continue
+                        if len(records) < limit:
+                            records.append(record)
+                            continue
+                        next_cursor = {
+                            "shard": path.name,
+                            "position": line_start,
+                        }
+                        return records, next_cursor
+                position = 0
+        return records, next_cursor
 
     def read_page_by_type(
         self, level, record_type, offset=0, limit=100
