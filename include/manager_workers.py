@@ -149,7 +149,13 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
     data_proxy = (ScannerDataProxy(data_inbox, data_reply_queue)
                   if data_inbox is not None and data_reply_queue is not None
                   else None)
-    manager = WoTScannerManager(data_manager=data_proxy, logger=logger)
+    def scanner_event(event):
+        outbox.put(make_message(
+            "EVENT", payload=event, component="wotscaner_manager"))
+
+    manager = WoTScannerManager(
+        data_manager=data_proxy, logger=logger,
+        event_callback=scanner_event)
 
     def handle(kind, payload):
         if kind in ("HEALTH", "STATUS"):
@@ -238,6 +244,9 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
         if kind == "PROBE":
             return manager.run_probe(payload.get("source", ""),
                                      payload.get("operation", "custom"))
+        if kind == "SCAN_LEVEL":
+            return manager.scan_level(
+                payload.get("level"), payload.get("options"))
         if kind == "RESEARCH":
             return manager.research_target(
                 payload.get("level"), payload.get("target"),
