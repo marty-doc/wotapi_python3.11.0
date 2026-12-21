@@ -283,7 +283,7 @@ class App:
         ttk.Label(description_panel, textvariable=self.description_hint,
                   foreground="#666").grid(
                       row=2, column=0, sticky="w", pady=(3, 0))
- 
+
     @staticmethod
     def _bind_mousewheel(widget):
         """Route wheel input to the work area under the pointer."""
