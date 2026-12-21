@@ -130,7 +130,8 @@ class REPLTools:
             "try:\n import pkgutil\n data['pkgutil'] = True\n"
             "except Exception: pass\n"
             "data['builtins'] = sorted([x for x in dir(__builtins__) "
-            "if not x.startswith('_')])[:500]\n"
+            "if not x.startswith('_')]]\n"
+            "data['builtins_count'] = len(data['builtins'])\n"
             "_wot_result['data'] = data\n"
         )
         return self.run_probe(body)
