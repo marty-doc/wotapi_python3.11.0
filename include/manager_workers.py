@@ -21,7 +21,7 @@ DATA_OPERATIONS = frozenset((
     "update_record", "delete_record", "find_related", "validate",
     "rebuild_indexes", "export_jsonl", "import_jsonl", "group_counts",
     "health", "upsert_record", "find_duplicates", "remove_document",
-    "build_scan_record", "add_relation", "find_by_relation",
+    "build_scan_record", "record_ids", "add_relation", "find_by_relation",
 ))
 
 
