@@ -82,8 +82,15 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
             return manager.baseline_inventory()
         if kind == "CAPTURE_MODULES":
             return manager.capture_loaded_modules()
+        if kind == "SCAN_MODULES":
+            return manager.scan_module_inventory(payload.get("max_modules"))
         if kind == "IMPORT_ONE":
             return manager.import_one(payload.get("module"))
+        if kind == "PACKED_DISCOVER":
+            return manager.discover_packed_sections()
+        if kind == "PACKED_INSPECT":
+            return manager.inspect_packed_section(
+                payload.get("target"), payload.get("max_items", 1000))
         if kind == "PROBE":
             return manager.run_probe(payload.get("source", ""),
                                      payload.get("operation", "custom"))

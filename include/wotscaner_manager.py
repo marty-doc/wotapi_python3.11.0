@@ -60,15 +60,126 @@ class WoTScannerManager:
         }
 
     def capture_loaded_modules(self):
-        result = self.repl.run_probe(self.repl.loaded_modules_probe())
+        result = self.repl.run_probe(self.repl.module_inventory_probe())
         if not result.get("ok"):
             raise ScannerStateError(result.get("error", "Module inventory failed"))
-        return result.get("data", [])
+        return result.get("data", {}).get("loaded", [])
 
     def import_one(self, module_name):
-        result = self.repl.run_probe(self.repl.import_probe(module_name))
+        result = self.repl.run_probe(
+            self.repl.scan_module_probe(module_name, import_if_needed=True))
         if not result.get("ok"):
             raise ScannerStateError(result.get("error", "Module import probe failed"))
+        return result.get("data")
+
+    def scan_module_inventory(self, max_modules=None):
+        """Study all loaded modules first, then import and study unloaded modules one at a time."""
+        if self.current_task:
+            raise ScannerStateError("Scanner is already executing a task")
+        self.current_task = "module_inventory"
+        self.last_error = None
+        summary = {
+            "loaded_total": 0, "loaded_scanned": 0,
+            "unloaded_total": 0, "unloaded_imported": 0,
+            "unloaded_failed": 0, "modules": [],
+            "packed_section": None,
+        }
+        try:
+            inventory = self.repl.run_probe(self.repl.module_inventory_probe())
+            if not inventory.get("ok"):
+                raise ScannerStateError("Could not enumerate modules: %s" %
+                                         inventory.get("error"))
+            data = inventory.get("data", {})
+            loaded = [item.get("name") for item in data.get("loaded", [])
+                      if item.get("name")]
+            candidates = [item.get("name") for item in data.get("candidates", [])
+                          if item.get("name")]
+            loaded_set = set(loaded)
+            unloaded = [name for name in candidates if name not in loaded_set]
+            summary["loaded_total"] = len(loaded)
+            summary["unloaded_total"] = len(unloaded)
+            total = len(loaded) + len(unloaded)
+            completed = 0
+
+            def scan_one(name, import_if_needed):
+                nonlocal completed
+                probe = self.repl.run_probe(
+                    self.repl.scan_module_probe(name, import_if_needed))
+                item = probe.get("data", {}) if probe.get("ok") else {
+                    "name": name, "import_ok": False,
+                    "import_error": probe.get("error", "Probe failed")}
+                item["scan_phase"] = "loaded" if not import_if_needed else "unloaded"
+                summary["modules"].append(item)
+                completed += 1
+                if item.get("import_ok"):
+                    if import_if_needed:
+                        summary["unloaded_imported"] += 1
+                    else:
+                        summary["loaded_scanned"] += 1
+                elif import_if_needed:
+                    summary["unloaded_failed"] += 1
+                self._emit("module_progress", module=name, phase=item["scan_phase"],
+                           completed=completed, total=total,
+                           percent=int((completed * 100.0) / max(1, total)))
+                return item
+
+            # Critical order: inspect everything already loaded before importing candidates.
+            for name in loaded:
+                if max_modules is not None and completed >= int(max_modules):
+                    break
+                scan_one(name, False)
+
+            if max_modules is None or completed < int(max_modules):
+                for name in unloaded:
+                    if max_modules is not None and completed >= int(max_modules):
+                        break
+                    # Exactly one import-and-inspect REPL request at a time.
+                    item = scan_one(name, True)
+                    if item.get("import_ok") and item.get("path"):
+                        try:
+                            package_result = self.repl.run_probe(
+                                self.repl.package_probe(name))
+                            if package_result.get("ok"):
+                                for child in package_result.get("data", {}).get("children", []):
+                                    child_name = name + "." + child.get("name", "")
+                                    if child_name and child_name not in candidates:
+                                        candidates.append(child_name)
+                                        summary["unloaded_total"] += 1
+                                        total += 1
+                        except Exception:
+                            self.logger.exception("Could not enumerate package children: %s", name)
+
+            packed = self.repl.run_probe(self.repl.packed_section_discovery_probe())
+            summary["packed_section"] = packed.get("data") if packed.get("ok") else {
+                "error": packed.get("error")}
+            summary["complete"] = (
+                completed >= total if max_modules is None else completed >= int(max_modules))
+            summary["processed"] = completed
+            summary["remaining"] = max(0, total - completed)
+            self._emit("module_inventory_complete", **{
+                key: value for key, value in summary.items()
+                if key not in ("modules", "packed_section")})
+            return summary
+        except Exception as exc:
+            self.last_error = repr(exc)
+            self.logger.exception("Module inventory failed")
+            self._emit("error", operation="module_inventory", error=repr(exc))
+            raise
+        finally:
+            self.current_task = None
+            self.completed_at = time.time()
+
+    def discover_packed_sections(self):
+        result = self.repl.run_probe(self.repl.packed_section_discovery_probe())
+        if not result.get("ok"):
+            raise ScannerStateError(result.get("error", "PackedSection discovery failed"))
+        return result.get("data")
+
+    def inspect_packed_section(self, qualified_name, max_items=1000):
+        result = self.repl.run_probe(
+            self.repl.packed_section_probe(qualified_name, max_items))
+        if not result.get("ok"):
+            raise ScannerStateError(result.get("error", "PackedSection inspection failed"))
         return result.get("data")
 
     def baseline_inventory(self):
