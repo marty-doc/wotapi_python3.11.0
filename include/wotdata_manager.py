@@ -21,6 +21,9 @@ class WOTDataManager:
     def health(self):
         return self.tools.health()
 
+    def record_ids(self, level):
+        return self.tools.record_ids(level)
+
     def counts(self):
         return self.tools.counts()
 
