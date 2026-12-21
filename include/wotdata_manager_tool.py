@@ -755,3 +755,56 @@ class WOTDataTools:
                 except Exception as exc:
                     errors.append({"line": number, "error": repr(exc)})
         return {"imported": imported, "errors": errors}
+
+
+    def upsert_record(self, level, record, shard="records.jsonl", id_field="id"):
+        """Insert or replace a record by its stable identifier."""
+        if not isinstance(record, dict):
+            raise TypeError("record must be a dictionary")
+        record_id = record.get(id_field) or self._record_id(record)
+        if record_id is None:
+            raise ValueError("upsert requires a stable id or qualified_name")
+        current = self.get_record(record_id, [level])
+        if current is None:
+            return {"operation": "insert", "path": self.append_record(level, record, shard)}
+        changed = self.update_record(record_id, record, [level])
+        return {"operation": "update", "changed": changed,
+                "location": current}
+
+    def find_duplicates(self, levels=None, key_fields=None, limit=1000):
+        """Find duplicate records by stable identity or selected field tuple."""
+        fields = tuple(key_fields or ("id", "qualified_name"))
+        seen = {}
+        duplicates = []
+        for level, path, offset, line_number, record in self._record_locations(levels):
+            identity = tuple(
+                json.dumps(record.get(field), ensure_ascii=True, sort_keys=True)
+                for field in fields
+            )
+            if not any(record.get(field) is not None for field in fields):
+                continue
+            previous = seen.get(identity)
+            current = {"level": level, "shard": path.relative_to(
+                self._level_dir(level)).as_posix(), "line": line_number,
+                "record": record}
+            if previous is not None:
+                duplicates.append({"first": previous, "duplicate": current})
+                if len(duplicates) >= limit:
+                    break
+            else:
+                seen[identity] = current
+        return duplicates
+
+    def remove_document(self, level, filename, confirm=False):
+        """Remove one regular data document; explicit confirmation is required."""
+        if not confirm:
+            raise ValueError("remove_document requires confirm=True")
+        folder = self._level_dir(level)
+        path = self._data_path(folder, filename)
+        if path.name in ("index.json", "index.md", "index.jsonl"):
+            raise ValueError("Managed index files cannot be removed directly")
+        if not path.is_file() or path.is_symlink():
+            return False
+        path.unlink()
+        self._group_counts_cache.pop(level, None)
+        return True

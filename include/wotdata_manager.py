@@ -65,6 +65,15 @@ class WOTDataManager:
     def find_related(self, record_id, levels=None):
         return self.tools.find_related(record_id, levels)
 
+    def upsert_record(self, level, record, shard="records.jsonl", id_field="id"):
+        return self.tools.upsert_record(level, record, shard, id_field)
+
+    def find_duplicates(self, levels=None, key_fields=None, limit=1000):
+        return self.tools.find_duplicates(levels, key_fields, limit)
+
+    def remove_document(self, level, filename, confirm=False):
+        return self.tools.remove_document(level, filename, confirm)
+
     def validate(self, level=None):
         return self.tools.validate(level)
 
