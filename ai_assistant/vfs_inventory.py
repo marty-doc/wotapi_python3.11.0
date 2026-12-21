@@ -163,7 +163,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
     """Breadth-first path inventory with hard bounds and one REPL call at a time."""
     max_directories = max(1, min(int(max_directories), MAX_DIRECTORIES))
     pending, visited, state_path = _load_resume_state(store)
-    queued = set(path for path, _depth in pending)
+    queued = set(path for path, _depth in pending) | set(visited)
     resumed = bool(visited)
     totals = {"directories": 0, "entries_seen": 0, "files": 0, "unknown": 0,
               "errors": 0, "truncated_directories": 0,
