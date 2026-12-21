@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import json
 from collections import deque
+from pathlib import Path
 
 MAX_DIRECTORIES = 500
 MAX_ENTRIES_PER_DIRECTORY = 500
@@ -115,6 +116,46 @@ def parse_directory_response(response):
     return value
 
 
+def _load_resume_state(store):
+    root = getattr(store, 'root', None)
+    if root is None:
+        return deque([('', 0)]), set(), None
+    path = Path(root) / '_index' / 'vfs_inventory_state.json'
+    if not path.is_file():
+        return deque([('', 0)]), set(), path
+    try:
+        with path.open('r', encoding='utf-8') as stream:
+            saved = json.load(stream)
+        pending = deque()
+        for row in saved.get('pending', []):
+            if isinstance(row, dict):
+                value = _safe_path(row.get('path', ''))
+                depth = max(0, min(int(row.get('depth', 0)), MAX_DEPTH))
+                if value is not None:
+                    pending.append((value, depth))
+        visited = set(value for value in
+                      (_safe_path(x) for x in saved.get('visited', []))
+                      if value is not None)
+        if pending:
+            return pending, visited, path
+    except (OSError, ValueError, TypeError):
+        pass
+    return deque([('', 0)]), set(), path
+
+
+def _save_resume_state(path, pending, visited):
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix('.json.tmp')
+    with temporary.open('w', encoding='utf-8') as stream:
+        json.dump({'version': 1,
+                   'pending': [{'path': p, 'depth': d} for p, d in pending],
+                   'visited': sorted(visited)}, stream,
+                  ensure_ascii=True, sort_keys=True)
+        stream.flush()
+    temporary.replace(path)
+
 def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
                   log=lambda _message: None, max_directories=MAX_DIRECTORIES):
     """Breadth-first path inventory with hard bounds and one REPL call at a time."""
@@ -159,6 +200,7 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
             totals["errors"] += 1
             failures.append({"path": directory, "error": parsed["error"]})
             log("VFS: directory unavailable: %s — %s" % (directory or "<root>", parsed["error"]))
+            _save_resume_state(state_path, pending, visited)
             continue
         if parsed["truncated"]:
             totals["truncated_directories"] += 1
@@ -184,15 +226,18 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
                     else:
                         queued.add(child)
                         pending.append((child, depth + 1))
+        _save_resume_state(state_path, pending, visited)
         if stop_for_entry_limit:
             break
         if totals["directories"] % 25 == 0:
             log("VFS progress: directories=%d queued=%d files=%d errors=%d" %
                 (totals["directories"], len(pending), totals["files"], totals["errors"]))
+    _save_resume_state(state_path, pending, visited)
     totals["remaining_directories"] = len(pending)
+    totals["resumed_from_checkpoint"] = resumed
     totals["complete"] = not pending and totals["errors"] == 0 and totals["truncated_directories"] == 0 and totals["depth_limited"] == 0 and totals["queue_limited"] == 0 and not totals["entry_limit_reached"]
     totals["failures_preview"] = failures[:50]
-    log("VFS inventory: directories=%d entries=%d files=%d errors=%d remaining=%d complete=%s" %
+    log("VFS inventory batch: directories=%d entries=%d files=%d errors=%d remaining=%d resumed=%s complete=%s" %
         (totals["directories"], totals["entries_seen"], totals["files"],
-         totals["errors"], totals["remaining_directories"], totals["complete"]))
+         totals["errors"], totals["remaining_directories"], resumed, totals["complete"]))
     return totals
