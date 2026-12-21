@@ -62,8 +62,8 @@ class App:
         self._load_descriptions()
 
         root.title(config["app"].get("name", "WoT API Scanner"))
-        root.geometry("1420x880")
-        root.minsize(1080, 680)
+        root.geometry("1024x768")
+        root.resizable(False, False)
         self._style()
         self._build_layout()
         self._refresh_level_controls()
@@ -160,9 +160,9 @@ class App:
         tree_panel = ttk.Frame(work, padding=(0, 0, 5, 0))
         details_panel = ttk.Frame(work, padding=(5, 0, 5, 0))
         description_panel = ttk.Frame(work, padding=(5, 0, 0, 0))
-        work.add(tree_panel, weight=30)
-        work.add(details_panel, weight=35)
-        work.add(description_panel, weight=35)
+        work.add(tree_panel, weight=1)
+        work.add(details_panel, weight=1)
+        work.add(description_panel, weight=1)
 
         ttk.Label(tree_panel, text="WOTDATA",
                   font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
@@ -190,6 +190,7 @@ class App:
         tree_wrap.columnconfigure(0, weight=1)
         self.tree.bind("<<TreeviewOpen>>", self._open_tree_branch)
         self.tree.bind("<<TreeviewSelect>>", self.select_record)
+        self._bind_mousewheel(self.tree)
 
         ttk.Label(details_panel, text="Selected record",
                   font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
@@ -201,9 +202,16 @@ class App:
         self.details.configure(yscrollcommand=details_scroll.set)
         self.details.pack(side="left", fill="both", expand=True)
         details_scroll.pack(side="right", fill="y")
+        self._bind_mousewheel(self.details)
 
-        ttk.Label(description_panel, text="Description",
-                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 5))
+        description_header = ttk.Frame(description_panel)
+        description_header.pack(fill="x", pady=(0, 5))
+        ttk.Label(description_header, text="Description",
+                  font=("Segoe UI", 10, "bold")).pack(side="left")
+        self.apply_button = ttk.Button(
+            description_header, text="Apply", command=self.apply_description,
+            state="disabled")
+        self.apply_button.pack(side="right")
         self.description = tk.Text(
             description_panel, wrap="word", font=("Segoe UI", 10),
             padx=8, pady=8, undo=True)
@@ -213,22 +221,38 @@ class App:
         self.description.configure(yscrollcommand=desc_scroll.set)
         self.description.pack(side="left", fill="both", expand=True)
         desc_scroll.pack(side="right", fill="y")
-        desc_actions = ttk.Frame(description_panel)
-        desc_actions.pack(fill="x", pady=(6, 0))
-        self.apply_button = ttk.Button(
-            desc_actions, text="Apply", command=self.apply_description,
-            state="disabled")
-        self.apply_button.pack(side="right")
+        self._bind_mousewheel(self.description)
         self.description_hint = tk.StringVar(
             value="Select a record to view or edit its description.")
-        ttk.Label(desc_actions, textvariable=self.description_hint,
-                  foreground="#666").pack(side="left")
+        ttk.Label(description_panel, textvariable=self.description_hint,
+                  foreground="#666").pack(anchor="w", pady=(6, 0))
 
         self.status = tk.StringVar(value="")
         status = ttk.Label(outer, textvariable=self.status,
                            style="Status.TLabel", relief="sunken",
                            anchor="w")
         status.pack(fill="x", pady=(8, 0))
+
+    @staticmethod
+    def _bind_mousewheel(widget):
+        """Route wheel input only to the work area currently under the pointer."""
+        def on_mousewheel(event):
+            if getattr(event, "num", None) == 4:
+                widget.yview_scroll(-1, "units")
+            elif getattr(event, "num", None) == 5:
+                widget.yview_scroll(1, "units")
+            else:
+                delta = getattr(event, "delta", 0)
+                if delta:
+                    units = int(-delta / 120)
+                    if units == 0:
+                        units = -1 if delta > 0 else 1
+                    widget.yview_scroll(units, "units")
+            return "break"
+
+        widget.bind("<MouseWheel>", on_mousewheel)
+        widget.bind("<Button-4>", on_mousewheel)
+        widget.bind("<Button-5>", on_mousewheel)
 
     def _set_status(self, message):
         self.status.set(message)
