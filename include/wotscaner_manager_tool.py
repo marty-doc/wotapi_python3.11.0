@@ -103,7 +103,16 @@ class REPLTools:
                     "raw": payload}
 
     def run_probe(self, body, token=None):
-        return self.decode_result(self.execute(self._probe(body, token)))
+        # Public probe builders already return the complete one-line exec()
+        # command.  Raw source bodies (for example capabilities_probe) still
+        # need wrapping here.  Do not wrap a generated command a second time:
+        # doing so nests an exec() inside the outer try block and can produce
+        # invalid "exec(...)except" syntax when the command has no final LF.
+        if isinstance(body, str) and body.lstrip().startswith("exec("):
+            command = body
+        else:
+            command = self._probe(body, token)
+        return self.decode_result(self.execute(command))
 
     def capabilities_probe(self):
         body = (
