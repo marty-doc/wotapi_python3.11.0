@@ -1,3 +1,5 @@
+import ast
+import codeop
 import json
 import unittest
 
@@ -13,10 +15,12 @@ class FakeRepl:
 
     def request(self, source):
         self.calls.append(source)
+        self.assertTrue(source.startswith("exec("))
+        body = ast.literal_eval(source[len("exec("):-1])
         marker = "_p = "
-        start = source.index(marker) + len(marker)
-        end = source.index("\n", start)
-        path = json.loads(source[start:end])
+        start = body.index(marker) + len(marker)
+        end = body.index("\n", start)
+        path = json.loads(body[start:end])
         return json.dumps(self.rows.get(path, {
             "directory": path, "entries": [], "error": ""
         }))
@@ -38,6 +42,7 @@ class VFSInventoryTests(unittest.TestCase):
         self.assertIn("isFile", source)
         self.assertNotIn("openSection(_full)", source)
         self.assertNotIn("open(_full", source)
+        self.assertIsNotNone(codeop.compile_command(source, "<vfs-test>", "single"))
 
     def test_rejects_parent_traversal_and_excluded_roots(self):
         with self.assertRaises(ValueError):
