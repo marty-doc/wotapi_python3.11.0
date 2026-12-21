@@ -229,6 +229,9 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
         _save_resume_state(state_path, pending, visited)
         if stop_for_entry_limit:
             break
+        if totals["entries_seen"] >= MAX_TOTAL_ENTRIES and pending:
+            totals["entry_limit_reached"] = True
+            break
         if totals["directories"] % 25 == 0:
             log("VFS progress: directories=%d queued=%d files=%d errors=%d" %
                 (totals["directories"], len(pending), totals["files"], totals["errors"]))
