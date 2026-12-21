@@ -280,7 +280,11 @@ class WOTDataTools:
                 if path.name != "index.jsonl"
             )
             signature = tuple(
-                (path.name, path.stat().st_size, path.stat().st_mtime_ns)
+                (
+                    path.relative_to(level_dir).as_posix(),
+                    path.stat().st_size,
+                    path.stat().st_mtime_ns,
+                )
                 for path in paths
             )
             cached = self._group_counts_cache.get(level)
