@@ -101,6 +101,8 @@ class WoTScannerManager:
                 if status == "COMPLETE":
                     entry["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
                     entry["last_error"] = None
+                    # A real successful scan supersedes any legacy inference.
+                    entry.pop("migration", None)
                 elif error is not None:
                     entry["last_error"] = str(error)
             saved["schema_version"] = 1
