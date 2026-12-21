@@ -229,7 +229,7 @@ def runtime_health_probe():
 
 
 def engine_api_probe():
-    """Inspect already-loaded BigWorld/ResMgr APIs without calling game functions."""
+    """Inspect all namespace members of already-loaded engine modules."""
     return (
         "import sys\n"
         "_modules = {}\n"
@@ -240,19 +240,16 @@ def engine_api_probe():
         "        continue\n"
         "    _ns = getattr(_module, '__dict__', {})\n"
         "    _members = []\n"
-        "    for _key in sorted(_ns.keys())[:2500]:\n"
+        "    for _key in sorted(_ns.keys()):\n"
         "        _value = _ns[_key]\n"
-        "        _members.append({'name': _key, 'type': type(_value).__name__, "
-        "'callable': callable(_value), 'module': getattr(type(_value), '__module__', None)})\n"
-        "    _modules[_name] = {'loaded': True, 'file': _ns.get('__file__'), "
-        "'member_count': len(_ns), 'members': _members, "
-        "'truncated': len(_ns) > 2500}\n"
+        "        _members.append({'name': _key, 'type': type(_value).__name__, 'callable': callable(_value), 'module': getattr(type(_value), '__module__', None)})\n"
+        "    _modules[_name] = {'loaded': True, 'file': _ns.get('__file__'), 'member_count': len(_ns), 'members': _members, 'truncated': False}\n"
         "_wot_result['data'] = _modules\n"
     )
 
 
 def resource_api_probe():
-    """Discover ResMgr/DataSection method surfaces without mutating resources."""
+    """Discover the complete ResMgr/DataSection method surface without mutation."""
     return (
         "import sys\n"
         "_res = sys.modules.get('ResMgr')\n"
@@ -261,23 +258,18 @@ def resource_api_probe():
         "for _key in sorted(getattr(_res, '__dict__', {}).keys()):\n"
         "    _value = _res.__dict__[_key]\n"
         "    if callable(_value):\n"
-        "        _api.append({'name': _key, 'type': type(_value).__name__, "
-        "'doc': (getattr(_value, '__doc__', None) or '')[:1200]})\n"
+        "        _api.append({'name': _key, 'type': type(_value).__name__, 'doc': (getattr(_value, '__doc__', None) or '')[:1200]})\n"
         "_section = getattr(_res, 'DataSection', None)\n"
         "_section_api = []\n"
         "if _section is not None:\n"
-        "    for _key in sorted(dir(_section))[:1000]:\n"
+        "    for _key in sorted(dir(_section)):\n"
         "        try:\n"
-        "            _value = (_section.__dict__.get(_key) "
-        "if hasattr(_section, '__dict__') else None)\n"
+        "            _value = (_section.__dict__.get(_key) if hasattr(_section, '__dict__') else None)\n"
         "        except Exception: _value = None\n"
         "        _kind = type(_value).__name__ if _value is not None else 'native_or_inherited'\n"
         "        _section_api.append({'name': _key, 'type': _kind})\n"
-        "_wot_result['data'] = {'resmgr_functions': _api[:3000], "
-        "'resmgr_function_count': len(_api), 'datasection_type': repr(_section)[:1000], "
-        "'datasection_members': _section_api}\n"
+        "_wot_result['data'] = {'resmgr_functions': _api, 'resmgr_function_count': len(_api), 'datasection_type': repr(_section)[:1000], 'datasection_members': _section_api, 'truncated': False}\n"
     )
-
 
 def engine_type_probe(module_names=None, max_classes=300, max_members=300):
     """Inspect class metadata in selected already-loaded engine modules."""
