@@ -544,6 +544,7 @@ class WoTScannerManager:
                     offset = 0
                     page_index = 0
                     total_modules = None
+                    expanded_pages = 0
                     while True:
                         page = self.repl.run_probe(probe_builder(loaded_names, offset, 5))
                         if not page.get("ok"):
@@ -599,6 +600,16 @@ class WoTScannerManager:
                                     summary["records"] += 1
                                     summary["operations"].append(
                                         "global_container_page")
+                                    expanded_pages += 1
+                                    if expanded_pages % 10 == 0:
+                                        progress = progress_base + int(
+                                            35.0 * min(1.0, float(offset + 5) /
+                                                       max(1, len(loaded_names))))
+                                        self._emit(
+                                            "scan_progress", level=level,
+                                            percent=min(98, progress),
+                                            message="%s: expanded %d class/container pages" %
+                                            (operation, expanded_pages))
                                     global_next = global_data.get("next_offset")
                                     if global_next is None:
                                         break
@@ -654,6 +665,16 @@ class WoTScannerManager:
                                     summary["records"] += 1
                                     summary["operations"].append(
                                         "class_member_page")
+                                    expanded_pages += 1
+                                    if expanded_pages % 10 == 0:
+                                        progress = progress_base + int(
+                                            35.0 * min(1.0, float(offset + 5) /
+                                                       max(1, len(loaded_names))))
+                                        self._emit(
+                                            "scan_progress", level=level,
+                                            percent=min(98, progress),
+                                            message="%s: expanded %d class/container pages" %
+                                            (operation, expanded_pages))
                                     class_next = class_data.get("next_offset")
                                     if class_next is None:
                                         break
@@ -775,6 +796,10 @@ class WoTScannerManager:
                               max_modules=options.get("max_modules", 100),
                               max_functions=options.get("max_functions", 800)), 94)
 
+            summary["operation_counts"] = dict(
+                (operation, summary["operations"].count(operation))
+                for operation in set(summary["operations"]))
+            summary["operations"] = sorted(set(summary["operations"]))
             next_level = self.complete_level(level, True)
             summary["complete"] = True
             summary["next_level"] = next_level
