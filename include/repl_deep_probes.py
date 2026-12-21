@@ -250,6 +250,7 @@ def resource_api_probe():
         "'datasection_members': _section_api}\n"
     )
 
+
 def engine_type_probe(module_names=None, max_classes=300, max_members=300):
     """Inspect class metadata in selected already-loaded engine modules."""
     names = module_names or (
@@ -319,3 +320,118 @@ def engine_registry_probe(max_modules=300, max_names=250):
         "'modules_with_matches': len(_rows), 'matches': _rows, "
         "'truncated_modules': len(sys.modules) > %d}\n"
     ) % (max_modules, max_names, max_modules)
+
+
+def wot_component_probe(module_names=None, max_modules=40, max_classes=500,
+                        max_members=400, max_globals=200, max_values=300):
+    """Inspect loaded WoT component classes, descriptors and registries passively."""
+    names = module_names or (
+        "Avatar", "PlayerAvatar", "components_base.component",
+        "components_base.component_controller",
+        "components_base.component_descriptor",
+        "components_base.auto_properties",
+        "script_component.DynamicScriptComponent",
+        "script_component.ScriptComponent",
+        "battleground.component_loading", "battleground.components",
+        "cgf_script.registration",
+        "arena_component_system.client_arena_component_system")
+    names = [_name(item) for item in names]
+    max_modules = max(1, min(int(max_modules), 100))
+    max_classes = max(1, min(int(max_classes), 1000))
+    max_members = max(1, min(int(max_members), 1000))
+    max_globals = max(1, min(int(max_globals), 500))
+    max_values = max(1, min(int(max_values), 500))
+    return (
+        "import sys, types\n"
+        "_names = %s[:%d]\n"
+        "_max_classes = %d\n"
+        "_max_members = %d\n"
+        "_max_globals = %d\n"
+        "_max_values = %d\n"
+        "_modules = []\n"
+        "_missing = []\n"
+        "_class_total = 0\n"
+        "for _module_name in _names:\n"
+        "    _module = sys.modules.get(_module_name)\n"
+        "    if _module is None:\n"
+        "        _missing.append(_module_name)\n"
+        "        continue\n"
+        "    _ns = getattr(_module, '__dict__', {})\n"
+        "    _classes = []\n"
+        "    _globals = []\n"
+        "    for _key in sorted(_ns.keys()):\n"
+        "        _value = _ns[_key]\n"
+        "        if isinstance(_value, (type, types.ClassType)):\n"
+        "            _class_ns = getattr(_value, '__dict__', {})\n"
+        "            _bases = []\n"
+        "            for _base in getattr(_value, '__bases__', ())[:50]:\n"
+        "                _bases.append({'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)})\n"
+        "            _mro = []\n"
+        "            for _base in getattr(_value, '__mro__', ())[:50]:\n"
+        "                _mro.append({'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)})\n"
+        "            _members = []\n"
+        "            for _member_name in sorted(_class_ns.keys())[:_max_members]:\n"
+        "                _member = _class_ns[_member_name]\n"
+        "                _member_type = type(_member)\n"
+        "                _type_ns = getattr(_member_type, '__dict__', {})\n"
+        "                _descriptor = {'get': '__get__' in _type_ns, "
+        "'set': '__set__' in _type_ns, 'delete': '__delete__' in _type_ns}\n"
+        "                _row = {'name': _member_name, "
+        "'type': _member_type.__name__, 'callable': callable(_member), "
+        "'is_class': isinstance(_member, (type, types.ClassType)), "
+        "'descriptor': _descriptor}\n"
+        "                _member_ns = getattr(_member, '__dict__', None)\n"
+        "                if isinstance(_member_ns, dict):\n"
+        "                    _state = {}\n"
+        "                    for _state_key in ('fieldName', 'allowedType'):\n"
+        "                        if _state_key in _member_ns:\n"
+        "                            _state_value = _member_ns[_state_key]\n"
+        "                            if isinstance(_state_value, (str, unicode, int, long, float, bool)) or _state_value is None:\n"
+        "                                _state[_state_key] = _state_value\n"
+        "                            else:\n"
+        "                                _state[_state_key] = {'type': type(_state_value).__name__, "
+        "'name': getattr(_state_value, '__name__', None), "
+        "'module': getattr(_state_value, '__module__', None)}\n"
+        "                    if _state: _row['descriptor_state'] = _state\n"
+        "                _members.append(_row)\n"
+        "            _classes.append({'name': _key, 'module': _module_name, "
+        "'module_file': _ns.get('__file__'), "
+        "'class_module': _class_ns.get('__module__'), "
+        "'bases': _bases, 'mro': _mro, 'metaclass': type(_value).__name__, "
+        "'members': _members, 'member_count': len(_class_ns), "
+        "'members_truncated': len(_class_ns) > _max_members})\n"
+        "            _class_total += 1\n"
+        "            if _class_total >= _max_classes: break\n"
+        "        elif len(_globals) < _max_globals and "
+        "('component' in str(_key).lower() or 'registry' in str(_key).lower() "
+        "or 'register' in str(_key).lower()):\n"
+        "            _entry = {'name': str(_key), 'type': type(_value).__name__, "
+        "'callable': callable(_value)}\n"
+        "            if isinstance(_value, (list, tuple, set, frozenset)):\n"
+        "                _items = []\n"
+        "                for _item in list(_value)[:_max_values]:\n"
+        "                    _items.append({'type': type(_item).__name__, "
+        "'name': getattr(_item, '__name__', None), "
+        "'module': getattr(_item, '__module__', None), "
+        "'is_class': isinstance(_item, (type, types.ClassType))})\n"
+        "                _entry['items'] = _items\n"
+        "                _entry['item_count'] = len(_value)\n"
+        "                _entry['items_truncated'] = len(_value) > _max_values\n"
+        "            elif isinstance(_value, dict):\n"
+        "                _keys = sorted([str(_item) for _item in _value.keys()])[:_max_values]\n"
+        "                _entry['keys'] = _keys\n"
+        "                _entry['item_count'] = len(_value)\n"
+        "                _entry['items_truncated'] = len(_value) > _max_values\n"
+        "            _globals.append(_entry)\n"
+        "    _modules.append({'name': _module_name, 'file': _ns.get('__file__'), "
+        "'classes': _classes, 'class_count': len(_classes), "
+        "'globals': _globals, 'global_count': len(_globals)})\n"
+        "    if _class_total >= _max_classes: break\n"
+        "_wot_result['data'] = {'modules': _modules, 'missing_modules': _missing, "
+        "'requested_modules': len(_names), 'found_modules': len(_modules), "
+        "'class_count': _class_total, 'class_limit': _max_classes, "
+        "'truncated': _class_total >= _max_classes}\n"
+    ) % (json.dumps(names), max_modules, max_classes, max_members,
+         max_globals, max_values)
