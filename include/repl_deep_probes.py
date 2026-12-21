@@ -151,6 +151,29 @@ def resource_directory_probe(directory="", offset=0, limit=200):
     ) % (json.dumps(path), offset, limit)
 
 
+def loaded_module_page_probe(offset=0, limit=300):
+    """Inventory already-loaded modules in bounded pages; never imports modules."""
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), 500))
+    return (
+        "import sys\n"
+        "_all_names = sorted(sys.modules.keys())\n"
+        "_names = _all_names[%d:%d]\n"
+        "_items = []\n"
+        "for _name in _names:\n"
+        "    _module = sys.modules.get(_name)\n"
+        "    _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "    _path = _ns.get('__path__')\n"
+        "    _items.append({'name': _name, 'file': _ns.get('__file__'), "
+        "'package': _ns.get('__package__'), "
+        "'path': list(_path) if _path is not None else None})\n"
+        "_next = (%d + len(_names)) if (%d + len(_names)) < len(_all_names) else None\n"
+        "_wot_result['data'] = {'items': _items, 'total_modules': len(_all_names), "
+        "'offset': %d, 'page_size': %d, 'next_offset': _next, "
+        "'truncated': _next is not None}\n"
+    ) % (offset, offset + limit, offset, offset, offset, limit)
+
+
 def import_system_probe(max_cache=500, offset=0):
     """Read importer cache in bounded pages without importing modules."""
     max_cache = max(1, min(int(max_cache), 1000))
