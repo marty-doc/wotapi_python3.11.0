@@ -167,9 +167,16 @@ class App:
             panel.grid_rowconfigure(1, weight=1)
             panel.grid_rowconfigure(2, minsize=24, weight=0)
 
-        ttk.Label(tree_panel, text="Wot data",
+        tree_header = ttk.Frame(tree_panel)
+        tree_header.grid(row=0, column=0, sticky="nsew", pady=(0, 5))
+        tree_header.grid_columnconfigure(1, weight=1)
+        # Placeholder button reserved for future WOT DATA tools.
+        self.tool_button = ttk.Button(
+            tree_header, text="Tool", width=7, command=lambda: None)
+        self.tool_button.grid(row=0, column=0, sticky="w")
+        ttk.Label(tree_header, text="Wot data",
                   font=("Segoe UI", 10, "bold"), anchor="center").grid(
-                      row=0, column=0, sticky="nsew", pady=(0, 5))
+                      row=0, column=1, sticky="nsew")
         tree_wrap = ttk.Frame(tree_panel)
         tree_wrap.grid(row=1, column=0, sticky="nsew")
         tree_wrap.grid_rowconfigure(0, weight=1)
