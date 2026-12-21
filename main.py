@@ -692,7 +692,7 @@ class App:
         try:
             def flush_chunk():
                 index = len(targets) + 1
-                payload = "{" + ",".join(fragments) + "}\\n"
+                payload = "{" + ",".join(fragments) + "}\n"
                 target = root / ("descriptions%d.json" % index)
                 temp = root / ("descriptions%d.tmp.json" % index)
                 if len(payload.encode("utf-8")) > MAX_WOTDATA_FILE_BYTES:
