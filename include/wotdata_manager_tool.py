@@ -405,3 +405,353 @@ class WOTDataTools:
                 break
 
         return records
+
+
+    # ------------------------------------------------------------------
+    # Full storage-management API
+    # ------------------------------------------------------------------
+
+    def close(self):
+        """Release in-memory caches; persistent files remain untouched."""
+        with self.lock:
+            self._group_counts_cache.clear()
+        return True
+
+    def health(self):
+        return {"root": str(self.root), "exists": self.root.exists(),
+                "levels": list(LEVELS), "max_file_bytes": MAX_FILE_BYTES,
+                "extensions": list(ALLOWED_EXTENSIONS)}
+
+    def stats(self, level=None):
+        """Return physical and logical storage statistics without loading files."""
+        selected = [level] if level else list(LEVELS)
+        result = {}
+        for name in selected:
+            folder = self._level_dir(name)
+            files = []
+            total_bytes = 0
+            for path in folder.rglob("*") if folder.exists() else ():
+                if path.is_symlink() or not path.is_file():
+                    continue
+                size = path.stat().st_size
+                total_bytes += size
+                files.append({"path": path.relative_to(folder).as_posix(),
+                              "bytes": size, "extension": path.suffix.lower()})
+            result[name] = {"records_by_type": self.group_counts(name),
+                            "record_count": sum(self.group_counts(name).values()),
+                            "file_count": len(files), "bytes": total_bytes,
+                            "files": sorted(files, key=lambda item: item["path"])}
+        return result
+
+    def append_records(self, level, records, shard="records.jsonl"):
+        """Append a batch while preserving the per-file size ceiling."""
+        if not isinstance(records, (list, tuple)):
+            raise TypeError("records must be a list or tuple")
+        written = []
+        for record in records:
+            written.append(self.append_record(level, record, shard))
+        return written
+
+    def read_document(self, level, filename):
+        """Read a JSON or Markdown document from within one level."""
+        folder = self._level_dir(level)
+        path = self._data_path(folder, filename)
+        if path.suffix.lower() == ".jsonl":
+            raise ValueError("Use read_page for JSONL data")
+        if not path.is_file() or path.is_symlink():
+            raise FileNotFoundError(str(path))
+        content = path.read_text(encoding="utf-8")
+        return json.loads(content) if path.suffix.lower() == ".json" else content
+
+    def _record_locations(self, levels=None):
+        selected = list(levels) if levels else list(LEVELS)
+        for level in selected:
+            folder = self._level_dir(level)
+            for path in self._jsonl_paths(folder):
+                with path.open("rb") as stream:
+                    line_number = 0
+                    while True:
+                        offset = stream.tell()
+                        raw = stream.readline()
+                        if not raw:
+                            break
+                        line_number += 1
+                        if not raw.strip():
+                            continue
+                        try:
+                            record = json.loads(raw.decode("utf-8"))
+                        except (ValueError, UnicodeDecodeError):
+                            continue
+                        if isinstance(record, dict):
+                            yield level, path, offset, line_number, record
+
+    @staticmethod
+    def _record_id(record):
+        return record.get("id") or record.get("record_id") or record.get("qualified_name")
+
+    def search(self, query, levels=None, fields=None, limit=100,
+               case_sensitive=False, exact=False):
+        """Search JSONL records by text or selected fields, streaming results."""
+        if not isinstance(query, str) or not query:
+            raise ValueError("Search query must be a non-empty string")
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+            raise ValueError("limit must be a positive integer")
+        needle = query if case_sensitive else query.lower()
+        results = []
+        for level, path, offset, line_number, record in self._record_locations(levels):
+            candidates = []
+            if fields:
+                candidates = [record.get(field) for field in fields]
+            else:
+                candidates = list(record.values())
+            matched = False
+            for value in candidates:
+                text = value if isinstance(value, str) else json.dumps(
+                    value, ensure_ascii=True, default=repr)
+                haystack = text if case_sensitive else text.lower()
+                if (haystack == needle) if exact else (needle in haystack):
+                    matched = True
+                    break
+            if matched:
+                results.append({"level": level, "shard": path.relative_to(
+                    self._level_dir(level)).as_posix(), "offset": offset,
+                    "line": line_number, "id": self._record_id(record),
+                    "record": record})
+                if len(results) >= limit:
+                    break
+        return results
+
+    def get_record(self, record_id, levels=None):
+        """Find a record by stable id, record_id, or qualified_name."""
+        for level, path, offset, line_number, record in self._record_locations(levels):
+            if str(self._record_id(record)) == str(record_id):
+                return {"level": level, "shard": path.relative_to(
+                    self._level_dir(level)).as_posix(), "offset": offset,
+                    "line": line_number, "record": record}
+        return None
+
+    def _rewrite_shard(self, level, relative_path, transform):
+        folder = self._level_dir(level)
+        path = self._data_path(folder, relative_path)
+        if path.suffix.lower() != ".jsonl" or not path.is_file() or path.is_symlink():
+            raise ValueError("Target must be an existing regular JSONL shard")
+        temp = path.with_name(path.name + ".tmp")
+        changed = 0
+        try:
+            with path.open("r", encoding="utf-8", errors="replace") as source:
+                with temp.open("w", encoding="utf-8", newline="\n") as target:
+                    for line in source:
+                        if not line.strip():
+                            continue
+                        try:
+                            record = json.loads(line)
+                        except ValueError:
+                            target.write(line)
+                            continue
+                        if not isinstance(record, dict):
+                            target.write(line)
+                            continue
+                        replacement, did_change = transform(record)
+                        if replacement is None:
+                            changed += int(did_change)
+                            continue
+                        target.write(json.dumps(replacement, ensure_ascii=False,
+                                                separators=(",", ":")) + "\n")
+                        changed += int(did_change)
+                    target.flush()
+                    os.fsync(target.fileno())
+            if temp.stat().st_size > MAX_FILE_BYTES:
+                raise ValueError("Rewritten shard would exceed the 99 MB limit")
+            os.replace(str(temp), str(path))
+        except Exception:
+            try:
+                temp.unlink()
+            except OSError:
+                pass
+            raise
+        self._group_counts_cache.pop(level, None)
+        return changed
+
+    def update_record(self, record_id, updates, levels=None):
+        """Merge fields into the first matching record using atomic replacement."""
+        if not isinstance(updates, dict) or not updates:
+            raise ValueError("updates must be a non-empty dictionary")
+        location = self.get_record(record_id, levels)
+        if location is None:
+            return False
+        def transform(record):
+            if str(self._record_id(record)) != str(record_id):
+                return record, False
+            merged = dict(record)
+            merged.update(updates)
+            return merged, True
+        changed = self._rewrite_shard(location["level"], location["shard"], transform)
+        return bool(changed)
+
+    def delete_record(self, record_id, levels=None, confirm=False):
+        """Delete one matching record; explicit confirmation is mandatory."""
+        if not confirm:
+            raise ValueError("delete_record requires confirm=True")
+        location = self.get_record(record_id, levels)
+        if location is None:
+            return False
+        def transform(record):
+            if str(self._record_id(record)) == str(record_id):
+                return None, True
+            return record, False
+        return bool(self._rewrite_shard(location["level"], location["shard"], transform))
+
+    def find_related(self, record_id, levels=None):
+        """Find inbound/outbound links using common relation field names."""
+        target = self.get_record(record_id, levels)
+        if target is None:
+            return {"target": None, "outbound": [], "inbound": []}
+        record = target["record"]
+        related_values = set()
+        for key in ("parent_id", "module_id", "class_id", "owner_id"):
+            if record.get(key) is not None:
+                related_values.add(str(record[key]))
+        for key in ("related_ids", "references", "dependencies", "children_ids"):
+            value = record.get(key)
+            if isinstance(value, (list, tuple, set)):
+                related_values.update(str(item) for item in value)
+            elif value is not None:
+                related_values.add(str(value))
+        outbound = []
+        inbound = []
+        for level, path, offset, line_number, item in self._record_locations(levels):
+            item_id = self._record_id(item)
+            if str(item_id) in related_values:
+                outbound.append({"level": level, "id": item_id, "record": item})
+            refs = []
+            for key in ("parent_id", "module_id", "class_id", "owner_id",
+                        "related_ids", "references", "dependencies", "children_ids"):
+                value = item.get(key)
+                if isinstance(value, (list, tuple, set)):
+                    refs.extend(str(x) for x in value)
+                elif value is not None:
+                    refs.append(str(value))
+            if str(record_id) in refs:
+                inbound.append({"level": level, "id": item_id, "record": item})
+        return {"target": target, "outbound": outbound, "inbound": inbound}
+
+    def validate(self, level=None):
+        """Check regular files, extensions, JSON syntax, and shard-size limits."""
+        selected = [level] if level else list(LEVELS)
+        report = {"ok": True, "levels": {}, "errors": [], "warnings": []}
+        for name in selected:
+            folder = self._level_dir(name)
+            level_report = {"files": 0, "records": 0, "bytes": 0,
+                            "invalid_json_lines": 0, "oversized_files": []}
+            for path in folder.rglob("*") if folder.exists() else ():
+                if path.is_symlink():
+                    report["warnings"].append("Skipped symlink: %s" % path)
+                    continue
+                if not path.is_file():
+                    continue
+                level_report["files"] += 1
+                size = path.stat().st_size
+                level_report["bytes"] += size
+                if size > MAX_FILE_BYTES:
+                    level_report["oversized_files"].append(str(path))
+                    report["ok"] = False
+                if path.suffix.lower() == ".json":
+                    try:
+                        json.loads(path.read_text(encoding="utf-8"))
+                    except Exception as exc:
+                        report["errors"].append("%s: %s" % (path, exc))
+                elif path.suffix.lower() == ".jsonl" and path.name != "index.jsonl":
+                    with path.open("r", encoding="utf-8", errors="replace") as stream:
+                        for number, line in enumerate(stream, 1):
+                            if not line.strip():
+                                continue
+                            try:
+                                json.loads(line)
+                                level_report["records"] += 1
+                            except ValueError:
+                                level_report["invalid_json_lines"] += 1
+                                report["errors"].append(
+                                    "%s:%d: invalid JSON" % (path, number))
+            if level_report["invalid_json_lines"] or level_report["oversized_files"]:
+                report["ok"] = False
+            report["levels"][name] = level_report
+        if report["errors"]:
+            report["ok"] = False
+        return report
+
+    def rebuild_indexes(self, level=None):
+        """Rebuild compact index metadata and type totals from source shards."""
+        selected = [level] if level else list(LEVELS)
+        rebuilt = {}
+        for name in selected:
+            folder = self._level_dir(name)
+            counts = self.group_counts(name)
+            paths = self._jsonl_paths(folder)
+            records = sum(counts.values())
+            shards = [{"path": path.relative_to(folder).as_posix(),
+                       "bytes": path.stat().st_size}
+                      for path in paths]
+            metadata = {"schema_version": 1, "level": name,
+                        "records": records, "types": counts, "shards": shards}
+            temp = folder / "index.json.tmp"
+            with temp.open("w", encoding="utf-8") as stream:
+                json.dump(metadata, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(str(temp), str(folder / "index.json"))
+            md = ["# %s" % name, "", "Records: %d" % records, "",
+                  "| Type | Count |", "|---|---:|"]
+            md.extend("| %s | %d |" % (kind, count)
+                      for kind, count in sorted(counts.items()))
+            md_temp = folder / "index.md.tmp"
+            md_temp.write_text("\n".join(md) + "\n", encoding="utf-8")
+            os.replace(str(md_temp), str(folder / "index.md"))
+            rebuilt[name] = metadata
+        return rebuilt
+
+    def export_jsonl(self, destination, levels=None):
+        """Stream selected levels into one UTF-8 JSONL export file."""
+        target = Path(destination)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temp = target.with_name(target.name + ".tmp")
+        count = 0
+        try:
+            with temp.open("w", encoding="utf-8", newline="\n") as stream:
+                for level, path, offset, line_number, record in self._record_locations(levels):
+                    envelope = {"_wotdata_level": level, "record": record}
+                    stream.write(json.dumps(envelope, ensure_ascii=False) + "\n")
+                    count += 1
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(str(temp), str(target))
+        except Exception:
+            try:
+                temp.unlink()
+            except OSError:
+                pass
+            raise
+        return {"path": str(target), "records": count, "bytes": target.stat().st_size}
+
+    def import_jsonl(self, source, level, shard="records.jsonl"):
+        """Import JSONL records into a selected level; invalid lines are reported."""
+        source_path = Path(source)
+        if not source_path.is_file():
+            raise FileNotFoundError(str(source_path))
+        imported = 0
+        errors = []
+        with source_path.open("r", encoding="utf-8", errors="replace") as stream:
+            for number, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                try:
+                    record = json.loads(line)
+                    if not isinstance(record, dict):
+                        raise ValueError("record is not an object")
+                    if "_wotdata_level" in record and "record" in record:
+                        record = record["record"]
+                    self.append_record(level, record, shard)
+                    imported += 1
+                except Exception as exc:
+                    errors.append({"line": number, "error": repr(exc)})
+        return {"imported": imported, "errors": errors}

@@ -1,45 +1,84 @@
-"""Public interface for the WOTDATA storage manager."""
+"""Public service interface for WOTDATA operations."""
+import logging
 
-from .wotdata_manager_tool import WOTDataTools
+from .wotdata_manager_tool import WOTDataTools, LEVELS
 
 
 class WOTDataManager:
-    """Expose the supported WOTDATA operations to the application."""
+    """Expose storage operations and keep storage ownership in one component."""
 
     def __init__(self, root, logger=None):
         self.tools = WOTDataTools(root)
-        self.logger = logger
+        self.logger = logger or logging.getLogger("wotapi.data")
+
+    @property
+    def root(self):
+        return self.tools.root
 
     def initialize(self):
         return self.tools.initialize()
 
+    def health(self):
+        return self.tools.health()
+
     def counts(self):
         return self.tools.counts()
 
-    def read_page(
-        self, level, shard="records.jsonl", offset=0, limit=100
-    ):
+    def stats(self, level=None):
+        return self.tools.stats(level)
+
+    def read_page(self, level, shard="records.jsonl", offset=0, limit=100):
         return self.tools.read_page(level, shard, offset, limit)
+
+    def read_page_by_type(self, level, record_type, offset=0, limit=100):
+        return self.tools.read_page_by_type(level, record_type, offset, limit)
+
+    def read_page_by_type_cursor(self, level, record_type, cursor=None, limit=100):
+        return self.tools.read_page_by_type_cursor(level, record_type, cursor, limit)
 
     def append_record(self, level, record, shard="records.jsonl"):
         return self.tools.append_record(level, record, shard)
 
-    def write_document(self, level, document, filename):
-        return self.tools.write_document(level, document, filename)
+    def append_records(self, level, records, shard="records.jsonl"):
+        return self.tools.append_records(level, records, shard)
+
+    def write_document(self, level, document, filename, overwrite=False):
+        return self.tools.write_document(level, document, filename, overwrite)
+
+    def read_document(self, level, filename):
+        return self.tools.read_document(level, filename)
+
+    def search(self, query, levels=None, fields=None, limit=100,
+               case_sensitive=False, exact=False):
+        return self.tools.search(query, levels, fields, limit,
+                                 case_sensitive, exact)
+
+    def get_record(self, record_id, levels=None):
+        return self.tools.get_record(record_id, levels)
+
+    def update_record(self, record_id, updates, levels=None):
+        return self.tools.update_record(record_id, updates, levels)
+
+    def delete_record(self, record_id, levels=None, confirm=False):
+        return self.tools.delete_record(record_id, levels, confirm)
+
+    def find_related(self, record_id, levels=None):
+        return self.tools.find_related(record_id, levels)
+
+    def validate(self, level=None):
+        return self.tools.validate(level)
+
+    def rebuild_indexes(self, level=None):
+        return self.tools.rebuild_indexes(level)
+
+    def export_jsonl(self, destination, levels=None):
+        return self.tools.export_jsonl(destination, levels)
+
+    def import_jsonl(self, source, level, shard="records.jsonl"):
+        return self.tools.import_jsonl(source, level, shard)
 
     def group_counts(self, level):
         return self.tools.group_counts(level)
 
-    def read_page_by_type(
-        self, level, record_type, offset=0, limit=100
-    ):
-        return self.tools.read_page_by_type(
-            level, record_type, offset, limit
-        )
-
-    def read_page_by_type_cursor(
-        self, level, record_type, cursor=None, limit=100
-    ):
-        return self.tools.read_page_by_type_cursor(
-            level, record_type, cursor, limit
-        )
+    def close(self):
+        return self.tools.close()
