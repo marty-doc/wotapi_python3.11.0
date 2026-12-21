@@ -116,7 +116,7 @@ class VFSInventoryTests(unittest.TestCase):
         saved = json.loads(store.rows[0][3])
         self.assertIn("Invalid/empty REPL VFS response", saved["error"])
 
-    def test_global_entry_limit_includes_directories_and_stops_at_exact_cap(self):
+    def test_inventory_has_no_global_entry_limit(self):
         rows = {"": {"directory": "", "entries": [
             {"path": "d%02d" % index, "name": "d%02d" % index,
              "kind": "directory"} for index in range(250)], "error": ""}}
@@ -131,10 +131,9 @@ class VFSInventoryTests(unittest.TestCase):
             repl, store, lambda level, source, payload: source,
             log=lambda _message: None,
         )
-        self.assertEqual(summary["entries_seen"], 100000)
-        self.assertTrue(summary["entry_limit_reached"])
-        self.assertFalse(summary["complete"])
-        self.assertLessEqual(summary["entries_seen"], 100000)
+        self.assertEqual(summary["entries_seen"], 125250)
+        self.assertFalse(summary["entry_limit_reached"])
+        self.assertTrue(summary["complete"])
 
 
     def test_inventory_resumes_saved_directory_queue(self):
