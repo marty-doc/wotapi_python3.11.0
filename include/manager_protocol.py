@@ -57,7 +57,9 @@ class ProcessWorker:
         self.args = tuple(args)
         self.name = name
         self.logger = logger
-        self.context = multiprocessing.get_context(start_method) if start_method else multiprocessing.get_context()
+        self.context = (
+            multiprocessing.get_context(start_method)
+            if start_method else multiprocessing.get_context())
         self.inbox = self.context.Queue()
         self.outbox = self.context.Queue()
         self.process = None
@@ -161,8 +163,10 @@ class ProcessWorker:
         alive = bool(self.process is not None and self.process.is_alive())
         return {
             "name": self.name,
-            "state": self.state if alive else
-                     ("ERROR" if self.process is not None and self.process.exitcode else "STOPPED"),
+            "state": (
+                self.state if alive else
+                ("ERROR" if self.process is not None and self.process.exitcode
+                 else "STOPPED")),
             "pid": self.process.pid if self.process is not None else None,
             "exitcode": self.process.exitcode if self.process is not None else None,
             "heartbeat": self.last_heartbeat,
@@ -242,6 +246,7 @@ class ProcessDataManagerProxy:
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
+
         def invoke(*args, **kwargs):
             return self.worker.call("CALL", {
                 "operation": name, "args": list(args), "kwargs": kwargs
