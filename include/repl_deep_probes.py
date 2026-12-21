@@ -568,3 +568,114 @@ def wot_runtime_links_probe(module_names=None, max_modules=30,
         "'truncated': _class_total >= _max_classes}\n"
     ) % (json.dumps(names), max_modules, max_classes, max_members,
          max_globals, max_items)
+
+
+def namespace_page_probe(qualified_name, offset=0, limit=200):
+    """Read a page of a loaded module/class namespace without evaluating members."""
+    name = _name(qualified_name)
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), 300))
+    return (
+        "import sys\n"
+        "_parts = %s.split('.')\n"
+        "_obj = sys.modules.get(_parts[0])\n"
+        "_missing = _obj is None\n"
+        "if not _missing:\n"
+        "    for _part in _parts[1:]:\n"
+        "        _ns = getattr(_obj, '__dict__', {})\n"
+        "        if _part not in _ns:\n"
+        "            _missing = True\n"
+        "            break\n"
+        "        _obj = _ns[_part]\n"
+        "_ns = getattr(_obj, '__dict__', {}) if not _missing else {}\n"
+        "_keys = sorted([str(_key) for _key in _ns.keys()])\n"
+        "_page = _keys[%d:%d]\n"
+        "_rows = []\n"
+        "for _key in _page:\n"
+        "    _value = _ns.get(_key)\n"
+        "    _rows.append({'name': _key, 'type': type(_value).__name__, "
+        "'callable': callable(_value), "
+        "'is_class': isinstance(_value, type) or type(_value).__name__ == 'classobj', "
+        "'module': getattr(type(_value), '__module__', None)})\n"
+        "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
+        "_wot_result['data'] = {'target': %s, 'found': not _missing, "
+        "'total_members': len(_keys), 'offset': %d, 'page_size': %d, "
+        "'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+    ) % (json.dumps(name), offset, offset + limit, offset, offset,
+         json.dumps(name), offset, limit)
+
+
+def _loaded_pattern_page_probe(pattern, offset=0, limit=20):
+    """Search loaded module namespaces passively; return one bounded module page."""
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), 50))
+    return (
+        "import sys, re, types\n"
+        "_pattern = re.compile(%s, re.I)\n"
+        "_all_names = sorted(sys.modules.keys())\n"
+        "_names = _all_names[%d:%d]\n"
+        "_rows = []\n"
+        "_matched_modules = 0\n"
+        "_matched_classes = 0\n"
+        "for _module_name in _names:\n"
+        "    _module = sys.modules.get(_module_name)\n"
+        "    _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "    _globals = []\n"
+        "    _classes = []\n"
+        "    for _key in sorted(_ns.keys(), key=lambda _x: str(_x)):\n"
+        "        _value = _ns[_key]\n"
+        "        _key_text = str(_key)\n"
+        "        _is_class = isinstance(_value, type) or type(_value).__name__ == 'classobj'\n"
+        "        if _is_class:\n"
+        "            _class_ns = getattr(_value, '__dict__', {})\n"
+        "            _member_names = [str(_member_name) for _member_name in _class_ns.keys() "
+        "if _pattern.search(str(_member_name))]\n"
+        "            _class_match = bool(_pattern.search(_key_text) or _member_names)\n"
+        "            if _class_match:\n"
+        "                _bases = []\n"
+        "                for _base in getattr(_value, '__bases__', ()):\n"
+        "                    _bases.append({'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)})\n"
+        "                _mro = []\n"
+        "                for _base in getattr(_value, '__mro__', ()):\n"
+        "                    _mro.append({'name': getattr(_base, '__name__', None), "
+        "'module': getattr(_base, '__module__', None)})\n"
+        "                _classes.append({'name': _key_text, "
+        "'class_module': getattr(_value, '__module__', None), "
+        "'metaclass': type(_value).__name__, 'bases': _bases, 'mro': _mro, "
+        "'member_count': len(_class_ns), 'matching_members': sorted(_member_names)})\n"
+        "        elif _pattern.search(_key_text) or _pattern.search(type(_value).__name__):\n"
+        "            _entry = {'name': _key_text, 'type': type(_value).__name__, "
+        "'callable': callable(_value), 'module': getattr(type(_value), '__module__', None)}\n"
+        "            if isinstance(_value, (list, tuple, set, frozenset, dict)):\n"
+        "                _entry['item_count'] = len(_value)\n"
+        "                _entry['container_type'] = type(_value).__name__\n"
+        "            _globals.append(_entry)\n"
+        "    if _classes or _globals:\n"
+        "        _rows.append({'module': _module_name, 'file': _ns.get('__file__'), "
+        "'classes': _classes, 'globals': _globals, "
+        "'class_count': len(_classes), 'global_count': len(_globals)})\n"
+        "        _matched_modules += 1\n"
+        "        _matched_classes += len(_classes)\n"
+        "_next = (%d + len(_names)) if (%d + len(_names)) < len(_all_names) else None\n"
+        "_wot_result['data'] = {'modules_scanned': len(_names), "
+        "'total_modules': len(_all_names), 'offset': %d, 'page_size': %d, "
+        "'next_offset': _next, 'modules_with_matches': _matched_modules, "
+        "'class_count': _matched_classes, 'modules': _rows, "
+        "'truncated': _next is not None}\n"
+    ) % (json.dumps(pattern), offset, offset + limit, offset, offset,
+         offset, limit)
+
+
+def wot_component_page_probe(offset=0, limit=20):
+    """Page through all loaded modules for component/entity/descriptor surfaces."""
+    return _loaded_pattern_page_probe(
+        r'(component|entity|vehicle|descriptor|property|controller|system|cgf|scriptcomponent|replicable|registry|factory)',
+        offset, limit)
+
+
+def wot_runtime_links_page_probe(offset=0, limit=20):
+    """Page through all loaded modules for event/callback/resource/runtime links."""
+    return _loaded_pattern_page_probe(
+        r'(event|callback|handler|listener|subscribe|dispatch|register|resource|load|manager|provider|controller|factory|replicat)',
+        offset, limit)
