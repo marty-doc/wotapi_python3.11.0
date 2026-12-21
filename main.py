@@ -699,7 +699,9 @@ class App:
                     raise ValueError(
                         "A descriptions shard exceeds the 99 MB file limit."
                     )
-                temp.write_text(payload, encoding="utf-8")
+                with temp.open("wb") as stream:
+                    stream.write(payload.encode("utf-8"))
+                    stream.flush()
                 targets.append(target)
                 temporary.append(temp)
 

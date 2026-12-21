@@ -134,8 +134,8 @@ class WOTDataTools:
         with self.lock:
             path = self._next_append_path(requested, encoded_size)
             path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("a", encoding="utf-8") as stream:
-                stream.write(line)
+            with path.open("ab") as stream:
+                stream.write(line.encode("utf-8"))
                 stream.flush()
                 os.fsync(stream.fileno())
             self._group_counts_cache.pop(level, None)
@@ -166,8 +166,8 @@ class WOTDataTools:
                     break
                 number += 1
             path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("x", encoding="utf-8") as stream:
-                stream.write(payload)
+            with path.open("xb") as stream:
+                stream.write(payload.encode("utf-8"))
                 stream.flush()
                 os.fsync(stream.fileno())
         return str(path)
@@ -249,7 +249,7 @@ class WOTDataTools:
 
     @staticmethod
     def _jsonl_paths(level_dir):
-        """Find JSONL data shards recursively, excluding only the level index."""
+        """Find JSONL shards recursively, excluding only the level index."""
         return sorted(
             path for path in level_dir.rglob("*")
             if path.is_file()
