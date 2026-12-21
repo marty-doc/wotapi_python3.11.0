@@ -478,6 +478,10 @@ class REPLTools:
         from .repl_deep_probes import resource_directory_probe
         return self._probe(resource_directory_probe(directory, offset, limit))
 
+    def loaded_module_page_probe(self, offset=0, limit=300):
+        from .repl_deep_probes import loaded_module_page_probe
+        return self._probe(loaded_module_page_probe(offset, limit))
+
     def import_system_probe(self, max_cache=500, offset=0):
         from .repl_deep_probes import import_system_probe
         return self._probe(import_system_probe(max_cache, offset))
