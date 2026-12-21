@@ -221,6 +221,14 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
                     payload.get("max_members", 400),
                     payload.get("max_globals", 200),
                     payload.get("max_values", 300)), "wot_components")
+        if kind == "WOT_RUNTIME_LINKS":
+            return manager.run_probe(
+                manager.repl.wot_runtime_links_probe(
+                    payload.get("modules"), payload.get("max_modules", 30),
+                    payload.get("max_classes", 400),
+                    payload.get("max_members", 300),
+                    payload.get("max_globals", 300),
+                    payload.get("max_items", 100)), "wot_runtime_links")
         if kind == "PACKED_DISCOVER":
             return manager.discover_packed_sections()
         if kind == "PACKED_INSPECT":
