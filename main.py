@@ -35,19 +35,16 @@ class WoTBrowserApp:
   self.repl=REPLClient(rc["host"],rc["port"],rc["timeout_seconds"],rc["connect_timeout_seconds"],rc["max_command_bytes"],rc["max_response_bytes"])
   self.ollama=OllamaClient(oc["base_url"],oc["timeout_seconds"])
   self.store=EvidenceStore(BASE/self.config["paths"]["knowledge_root"],sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_shards_per_level"])
-  reference_path=BASE/self.config["paths"].get("client_reference_catalog","data/client_reference.json.gz")
-  archive_path=BASE/self.config["paths"].get("client_source_archive","reference/scripts.zip")
-  source_roots=self.config.get("paths",{}).get("client_source_roots",["reference"])
-  self.client_reference=ClientReferenceCatalog(reference_path,archive_path,[BASE/p for p in source_roots])
-  self.source_resolver=SourceReferenceResolver([BASE/p for p in source_roots],
-   sc.get("max_source_file_bytes",4194304),sc.get("max_source_index_files",50000))
+  # Static client sources are deliberately excluded from the live REPL research path.
+  self.client_reference=None
+  self.source_resolver=None
   self.repl.set_observer(self._log_repl_telemetry)
   self.scanner=ScanCoordinator(self.repl,self.store,self.log,None,
    source_resolver=None)
   self.wotdata=WOTDataManager(self.store,cache_records=64)
   self.scanner.set_diagnostics(self.diagnostics)
-  self.knowledge=KnowledgeEngine(self.store.root,self.ollama,oc["chat_model"],oc["embedding_model"],self.log,sc["max_file_bytes"],sc["jsonl_shard_bytes"],sc["max_fact_shards"],sc["max_report_bytes"],
-  sc.get("semantic_candidate_limit",5000),sc.get("hybrid_search",True))
+  # AI helpers and semantic indexing are deferred until all eight research levels are complete.
+  self.knowledge=None
   self._build(); root.protocol("WM_DELETE_WINDOW",self.close)
 
  def _build(self):
@@ -79,11 +76,7 @@ class WoTBrowserApp:
   ttk.Label(outer,textvariable=self.status).pack(anchor="w",pady=(8,4))
   self.output=tk.Text(outer,wrap="word",height=20,state="disabled",font=("Consolas",9)); self.output.pack(fill="both",expand=True)
   self.log("Приложение запущено. Хранилище: "+str(self.store.root))
-  ref=self.client_reference.summary()
-  self.log("Каталог исходников ZIP: %s; модулей: %d"%("доступен" if ref["available"] else "не собран",ref["module_count"]))
-  if ref.get("error"):self.log("Каталог ZIP: "+ref["error"])
-  source_roots=[str(p) for p in self.source_resolver.roots if p.is_dir()]
-  self.log("Локальные исходники для разрешения co_filename: "+(", ".join(source_roots) if source_roots else "папка reference пока не найдена"))
+  self.log("RESEARCH_SOURCE_POLICY: only live WoT REPL responses are accepted as evidence.")
 
  def _post_ui(self,callback):
   if self._closing:return
