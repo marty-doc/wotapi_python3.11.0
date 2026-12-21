@@ -213,6 +213,14 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
                 manager.repl.engine_registry_probe(
                     payload.get("max_modules", 300),
                     payload.get("max_names", 250)), "engine_registries")
+        if kind == "WOT_COMPONENTS":
+            return manager.run_probe(
+                manager.repl.wot_component_probe(
+                    payload.get("modules"), payload.get("max_modules", 40),
+                    payload.get("max_classes", 500),
+                    payload.get("max_members", 400),
+                    payload.get("max_globals", 200),
+                    payload.get("max_values", 300)), "wot_components")
         if kind == "PACKED_DISCOVER":
             return manager.discover_packed_sections()
         if kind == "PACKED_INSPECT":
