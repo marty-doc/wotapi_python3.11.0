@@ -81,6 +81,7 @@ class App:
         self._connect_request_id = None
         self._disconnect_request_id = None
         self._scan_request_id = None
+        self._status_request_id = None
         self._active_scan_level = None
         self._data_callbacks = {}
         self.records = {}
@@ -434,6 +435,27 @@ class App:
                             "Level scan failed at %s: %s\n%s",
                             level, error, payload.get("traceback", ""))
                     self._refresh_level_controls()
+                    # A failed SCAN_LEVEL response contains only the exception;
+                    # refresh the authoritative manager state before enabling
+                    # the next retry button. This also repairs stale active_level.
+                    try:
+                        if self.scanner_worker.status().get("state") == "RUNNING":
+                            self._status_request_id = self.scanner_worker.send(
+                                "STATUS", {})
+                    except Exception:
+                        self.logger.exception(
+                            "Could not request scanner status after level scan")
+                elif request_id == self._status_request_id:
+                    self._status_request_id = None
+                    if kind == "RESULT":
+                        status = payload.get("result")
+                        if isinstance(status, dict):
+                            self.scanner_status = status
+                            self._refresh_level_controls()
+                    else:
+                        self.logger.error(
+                            "Could not refresh scanner status: %s",
+                            payload.get("error", "worker error"))
                 elif request_id == self._disconnect_request_id:
                     self._disconnect_request_id = None
                     self._repl_connected = False
