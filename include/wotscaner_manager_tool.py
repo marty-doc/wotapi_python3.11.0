@@ -537,6 +537,10 @@ class REPLTools:
         from .repl_deep_probes import wot_runtime_links_page_probe
         return self._probe(wot_runtime_links_page_probe(offset, limit))
 
+    def native_interface_candidates_probe(self):
+        from .repl_deep_probes import native_interface_candidates_probe
+        return self._probe(native_interface_candidates_probe())
+
     def runtime_objects_probe(self, module_names=None, max_modules=40,
                               max_objects=1000):
         """Summarize existing module-global objects without invoking them."""
