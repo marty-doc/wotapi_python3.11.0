@@ -65,6 +65,7 @@ class ProcessWorker:
         self.started_at = None
         self.last_heartbeat = None
         self._pending = {}
+        self._deferred = []
         self._lock = threading.RLock()
 
     def start(self):
@@ -92,9 +93,49 @@ class ProcessWorker:
             self._pending[message["id"]] = time.time()
             return message["id"]
 
+    def call(self, kind, payload=None, timeout=120.0):
+        """Send one RPC and wait for its matching reply; ignore heartbeats."""
+        request_id = self.send(kind, payload)
+        deadline = time.time() + max(0.1, float(timeout))
+        while True:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                self._pending.pop(request_id, None)
+                raise TimeoutError("%s request timed out: %s" % (self.name, kind))
+            try:
+                message = self.outbox.get(timeout=min(0.25, remaining))
+            except queue.Empty:
+                if self.process is None or not self.process.is_alive():
+                    raise RuntimeError("%s process stopped during %s" % (self.name, kind))
+                continue
+            try:
+                message = validate_message(message)
+            except Exception:
+                if self.logger:
+                    self.logger.exception("Invalid IPC message from %s", self.name)
+                continue
+            if message.get("kind") == "HEARTBEAT":
+                self.last_heartbeat = message.get("time", time.time())
+                continue
+            if message.get("id") != request_id:
+                self._deferred.append(message)
+                continue
+            self._pending.pop(request_id, None)
+            if message.get("kind") == "ERROR":
+                payload = message.get("payload", {})
+                raise RuntimeError("%s: %s\\n%s" % (
+                    self.name, payload.get("error", "worker error"),
+                    payload.get("traceback", "")))
+            if message.get("kind") != "RESULT":
+                raise RuntimeError("Unexpected %s response: %s" % (
+                    self.name, message.get("kind")))
+            return message.get("payload", {}).get("result")
+
     def poll(self, limit=100):
         messages = []
-        for unused in range(max(1, int(limit))):
+        while self._deferred and len(messages) < max(1, int(limit)):
+            messages.append(self._deferred.pop(0))
+        for unused in range(max(1, int(limit)) - len(messages)):
             try:
                 message = self.outbox.get_nowait()
             except queue.Empty:
@@ -189,3 +230,20 @@ def worker_loop(inbox, outbox, handler, component="worker",
                 {"error": repr(exc), "traceback": traceback.format_exc()},
                 component,
             ))
+
+
+class ProcessDataManagerProxy:
+    """Synchronous service facade; all storage ownership stays in its worker."""
+    def __init__(self, worker, root):
+        from pathlib import Path
+        self.worker = worker
+        self.root = Path(root)
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        def invoke(*args, **kwargs):
+            return self.worker.call("CALL", {
+                "operation": name, "args": list(args), "kwargs": kwargs
+            })
+        return invoke
