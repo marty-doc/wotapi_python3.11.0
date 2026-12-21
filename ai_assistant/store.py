@@ -21,12 +21,21 @@ def is_reference_only_source(source):
     )
 
 
-LEVELS = {"lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
-          "lvl4_python_client", "lvl5_data_resources"}
+# Eight depth levels are canonical. Legacy source buckets remain readable.
+LEVELS = {
+    "lvl1_architecture", "lvl2_components", "lvl3_packages", "lvl4_modules",
+    "lvl5_types", "lvl6_members", "lvl7_objects", "lvl8_implementation",
+    "lvl1_executable", "lvl2_native_engine", "lvl3_python_runtime",
+    "lvl4_python_client", "lvl5_data_resources",
+}
+CANONICAL_LEVELS = (
+    "lvl1_architecture", "lvl2_components", "lvl3_packages", "lvl4_modules",
+    "lvl5_types", "lvl6_members", "lvl7_objects", "lvl8_implementation",
+)
 _PATTERN = re.compile(r"^evidence_(\d{6,})\.jsonl$")
 HARD_FILE_LIMIT = 99_000_000
 DEFAULT_SHARD_BYTES = 90_000_000
-DEFAULT_MAX_SHARDS_PER_LEVEL = 16
+DEFAULT_MAX_SHARDS_PER_LEVEL = None
 MANIFEST_VERSION = 1
 _COLUMNS = {"id", "level", "created_utc", "source", "content_hash",
             "file_path", "byte_offset", "byte_length"}
@@ -40,13 +49,8 @@ class EvidenceStore:
         self.root = Path(root).resolve()
         self.max_file_bytes = min(int(max_file_bytes), HARD_FILE_LIMIT)
         self.shard_bytes = min(int(shard_bytes), self.max_file_bytes)
-        shard_limit = int(max_shards_per_level)
-        # Zero/negative values must not silently disable the storage bound.
-        # Keep the database finite even when an older config uses 0.
-        self.max_shards_per_level = (
-            DEFAULT_MAX_SHARDS_PER_LEVEL if shard_limit <= 0
-            else min(shard_limit, 64)
-        )
+        # Segment count is unbounded; each individual segment remains bounded.
+        self.max_shards_per_level = None
         if self.max_file_bytes <= 0 or self.shard_bytes <= 0:
             raise ValueError("Evidence storage limits must be positive")
         self._lock = threading.RLock()
@@ -308,6 +312,50 @@ class EvidenceStore:
                 return [], cursor
             next_cursor = int(rows[-1][0])
             return [self._read_row(row[1:]) for row in rows], next_cursor
+
+    def get(self, evidence_id):
+        """Load exactly one evidence payload by ID; never scan JSONL files."""
+        cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
+        with self._lock:
+            row = self.db.execute("SELECT " + cols + " FROM evidence WHERE id=?",
+                                  (str(evidence_id),)).fetchone()
+            if not row or is_reference_only_source(row[3]):
+                return None
+            return self._read_row(row)
+
+    def page_level(self, level, cursor=0, limit=50):
+        """Read one bounded page from one level using the SQLite rowid cursor."""
+        if level not in LEVELS:
+            raise ValueError("Invalid evidence level")
+        cursor = max(0, int(cursor))
+        limit = max(1, min(int(limit), 100))
+        cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
+        with self._lock:
+            rows = self.db.execute(
+                "SELECT rowid," + cols + " FROM evidence WHERE level=? AND rowid>? "
+                "AND source<>? AND source NOT LIKE ? AND source NOT LIKE ? "
+                "ORDER BY rowid LIMIT ?",
+                (level, cursor, "static-client-reference-catalog",
+                 "catalog-context:%", "python-source-module:%", limit)
+            ).fetchall()
+            if not rows:
+                return [], cursor
+            return [self._read_row(row[1:]) for row in rows], int(rows[-1][0])
+
+    def level_summary(self):
+        """Return counts from SQLite without reading evidence payloads."""
+        result = {}
+        with self._lock:
+            for level in sorted(LEVELS):
+                row = self.db.execute(
+                    "SELECT COUNT(*), MIN(rowid), MAX(rowid) FROM evidence "
+                    "WHERE level=? AND source<>? AND source NOT LIKE ? AND source NOT LIKE ?",
+                    (level, "static-client-reference-catalog",
+                     "catalog-context:%", "python-source-module:%")
+                ).fetchone()
+                result[level] = {"records": int(row[0]), "first_cursor": row[1],
+                                 "last_cursor": row[2]}
+        return result
 
     def find_content(self, content_hash):
         cols = "id,level,created_utc,source,content_hash,file_path,byte_offset,byte_length"
