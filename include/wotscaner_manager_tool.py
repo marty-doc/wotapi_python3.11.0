@@ -495,6 +495,14 @@ class REPLTools:
             module_names, max_modules, max_classes, max_members,
             max_globals, max_values))
 
+    def wot_runtime_links_probe(
+            self, module_names=None, max_modules=30, max_classes=400,
+            max_members=300, max_globals=300, max_items=100):
+        from .repl_deep_probes import wot_runtime_links_probe
+        return self._probe(wot_runtime_links_probe(
+            module_names, max_modules, max_classes, max_members,
+            max_globals, max_items))
+
     def module_inventory_probe(self):
         """Inventory loaded modules and discover modules in Python and BigWorld resource paths."""
         return self._probe(
