@@ -670,12 +670,33 @@ def _loaded_pattern_page_probe(pattern, offset=0, limit=20):
 def wot_component_page_probe(offset=0, limit=20):
     """Page through all loaded modules for component/entity/descriptor surfaces."""
     return _loaded_pattern_page_probe(
-        r'(component|entity|vehicle|descriptor|property|controller|system|cgf|scriptcomponent|replicable|registry|factory)',
+        r'(component|entity|vehicle|descriptor|property|controller|system|cgf|scriptcomponent|replicable|registry|factory|network|avatar|replica)',
         offset, limit)
 
 
 def wot_runtime_links_page_probe(offset=0, limit=20):
     """Page through all loaded modules for event/callback/resource/runtime links."""
     return _loaded_pattern_page_probe(
-        r'(event|callback|handler|listener|subscribe|dispatch|register|resource|load|manager|provider|controller|factory|replicat)',
+        r'(event|callback|handler|listener|subscribe|dispatch|register|resource|load|manager|provider|controller|factory|replicat|network|message|rpc)',
         offset, limit)
+
+
+def native_interface_candidates_probe():
+    """Cross-check reference native interfaces against already-loaded modules."""
+    names = (
+        "Entity", "Physics", "VehicleComponents", "cgf_network",
+        "objects_hierarchy", "ResMgr", "CgfStateMachine", "GUI", "Math",
+        "BigWorld", "ScriptComponent", "DynamicScriptComponent")
+    return (
+        "import sys\n"
+        "_names = %s\n"
+        "_rows = []\n"
+        "for _name in _names:\n"
+        "    _module = sys.modules.get(_name)\n"
+        "    _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "    _rows.append({'name': _name, 'loaded': _module is not None, "
+        "'file': _ns.get('__file__'), 'package': _ns.get('__package__')})\n"
+        "_wot_result['data'] = {'source': 'WoT native interface reference stubs', "
+        "'verified_by': 'live REPL sys.modules lookup', 'imported': False, "
+        "'candidates': _rows, 'candidate_count': len(_rows)}\n"
+    ) % (json.dumps(names),)
