@@ -206,7 +206,7 @@ class WOTDataTools:
     def read_page_by_type_cursor(
         self, level, record_type, cursor=None, limit=100
     ):
-        """Read filtered pages from byte offsets without rescanning old rows."""
+        """Read filtered pages from byte offsets without rescanning rows."""
         if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
             raise ValueError("Page limit must be a positive integer")
 
