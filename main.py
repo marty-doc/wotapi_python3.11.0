@@ -367,15 +367,18 @@ class App:
                 if kind == "EVENT":
                     event_name = payload.get("event")
                     event_data = payload.get("payload", {})
-                    if event_name == "scan_progress":
-                        level = event_data.get("level")
+                    if event_name in ("scan_progress", "module_progress"):
+                        level = event_data.get(
+                            "level", self._active_scan_level)
                         percent = int(event_data.get("percent", 0))
                         if level in self.level_progress:
                             self.level_progress[level]["value"] = max(
                                 0, min(100, percent))
                             self.level_state[level].set(
                                 "Scanning" if percent < 100 else "Finishing")
-                        message_text = event_data.get("message")
+                        message_text = (
+                            event_data.get("message")
+                            or event_data.get("module"))
                         if message_text:
                             self._set_status("%s: %s (%d%%)" % (
                                 level, message_text, percent))
@@ -422,6 +425,8 @@ class App:
                     else:
                         error = payload.get("error", "worker error")
                         if level in self.level_state:
+                            self.scanner_status.setdefault("levels", {})[
+                                level] = "ERROR"
                             self.level_state[level].set("Error — retry")
                         self._set_status("Research failed at %s: %s" % (
                             level, error))
