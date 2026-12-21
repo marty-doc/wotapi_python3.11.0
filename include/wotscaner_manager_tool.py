@@ -654,7 +654,6 @@ class REPLTools:
             "'readStrings', 'readWideStrings', 'readInts', 'readFloats', "
             "'readVector2s', 'readVector3s', 'readVector4s'], "
             "'packed_backend_note': ('PackedSection is a native DataSection implementation; "
-            "'packed_backend_note': ('PackedSection is a native DataSection implementation; "
             "the Python wrapper may expose only ResMgr.DataSection, not a separate "
             "PackedSection class.')}\n"
         )
@@ -818,7 +817,8 @@ class REPLTools:
             "            names = list(section.keys())\n"
             "        except Exception as exc:\n"
             "            if len(resource_report['errors']) < 200:\n"
-            "                resource_report['errors'].append({'path': current_path, 'error': repr(exc)})\n"
+            "                resource_report['errors'].append(\n"
+            "                    {'path': current_path, 'error': repr(exc)})\n"
             "            return\n"
             "        resource_report['directories'] += 1\n"
             "        name_set = set([str(x) for x in names])\n"
