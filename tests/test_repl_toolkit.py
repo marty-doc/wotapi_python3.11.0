@@ -13,7 +13,7 @@ class ReplToolkitTests(unittest.TestCase):
             "object.classification", "object.class_hierarchy",
             "function.signature", "function.code_object", "function.bytecode",
             "function.source", "documentation", "filesystem.directories",
-            "resources.packed", "serialization.formats", "errors.contracts",
+            "resources.packed", "resources.resmgr", "serialization.formats", "errors.contracts",
         ):
             self.assertIn(expected, ids)
 
@@ -21,6 +21,8 @@ class ReplToolkitTests(unittest.TestCase):
         probes = (
             repl_toolkit.build_runtime_inventory_probe(),
             repl_toolkit.build_module_namespace_probe("sys"),
+            repl_toolkit.build_instance_dict_probe("sys", "modules"),
+            repl_toolkit.build_resmgr_section_probe("scripts/common/"),
             repl_toolkit.build_object_classification_probe("sys", "version"),
             repl_toolkit.build_class_structure_probe("collections", "Counter"),
             repl_toolkit.build_function_detail_probe("json", "loads"),
