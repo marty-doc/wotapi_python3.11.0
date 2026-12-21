@@ -16,7 +16,7 @@ from .native_evidence import parse_native_probe
 from .vfs_inventory import inventory_vfs
 from .module_inventory import build_module_inventories, parse_builtin_module_names
 from .import_discovery import build_import_source, parse_import_result, merge_candidate_names
-from .repl_toolkit import capability_catalog
+from .repl_toolkit import capability_catalog, build_probe
 from .research_loop import (
     MAX_MODULE_INSPECTIONS,
     build_batch_source,
@@ -63,6 +63,10 @@ class ScanCoordinator:
             raise ValueError("Invalid research level")
         return [dict(item) for item in self.toolkit_capabilities
                 if item.get("level") == level]
+
+    def build_toolkit_probe(self, probe_id, **params):
+        """Build a reviewed REPL command; execution remains serialized by _execute."""
+        return build_probe(probe_id, **params)
 
     def set_diagnostics(self, diagnostics):
         self.diagnostics = diagnostics
