@@ -82,6 +82,31 @@ class VFSInventoryTests(unittest.TestCase):
         self.assertEqual(len(store.rows), 4)
 
 
+    def test_invalid_repl_response_is_recorded_and_scan_continues(self):
+        class EmptyFirstRepl(FakeRepl):
+            def request(self, source):
+                self.calls.append(source)
+                if len(self.calls) == 1:
+                    return "OK"
+                return super().request(source)
+
+        rows = {
+            "scripts": {"directory": "scripts", "entries": [
+                {"path": "scripts/a.py", "name": "a.py", "kind": "file"}
+            ], "error": ""}
+        }
+        repl, store = EmptyFirstRepl(rows), FakeStore()
+        summary = inventory_vfs(
+            repl, store, lambda level, source, payload: source,
+            log=lambda _message: None,
+        )
+        self.assertEqual(summary["directories"], 1)
+        self.assertEqual(summary["errors"], 1)
+        self.assertFalse(summary["complete"])
+        self.assertEqual(len(store.rows), 1)
+        saved = json.loads(store.rows[0][3])
+        self.assertIn("Invalid/empty REPL VFS response", saved["error"])
+
     def test_global_entry_limit_includes_directories_and_stops_at_exact_cap(self):
         rows = {"": {"directory": "", "entries": [
             {"path": "d%02d" % index, "name": "d%02d" % index,
