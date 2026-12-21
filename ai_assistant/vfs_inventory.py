@@ -55,7 +55,7 @@ def build_directory_probe(directory):
         "  if not _p and not _items:\n"
         "   _root = _m.openSection('')\n"
         "   if _root is not None:\n"
-        "    for _i in range(min(len(_root), %d)):\n"
+        "    for _i in range(len(_root)):\n"
         "     _items.append(_root.child(_i).name)\n"
         "  for _x in _items:\n"
         "   try: _n = unicode(_x).strip().replace(chr(92), '/')\n"
