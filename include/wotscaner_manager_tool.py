@@ -535,6 +535,11 @@ class REPLTools:
         from .repl_deep_probes import wot_runtime_links_page_probe
         return self._probe(wot_runtime_links_page_probe(offset, limit))
 
+    def class_member_page_probe(self, qualified_name, offset=0, limit=100):
+        from .repl_deep_probes import class_member_page_probe
+        return self._probe(class_member_page_probe(
+            qualified_name, offset, limit))
+
     def native_interface_candidates_probe(self):
         from .repl_deep_probes import native_interface_candidates_probe
         return self._probe(native_interface_candidates_probe())
