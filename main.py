@@ -1,8 +1,6 @@
 """WoT API Scanner — main GUI and application bootstrap."""
 import json
 import logging
-import queue
-import threading
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import messagebox, ttk
@@ -45,8 +43,10 @@ def bootstrap():
     data_worker = ProcessWorker(
         data_manager_worker, args=(str(data_root),),
         name="wotdata-manager", logger=logger)
-    data_worker.start()
-    data_worker.call("HEALTH", {}, timeout=120.0)
+    try:
+        data_worker.start()
+    except Exception:
+        logger.exception("Could not start WOTDATA manager process")
     data = ProcessDataManagerProxy(data_worker, data_root)
     logger.info("Application initialized; WOTDATA manager PID=%s",
                 data_worker.status().get("pid"))
@@ -67,7 +67,10 @@ class App:
                   int(repl_config.get("port", 2222)),
                   float(repl_config.get("connect_timeout", 5.0))),
             name="wotscaner-manager", logger=logger)
-        self.scanner_worker.start()
+        try:
+            self.scanner_worker.start()
+        except Exception:
+            self.logger.exception("Could not start scanner manager process")
         self.scanner_status = {"active_level": LEVEL_TITLES[0][0],
                                "levels": {}, "state": "IDLE"}
         self._repl_connected = False
@@ -384,6 +387,13 @@ class App:
                                      payload.get("error", "unknown error"))
         except Exception:
             self.logger.exception("Failed to poll scanner process")
+        if (self._connect_request_id is not None and
+                self.scanner_worker.status().get("state") in ("ERROR", "STOPPED")):
+            self._connect_request_id = None
+            self.status_progress.stop()
+            self._repl_connected = False
+            self._set_status("Scanner manager process is unavailable; see log/log.txt.")
+            self._update_repl_state()
         if self.root.winfo_exists():
             self.root.after(100, self._poll_scanner_messages)
 
