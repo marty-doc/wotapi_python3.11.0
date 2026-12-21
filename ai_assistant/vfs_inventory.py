@@ -130,7 +130,22 @@ def inventory_vfs(repl, store, evidence_id_factory, check_cancel=lambda: None,
         visited.add(directory)
         source = "vfs-directory:" + (directory or "<root>")
         response = repl.request(build_directory_probe(directory))
-        parsed = parse_directory_response(response)
+        try:
+            parsed = parse_directory_response(response)
+        except (ValueError, TypeError) as exc:
+            # Some WoT REPL bridges return their generic "OK" acknowledgement
+            # when stdout is unavailable. Treat this as a bounded directory
+            # failure, not as a fatal scan exception; preserve the diagnostic.
+            preview = str(response or "")[:240].replace("\\r", " ").replace("\\n", " ")
+            parsed = {
+                "directory": directory,
+                "entries": [],
+                "error": ("Invalid/empty REPL VFS response: %s; preview=%r" %
+                          (str(exc)[:300], preview))[:1000],
+                "truncated": False,
+            }
+            log("VFS: invalid REPL response for %s; continuing safely." %
+                (directory or "<root>"))
         payload = json.dumps(parsed, ensure_ascii=True, sort_keys=True)
         store.add(evidence_id_factory("lvl5_data_resources", source, payload),
                   "lvl5_data_resources", source, payload)
