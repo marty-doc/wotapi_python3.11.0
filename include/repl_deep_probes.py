@@ -337,7 +337,7 @@ def engine_registry_probe(max_modules=300, max_names=None, offset=0):
         "'callable': callable(_value), "
         "'is_type': isinstance(_value, type)})\n"
         "    if _hits: _rows.append({'module': _module_name, 'matches': _hits})\n"
-        "_next = (%d + len(_module_names)) if (%d + len(_module_names)) < len(_all_names) else None\\n"
+        "_next = (%d + len(_module_names)) if (%d + len(_module_names)) < len(_all_names) else None\n"
         "_wot_result['data'] = {'modules_scanned': len(_module_names), "
         "'total_modules': len(_all_names), 'offset': " + str(offset) +
         ", 'next_offset': _next, 'modules_with_matches': len(_rows), "
