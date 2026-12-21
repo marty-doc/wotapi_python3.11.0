@@ -153,11 +153,11 @@ class VFSInventoryTests(unittest.TestCase):
             first = inventory_vfs(first_repl, store, lambda level, source, payload: source,
                                   log=lambda _message: None, max_directories=2)
             self.assertEqual(first_repl.paths, ['', 'a'])
-            self.assertEqual(first['remaining_directories'], 1)
+            self.assertEqual(first['remaining_directories'], 2)
             second_repl = FakeRepl(rows)
             second = inventory_vfs(second_repl, store, lambda level, source, payload: source,
                                    log=lambda _message: None, max_directories=2)
-            self.assertEqual(second_repl.paths, ['b'])
+            self.assertEqual(second_repl.paths, ['b', 'a/child'])
             self.assertTrue(second['resumed_from_checkpoint'])
             self.assertEqual(second['remaining_directories'], 0)
             self.assertTrue(second['complete'])
