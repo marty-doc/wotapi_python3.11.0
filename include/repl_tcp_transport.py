@@ -88,7 +88,8 @@ class TCPREPLTransport:
         return b"".join(chunks)
 
     @classmethod
-    def _read_frame(cls, sock):
+    def _read_frame(cls, sock, max_payload_bytes=1024 * 1024):
+        """Read one frame, enforcing a caller-specific payload limit."""
         header = bytearray()
         while True:
             char = cls._recv_exact(sock, 1)
@@ -104,7 +105,7 @@ class TCPREPLTransport:
             frame_type = parts[0]
             command_id = int(parts[1])
             payload_size = int(parts[2])
-            if payload_size < 0 or payload_size > 1024 * 1024:
+            if payload_size < 0 or payload_size > max_payload_bytes:
                 raise ValueError("payload size is outside the frame limit")
         except (UnicodeDecodeError, ValueError) as exc:
             raise REPLProtocolError("Invalid REPL frame header: %s" % exc)
@@ -134,7 +135,9 @@ class TCPREPLTransport:
                 errors = []
                 total = 0
                 while True:
-                    frame_type, response_id, text = self._read_frame(sock)
+                    remaining_limit = self.max_response_bytes - total
+                    frame_type, response_id, text = self._read_frame(
+                        sock, max_payload_bytes=remaining_limit)
                     if response_id != command_id:
                         raise REPLProtocolError(
                             "Unexpected response ID %d (expected %d)" %
