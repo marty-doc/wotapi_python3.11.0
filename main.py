@@ -342,12 +342,11 @@ class App:
         active = self.scanner.active_level()
         for level, title in LEVEL_TITLES:
             button = self.level_buttons[level]
-            if level == active and self._transport_connected():
-                button.configure(state="normal")
-                self.level_state[level].set("Ready")
-            elif level == active:
+            if level == active:
                 button.configure(state="disabled")
-                self.level_state[level].set("Waiting for REPL")
+                self.level_state[level].set(
+                    "Transport ready" if self._transport_connected()
+                    else "Waiting for REPL")
             else:
                 button.configure(state="disabled")
                 self.level_state[level].set("Locked")
