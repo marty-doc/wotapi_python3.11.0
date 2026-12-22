@@ -568,6 +568,7 @@ class App:
             else:
                 label = labels.get(state, state.title())
             self.level_state[level].set(label)
+
     def scan_request(self, level, resume=False):
         if self._scan_request_id is not None:
             self._set_status("A research level is already running.")
