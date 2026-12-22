@@ -658,169 +658,169 @@ class WoTScannerManager:
                 probe_builder = self.repl.wot_combined_page_probe
                 label = "component-runtime"
                 progress_base = 10
-                    offset = 0
-                    page_index = 0
-                    total_modules = None
-                    expanded_pages = 0
-                    while True:
-                        page = self.repl.run_probe(probe_builder(loaded_names, offset, 20))
-                        if not page.get("ok"):
-                            raise ScannerStateError(
-                                "%s page failed at offset %d: %s" %
-                                (operation, offset, page.get("error", "unknown error")))
-                        data = page.get("data") or {}
-                        data["page_index"] = page_index
-                        total_modules = data.get("total_modules", total_modules)
-                        self._persist_observation(
-                            level, record_type,
-                            "%s-page-%05d" % (label, page_index),
-                            operation, data)
-                        summary["observations"] += 1
-                        summary["records"] += 1
-                        summary["operations"].append(operation)
+                offset = 0
+                page_index = 0
+                total_modules = None
+                expanded_pages = 0
+                while True:
+                    page = self.repl.run_probe(probe_builder(loaded_names, offset, 20))
+                    if not page.get("ok"):
+                        raise ScannerStateError(
+                            "%s page failed at offset %d: %s" %
+                            (operation, offset, page.get("error", "unknown error")))
+                    data = page.get("data") or {}
+                    data["page_index"] = page_index
+                    total_modules = data.get("total_modules", total_modules)
+                    self._persist_observation(
+                        level, record_type,
+                        "%s-page-%05d" % (label, page_index),
+                        operation, data)
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append(operation)
 
-                        # Expand module-level registry containers in pages.
-                        for module_row in data.get("modules", []):
-                            module_name = module_row.get("module")
-                            for global_row in module_row.get("globals", []):
-                                global_name = global_row.get("name")
-                                container_type = global_row.get("container_type")
-                                if (not module_name or not global_name or
-                                        not container_type or
-                                        global_row.get("item_count", 0) <= 0):
-                                    continue
-                                global_target = (str(module_name), str(global_name))
-                                if global_target in seen_globals:
-                                    continue
-                                seen_globals.add(global_target)
-                                if global_target in completed_global_targets:
-                                    continue
-                                global_offset = 0
-                                global_page_index = 0
-                                while True:
-                                    global_page = self.repl.run_probe(
-                                        self.repl.global_container_page_probe(
-                                            global_target[0], global_target[1],
-                                            global_offset, 200))
-                                    if not global_page.get("ok"):
-                                        raise ScannerStateError(
-                                            "global container page failed for %s.%s: %s" %
-                                            (global_target[0], global_target[1],
-                                             global_page.get("error", "unknown error")))
-                                    global_data = global_page.get("data") or {}
-                                    global_data["page_index"] = global_page_index
-                                    self._persist_observation(
-                                        level, "GlobalContainerPage",
-                                        "%s-%s-items-%04d" %
-                                        (global_target[0].replace(".", "-"),
-                                         global_target[1], global_page_index),
-                                        "global_container_page", global_data)
-                                    summary["observations"] += 1
-                                    summary["records"] += 1
-                                    summary["operations"].append(
-                                        "global_container_page")
-                                    expanded_pages += 1
-                                    if expanded_pages % 10 == 0:
-                                        progress = progress_base + int(
-                                            35.0 * min(1.0, float(offset + 5) /
-                                                       max(1, len(loaded_names))))
-                                        self._emit(
-                                            "scan_progress", level=level,
-                                            percent=min(98, progress),
-                                            message="%s: expanded %d class/container pages" %
-                                            (operation, expanded_pages))
-                                    global_next = global_data.get("next_offset")
-                                    if global_next is None:
-                                        break
-                                    if int(global_next) <= global_offset:
-                                        raise ScannerStateError(
-                                            "global container pagination did not advance: %s.%s" %
-                                            global_target)
-                                    global_offset = int(global_next)
-                                    global_page_index += 1
+                    # Expand module-level registry containers in pages.
+                    for module_row in data.get("modules", []):
+                        module_name = module_row.get("module")
+                        for global_row in module_row.get("globals", []):
+                            global_name = global_row.get("name")
+                            container_type = global_row.get("container_type")
+                            if (not module_name or not global_name or
+                                    not container_type or
+                                    global_row.get("item_count", 0) <= 0):
+                                continue
+                            global_target = (str(module_name), str(global_name))
+                            if global_target in seen_globals:
+                                continue
+                            seen_globals.add(global_target)
+                            if global_target in completed_global_targets:
+                                continue
+                            global_offset = 0
+                            global_page_index = 0
+                            while True:
+                                global_page = self.repl.run_probe(
+                                    self.repl.global_container_page_probe(
+                                        global_target[0], global_target[1],
+                                        global_offset, 200))
+                                if not global_page.get("ok"):
+                                    raise ScannerStateError(
+                                        "global container page failed for %s.%s: %s" %
+                                        (global_target[0], global_target[1],
+                                         global_page.get("error", "unknown error")))
+                                global_data = global_page.get("data") or {}
+                                global_data["page_index"] = global_page_index
+                                self._persist_observation(
+                                    level, "GlobalContainerPage",
+                                    "%s-%s-items-%04d" %
+                                    (global_target[0].replace(".", "-"),
+                                     global_target[1], global_page_index),
+                                    "global_container_page", global_data)
+                                summary["observations"] += 1
+                                summary["records"] += 1
+                                summary["operations"].append(
+                                    "global_container_page")
+                                expanded_pages += 1
+                                if expanded_pages % 10 == 0:
+                                    progress = progress_base + int(
+                                        35.0 * min(1.0, float(offset + 20) /
+                                                   max(1, len(loaded_names))))
+                                    self._emit(
+                                        "scan_progress", level=level,
+                                        percent=min(98, progress),
+                                        message="%s: expanded %d class/container pages" %
+                                        (operation, expanded_pages))
+                                global_next = global_data.get("next_offset")
+                                if global_next is None:
+                                    break
+                                if int(global_next) <= global_offset:
+                                    raise ScannerStateError(
+                                        "global container pagination did not advance: %s.%s" %
+                                        global_target)
+                                global_offset = int(global_next)
+                                global_page_index += 1
 
-                        # Expand every discovered class into paged member and
-                        # descriptor metadata. Duplicate class targets are skipped.
-                        for module_row in data.get("modules", []):
-                            module_name = module_row.get("module")
-                            for class_row in module_row.get("classes", []):
-                                class_name = class_row.get("name")
-                                if not module_name or not class_name:
-                                    continue
-                                class_target = str(module_name) + "." + str(class_name)
-                                if class_target in seen_classes:
-                                    continue
-                                seen_classes.add(class_target)
-                                if class_target in completed_class_targets:
-                                    continue
-                                class_offset = 0
-                                class_page_index = 0
-                                while True:
-                                    class_page = self.repl.run_probe(
-                                        self.repl.class_member_page_probe(
-                                            class_target, class_offset, 200))
-                                    if not class_page.get("ok"):
-                                        raise ScannerStateError(
-                                            "class member page failed for %s: %s" %
-                                            (class_target,
-                                             class_page.get("error", "unknown error")))
-                                    class_data = class_page.get("data") or {}
-                                    if not class_data.get("found"):
-                                        self._persist_observation(
-                                            level, "ClassUnavailable",
-                                            class_target, "class_member_page",
-                                            class_data, status="unavailable")
-                                        summary["observations"] += 1
-                                        summary["records"] += 1
-                                        summary["operations"].append(
-                                            "class_member_page")
-                                        break
-                                    class_data["page_index"] = class_page_index
+                    # Expand every discovered class into paged member and
+                    # descriptor metadata. Duplicate class targets are skipped.
+                    for module_row in data.get("modules", []):
+                        module_name = module_row.get("module")
+                        for class_row in module_row.get("classes", []):
+                            class_name = class_row.get("name")
+                            if not module_name or not class_name:
+                                continue
+                            class_target = str(module_name) + "." + str(class_name)
+                            if class_target in seen_classes:
+                                continue
+                            seen_classes.add(class_target)
+                            if class_target in completed_class_targets:
+                                continue
+                            class_offset = 0
+                            class_page_index = 0
+                            while True:
+                                class_page = self.repl.run_probe(
+                                    self.repl.class_member_page_probe(
+                                        class_target, class_offset, 200))
+                                if not class_page.get("ok"):
+                                    raise ScannerStateError(
+                                        "class member page failed for %s: %s" %
+                                        (class_target,
+                                         class_page.get("error", "unknown error")))
+                                class_data = class_page.get("data") or {}
+                                if not class_data.get("found"):
                                     self._persist_observation(
-                                        level, "ClassMemberPage",
-                                        "%s-members-%04d" %
-                                        (class_target.replace(".", "-"),
-                                         class_page_index),
-                                        "class_member_page", class_data)
+                                        level, "ClassUnavailable",
+                                        class_target, "class_member_page",
+                                        class_data, status="unavailable")
                                     summary["observations"] += 1
                                     summary["records"] += 1
                                     summary["operations"].append(
                                         "class_member_page")
-                                    expanded_pages += 1
-                                    if expanded_pages % 10 == 0:
-                                        progress = progress_base + int(
-                                            35.0 * min(1.0, float(offset + 5) /
-                                                       max(1, len(loaded_names))))
-                                        self._emit(
-                                            "scan_progress", level=level,
-                                            percent=min(98, progress),
-                                            message="%s: expanded %d class/container pages" %
-                                            (operation, expanded_pages))
-                                    class_next = class_data.get("next_offset")
-                                    if class_next is None:
-                                        break
-                                    if int(class_next) <= class_offset:
-                                        raise ScannerStateError(
-                                            "class member pagination did not advance: %s" %
-                                            class_target)
-                                    class_offset = int(class_next)
-                                    class_page_index += 1
+                                    break
+                                class_data["page_index"] = class_page_index
+                                self._persist_observation(
+                                    level, "ClassMemberPage",
+                                    "%s-members-%04d" %
+                                    (class_target.replace(".", "-"),
+                                     class_page_index),
+                                    "class_member_page", class_data)
+                                summary["observations"] += 1
+                                summary["records"] += 1
+                                summary["operations"].append(
+                                    "class_member_page")
+                                expanded_pages += 1
+                                if expanded_pages % 10 == 0:
+                                    progress = progress_base + int(
+                                        35.0 * min(1.0, float(offset + 5) /
+                                                   max(1, len(loaded_names))))
+                                    self._emit(
+                                        "scan_progress", level=level,
+                                        percent=min(98, progress),
+                                        message="%s: expanded %d class/container pages" %
+                                        (operation, expanded_pages))
+                                class_next = class_data.get("next_offset")
+                                if class_next is None:
+                                    break
+                                if int(class_next) <= class_offset:
+                                    raise ScannerStateError(
+                                        "class member pagination did not advance: %s" %
+                                        class_target)
+                                class_offset = int(class_next)
+                                class_page_index += 1
 
-                        next_offset = data.get("next_offset")
-                        if next_offset is None:
-                            break
-                        if int(next_offset) <= offset:
-                            raise ScannerStateError(
-                                "%s pagination did not advance at offset %d" %
-                                (operation, offset))
-                        offset = int(next_offset)
-                        page_index += 1
-                        if page_index % 10 == 0:
-                            self._emit(
-                                "scan_progress", level=level,
-                                percent=min(98, progress_base + page_index),
-                                message="%s: %d/%s loaded modules" %
-                                (operation, offset, total_modules))
+                    next_offset = data.get("next_offset")
+                    if next_offset is None:
+                        break
+                    if int(next_offset) <= offset:
+                        raise ScannerStateError(
+                            "%s pagination did not advance at offset %d" %
+                            (operation, offset))
+                    offset = int(next_offset)
+                    page_index += 1
+                    if page_index % 10 == 0:
+                        self._emit(
+                            "scan_progress", level=level,
+                            percent=min(98, progress_base + page_index),
+                            message="%s: %d/%s loaded modules" %
+                            (operation, offset, total_modules))
 
             elif level == LEVELS[2]:
                 loaded = self.repl.run_probe(self.repl.loaded_modules_probe())
