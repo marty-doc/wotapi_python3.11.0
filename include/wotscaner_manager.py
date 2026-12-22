@@ -628,27 +628,50 @@ class WoTScannerManager:
                 seen_globals = set()
                 completed_class_targets = set()
                 completed_global_targets = set()
+                class_resume_offsets = {}
+                global_resume_offsets = {}
+                module_resume_offset = 0
+                module_resume_page_index = 0
                 if options.get("resume") and self.data is not None:
                     try:
                         saved_class_pages = self.data.read_page_by_type(
                             level, "ClassMemberPage", 0, 100000)
                         for saved_page in saved_class_pages:
                             saved_data = saved_page.get("data") or {}
-                            if saved_data.get("next_offset") is None:
-                                saved_name = saved_page.get("qualified_name", "")
-                                marker = "-members-"
-                                if marker in saved_name:
-                                    completed_class_targets.add(
-                                        saved_name.rsplit(
-                                            marker, 1)[0].replace("-", "."))
+                            saved_target = saved_data.get("target")
+                            if saved_target:
+                                saved_next = saved_data.get("next_offset")
+                                if saved_next is None:
+                                    completed_class_targets.add(saved_target)
+                                else:
+                                    class_resume_offsets[saved_target] = max(
+                                        class_resume_offsets.get(saved_target, 0),
+                                        int(saved_next))
                         saved_global_pages = self.data.read_page_by_type(
                             level, "GlobalContainerPage", 0, 100000)
                         for saved_page in saved_global_pages:
                             saved_data = saved_page.get("data") or {}
-                            if saved_data.get("next_offset") is None:
-                                completed_global_targets.add((
-                                    saved_data.get("module"),
-                                    saved_data.get("name")))
+                            saved_target = (saved_data.get("module"),
+                                            saved_data.get("name"))
+                            if saved_target[0] and saved_target[1]:
+                                saved_next = saved_data.get("next_offset")
+                                if saved_next is None:
+                                    completed_global_targets.add(saved_target)
+                                else:
+                                    global_resume_offsets[saved_target] = max(
+                                        global_resume_offsets.get(saved_target, 0),
+                                        int(saved_next))
+                        saved_inventory_pages = self.data.read_page_by_type(
+                            level, "RuntimeComponentInventory", 0, 100000)
+                        for saved_page in saved_inventory_pages:
+                            saved_data = saved_page.get("data") or {}
+                            saved_next = saved_data.get("next_offset")
+                            if saved_next is not None:
+                                module_resume_offset = max(
+                                    module_resume_offset, int(saved_next))
+                                module_resume_page_index = max(
+                                    module_resume_page_index,
+                                    int(saved_data.get("page_index", 0)) + 1)
                     except Exception:
                         self.logger.exception(
                             "Could not load completed lvl2 page checkpoints")
@@ -658,8 +681,8 @@ class WoTScannerManager:
                 probe_builder = self.repl.wot_combined_page_probe
                 label = "component-runtime"
                 progress_base = 10
-                offset = 0
-                page_index = 0
+                offset = module_resume_offset
+                page_index = module_resume_page_index
                 total_modules = None
                 expanded_pages = 0
                 while True:
