@@ -708,9 +708,10 @@ def wot_combined_page_probe(module_names, offset=0, limit=20):
         module_names, offset, limit)
 
 
-def deep_targets_page_probe(targets, limit=200):
-    """Inspect a small batch of class/container targets in one passive REPL call."""
-    targets = list(targets or [])[:4]
+def deep_targets_page_probe(targets, limit=200, max_targets=4):
+    """Inspect a bounded batch of class/container targets in one passive REPL call."""
+    max_targets = max(1, min(int(max_targets), 4))
+    targets = list(targets or [])[:max_targets]
     limit = max(1, min(int(limit), 200))
     return (
         "import sys\n"
