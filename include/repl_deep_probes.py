@@ -698,6 +698,16 @@ def wot_runtime_links_page_probe(module_names, offset=0, limit=5):
         module_names, offset, limit)
 
 
+def wot_combined_page_probe(module_names, offset=0, limit=20):
+    """Search component and runtime-link surfaces in one module pass."""
+    return _loaded_pattern_page_probe(
+        r'(component|entity|vehicle|descriptor|property|controller|system|cgf|'
+        r'scriptcomponent|replicable|registry|factory|network|avatar|replica|'
+        r'event|callback|handler|listener|subscribe|dispatch|register|resource|'
+        r'load|manager|provider|message|rpc)',
+        module_names, offset, limit)
+
+
 def native_interface_candidates_probe():
     """Cross-check native interface stub names against loaded modules only."""
     names = (
