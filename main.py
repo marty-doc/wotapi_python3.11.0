@@ -552,8 +552,10 @@ class App:
             self.level_state[level].set(label)
         if hasattr(self, "resume_button"):
             resume_state = states.get("lvl2_components", "READY")
+            interrupted = bool(self.scanner_status.get("last_error"))
             can_resume = (
-                resume_state == "ERROR" and
+                (resume_state == "ERROR" or
+                 (resume_state == "READY" and interrupted)) and
                 self._transport_connected() and not busy)
             self.resume_button.configure(
                 state="normal" if can_resume else "disabled")
