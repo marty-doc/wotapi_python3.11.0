@@ -665,6 +665,8 @@ class WoTScannerManager:
                             level, "RuntimeComponentInventory", 0, 100000)
                         for saved_page in saved_inventory_pages:
                             saved_data = saved_page.get("data") or {}
+                            if not saved_data.get("expansion_complete"):
+                                continue
                             saved_next = saved_data.get("next_offset")
                             if saved_next is not None:
                                 module_resume_offset = max(
@@ -830,6 +832,14 @@ class WoTScannerManager:
                                         class_target)
                                 class_offset = int(class_next)
                                 class_page_index += 1
+
+                    # Mark the module page resumable only after every discovered
+                    # class and container on that page has been expanded.
+                    data["expansion_complete"] = True
+                    self._persist_observation(
+                        level, record_type,
+                        "%s-page-%05d" % (label, page_index),
+                        operation, data)
 
                     next_offset = data.get("next_offset")
                     if next_offset is None:
