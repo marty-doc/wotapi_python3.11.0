@@ -6,6 +6,7 @@ written in Python 2.7-compatible syntax for the in-game client.
 import json
 import re
 import threading
+import time
 import uuid
 
 
@@ -112,7 +113,16 @@ class REPLTools:
             command = body
         else:
             command = self._probe(body, token)
-        return self.decode_result(self.execute(command))
+        started = time.time()
+        output = self.execute(command)
+        elapsed = time.time() - started
+        result = self.decode_result(output)
+        if isinstance(result, dict):
+            result["_repl_metrics"] = {
+                "duration_seconds": round(elapsed, 3),
+                "response_chars": len(output),
+            }
+        return result
 
     def capabilities_probe(self):
         body = (
