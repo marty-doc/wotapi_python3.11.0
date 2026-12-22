@@ -554,6 +554,10 @@ class REPLTools:
         return self._probe(class_member_page_probe(
             qualified_name, offset, limit))
 
+    def deep_targets_page_probe(self, targets, limit=200):
+        from .repl_deep_probes import deep_targets_page_probe
+        return self._probe(deep_targets_page_probe(targets, limit))
+
     def native_interface_candidates_probe(self):
         from .repl_deep_probes import native_interface_candidates_probe
         return self._probe(native_interface_candidates_probe())
