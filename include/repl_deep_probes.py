@@ -732,6 +732,9 @@ def deep_targets_page_probe(targets, limit=200):
         "        _is_class = (isinstance(_obj, type) or type(_obj).__name__ == 'classobj') if _obj is not None else False\n"
         "        if _is_class:\n"
         "            _found = True\n"
+        "            _class_type = type(_obj).__name__\n"
+        "            _bases = [{'name': getattr(_base, '__name__', None), 'module': getattr(_base, '__module__', None)} for _base in getattr(_obj, '__bases__', ())]\n"
+        "            _mro = [{'name': getattr(_base, '__name__', None), 'module': getattr(_base, '__module__', None)} for _base in getattr(_obj, '__mro__', ())]\n"
         "            _class_ns = getattr(_obj, '__dict__', {})\n"
         "            _keys = sorted([str(_key) for _key in _class_ns.keys()])\n"
         "            _page = _keys[_offset:_offset + _limit]\n"
@@ -761,7 +764,7 @@ def deep_targets_page_probe(targets, limit=200):
         "                    _rows.append({'index': _offset + len(_rows), 'type': type(_item).__name__, 'name': getattr(type(_item), '__name__', None), 'module': getattr(type(_item), '__module__', None)})\n"
         "            _total = len(_value)\n"
         "    _next = (_offset + len(_rows)) if _found and (_offset + len(_rows)) < _total else None\n"
-        "    _results.append({'kind': _kind, 'module': _module_name, 'name': _name, 'target': _target.get('target'), 'found': _found, 'container_type': type(_value).__name__ if _kind == 'global' and _found else None, 'total_items': _total, 'offset': _offset, 'page_size': _limit, 'items': _rows if _kind == 'global' else None, 'members': _rows if _kind == 'class' else None, 'next_offset': _next, 'truncated': _next is not None})\n"
+        "    _results.append({'kind': _kind, 'module': _module_name, 'name': _name, 'target': _target.get('target'), 'found': _found, 'class_type': _class_type if _kind == 'class' and _found else None, 'bases': _bases if _kind == 'class' and _found else [], 'mro': _mro if _kind == 'class' and _found else [], 'container_type': type(_value).__name__ if _kind == 'global' and _found else None, 'total_items': _total, 'total_members': _total if _kind == 'class' else None, 'offset': _offset, 'page_size': _limit, 'items': _rows if _kind == 'global' else None, 'members': _rows if _kind == 'class' else None, 'next_offset': _next, 'truncated': _next is not None})\n"
         "_wot_result['data'] = {'results': _results, 'target_count': len(_results), 'page_limit': _limit}\n"
     ) % (json.dumps(targets), limit)
 
