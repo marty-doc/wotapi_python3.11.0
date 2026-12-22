@@ -753,15 +753,39 @@ class WoTScannerManager:
                                 "offset": class_offset,
                                 "page_index": int(class_offset / 200)})
 
+                    # Adapt the number of passive targets per REPL round-trip.
+                    # Keep the ceiling conservative for the 32-bit WoT Python 2.7 process.
+                    batch_size = 2
+                    batch_min = 1
+                    batch_max = 4
                     while deep_targets:
-                        batch = deep_targets[:4]
-                        del deep_targets[:4]
+                        batch = deep_targets[:batch_size]
+                        del deep_targets[:batch_size]
                         batch_result = self.repl.run_probe(
-                            self.repl.deep_targets_page_probe(batch, 200))
+                            self.repl.deep_targets_page_probe(
+                                batch, 200, max_targets=batch_size))
                         if not batch_result.get("ok"):
                             raise ScannerStateError(
                                 "deep target batch failed: %s" %
                                 batch_result.get("error", "unknown error"))
+                        metrics = batch_result.get("_repl_metrics", {})
+                        duration = float(metrics.get("duration_seconds", 0.0) or 0.0)
+                        response_chars = int(metrics.get("response_chars", 0) or 0)
+                        previous_batch_size = batch_size
+                        if duration >= 8.0 or response_chars >= 512000:
+                            batch_size = max(batch_min, batch_size - 1)
+                        elif duration > 0.0 and duration <= 2.5 and response_chars <= 96000:
+                            batch_size = min(batch_max, batch_size + 1)
+                        if batch_size != previous_batch_size:
+                            self._emit(
+                                "scan_progress", level=level,
+                                percent=min(98, progress_base + int(
+                                    35.0 * min(1.0, float(offset + 20) /
+                                               max(1, len(loaded_names))))),
+                                message="Adaptive REPL batch size: %d -> %d "
+                                        "(%.2fs, %d chars)" %
+                                        (previous_batch_size, batch_size,
+                                         duration, response_chars))
                         batch_data = batch_result.get("data") or {}
                         for target_result in batch_data.get("results", []):
                             target_kind = target_result.get("kind")
