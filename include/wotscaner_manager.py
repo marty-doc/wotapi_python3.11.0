@@ -640,6 +640,12 @@ class WoTScannerManager:
                         for saved_page in saved_class_pages:
                             saved_data = saved_page.get("data") or {}
                             saved_target = saved_data.get("target")
+                            if not saved_target:
+                                saved_name = saved_page.get("qualified_name", "")
+                                marker = "-members-"
+                                if marker in saved_name:
+                                    saved_target = saved_name.rsplit(
+                                        marker, 1)[0].replace("-", ".")
                             if saved_target:
                                 saved_next = saved_data.get("next_offset")
                                 if saved_next is None:
