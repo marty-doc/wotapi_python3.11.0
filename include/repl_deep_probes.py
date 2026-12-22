@@ -708,6 +708,64 @@ def wot_combined_page_probe(module_names, offset=0, limit=20):
         module_names, offset, limit)
 
 
+def deep_targets_page_probe(targets, limit=200):
+    """Inspect a small batch of class/container targets in one passive REPL call."""
+    targets = list(targets or [])[:4]
+    limit = max(1, min(int(limit), 200))
+    return (
+        "import sys\n"
+        "_targets = %s\n"
+        "_limit = %d\n"
+        "_results = []\n"
+        "for _target in _targets:\n"
+        "    _kind = _target.get('kind')\n"
+        "    _module_name = _target.get('module')\n"
+        "    _name = _target.get('name')\n"
+        "    _offset = max(0, int(_target.get('offset', 0)))\n"
+        "    _rows = []\n"
+        "    _found = False\n"
+        "    _total = 0\n"
+        "    if _kind == 'class':\n"
+        "        _module = sys.modules.get(_module_name)\n"
+        "        _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "        _obj = _ns.get(_name)\n"
+        "        _is_class = (isinstance(_obj, type) or type(_obj).__name__ == 'classobj') if _obj is not None else False\n"
+        "        if _is_class:\n"
+        "            _found = True\n"
+        "            _class_ns = getattr(_obj, '__dict__', {})\n"
+        "            _keys = sorted([str(_key) for _key in _class_ns.keys()])\n"
+        "            _page = _keys[_offset:_offset + _limit]\n"
+        "            for _key in _page:\n"
+        "                _member = _class_ns.get(_key)\n"
+        "                _member_type = type(_member)\n"
+        "                _type_ns = getattr(_member_type, '__dict__', {})\n"
+        "                _rows.append({'name': _key, 'type': _member_type.__name__, 'callable': callable(_member), 'descriptor': {'get': '__get__' in _type_ns, 'set': '__set__' in _type_ns, 'delete': '__delete__' in _type_ns}})\n"
+        "            _total = len(_keys)\n"
+        "    elif _kind == 'global':\n"
+        "        _module = sys.modules.get(_module_name)\n"
+        "        _ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "        _found = _name in _ns\n"
+        "        _value = _ns.get(_name) if _found else None\n"
+        "        if _found and type(_value) in (dict, list, tuple, set, frozenset):\n"
+        "            if type(_value) is dict:\n"
+        "                _items = sorted(_value.keys(), key=lambda _x: (type(_x).__name__, id(_x)))\n"
+        "                _page = _items[_offset:_offset + _limit]\n"
+        "                for _key in _page:\n"
+        "                    _simple = isinstance(_key, (str, unicode, int, long, float, bool))\n"
+        "                    _rows.append({'index': _offset + len(_rows), 'key_type': type(_key).__name__, 'key': repr(_key)[:200] if _simple else None, 'value_type': type(_value[_key]).__name__})\n"
+        "            else:\n"
+        "                _items = list(_value)\n"
+        "                if type(_value) in (set, frozenset): _items.sort(key=lambda _x: (type(_x).__name__, id(_x)))\n"
+        "                _page = _items[_offset:_offset + _limit]\n"
+        "                for _item in _page:\n"
+        "                    _rows.append({'index': _offset + len(_rows), 'type': type(_item).__name__, 'name': getattr(type(_item), '__name__', None), 'module': getattr(type(_item), '__module__', None)})\n"
+        "            _total = len(_value)\n"
+        "    _next = (_offset + len(_rows)) if _found and (_offset + len(_rows)) < _total else None\n"
+        "    _results.append({'kind': _kind, 'module': _module_name, 'name': _name, 'target': _target.get('target'), 'found': _found, 'container_type': type(_value).__name__ if _kind == 'global' and _found else None, 'total_items': _total, 'offset': _offset, 'page_size': _limit, 'items': _rows if _kind == 'global' else None, 'members': _rows if _kind == 'class' else None, 'next_offset': _next, 'truncated': _next is not None})\n"
+        "_wot_result['data'] = {'results': _results, 'target_count': len(_results), 'page_limit': _limit}\n"
+    ) % (json.dumps(targets), limit)
+
+
 def native_interface_candidates_probe():
     """Cross-check native interface stub names against loaded modules only."""
     names = (
