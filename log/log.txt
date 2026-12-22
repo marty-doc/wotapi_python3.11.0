@@ -1,57 +1,38 @@
-2026-12-21 23:43:37,419 INFO [wotapi] Application initialized; WOTDATA manager PID=13656
-2026-12-21 23:43:42,063 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
-2026-12-21 23:43:44,968 INFO [wotapi] Level scan requested: lvl1_architecture
-2026-12-21 23:43:45,699 ERROR [wotapi] Scanner event error: REPLCommandError('Traceback (most recent call last):\n  File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code\n    exec code in _repl, _repl\n  File "<tcp-repl>", line 1, in <module>\n  File "<string>", line 19\n    _next = (%d + len(_module_names)) if (%d + len(_module_names)) < len(_all_names) else None\n             ^\nSyntaxError: invalid syntax\n')
-2026-12-21 23:43:45,699 ERROR [wotapi] Level scan failed at lvl1_architecture: REPLCommandError('Traceback (most recent call last):\n  File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code\n    exec code in _repl, _repl\n  File "<tcp-repl>", line 1, in <module>\n  File "<string>", line 19\n    _next = (%d + len(_module_names)) if (%d + len(_module_names)) < len(_all_names) else None\n             ^\nSyntaxError: invalid syntax\n')
+2026-12-22 00:45:11,301 INFO [wotapi] Application initialized; WOTDATA manager PID=12092
+2026-12-22 00:45:13,232 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
+2026-12-22 00:45:23,537 INFO [wotapi] Level scan requested: lvl2_components
+2026-12-22 00:49:09,000 INFO [wotapi] WOTDATA level tree loaded
+2026-12-22 00:51:04,027 INFO [wotapi] WOTDATA level tree loaded
+2026-12-22 00:52:27,784 INFO [wotapi] WOTDATA level tree loaded
+2026-12-22 00:52:29,534 INFO [wotapi] WOTDATA level tree loaded
+2026-12-22 00:52:51,482 ERROR [wotapi] Scanner event error: ScannerStateError("class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)")
+2026-12-22 00:52:51,482 ERROR [wotapi] Level scan failed at lvl2_components: ScannerStateError("class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)")
 Traceback (most recent call last):
   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\manager_protocol.py", line 228, in worker_loop
     result = handler(message["kind"], message["payload"])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\manager_workers.py", line 249, in handle
+  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\manager_workers.py", line 250, in handle
     return manager.scan_level(
            ^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager.py", line 391, in scan_level
-    page = self.repl.run_probe(
-           ^^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager_tool.py", line 115, in run_probe
-    return self.decode_result(self.execute(command))
-                              ^^^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager_tool.py", line 45, in execute
-    result = self.transport.execute(code)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\repl_tcp_transport.py", line 231, in execute
-    raise REPLCommandError("".join(errors))
-include.repl_tcp_transport.REPLCommandError: Traceback (most recent call last):
-  File "C:/Python27/Scripts/wotmod/mod_tcpserver_optimized.py", line 459, in execute_code
-    exec code in _repl, _repl
-  File "<tcp-repl>", line 1, in <module>
-  File "<string>", line 19
-    _next = (%d + len(_module_names)) if (%d + len(_module_names)) < len(_all_names) else None
-             ^
-SyntaxError: invalid syntax
+  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager.py", line 733, in scan_level
+    raise ScannerStateError(
+include.wotscaner_manager.ScannerStateError: class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)
 
-
-2026-12-21 23:45:45,890 INFO [wotapi] Application initialized; WOTDATA manager PID=10884
-2026-12-21 23:45:48,032 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
-2026-12-21 23:45:49,005 INFO [wotapi] Level scan requested: lvl1_architecture
-2026-12-21 23:47:14,631 INFO [wotapi] Level scan completed: lvl1_architecture; {'level': 'lvl1_architecture', 'observations': 586, 'records': 586, 'operations': ['capabilities', 'engine_api', 'engine_registries', 'import_system', 'loaded_modules', 'namespace_page', 'resource_api', 'runtime_health', 'sys_path'], 'complete': True, 'operation_counts': {'import_system': 5, 'engine_registries': 521, 'namespace_page': 11, 'capabilities': 1, 'runtime_health': 1, 'engine_api': 1, 'sys_path': 1, 'resource_api': 1, 'loaded_modules': 44}, 'next_level': 'lvl2_components', 'status': {'state': 'BUSY', 'active_level': 'lvl2_components', 'level_index': 1, 'levels': {'lvl1_architecture': 'COMPLETE', 'lvl2_components': 'READY', 'lvl3_packages': 'LOCKED', 'lvl4_modules': 'LOCKED', 'lvl5_types': 'LOCKED', 'lvl6_members': 'LOCKED', 'lvl7_objects': 'LOCKED', 'lvl8_implementation': 'LOCKED'}, 'task': {'level': 'lvl1_architecture'}, 'last_error': None, 'repl': {'connected': True, 'sequence': 586, 'transport': 'TCPREPLTransport'}}}
-2026-12-21 23:58:50,376 INFO [wotapi] Level scan requested: lvl2_components
-2026-12-21 23:58:50,871 ERROR [wotapi] Scanner event error: TypeError('%d format: a real number is required, not str')
-2026-12-21 23:58:50,872 ERROR [wotapi] Level scan failed at lvl2_components: TypeError('%d format: a real number is required, not str')
+2026-12-22 09:00:29,163 INFO [wotapi] Application initialized; WOTDATA manager PID=13316
+2026-12-22 09:00:43,872 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
+2026-12-22 09:00:51,056 INFO [wotapi] Level scan requested: lvl2_components
+2026-12-22 09:12:29,026 INFO [wotapi] WOTDATA level tree loaded
+2026-12-22 09:34:48,669 INFO [wotapi] WOTDATA level tree loaded
+2026-12-22 10:44:35,511 ERROR [wotapi] Scanner event error: ScannerStateError("class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)")
+2026-12-22 10:44:35,619 ERROR [wotapi] Level scan failed at lvl2_components: ScannerStateError("class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)")
 Traceback (most recent call last):
   File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\manager_protocol.py", line 228, in worker_loop
     result = handler(message["kind"], message["payload"])
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\manager_workers.py", line 249, in handle
+  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\manager_workers.py", line 250, in handle
     return manager.scan_level(
            ^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager.py", line 583, in scan_level
-    self.repl.global_container_page_probe(
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager_tool.py", line 545, in global_container_page_probe
-    return self._probe(global_container_page_probe(
-                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\repl_deep_probes.py", line 778, in global_container_page_probe
-    return (
-           ^
-TypeError: %d format: a real number is required, not str
+  File "D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\include\wotscaner_manager.py", line 733, in scan_level
+    raise ScannerStateError(
+include.wotscaner_manager.ScannerStateError: class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)
 

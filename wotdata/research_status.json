@@ -1,0 +1,64 @@
+{
+  "active_level": "lvl2_components",
+  "levels": {
+    "lvl1_architecture": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": "inferred_from_existing_valid_records",
+      "records": 588,
+      "status": "COMPLETE"
+    },
+    "lvl2_components": {
+      "completed_at": null,
+      "last_error": "ScannerStateError(\"class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)\")",
+      "migration": "inferred_from_existing_valid_records",
+      "records": 2,
+      "status": "ERROR",
+      "updated_at": "2026-12-22T10:44:35"
+    },
+    "lvl3_packages": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": null,
+      "records": 0,
+      "status": "READY"
+    },
+    "lvl4_modules": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": null,
+      "records": 0,
+      "status": "LOCKED"
+    },
+    "lvl5_types": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": null,
+      "records": 0,
+      "status": "LOCKED"
+    },
+    "lvl6_members": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": null,
+      "records": 0,
+      "status": "LOCKED"
+    },
+    "lvl7_objects": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": null,
+      "records": 0,
+      "status": "LOCKED"
+    },
+    "lvl8_implementation": {
+      "completed_at": null,
+      "last_error": null,
+      "migration": null,
+      "records": 0,
+      "status": "LOCKED"
+    }
+  },
+  "schema_version": 1,
+  "updated_at": "2026-12-22T10:44:35"
+}
