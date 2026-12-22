@@ -626,6 +626,22 @@ class WoTScannerManager:
                 loaded_names = loaded_names_result.get("data") or []
                 seen_classes = set()
                 seen_globals = set()
+                completed_class_targets = set()
+                if options.get("resume") and self.data is not None:
+                    try:
+                        saved_class_pages = self.data.read_page_by_type(
+                            level, "ClassMemberPage", 0, 100000)
+                        for saved_page in saved_class_pages:
+                            saved_data = saved_page.get("data") or {}
+                            if saved_data.get("next_offset") is None:
+                                saved_name = saved_page.get("qualified_name", "")
+                                marker = "-members-"
+                                if marker in saved_name:
+                                    completed_class_targets.add(
+                                        saved_name.rsplit(marker, 1)[0].replace("-", "."))
+                    except Exception:
+                        self.logger.exception(
+                            "Could not load completed lvl2 class-page checkpoints")
                 for operation, record_type, probe_builder, label, progress_base in (
                     ("wot_components", "ComponentInventory",
                      self.repl.wot_component_page_probe, "component", 10),
@@ -723,6 +739,8 @@ class WoTScannerManager:
                                 if class_target in seen_classes:
                                     continue
                                 seen_classes.add(class_target)
+                                if class_target in completed_class_targets:
+                                    continue
                                 class_offset = 0
                                 class_page_index = 0
                                 while True:
