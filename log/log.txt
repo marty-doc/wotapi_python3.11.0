@@ -36,3 +36,7 @@ Traceback (most recent call last):
     raise ScannerStateError(
 include.wotscaner_manager.ScannerStateError: class member page failed for account_helpers.AccountSettings.AccountSettings: LookupError('Inherited member not found: AccountSettings',)
 
+2026-12-22 11:04:29,096 INFO [wotapi] Application initialized; WOTDATA manager PID=14728
+2026-12-22 11:04:31,208 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
+2026-12-22 11:04:36,874 INFO [wotapi] Level scan requested: lvl2_components
+2026-12-22 13:50:41,164 INFO [wotapi] WOTDATA level tree loaded
