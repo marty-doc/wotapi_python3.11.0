@@ -652,18 +652,18 @@ class WoTScannerManager:
                     except Exception:
                         self.logger.exception(
                             "Could not load completed lvl2 page checkpoints")
-                for operation, record_type, probe_builder, label, progress_base in (
-                    ("wot_components", "ComponentInventory",
-                     self.repl.wot_component_page_probe, "component", 10),
-                    ("wot_runtime_links", "RuntimeLinks",
-                     self.repl.wot_runtime_links_page_probe, "runtime-links", 55),
-                ):
+                # One combined pass avoids scanning every loaded module twice.
+                operation = "wot_combined_inventory"
+                record_type = "RuntimeComponentInventory"
+                probe_builder = self.repl.wot_combined_page_probe
+                label = "component-runtime"
+                progress_base = 10
                     offset = 0
                     page_index = 0
                     total_modules = None
                     expanded_pages = 0
                     while True:
-                        page = self.repl.run_probe(probe_builder(loaded_names, offset, 5))
+                        page = self.repl.run_probe(probe_builder(loaded_names, offset, 20))
                         if not page.get("ok"):
                             raise ScannerStateError(
                                 "%s page failed at offset %d: %s" %
@@ -701,7 +701,7 @@ class WoTScannerManager:
                                     global_page = self.repl.run_probe(
                                         self.repl.global_container_page_probe(
                                             global_target[0], global_target[1],
-                                            global_offset, 100))
+                                            global_offset, 200))
                                     if not global_page.get("ok"):
                                         raise ScannerStateError(
                                             "global container page failed for %s.%s: %s" %
@@ -758,7 +758,7 @@ class WoTScannerManager:
                                 while True:
                                     class_page = self.repl.run_probe(
                                         self.repl.class_member_page_probe(
-                                            class_target, class_offset, 100))
+                                            class_target, class_offset, 200))
                                     if not class_page.get("ok"):
                                         raise ScannerStateError(
                                             "class member page failed for %s: %s" %
