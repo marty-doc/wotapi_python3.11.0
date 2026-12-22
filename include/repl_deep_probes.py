@@ -733,30 +733,38 @@ def native_interface_candidates_probe():
 
 
 def class_member_page_probe(qualified_name, offset=0, limit=100):
-    """Read complete class-member metadata in pages without invoking descriptors."""
+    """Read members from the exact loaded module/class pair without ambiguous dotted lookup."""
     name = _name(qualified_name)
+    module_name, class_name = name.rsplit(".", 1)
     offset = max(0, int(offset))
     limit = max(1, min(int(limit), 200))
     return (
-        _resolve_loaded(name) +
-        "_is_class = isinstance(_obj, type) or type(_obj).__name__ == 'classobj'\n"
-        "_ns = getattr(_obj, '__dict__', {}) if _is_class else {}\n"
-        "_keys = sorted([str(_key) for _key in _ns.keys()])\n"
-        "_page = _keys[%d:%d]\n"
-        "_rows = []\n"
-        "for _key in _page:\n"
-        "    _member = _ns.get(_key)\n"
-        "    _member_type = type(_member)\n"
-        "    _type_ns = getattr(_member_type, '__dict__', {})\n"
+        "import sys\\n"
+        "_module_name = %s\\n"
+        "_class_name = %s\\n"
+        "_module = sys.modules.get(_module_name)\\n"
+        "if _module is None: raise LookupError('Class module is not loaded: ' + _module_name)\\n"
+        "_module_ns = getattr(_module, '__dict__', {})\\n"
+        "_obj = _module_ns.get(_class_name)\\n"
+        "if _obj is None: raise LookupError('Class is not present in module namespace: ' + _class_name)\\n"
+        "_is_class = isinstance(_obj, type) or type(_obj).__name__ == 'classobj'\\n"
+        "if not _is_class: raise LookupError('Target is not a class: ' + _class_name)\\n"
+        "_ns = getattr(_obj, '__dict__', {})\\n"
+        "_keys = sorted([str(_key) for _key in _ns.keys()])\\n"
+        "_page = _keys[%d:%d]\\n"
+        "_rows = []\\n"
+        "for _key in _page:\\n"
+        "    _member = _ns.get(_key)\\n"
+        "    _member_type = type(_member)\\n"
+        "    _type_ns = getattr(_member_type, '__dict__', {})\\n"
         "    _descriptor = {'get': '__get__' in _type_ns, "
-        "'set': '__set__' in _type_ns, 'delete': '__delete__' in _type_ns}\n"
-        "    _row = {'name': _key, 'type': _member_type.__name__, "
+        "'set': '__set__' in _type_ns, 'delete': '__delete__' in _type_ns}\\n"
+        "    _rows.append({'name': _key, 'type': _member_type.__name__, "
         "'callable': callable(_member), 'is_class': "
         "isinstance(_member, type) or _member_type.__name__ == 'classobj', "
-        "'descriptor': _descriptor}\n"
-        "    _rows.append(_row)\n"
-        "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
-        "_wot_result['data'] = {'target': %s, 'found': _is_class, "
+        "'descriptor': _descriptor})\\n"
+        "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\\n"
+        "_wot_result['data'] = {'target': %s, 'found': True, "
         "'class_type': type(_obj).__name__, 'bases': ["
         "{'name': getattr(_base, '__name__', None), "
         "'module': getattr(_base, '__module__', None)} "
@@ -765,9 +773,9 @@ def class_member_page_probe(qualified_name, offset=0, limit=100):
         "'module': getattr(_base, '__module__', None)} "
         "for _base in getattr(_obj, '__mro__', ())], "
         "'total_members': len(_keys), 'offset': %d, 'page_size': %d, "
-        "'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
-    ) % (offset, offset + limit, offset, offset, json.dumps(name), offset, limit)
-
+        "'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\\n"
+    ) % (json.dumps(module_name), json.dumps(class_name), offset,
+         offset + limit, offset, offset, json.dumps(name), offset, limit)
 
 def global_container_page_probe(module_name, global_name, offset=0, limit=100):
     """Page through a loaded module's plain container without calling its values."""
