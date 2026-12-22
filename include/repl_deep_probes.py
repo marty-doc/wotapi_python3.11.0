@@ -784,7 +784,6 @@ def class_member_page_probe(qualified_name, offset=0, limit=100):
          offset + limit, offset, offset, json.dumps(name), offset, limit)
 
 
-
 def global_container_page_probe(module_name, global_name, offset=0, limit=100):
     """Page through a loaded module's plain container without calling its values."""
     module_name = _name(module_name)
