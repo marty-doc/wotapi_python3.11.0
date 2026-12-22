@@ -137,6 +137,7 @@ class App:
         )
         scan_box.pack(fill="x", pady=(0, 8))
         self.level_buttons = {}
+        self.resume_buttons = {}
         self.level_progress = {}
         self.level_state = {}
         for level, title in LEVEL_TITLES:
@@ -147,13 +148,12 @@ class App:
                 command=lambda value=level: self.scan_request(value),
                 width=29)
             button.pack(side="left")
-            if level == "lvl2_components":
-                resume_button = ttk.Button(
-                    line, text="Continue", style="Level.TButton",
-                    command=lambda value=level: self.scan_request(
-                        value, resume=True), width=11)
-                resume_button.pack(side="left", padx=(4, 0))
-                self.resume_button = resume_button
+            resume_button = ttk.Button(
+                line, text="Continue", style="Level.TButton",
+                command=lambda value=level: self.scan_request(
+                    value, resume=True), width=11)
+            resume_button.pack(side="left", padx=(4, 0))
+            self.resume_buttons[level] = resume_button
             progress = ttk.Progressbar(line, mode="determinate",
                                        maximum=100, length=250)
             progress.pack(side="left", fill="x", expand=True, padx=(10, 8))
@@ -527,6 +527,7 @@ class App:
         busy = self._scan_request_id is not None
         for level, title in LEVEL_TITLES:
             button = self.level_buttons[level]
+            resume_button = self.resume_buttons[level]
             state = states.get(
                 level, "READY" if level == active else "LOCKED")
             # Completed levels remain available for refresh scans. The
@@ -536,6 +537,23 @@ class App:
                 button.configure(state="normal")
             else:
                 button.configure(state="disabled")
+
+            # Show Continue only while this level is not fully complete.
+            if state == "COMPLETE":
+                if resume_button.winfo_manager():
+                    resume_button.pack_forget()
+            else:
+                if not resume_button.winfo_manager():
+                    resume_button.pack(
+                        side="left", padx=(4, 0),
+                        before=self.level_progress[level])
+                can_continue = (
+                    level == active and
+                    state in ("READY", "ERROR") and
+                    self._transport_connected() and not busy)
+                resume_button.configure(
+                    state="normal" if can_continue else "disabled")
+
             labels = {
                 "READY": "Ready" if self._transport_connected()
                          else "Waiting for REPL",
@@ -550,16 +568,6 @@ class App:
             else:
                 label = labels.get(state, state.title())
             self.level_state[level].set(label)
-        if hasattr(self, "resume_button"):
-            resume_state = states.get("lvl2_components", "READY")
-            interrupted = bool(self.scanner_status.get("last_error"))
-            can_resume = (
-                (resume_state == "ERROR" or
-                 (resume_state == "READY" and interrupted)) and
-                self._transport_connected() and not busy)
-            self.resume_button.configure(
-                state="normal" if can_resume else "disabled")
-
     def scan_request(self, level, resume=False):
         if self._scan_request_id is not None:
             self._set_status("A research level is already running.")
@@ -580,8 +588,13 @@ class App:
         options = dict(self.config.get("research", {}).get(
             "scan_options", {}))
         if resume:
-            if level != "lvl2_components":
-                self._set_status("Continue is currently available for Level 2.")
+            if states.get(level) == "COMPLETE":
+                self._set_status(
+                    "This level is complete; use Scan to refresh its data.")
+                return
+            if level != active:
+                self._set_status(
+                    "Continue is available for the first incomplete level.")
                 return
             options["resume"] = True
         self._active_scan_level = level
