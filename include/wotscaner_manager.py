@@ -632,6 +632,7 @@ class WoTScannerManager:
                 global_resume_offsets = {}
                 module_resume_offset = 0
                 module_resume_page_index = 0
+                module_scan_complete = False
                 if options.get("resume") and self.data is not None:
                     try:
                         saved_class_pages = self.data.read_page_by_type(
@@ -668,7 +669,9 @@ class WoTScannerManager:
                             if not saved_data.get("expansion_complete"):
                                 continue
                             saved_next = saved_data.get("next_offset")
-                            if saved_next is not None:
+                            if saved_next is None:
+                                module_scan_complete = True
+                            else:
                                 module_resume_offset = max(
                                     module_resume_offset, int(saved_next))
                                 module_resume_page_index = max(
@@ -687,7 +690,7 @@ class WoTScannerManager:
                 page_index = module_resume_page_index
                 total_modules = None
                 expanded_pages = 0
-                while True:
+                while not module_scan_complete:
                     page = self.repl.run_probe(probe_builder(loaded_names, offset, 20))
                     if not page.get("ok"):
                         raise ScannerStateError(
