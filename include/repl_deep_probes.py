@@ -782,7 +782,8 @@ def deep_targets_page_probe(targets, limit=200, max_targets=4):
         "'name': getattr(type(_item), '__name__', None), "
         "'module': getattr(type(_item), '__module__', None)})\n"
         "            _total = len(_value)\n"
-        "    _next = (_offset + len(_rows)) if _found and (_offset + len(_rows)) < _total else None\n"
+        "    _next = (_offset + len(_rows)) if _found and (_offset + len(_rows)) < _total "
+        "else None\n"
         "    _results.append({'kind': _kind, 'module': _module_name, "
         "'name': _name, 'target': _target.get('target'), 'found': _found,\n"
         "        'class_type': _class_type if _kind == 'class' and _found else None,\n"
@@ -796,7 +797,8 @@ def deep_targets_page_probe(targets, limit=200, max_targets=4):
         "        'items': _rows if _kind == 'global' else None,\n"
         "        'members': _rows if _kind == 'class' else None,\n"
         "        'next_offset': _next, 'truncated': _next is not None})\n"
-        "_wot_result['data'] = {'results': _results, 'target_count': len(_results), 'page_limit': _limit}\n"
+        "_wot_result['data'] = {'results': _results, "
+        "'target_count': len(_results), 'page_limit': _limit}\n"
     ) % (json.dumps(targets), limit)
 
 
