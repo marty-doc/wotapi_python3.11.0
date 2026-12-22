@@ -147,6 +147,13 @@ class App:
                 command=lambda value=level: self.scan_request(value),
                 width=29)
             button.pack(side="left")
+            if level == "lvl2_components":
+                resume_button = ttk.Button(
+                    line, text="Continue", style="Level.TButton",
+                    command=lambda value=level: self.scan_request(
+                        value, resume=True), width=11)
+                resume_button.pack(side="left", padx=(4, 0))
+                self.resume_button = resume_button
             progress = ttk.Progressbar(line, mode="determinate",
                                        maximum=100, length=250)
             progress.pack(side="left", fill="x", expand=True, padx=(10, 8))
@@ -543,8 +550,15 @@ class App:
             else:
                 label = labels.get(state, state.title())
             self.level_state[level].set(label)
+        if hasattr(self, "resume_button"):
+            resume_state = states.get("lvl2_components", "READY")
+            can_resume = (
+                resume_state == "ERROR" and
+                self._transport_connected() and not busy)
+            self.resume_button.configure(
+                state="normal" if can_resume else "disabled")
 
-    def scan_request(self, level):
+    def scan_request(self, level, resume=False):
         if self._scan_request_id is not None:
             self._set_status("A research level is already running.")
             return
@@ -561,7 +575,13 @@ class App:
         if self.scanner_worker.status().get("state") != "RUNNING":
             self._set_status("Scanner manager is unavailable; see log/log.txt.")
             return
-        options = self.config.get("research", {}).get("scan_options", {})
+        options = dict(self.config.get("research", {}).get(
+            "scan_options", {}))
+        if resume:
+            if level != "lvl2_components":
+                self._set_status("Continue is currently available for Level 2.")
+                return
+            options["resume"] = True
         self._active_scan_level = level
         self.level_progress[level]["value"] = 0
         self.level_state[level].set("Starting")
