@@ -627,6 +627,7 @@ class WoTScannerManager:
                 seen_classes = set()
                 seen_globals = set()
                 completed_class_targets = set()
+                completed_global_targets = set()
                 if options.get("resume") and self.data is not None:
                     try:
                         saved_class_pages = self.data.read_page_by_type(
@@ -638,10 +639,19 @@ class WoTScannerManager:
                                 marker = "-members-"
                                 if marker in saved_name:
                                     completed_class_targets.add(
-                                        saved_name.rsplit(marker, 1)[0].replace("-", "."))
+                                        saved_name.rsplit(
+                                            marker, 1)[0].replace("-", "."))
+                        saved_global_pages = self.data.read_page_by_type(
+                            level, "GlobalContainerPage", 0, 100000)
+                        for saved_page in saved_global_pages:
+                            saved_data = saved_page.get("data") or {}
+                            if saved_data.get("next_offset") is None:
+                                completed_global_targets.add((
+                                    saved_data.get("module"),
+                                    saved_data.get("name")))
                     except Exception:
                         self.logger.exception(
-                            "Could not load completed lvl2 class-page checkpoints")
+                            "Could not load completed lvl2 page checkpoints")
                 for operation, record_type, probe_builder, label, progress_base in (
                     ("wot_components", "ComponentInventory",
                      self.repl.wot_component_page_probe, "component", 10),
@@ -683,6 +693,8 @@ class WoTScannerManager:
                                 if global_target in seen_globals:
                                     continue
                                 seen_globals.add(global_target)
+                                if global_target in completed_global_targets:
+                                    continue
                                 global_offset = 0
                                 global_page_index = 0
                                 while True:
