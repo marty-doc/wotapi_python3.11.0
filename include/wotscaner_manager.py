@@ -718,8 +718,9 @@ class WoTScannerManager:
                             seen_globals.add(global_target)
                             if global_target in completed_global_targets:
                                 continue
-                            global_offset = 0
-                            global_page_index = 0
+                            global_offset = global_resume_offsets.get(
+                                global_target, 0)
+                            global_page_index = int(global_offset / 200)
                             while True:
                                 global_page = self.repl.run_probe(
                                     self.repl.global_container_page_probe(
@@ -776,8 +777,9 @@ class WoTScannerManager:
                             seen_classes.add(class_target)
                             if class_target in completed_class_targets:
                                 continue
-                            class_offset = 0
-                            class_page_index = 0
+                            class_offset = class_resume_offsets.get(
+                                class_target, 0)
+                            class_page_index = int(class_offset / 200)
                             while True:
                                 class_page = self.repl.run_probe(
                                     self.repl.class_member_page_probe(
@@ -812,7 +814,7 @@ class WoTScannerManager:
                                 expanded_pages += 1
                                 if expanded_pages % 10 == 0:
                                     progress = progress_base + int(
-                                        35.0 * min(1.0, float(offset + 5) /
+                                        35.0 * min(1.0, float(offset + 20) /
                                                    max(1, len(loaded_names))))
                                     self._emit(
                                         "scan_progress", level=level,
