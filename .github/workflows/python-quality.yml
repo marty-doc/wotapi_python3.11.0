@@ -47,6 +47,9 @@ jobs:
               raise SystemExit(1)
           PY
 
+      - name: Run resource workspace regression tests
+        run: python -m unittest discover -s tests -v
+
       - name: Install PEP 8 checker
         run: python -m pip install --disable-pip-version-check pycodestyle
 
