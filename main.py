@@ -13,7 +13,7 @@ from pathlib import Path
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
 from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
-from include.resource_workspace import workspace_root
+from include.resource_workspace import (workspace_root, list_zip_members,\n                                        extract_zip_members)
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -190,6 +190,9 @@ class App:
         self.client_inventory_button = ttk.Button(
             source_box, text="Inventory", command=self.start_client_inventory)
         self.client_inventory_button.pack(side="left", padx=(0, 4))
+        self.package_browser_button = ttk.Button(
+            source_box, text="Browse .pkg...", command=self.open_package_browser)
+        self.package_browser_button.pack(side="left", padx=(0, 4))
         self.client_copy_button = ttk.Button(
             source_box, text="Copy selected...", command=self.open_client_copy_dialog,
             state="disabled")
@@ -386,6 +389,151 @@ class App:
             self.client_root_var.set(selected)
             self.config.setdefault("client_source", {})["root_path"] = selected
             self.save_main_config()
+
+    def _client_packages_dir(self):
+        root = Path(self.client_root_var.get().strip()).expanduser()
+        packages = root / "res" / "packages"
+        if not root.is_dir():
+            raise ValueError("Select an existing World of Tanks installation folder.")
+        if not packages.is_dir():
+            raise ValueError("The selected folder does not contain res/packages.")
+        return packages
+
+    def open_package_browser(self):
+        """Discover client packages and provide a virtual member browser."""
+        try:
+            packages_dir = self._client_packages_dir()
+        except Exception as exc:
+            messagebox.showerror("WoT packages", str(exc), parent=self.root)
+            return
+        packages = sorted(
+            (path for path in packages_dir.iterdir()
+             if path.is_file() and path.suffix.lower() == ".pkg"),
+            key=lambda path: path.name.lower())
+        if not packages:
+            messagebox.showinfo(
+                "WoT packages", "No .pkg files found in %s" % packages_dir,
+                parent=self.root)
+            return
+
+        window = tk.Toplevel(self.root)
+        window.title("World of Tanks package browser")
+        window.geometry("760x480")
+        window.transient(self.root)
+        ttk.Label(
+            window, text="Packages found in %s" % packages_dir
+        ).pack(anchor="w", padx=8, pady=6)
+        body = ttk.Frame(window, padding=(8, 0, 8, 8))
+        body.pack(fill="both", expand=True)
+        body.rowconfigure(0, weight=1)
+        body.columnconfigure(0, weight=1)
+        listing = tk.Listbox(body, exportselection=False)
+        scroll = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
+        listing.configure(yscrollcommand=scroll.set)
+        listing.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        for package in packages:
+            try:
+                size = package.stat().st_size
+            except OSError:
+                size = 0
+            listing.insert("end", "%s  |  %.1f MiB" %
+                           (package.name, size / float(1024 * 1024)))
+        footer = ttk.Frame(window, padding=8)
+        footer.pack(fill="x")
+        ttk.Label(footer, text="%d package files" % len(packages)).pack(side="left")
+
+        def browse_selected():
+            indexes = listing.curselection()
+            if not indexes:
+                messagebox.showinfo(
+                    "Select package", "Select a .pkg package first.", parent=window)
+                return
+            package = packages[indexes[0]]
+            try:
+                members = list_zip_members(package)
+            except Exception as exc:
+                messagebox.showerror(
+                    "Package format", "%s\\n\\n%s" % (package.name, exc),
+                    parent=window)
+                self.logger.exception("Could not index package %s", package)
+                return
+            self._open_package_members(package, members)
+        ttk.Button(footer, text="Open package", command=browse_selected).pack(
+            side="right", padx=(4, 0))
+        ttk.Button(footer, text="Close", command=window.destroy).pack(side="right")
+
+    def _open_package_members(self, package, members):
+        """Show virtual package paths and export selected members to res/."""
+        window = tk.Toplevel(self.root)
+        window.title("Package contents — %s" % package.name)
+        window.geometry("900x600")
+        window.transient(self.root)
+        ttk.Label(
+            window,
+            text="Select files or folders' contents. Paths are restored below project res/."
+        ).pack(anchor="w", padx=8, pady=6)
+        body = ttk.Frame(window, padding=(8, 0, 8, 8))
+        body.pack(fill="both", expand=True)
+        body.rowconfigure(0, weight=1)
+        body.columnconfigure(0, weight=1)
+        listing = tk.Listbox(body, selectmode="extended", exportselection=False)
+        scroll = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
+        listing.configure(yscrollcommand=scroll.set)
+        listing.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        for member in members:
+            listing.insert("end", "%s  |  %s bytes" % (
+                member["member_path"], member["size"]))
+        footer = ttk.Frame(window, padding=8)
+        footer.pack(fill="x")
+        ttk.Label(footer, text="%d files in package" % len(members)).pack(side="left")
+
+        def select_all():
+            listing.selection_set(0, "end")
+
+        def export_selected():
+            indexes = list(listing.curselection())
+            if not indexes:
+                messagebox.showinfo(
+                    "Export package files", "Select at least one member.", parent=window)
+                return
+            selected = [members[index]["member_path"] for index in indexes]
+            destination = workspace_root(__file__)
+            try:
+                extracted = extract_zip_members(
+                    package, destination, selected,
+                    overwrite=False,
+                    max_member_bytes=int(self.config.get("client_source", {}).get(
+                        "package_max_member_bytes", 536870912)),
+                    max_total_bytes=int(self.config.get("client_source", {}).get(
+                        "package_max_total_bytes", 2147483648)))
+            except FileExistsError as exc:
+                messagebox.showwarning(
+                    "Existing file preserved",
+                    "%s\\n\\nNo existing file was overwritten. Resolve the conflict "
+                    "explicitly before retrying." % exc, parent=window)
+                return
+            except Exception as exc:
+                self.logger.exception("Package extraction failed: %s", package)
+                messagebox.showerror("Package extraction failed", str(exc), parent=window)
+                return
+            self.client_source_status.set(
+                "Exported %d package members into project res." % len(extracted))
+            self._set_status(
+                "Exported %d files from %s into res." % (len(extracted), package.name))
+            self.logger.info(
+                "Exported %d members from %s into %s",
+                len(extracted), package, destination)
+            messagebox.showinfo(
+                "Export complete",
+                "Exported %d files. Original package was not modified." %
+                len(extracted), parent=window)
+        ttk.Button(footer, text="Select all", command=select_all).pack(
+            side="right", padx=(4, 0))
+        ttk.Button(footer, text="Export selected to res", command=export_selected).pack(
+            side="right", padx=(4, 0))
+        ttk.Button(footer, text="Close", command=window.destroy).pack(side="right")
 
     def save_main_config(self):
         path = BASE / "main_config.json"
