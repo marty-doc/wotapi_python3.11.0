@@ -13,7 +13,7 @@ from pathlib import Path
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
 from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
-from include.resource_workspace import (workspace_root, list_zip_members,\n                                        extract_zip_members)
+from include.resource_workspace import (workspace_root, list_zip_members,\n                                        extract_zip_members, decode_packed_resource)
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -508,6 +508,20 @@ class App:
                         "package_max_member_bytes", 536870912)),
                     max_total_bytes=int(self.config.get("client_source", {}).get(
                         "package_max_total_bytes", 2147483648)))
+                decoded_count = 0
+                decode_errors = []
+                for item in extracted:
+                    try:
+                        result = decode_packed_resource(
+                            item["path"], destination)
+                        if result.get("decoded"):
+                            decoded_count += 1
+                    except Exception as decode_error:
+                        decode_errors.append("%s: %s" % (
+                            item["relative_path"], decode_error))
+                        self.logger.exception(
+                            "Packed resource decode failed: %s",
+                            item["relative_path"])
             except FileExistsError as exc:
                 messagebox.showwarning(
                     "Existing file preserved",
@@ -519,16 +533,16 @@ class App:
                 messagebox.showerror("Package extraction failed", str(exc), parent=window)
                 return
             self.client_source_status.set(
-                "Exported %d package members into project res." % len(extracted))
+                "Exported %d package members (%d PackedSection XML decoded) into project res." % (len(extracted), decoded_count))
             self._set_status(
-                "Exported %d files from %s into res." % (len(extracted), package.name))
+                "Exported %d files from %s into res; decoded %d PackedSection XML files." % (len(extracted), package.name, decoded_count))
             self.logger.info(
                 "Exported %d members from %s into %s",
                 len(extracted), package, destination)
             messagebox.showinfo(
                 "Export complete",
-                "Exported %d files. Original package was not modified." %
-                len(extracted), parent=window)
+                "Exported %d files; decoded %d PackedSection XML files. Original package was not modified." %
+                (len(extracted), decoded_count), parent=window)
         ttk.Button(footer, text="Select all", command=select_all).pack(
             side="right", padx=(4, 0))
         ttk.Button(footer, text="Export selected to res", command=export_selected).pack(
