@@ -108,6 +108,142 @@ def install_package_member(res_root, package_source, member_path, source,
             "size": row["size"], "sha256": digest}
 
 
+PACKED_SECTION_MAGIC = 0x62A14E45
+
+
+def decode_packed_section_bytes(data, root_name="root"):
+    """Decode the BigWorld PackedSection v0 representation to plain XML."""
+    import struct
+    import xml.etree.ElementTree as ET
+
+    def fail(message):
+        raise ValueError("PackedSection decode failed: " + message)
+
+    if len(data) < 5 or struct.unpack("<I", data[:4])[0] != PACKED_SECTION_MAGIC:
+        return None
+    version = data[4]
+    if version != 0:
+        fail("unsupported version %d" % version)
+
+    pos = 5
+    names = []
+    while True:
+        if pos >= len(data):
+            fail("string table terminator is missing")
+        end = data.find(b"\\x00", pos)
+        if end < 0:
+            fail("truncated string table")
+        if end == pos:
+            pos += 1
+            break
+        try:
+            names.append(data[pos:end].decode("utf-8", "strict"))
+        except UnicodeDecodeError as exc:
+            fail("invalid UTF-8 in string table: %s" % exc)
+        pos = end + 1
+
+    def scalar(value_type, raw):
+        if value_type == 1:
+            return raw.decode("utf-8", "strict")
+        if value_type == 2:
+            formats = {0: None, 1: "<b", 2: "<h", 4: "<i", 8: "<q"}
+            if len(raw) not in formats:
+                fail("invalid integer size %d" % len(raw))
+            return "0" if not raw else str(struct.unpack(formats[len(raw)], raw)[0])
+        if value_type == 3:
+            if not raw or len(raw) % 4:
+                fail("invalid float payload")
+            values = struct.unpack("<" + "f" * (len(raw) // 4), raw)
+            return " ".join("%.9g" % value for value in values)
+        if value_type == 4:
+            if len(raw) not in (0, 1):
+                fail("invalid boolean payload")
+            return "true" if raw and raw[0] else "false"
+        if value_type == 5:
+            import base64
+            return base64.b64encode(raw).decode("ascii")
+        if value_type == 6:
+            fail("encrypted value is unsupported")
+        fail("unknown scalar type %d" % value_type)
+
+    def parse_node(offset, limit, tag, depth):
+        if depth > 256 or offset < 0 or offset + 6 > limit:
+            fail("invalid node boundary or excessive nesting")
+        child_count, descriptor = struct.unpack("<HI", data[offset:offset + 6])
+        own_length = descriptor & 0x0fffffff
+        own_type = descriptor >> 28
+        records_start = offset + 6
+        records_end = records_start + child_count * 6
+        if records_end > limit or own_length > limit - records_end:
+            fail("node payload exceeds boundary")
+        element = ET.Element(tag)
+        if own_length:
+            element.text = scalar(own_type, data[records_end:records_end + own_length])
+        cursor = records_end + own_length
+        payload_base = records_end
+        for index in range(child_count):
+            record = records_start + index * 6
+            name_index, child_descriptor = struct.unpack("<HI", data[record:record + 6])
+            child_end = payload_base + (child_descriptor & 0x0fffffff)
+            child_type = child_descriptor >> 28
+            if name_index >= len(names) or child_end < cursor or child_end > limit:
+                fail("invalid child name index or offset")
+            if child_type == 0:
+                child, consumed = parse_node(cursor, child_end, names[name_index], depth + 1)
+                if consumed != child_end:
+                    fail("nested section length mismatch")
+            else:
+                child = ET.Element(names[name_index])
+                child.text = scalar(child_type, data[cursor:child_end])
+            element.append(child)
+            cursor = child_end
+        return element, cursor
+
+    root, consumed = parse_node(pos, len(data), root_name, 0)
+    if consumed != len(data):
+        fail("unexpected trailing bytes")
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def decode_packed_resource(path, res_root):
+    """Decode one extracted PackedSection file; preserve original bytes separately."""
+    path = Path(path).resolve()
+    root = Path(res_root).resolve()
+    if not _inside(root, path) or not path.is_file():
+        raise ValueError("Decode input must be an existing file inside project res/")
+    raw = path.read_bytes()
+    decoded = decode_packed_section_bytes(raw)
+    if decoded is None:
+        return {"decoded": False, "path": str(path), "reason": "not_packed_section"}
+    relative = path.relative_to(root)
+    original = root / "_packed_original" / relative
+    original.parent.mkdir(parents=True, exist_ok=True)
+    if original.exists():
+        raise FileExistsError("Packed original already preserved: %s" % original)
+    shutil.copy2(str(path), str(original))
+    temporary = path.with_name(path.name + ".decoded")
+    try:
+        with temporary.open("wb") as stream:
+            stream.write(decoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+        ET = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
+        ET.fromstring(decoded)
+        os.replace(str(temporary), str(path))
+    except Exception:
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        raise
+    return {
+        "decoded": True,
+        "path": str(path),
+        "original_path": str(original),
+        "size": len(decoded)
+    }
+
+
 def list_zip_members(package_path):
     """List members of ZIP-compatible containers without extracting them.
 
