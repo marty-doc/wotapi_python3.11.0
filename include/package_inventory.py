@@ -305,8 +305,10 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
 
 def export_package_inventory_entries(client_root, res_root, entries,
                                      max_member_bytes=536870912,
-                                     max_total_bytes=2147483648):
-    """Export selected package members, replacing existing project copies safely."""
+                                     max_total_bytes=2147483648,
+                                     after_export=None):
+    """Export members one at a time and process each before starting the next."""
+
     root = Path(client_root).expanduser().resolve()
     destination = Path(res_root).resolve()
     selected = []
@@ -383,9 +385,16 @@ def export_package_inventory_entries(client_root, res_root, entries,
                         "Package member changed since Inventory; rerun Inventory: %s" %
                         member)
                 with archive.open(info, "r") as source:
-                    results.append(install_package_member(
+                    result = install_package_member(
                         destination, str(package_path), member, source,
-                        overwrite=True))
+                        overwrite=True)
+                if after_export is not None:
+                    try:
+                        result["post_process"] = after_export(result)
+                    except Exception as exc:
+                        result["post_process_error"] = (
+                            "%s: %s" % (type(exc).__name__, exc))
+                results.append(result)
     return results
 
 
@@ -696,27 +705,50 @@ class PackageBrowserWindow:
         self._log("Export requested for %d package members." % len(entries))
 
         def worker():
+            decoded = 0
+            decompiled = 0
+            errors = []
+            processed = 0
+
+            def process_exported(result):
+                nonlocal decoded, decompiled, processed
+                source = Path(result["path"])
+                if source.suffix.lower() in (".pyc", ".pyo"):
+                    outcome = decompile_pyc_resource(
+                        source, self.res_root, overwrite=True)
+                    decompiled += int(bool(outcome.get("decompiled")))
+                    action = ("decompiled" if outcome.get("decompiled")
+                              else "not_python_bytecode")
+                else:
+                    outcome = decode_packed_resource(
+                        source, self.res_root, overwrite=True)
+                    decoded += int(bool(outcome.get("decoded")))
+                    action = ("decoded" if outcome.get("decoded")
+                              else "not_packed_section")
+                processed += 1
+                self.job_queue.put((
+                    "item", processed, len(entries), result["relative_path"],
+                    action, outcome))
+                return outcome
+
             try:
                 results = export_package_inventory_entries(
                     self.client_root, self.res_root, entries,
-                    self.max_member_bytes, self.max_total_bytes)
-                decoded = 0
-                decompiled = 0
-                errors = []
+                    self.max_member_bytes, self.max_total_bytes,
+                    after_export=process_exported)
                 for result in results:
-                    source = Path(result["path"])
-                    try:
-                        if source.suffix.lower() in (".pyc", ".pyo"):
-                            outcome = decompile_pyc_resource(source, self.res_root, overwrite=True)
-                            decompiled += int(bool(outcome.get("decompiled")))
-                        else:
-                            outcome = decode_packed_resource(source, self.res_root, overwrite=True)
-                            decoded += int(bool(outcome.get("decoded")))
-                    except Exception as exc:
-                        errors.append("%s: %s" % (result["relative_path"], exc))
-                self.job_queue.put(("result", results, decoded, decompiled, errors, None))
+                    if result.get("post_process_error"):
+                        line = "%s: %s" % (
+                            result["relative_path"], result["post_process_error"])
+                        errors.append(line)
+                        self.job_queue.put((
+                            "item_error", result["relative_path"],
+                            result["post_process_error"]))
+                self.job_queue.put((
+                    "result", results, decoded, decompiled, errors, None))
             except Exception as exc:
-                self.job_queue.put(("result", None, 0, 0, [], exc))
+                self.job_queue.put((
+                    "result", None, decoded, decompiled, errors, exc))
 
         self.job_thread = threading.Thread(
             target=worker, name="pkg-resource-export", daemon=True)
@@ -724,32 +756,61 @@ class PackageBrowserWindow:
         self.window.after(120, self._poll_export)
 
     def _poll_export(self):
-        try:
-            item = self.job_queue.get_nowait()
-        except queue.Empty:
-            if self.job_thread is not None and self.job_thread.is_alive():
-                self.window.after(120, self._poll_export)
-            return
-        self.progress.stop()
-        self.progress.configure(mode="determinate", value=0)
-        self.export_button.configure(state="normal")
-        _, results, decoded, decompiled, errors, error = item
-        if error:
-            self._log("Export failed: %s" % error)
-            self._set_status("Export failed: %s" % error)
-            messagebox.showerror("Export failed", str(error), parent=self.window)
-            return
-        self._log("Exported %d files; decoded XML: %d; decompiled Python bytecode: %d."
-                  % (len(results), decoded, decompiled))
-        for error_line in errors:
-            self._log("Post-processing warning: " + error_line)
-        self._set_status(
-            "Export complete: %d files; decoded %d; decompiled %d; warnings %d."
-            % (len(results), decoded, decompiled, len(errors)))
-        messagebox.showinfo(
-            "Export complete",
-            "Exported %d files to project res/.\nPackedSection XML decoded: %d\n"
-            "Python bytecode decompiled: %d\nWarnings: %d\n"
-            "Original client packages were not modified." %
-            (len(results), decoded, decompiled, len(errors)),
-            parent=self.window)
+        finished = False
+        while True:
+            try:
+                item = self.job_queue.get_nowait()
+            except queue.Empty:
+                break
+            if item[0] == "item":
+                _, current, total, relative, action, outcome = item
+                self._log("Exported %s; immediate processing: %s." %
+                          (relative, action))
+                if action == "decoded":
+                    self._log("PackedSection output: %s" % outcome.get("path"))
+                elif action == "decompiled":
+                    self._log("Python source: %s; Python 2 compatible: %s" %
+                              (outcome.get("path"),
+                               outcome.get("python27_compatible")))
+                self.progress.stop()
+                self.progress.configure(mode="determinate", maximum=max(1, total),
+                                         value=current)
+                self._set_status(
+                    "Exported and processed %d/%d: %s" %
+                    (current, total, relative))
+            elif item[0] == "item_error":
+                _, relative, error_text = item
+                self._log("Post-processing warning for %s: %s" %
+                          (relative, error_text))
+            elif item[0] == "result":
+                finished = True
+                _, results, decoded, decompiled, errors, error = item
+                self.progress.stop()
+                self.progress.configure(mode="determinate", value=0)
+                self.export_button.configure(state="normal")
+                if error:
+                    self._log("Export stopped: %s" % error)
+                    self._set_status("Export stopped: %s" % error)
+                    messagebox.showerror("Export stopped", str(error),
+                                         parent=self.window)
+                    return
+                self._log(
+                    "Exported %d files; PackedSection decoded: %d; "
+                    "Python bytecode decompiled: %d; warnings: %d." %
+                    (len(results), decoded, decompiled, len(errors)))
+                self._set_status(
+                    "Export complete: %d files; decoded %d; decompiled %d; "
+                    "warnings %d." %
+                    (len(results), decoded, decompiled, len(errors)))
+                messagebox.showinfo(
+                    "Export complete",
+                    "Exported %d files to project res/.\\n"
+                    "PackedSection decoded: %d\\n"
+                    "Python bytecode decompiled: %d\\nWarnings: %d\\n"
+                    "Original client packages were not modified." %
+                    (len(results), decoded, decompiled, len(errors)),
+                    parent=self.window)
+        if not finished and self.job_thread is not None and self.job_thread.is_alive():
+            self.window.after(120, self._poll_export)
+        elif not finished:
+            self.export_button.configure(state="normal")

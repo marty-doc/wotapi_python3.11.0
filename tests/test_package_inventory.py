@@ -110,6 +110,38 @@ class PackageInventoryTests(unittest.TestCase):
                 self.assertEqual(
                     archive.read("scripts/entities.xml"), b"<entities />")
 
+    def test_each_file_is_processed_immediately_after_export(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            packages = client / "res" / "packages"
+            packages.mkdir(parents=True)
+            package = packages / "ordered.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr("a.xml", b"first")
+                archive.writestr("b.xml", b"second")
+            inventory_path = base / "project" / "res" / "client_inventory.jsonl"
+            res_root = base / "project" / "res"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+            observed = []
+
+            def process_immediately(result):
+                exported = Path(result["path"])
+                observed.append((result["relative_path"], exported.read_bytes()))
+
+            results = export_package_inventory_entries(
+                client, res_root, selected, after_export=process_immediately)
+
+            self.assertEqual(len(results), 2)
+            self.assertEqual(observed, [
+                ("a.xml", b"first"), ("b.xml", b"second")])
+
     def test_duplicate_virtual_paths_are_not_silently_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
