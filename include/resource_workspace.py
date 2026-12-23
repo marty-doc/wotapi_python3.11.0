@@ -22,8 +22,8 @@ def workspace_root(main_file):
 
 
 def _safe_relative_path(value):
-    text = str(value).replace("\\\\", "/").strip()
-    if not text or "\\x00" in text:
+    text = str(value).replace("\\", "/").strip()
+    if not text or "\x00" in text:
         raise ValueError("Empty or invalid package member path")
     if text.startswith("/") or re.match(r"^[A-Za-z]:", text):
         raise ValueError("Absolute package member paths are not allowed")
@@ -136,11 +136,13 @@ def list_zip_members(package_path):
 
 
 def extract_zip_members(package_path, res_root, member_paths,
-                        overwrite=False):
+                        overwrite=False, max_member_bytes=536870912,
+                        max_total_bytes=2147483648):
     """Extract selected ZIP members with path and size validation."""
     package_path = Path(package_path).resolve()
     selected = set(_safe_relative_path(path)[1] for path in member_paths)
     results = []
+    total_bytes = 0
     with zipfile.ZipFile(str(package_path), "r") as archive:
         for info in archive.infolist():
             if info.is_dir():
@@ -148,6 +150,11 @@ def extract_zip_members(package_path, res_root, member_paths,
             _, normalized = _safe_relative_path(info.filename)
             if normalized not in selected:
                 continue
+            if info.file_size > int(max_member_bytes):
+                raise ValueError("Package member exceeds configured size limit: %s" % normalized)
+            total_bytes += int(info.file_size)
+            if total_bytes > int(max_total_bytes):
+                raise ValueError("Selected package members exceed total extraction limit")
             with archive.open(info, "r") as source:
                 results.append(install_package_member(
                     res_root, str(package_path), normalized, source,
