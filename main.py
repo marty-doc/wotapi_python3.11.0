@@ -410,7 +410,7 @@ class App:
             self._last_client_root = current
             self._package_inventory_ready = False
             self._package_inventory_summary = None
-                self.client_source_status.set(
+            self.client_source_status.set(
                 "Client folder changed. Run Inventory to build a new map.")
         self._refresh_client_source_controls()
 
