@@ -103,7 +103,7 @@ def install_package_member(res_root, package_source, member_path, source,
         "status": "extracted"
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
-        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
     return {"path": str(target), "relative_path": normalized,
             "size": row["size"], "sha256": digest}
 
@@ -266,7 +266,7 @@ def decode_packed_resource(path, res_root):
         "decoder": "PackedSection-v0"
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
-        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
     return {
         "decoded": True,
