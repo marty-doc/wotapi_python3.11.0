@@ -149,8 +149,8 @@ class PackageInventoryTests(unittest.TestCase):
     def test_reexport_replaces_source_and_decoded_sibling_before_next_file(self):
         # Minimal PackedSection v0: one child named "child" with text "new".
         packed = (
-            struct.pack("<I", 0x62A14E45) + b"\\x00" +
-            b"child\\x00\\x00" +
+            struct.pack("<I", 0x62A14E45) + b"\x00" +
+            b"child\x00\x00" +
             struct.pack("<HI", 1, 0) +
             struct.pack("<HI", 0, 0x10000003) + b"new"
         )
