@@ -373,15 +373,21 @@ def export_package_inventory_entries(client_root, res_root, entries,
                 if info.compress_type != zipfile.ZIP_STORED:
                     raise ValueError("Package member is no longer ZIP_STORED: %s" %
                                      member)
-                if (int(info.file_size) != int(
-                        next(row["size"] for row in entries
-                             if row.get("kind") == "package_file" and
-                             row.get("package_path") ==
-                                 package_path.relative_to(root).as_posix() and
-                             row.get("member_path") == member and
-                             int(row.get("archive_index", -1)) == index))):
-                    raise ValueError("Package member size changed; rerun Inventory: %s" %
-                                     member)
+                expected_entry = next((
+                    row for row in entries
+                    if row.get("kind") == "package_file" and
+                    row.get("package_path") ==
+                    package_path.relative_to(root).as_posix() and
+                    row.get("member_path") == member and
+                    int(row.get("archive_index", -1)) == index
+                ), None)
+                if (expected_entry is None or
+                        int(info.file_size) != int(expected_entry.get("size", -1)) or
+                        "%08x" % (info.CRC & 0xffffffff) !=
+                        expected_entry.get("crc32")):
+                    raise ValueError(
+                        "Package member changed since Inventory; rerun Inventory: %s" %
+                        member)
                 with archive.open(info, "r") as source:
                     results.append(install_package_member(
                         destination, str(package_path), member, source,
