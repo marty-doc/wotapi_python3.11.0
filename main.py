@@ -104,6 +104,8 @@ class App:
         self._package_inventory_summary = None
         self._inventory_path = BASE / "res" / INVENTORY_NAME
         self._inventory_log = []
+        self._inventory_job_root = None
+        self._client_inventory_running = False
         self._last_client_root = ""
         self.records = {}
         self.tree_actions = {}
@@ -422,8 +424,7 @@ class App:
     def _refresh_client_source_controls(self):
         root = Path(self.client_root_var.get().strip()).expanduser()
         valid_root = bool(self.client_root_var.get().strip()) and root.is_dir()
-        busy = (self._client_job_thread is not None and
-                self._client_job_thread.is_alive())
+        busy = self._client_inventory_running
         self.client_inventory_button.configure(
             state="normal" if valid_root and not busy else "disabled")
         self.package_browser_button.configure(
@@ -441,7 +442,8 @@ class App:
             return
         try:
             inventory = load_client_inventory(
-                self._inventory_path, expected_root=root)
+                self._inventory_path, expected_root=root,
+                kinds=("client_file",))
         except Exception:
             return
         self._package_inventory_ready = True
@@ -488,8 +490,7 @@ class App:
         temporary.replace(path)
 
     def start_client_inventory(self):
-        if (self._client_job_thread is not None and
-                self._client_job_thread.is_alive()):
+        if self._client_inventory_running:
             self._set_status("Client Inventory is already running.")
             return
         root = Path(self.client_root_var.get().strip()).expanduser()
@@ -504,6 +505,8 @@ class App:
         self._package_inventory_summary = None
         self._client_inventory = []
         self._inventory_log = []
+        self._inventory_job_root = root.resolve()
+        self._client_inventory_running = True
         self._refresh_client_source_controls()
         self.client_source_status.set("Inventory: scanning client folders and .pkg files...")
         self.status_progress.start(12)
@@ -529,26 +532,32 @@ class App:
         self.root.after(150, self._poll_client_job)
 
     def _poll_client_job(self):
-        try:
-            message = self._client_job_queue.get_nowait()
-        except queue.Empty:
-            if (self._client_job_thread is not None and
-                    self._client_job_thread.is_alive()):
+        result_message = None
+        while True:
+            try:
+                message = self._client_job_queue.get_nowait()
+            except queue.Empty:
+                break
+            if message[0] == "progress":
+                line = message[1]
+                self._inventory_log.append(line)
+                self.client_source_status.set(line)
+                self._set_status(line)
+            else:
+                result_message = message
+                break
+
+        if result_message is None:
+            if self._client_inventory_running:
                 self.root.after(150, self._poll_client_job)
             return
 
-        if message[0] == "progress":
-            line = message[1]
-            self._inventory_log.append(line)
-            self.client_source_status.set(line)
-            self._set_status(line)
-            self.root.after(100, self._poll_client_job)
-            return
-
-        _, result, error = message
+        _, result, error = result_message
         self.status_progress.stop()
         self._client_job_thread = None
+        self._client_inventory_running = False
         if error is not None:
+            self._inventory_job_root = None
             self._package_inventory_ready = False
             self.client_source_status.set("Inventory failed: %s" % error)
             self._set_status("Client inventory failed: %s" % error)
@@ -556,6 +565,18 @@ class App:
             self._refresh_client_source_controls()
             return
 
+        current_root = Path(self.client_root_var.get().strip()).expanduser().resolve()
+        if self._inventory_job_root != current_root:
+            self._inventory_job_root = None
+            self._package_inventory_ready = False
+            self.client_source_status.set(
+                "Inventory finished for a different folder; run Inventory again.")
+            self._set_status(
+                "Discarded inventory result because the selected client folder changed.")
+            self._refresh_client_source_controls()
+            return
+
+        self._inventory_job_root = None
         summary = result["summary"]
         self._package_inventory_summary = summary
         self._client_inventory = result.get("regular_files", [])

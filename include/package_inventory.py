@@ -260,7 +260,7 @@ def build_client_inventory(client_root, inventory_path, progress=None,
     }
 
 
-def load_client_inventory(inventory_path, expected_root=None):
+def load_client_inventory(inventory_path, expected_root=None, kinds=None):
     """Read and validate a completed JSONL inventory."""
     path = Path(inventory_path)
     if not path.is_file():
@@ -282,7 +282,8 @@ def load_client_inventory(inventory_path, expected_root=None):
             if kind == "meta":
                 meta = row
             elif kind == "entry":
-                entries.append(row)
+                if kinds is None or row.get("kind") in kinds:
+                    entries.append(row)
             elif kind == "summary":
                 summary = row
             elif kind == "package_status":
@@ -372,6 +373,14 @@ def export_package_inventory_entries(client_root, res_root, entries,
                 if info.compress_type != zipfile.ZIP_STORED:
                     raise ValueError("Package member is no longer ZIP_STORED: %s" %
                                      member)
+                if (int(info.file_size) != int(
+                        next(row["size"] for row in entries
+                             if row.get("kind") == "package_file" and
+                             row.get("package_path") == package_path.relative_to(root).as_posix() and
+                             row.get("member_path") == member and
+                             int(row.get("archive_index", -1)) == index))):
+                    raise ValueError("Package member size changed; rerun Inventory: %s" %
+                                     member)
                 with archive.open(info, "r") as source:
                     results.append(install_package_member(
                         destination, str(package_path), member, source,
@@ -406,7 +415,8 @@ class PackageBrowserWindow:
         self._build()
         try:
             self.inventory = load_client_inventory(
-                self.inventory_path, expected_root=self.client_root)
+                self.inventory_path, expected_root=self.client_root,
+                kinds=("package_file", "package_directory"))
         except Exception as exc:
             messagebox.showerror("Client res browser", str(exc), parent=self.window)
             self.window.destroy()
@@ -556,7 +566,9 @@ class PackageBrowserWindow:
             if not parts or not parts[0]:
                 continue
             node = root_node
-            for part in parts[:-1] if entry["kind"] == "package_file" else parts:
+            folder_parts = (
+                parts[:-1] if entry["kind"] == "package_file" else parts)
+            for part in folder_parts:
                 node = node["dirs"].setdefault(part, {"dirs": {}, "files": []})
             if entry["kind"] == "package_file":
                 node["files"].append(entry)
@@ -576,14 +588,14 @@ class PackageBrowserWindow:
             self.folder_nodes[child] = child_node
             if child_node["dirs"] or child_node["files"]:
                 self.tree.insert(child, "end", text="Loading...", values=("", ""))
+        path_counts = Counter(entry.get("member_path") for entry in node["files"])
         for entry in sorted(node["files"], key=lambda row: (
                 row.get("name", "").lower(),
                 row.get("package_path", "").lower(),
                 row.get("archive_index", 0))):
             package_name = Path(entry["package_path"]).name
             label = entry.get("name", Path(entry["member_path"]).name)
-            if sum(1 for candidate in node["files"]
-                   if candidate.get("member_path") == entry.get("member_path")) > 1:
+            if path_counts[entry.get("member_path")] > 1:
                 label += "  [duplicate path]"
             child = self.tree.insert(
                 iid, "end", text=label,
@@ -637,6 +649,11 @@ class PackageBrowserWindow:
             if variable.get()
         }
         if selected_extensions:
+            if not selected:
+                selected = [
+                    entry for entry in self.inventory["entries"]
+                    if entry.get("kind") == "package_file"
+                ]
             selected = [
                 entry for entry in selected
                 if entry.get("extension") in selected_extensions

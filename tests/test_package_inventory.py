@@ -28,6 +28,7 @@ class PackageInventoryTests(unittest.TestCase):
             client = base / "client"
             client.mkdir()
             package = self._client(client)
+            original_package = package.read_bytes()
             inventory_path = base / "project" / "res" / "client_inventory.jsonl"
 
             result = build_client_inventory(client, inventory_path)
@@ -45,7 +46,7 @@ class PackageInventoryTests(unittest.TestCase):
                 row.get("kind") == "package_file" and
                 row.get("member_path") == "scripts/item_defs/avatar.pyc"
                 for row in loaded["entries"]))
-            self.assertEqual(package.stat().st_size, package.stat().st_size)
+            self.assertEqual(package.read_bytes(), original_package)
 
     def test_inventory_rejects_wrong_client_root(self):
         with tempfile.TemporaryDirectory() as temporary:
