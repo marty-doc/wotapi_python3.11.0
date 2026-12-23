@@ -13,7 +13,10 @@ from pathlib import Path
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
 from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
-from include.resource_workspace import (workspace_root, list_zip_members,\n                                        extract_zip_members, decode_packed_resource)
+from include.resource_workspace import (
+    workspace_root, list_zip_members, extract_zip_members,
+    decode_packed_resource,
+)
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
