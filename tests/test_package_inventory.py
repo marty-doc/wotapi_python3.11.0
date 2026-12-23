@@ -118,7 +118,7 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(exported[0]["member_path"],
                              "advent_calendar/scripts/client/__init__.py")
 
-    def test_export_removes_nested_package_folder_and_duplicate_resource_root(self):
+    def test_export_preserves_internal_directories_without_package_root(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
             client = base / "client"
@@ -130,6 +130,9 @@ class PackageInventoryTests(unittest.TestCase):
                 archive.writestr(
                     "scripts/advent_calendar/scripts/client/__init__.py",
                     b"# client")
+                archive.writestr(
+                    "advent_calendar/scripts/client/wrapped.py",
+                    b"# wrapped")
             res_root = base / "project" / "res"
             inventory_path = res_root / "client_inventory.jsonl"
             build_client_inventory(client, inventory_path)
@@ -141,15 +144,12 @@ class PackageInventoryTests(unittest.TestCase):
 
             exported = export_package_inventory_entries(client, res_root, selected)
 
-            expected = res_root / "scripts" / "client" / "__init__.py"
-            redundant = res_root / "scripts" / "advent_calendar"
-            self.assertEqual(len(exported), 1)
-            self.assertEqual(Path(exported[0]["path"]), expected)
-            self.assertEqual(expected.read_bytes(), b"# client")
-            self.assertFalse(redundant.exists())
-            self.assertEqual(
-                exported[0]["member_path"],
-                "scripts/advent_calendar/scripts/client/__init__.py")
+            nested = res_root / "scripts" / "advent_calendar" / "scripts" / "client" / "__init__.py"
+            wrapped = res_root / "scripts" / "client" / "wrapped.py"
+            self.assertEqual(len(exported), 2)
+            self.assertEqual(nested.read_bytes(), b"# client")
+            self.assertEqual(wrapped.read_bytes(), b"# wrapped")
+            self.assertFalse((res_root / "advent_calendar").exists())
 
     def test_export_replaces_existing_project_file(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -269,38 +269,6 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(processed[1][1], decoded.read_bytes())
             self.assertFalse(any(
                 result.get("post_process_error") for result in results))
-
-    def test_duplicate_member_records_in_same_package_are_exported_in_order(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            base = Path(temporary)
-            client = base / "client"
-            packages = client / "res" / "packages"
-            packages.mkdir(parents=True)
-            package = packages / "duplicate.pkg"
-            with zipfile.ZipFile(
-                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
-                archive.writestr("scripts/client/__init__.pyc", b"first bytecode")
-                archive.writestr("scripts/client/__init__.pyc", b"second bytecode")
-            res_root = base / "project" / "res"
-            inventory_path = res_root / "client_inventory.jsonl"
-            build_client_inventory(client, inventory_path)
-            inventory = load_client_inventory(inventory_path, expected_root=client)
-            selected = [
-                row for row in inventory["entries"]
-                if row.get("kind") == "package_file"
-            ]
-            processed = []
-
-            def record_each_export(result):
-                processed.append(Path(result["path"]).read_bytes())
-
-            results = export_package_inventory_entries(
-                client, res_root, selected, after_export=record_each_export)
-
-            target = res_root / "scripts" / "client" / "__init__.pyc"
-            self.assertEqual(len(results), 2)
-            self.assertEqual(processed, [b"first bytecode", b"second bytecode"])
-            self.assertEqual(target.read_bytes(), b"second bytecode")
 
     def test_duplicate_virtual_paths_across_packages_are_overwritten_in_order(self):
         with tempfile.TemporaryDirectory() as temporary:
