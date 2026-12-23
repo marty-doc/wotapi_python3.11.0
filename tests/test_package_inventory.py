@@ -1,3 +1,4 @@
+import struct
 import tempfile
 import unittest
 import zipfile
@@ -8,6 +9,8 @@ from include.package_inventory import (
     export_package_inventory_entries,
     load_client_inventory,
 )
+from include.resource_workspace import decode_packed_resource
+
 
 
 class PackageInventoryTests(unittest.TestCase):
@@ -141,6 +144,67 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(len(results), 2)
             self.assertEqual(observed, [
                 ("a.xml", b"first"), ("b.xml", b"second")])
+
+
+    def test_reexport_replaces_source_and_decoded_sibling_before_next_file(self):
+        # Minimal PackedSection v0: one child named "child" with text "new".
+        packed = (
+            struct.pack("<I", 0x62A14E45) + b"\\x00" +
+            b"child\\x00\\x00" +
+            struct.pack("<HI", 1, 0) +
+            struct.pack("<HI", 0, 0x10000003) + b"new"
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            package_dir = client / "res" / "packages"
+            package_dir.mkdir(parents=True)
+            package = package_dir / "refresh.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr("scripts/entities.xml", packed)
+                archive.writestr("scripts/next.xml", b"<next />")
+
+            res_root = base / "project" / "res"
+            source = res_root / "scripts" / "entities.xml"
+            decoded = res_root / "scripts" / "entities_dec.xml"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"stale source")
+            decoded.write_bytes(b"stale decoded result")
+            inventory_path = res_root / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+            processed = []
+
+            def decode_before_continuing(result):
+                exported = Path(result["path"])
+                if exported.name == "entities.xml":
+                    outcome = decode_packed_resource(
+                        exported, res_root, overwrite=True)
+                    processed.append((
+                        exported.read_bytes(),
+                        Path(outcome["path"]).read_bytes(),
+                    ))
+                else:
+                    # The next entry is reached only after the prior sibling
+                    # has been refreshed successfully.
+                    processed.append((exported.name, decoded.read_bytes()))
+
+            results = export_package_inventory_entries(
+                client, res_root, selected, after_export=decode_before_continuing)
+
+            self.assertEqual(len(results), 2)
+            self.assertEqual(source.read_bytes(), packed)
+            self.assertIn(b">new<", decoded.read_bytes())
+            self.assertEqual(processed[0][0], packed)
+            self.assertEqual(processed[1][0], "next.xml")
+            self.assertEqual(processed[1][1], decoded.read_bytes())
+            self.assertFalse(any(
+                result.get("post_process_error") for result in results))
 
     def test_duplicate_virtual_paths_are_not_silently_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
