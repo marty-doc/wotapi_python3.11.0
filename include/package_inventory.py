@@ -317,7 +317,11 @@ def _package_export_member_path(package_path, member_path):
     if (parts and parts[0].casefold() == package_root and
             package_root != "scripts"):
         parts = parts[1:]
-    parts = [part for part in parts if part.casefold() != package_root]
+    if package_root == "scripts" and parts:
+        parts = [parts[0]] + [
+            part for part in parts[1:] if part.casefold() != package_root]
+    else:
+        parts = [part for part in parts if part.casefold() != package_root]
     collapsed = []
     for part in parts:
         if collapsed and collapsed[-1].casefold() == part.casefold():
