@@ -535,17 +535,24 @@ class App:
                 self.logger.exception("Package extraction failed: %s", package)
                 messagebox.showerror("Package extraction failed", str(exc), parent=window)
                 return
+            error_count = len(decode_errors)
             self.client_source_status.set(
-                "Exported %d package members (%d PackedSection XML decoded) into project res." % (len(extracted), decoded_count))
+                "Exported %d files; decoded %d; decode errors %d." %
+                (len(extracted), decoded_count, error_count))
             self._set_status(
-                "Exported %d files from %s into res; decoded %d PackedSection XML files." % (len(extracted), package.name, decoded_count))
+                "Exported %d files from %s; decoded %d; errors %d." %
+                (len(extracted), package.name, decoded_count, error_count))
             self.logger.info(
-                "Exported %d members from %s into %s",
-                len(extracted), package, destination)
+                "Exported %d members from %s into %s; decoded=%d errors=%d",
+                len(extracted), package, destination, decoded_count, error_count)
+            details = (
+                "Exported %d files; decoded %d PackedSection XML files. "
+                "Decode errors: %d. Original package was not modified."
+            ) % (len(extracted), decoded_count, error_count)
+            if decode_errors:
+                details += "\n\n" + "\n".join(decode_errors[:5])
             messagebox.showinfo(
-                "Export complete",
-                "Exported %d files; decoded %d PackedSection XML files. Original package was not modified." %
-                (len(extracted), decoded_count), parent=window)
+                "Export complete", details, parent=window)
         ttk.Button(footer, text="Select all", command=select_all).pack(
             side="right", padx=(4, 0))
         ttk.Button(footer, text="Export selected to res", command=export_selected).pack(
