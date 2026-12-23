@@ -9,6 +9,7 @@ from include.resource_workspace import (
     decode_packed_resource,
     decode_packed_section_bytes,
     extract_zip_members,
+    _safe_relative_path,
 )
 
 
@@ -22,6 +23,12 @@ def packed_section_fixture():
 
 
 class ResourceWorkspaceTests(unittest.TestCase):
+    def test_unsafe_member_paths_are_rejected(self):
+        for value in ("../escape.xml", "/absolute.xml", "C:\\\\outside.xml"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    _safe_relative_path(value)
+
     def test_selective_extraction_preserves_virtual_path(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
