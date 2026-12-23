@@ -312,7 +312,10 @@ def _package_export_member_path(package_path, member_path):
     """
     parts = [part for part in member_path.split("/") if part]
     package_root = Path(package_path).stem.casefold()
-    if parts and parts[0].casefold() == package_root:
+    # "scripts" is a real resource root in scripts.pkg, not a wrapper
+    # directory. Other leading package-name roots are redundant.
+    if (parts and parts[0].casefold() == package_root and
+            package_root != "scripts"):
         parts = parts[1:]
     parts = [part for part in parts if part.casefold() != package_root]
     collapsed = []
