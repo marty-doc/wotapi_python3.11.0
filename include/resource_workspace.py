@@ -54,7 +54,7 @@ def _sha256_file(path):
 
 def install_package_member(res_root, package_source, member_path, source,
                            overwrite=False):
-    """Atomically install one decoded package member under res/member_path.
+    """Atomically extract one package member under res/member_path.
 
     source may be bytes or a binary file-like object. Existing files are
     preserved unless overwrite=True is explicitly requested.
@@ -332,6 +332,7 @@ def extract_zip_members(package_path, res_root, member_paths,
                 ", ".join(sorted(missing)))
 
         total_bytes = 0
+        destination_keys = set()
         for normalized, info in matches.items():
             if info.file_size > int(max_member_bytes):
                 raise ValueError(
@@ -346,6 +347,11 @@ def extract_zip_members(package_path, res_root, member_paths,
             if not _inside(root, target):
                 raise ValueError(
                     "Package member escapes project res/: %s" % normalized)
+            destination_key = os.path.normcase(str(target))
+            if destination_key in destination_keys:
+                raise ValueError(
+                    "Package members collide at destination: %s" % normalized)
+            destination_keys.add(destination_key)
             if target.exists() and not overwrite:
                 raise FileExistsError(
                     "Destination already exists: %s" % target)
