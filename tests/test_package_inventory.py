@@ -1,0 +1,110 @@
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from include.package_inventory import (
+    build_client_inventory,
+    export_package_inventory_entries,
+    load_client_inventory,
+)
+
+
+class PackageInventoryTests(unittest.TestCase):
+    def _client(self, root):
+        package_dir = root / "res" / "packages"
+        package_dir.mkdir(parents=True)
+        (root / "paths.xml").write_text("<paths />", encoding="utf-8")
+        package = package_dir / "scripts.pkg"
+        with zipfile.ZipFile(str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+            archive.writestr("scripts/", b"")
+            archive.writestr("scripts/entities.xml", b"<entities />")
+            archive.writestr("scripts/item_defs/avatar.pyc", b"bytecode")
+        return package
+
+    def test_inventory_includes_client_tree_and_nested_package_members(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            client.mkdir()
+            package = self._client(client)
+            inventory_path = base / "project" / "res" / "client_inventory.jsonl"
+
+            result = build_client_inventory(client, inventory_path)
+            loaded = load_client_inventory(inventory_path, expected_root=client)
+
+            self.assertTrue(result["summary"]["complete"])
+            self.assertEqual(result["summary"]["package_count"], 1)
+            self.assertEqual(result["summary"]["totals"]["package_files"], 2)
+            self.assertEqual(result["summary"]["package_extension_counts"][".xml"], 1)
+            self.assertEqual(result["summary"]["package_extension_counts"][".pyc"], 1)
+            self.assertTrue(any(
+                row.get("kind") == "client_file" and row.get("relative_path") == "paths.xml"
+                for row in loaded["entries"]))
+            self.assertTrue(any(
+                row.get("kind") == "package_file" and
+                row.get("member_path") == "scripts/item_defs/avatar.pyc"
+                for row in loaded["entries"]))
+            self.assertEqual(package.stat().st_size, package.stat().st_size)
+
+    def test_inventory_rejects_wrong_client_root(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            client.mkdir()
+            self._client(client)
+            inventory_path = base / "project" / "res" / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            with self.assertRaisesRegex(ValueError, "different client"):
+                load_client_inventory(inventory_path, expected_root=base)
+
+    def test_export_preserves_virtual_path_and_package_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            client.mkdir()
+            package = self._client(client)
+            original_package = package.read_bytes()
+            inventory_path = base / "project" / "res" / "client_inventory.jsonl"
+            res_root = base / "project" / "res"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file" and
+                row.get("member_path") == "scripts/entities.xml"
+            ]
+
+            exported = export_package_inventory_entries(client, res_root, selected)
+
+            target = res_root / "scripts" / "entities.xml"
+            self.assertEqual(len(exported), 1)
+            self.assertEqual(target.read_bytes(), b"<entities />")
+            self.assertEqual(package.read_bytes(), original_package)
+            self.assertTrue((res_root / "_source_manifest.jsonl").is_file())
+
+    def test_duplicate_virtual_paths_are_not_silently_overwritten(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            packages = client / "res" / "packages"
+            packages.mkdir(parents=True)
+            for name, payload in (("one.pkg", b"one"), ("two.pkg", b"two")):
+                with zipfile.ZipFile(
+                        str(packages / name), "w",
+                        compression=zipfile.ZIP_STORED) as archive:
+                    archive.writestr("scripts/shared.xml", payload)
+            inventory_path = base / "project" / "res" / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+            with self.assertRaisesRegex(ValueError, "collide"):
+                export_package_inventory_entries(
+                    client, base / "project" / "res", selected)
+
+
+if __name__ == "__main__":
+    unittest.main()

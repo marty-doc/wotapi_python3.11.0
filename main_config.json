@@ -60,6 +60,7 @@
     "package_member_policy": "preserve_virtual_path",
     "package_overwrite_policy": "never",
     "package_max_member_bytes": 536870912,
-    "package_max_total_bytes": 2147483648
+    "package_max_total_bytes": 2147483648,
+    "max_inventory_entries": 2000000
   }
 }

@@ -12,7 +12,11 @@ from pathlib import Path
 
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
-from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
+from include.client_source import copy_selected_client_files
+from include.package_inventory import (
+    INVENTORY_NAME, PackageBrowserWindow, build_client_inventory,
+    load_client_inventory,
+)
 from include.resource_workspace import (
     workspace_root, list_zip_members, extract_zip_members,
     decode_packed_resource, decompile_pyc_resource,
@@ -96,6 +100,11 @@ class App:
         self._client_inventory = []
         self._client_job_thread = None
         self._client_job_queue = queue.Queue()
+        self._package_inventory_ready = False
+        self._package_inventory_summary = None
+        self._inventory_path = BASE / "res" / INVENTORY_NAME
+        self._inventory_log = []
+        self._last_client_root = ""
         self.records = {}
         self.tree_actions = {}
         self.descriptions = {}
@@ -108,6 +117,10 @@ class App:
         root.resizable(False, False)
         self._style()
         self._build_layout()
+        self._last_client_root = self.client_root_var.get().strip()
+        self.client_root_var.trace_add("write", self._on_client_root_changed)
+        self._restore_client_inventory()
+        self._refresh_client_source_controls()
         self._refresh_level_controls()
         self._set_status("Ready. Waiting for the in-game REPL connection.")
         self._update_repl_state()
@@ -194,7 +207,8 @@ class App:
             source_box, text="Inventory", command=self.start_client_inventory)
         self.client_inventory_button.pack(side="left", padx=(0, 4))
         self.package_browser_button = ttk.Button(
-            source_box, text="Browse .pkg...", command=self.open_package_browser)
+            source_box, text="Client res browser", command=self.open_package_browser,
+            state="disabled")
         self.package_browser_button.pack(side="left", padx=(0, 4))
         self.client_copy_button = ttk.Button(
             source_box, text="Copy selected...", command=self.open_client_copy_dialog,
@@ -392,195 +406,78 @@ class App:
             self.client_root_var.set(selected)
             self.config.setdefault("client_source", {})["root_path"] = selected
             self.save_main_config()
+            self._refresh_client_source_controls()
 
-    def _client_packages_dir(self):
+    def _on_client_root_changed(self, *unused):
+        current = self.client_root_var.get().strip()
+        if current != self._last_client_root:
+            self._last_client_root = current
+            self._package_inventory_ready = False
+            self._package_inventory_summary = None
+            self._client_inventory = []
+            self.client_source_status.set(
+                "Client folder changed. Run Inventory to build a new map.")
+        self._refresh_client_source_controls()
+
+    def _refresh_client_source_controls(self):
         root = Path(self.client_root_var.get().strip()).expanduser()
-        packages = root / "res" / "packages"
-        if not root.is_dir():
-            raise ValueError("Select an existing World of Tanks installation folder.")
-        if not packages.is_dir():
-            raise ValueError("The selected folder does not contain res/packages.")
-        return packages
+        valid_root = bool(self.client_root_var.get().strip()) and root.is_dir()
+        busy = (self._client_job_thread is not None and
+                self._client_job_thread.is_alive())
+        self.client_inventory_button.configure(
+            state="normal" if valid_root and not busy else "disabled")
+        self.package_browser_button.configure(
+            state="normal" if valid_root and self._package_inventory_ready and
+            not busy else "disabled")
+        self.client_copy_button.configure(
+            state="normal" if self._client_inventory and not busy else "disabled")
+
+    def _restore_client_inventory(self):
+        root_text = self.client_root_var.get().strip()
+        if not root_text:
+            return
+        root = Path(root_text).expanduser()
+        if not root.is_dir() or not self._inventory_path.is_file():
+            return
+        try:
+            inventory = load_client_inventory(
+                self._inventory_path, expected_root=root)
+        except Exception:
+            return
+        self._package_inventory_ready = True
+        self._package_inventory_summary = inventory["summary"]
+        self._client_inventory = [
+            row for row in inventory["entries"]
+            if row.get("kind") == "client_file"
+        ]
+        self.client_source_status.set(
+            "Inventory restored: %d package files in %d packages." % (
+                inventory["summary"].get("totals", {}).get("package_files", 0),
+                inventory["summary"].get("package_count", 0)))
 
     def open_package_browser(self):
-        """Discover client packages and provide a virtual member browser."""
+        """Open the merged virtual package tree from a completed inventory."""
+        if not self._package_inventory_ready:
+            self._set_status("Run Inventory before opening Client res browser.")
+            return
+        root = Path(self.client_root_var.get().strip()).expanduser()
+        limits = self.config.get("client_source", {})
         try:
-            packages_dir = self._client_packages_dir()
+            self.package_browser_window = PackageBrowserWindow(
+                self.root, self._inventory_path, root, self.resource_workspace,
+                max_member_bytes=int(limits.get(
+                    "package_max_member_bytes", 536870912)),
+                max_total_bytes=int(limits.get(
+                    "package_max_total_bytes", 2147483648)),
+                initial_log=self._inventory_log,
+                on_status=self._on_package_browser_status)
         except Exception as exc:
-            messagebox.showerror("WoT packages", str(exc), parent=self.root)
-            return
-        packages = sorted(
-            (path for path in packages_dir.iterdir()
-             if path.is_file() and path.suffix.lower() == ".pkg"),
-            key=lambda path: path.name.lower())
-        if not packages:
-            messagebox.showinfo(
-                "WoT packages", "No .pkg files found in %s" % packages_dir,
-                parent=self.root)
-            return
+            messagebox.showerror(
+                "Client res browser", str(exc), parent=self.root)
 
-        window = tk.Toplevel(self.root)
-        window.title("World of Tanks package browser")
-        window.geometry("760x480")
-        window.transient(self.root)
-        ttk.Label(
-            window, text="Packages found in %s" % packages_dir
-        ).pack(anchor="w", padx=8, pady=6)
-        body = ttk.Frame(window, padding=(8, 0, 8, 8))
-        body.pack(fill="both", expand=True)
-        body.rowconfigure(0, weight=1)
-        body.columnconfigure(0, weight=1)
-        listing = tk.Listbox(body, exportselection=False)
-        scroll = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
-        listing.configure(yscrollcommand=scroll.set)
-        listing.grid(row=0, column=0, sticky="nsew")
-        scroll.grid(row=0, column=1, sticky="ns")
-        for package in packages:
-            try:
-                size = package.stat().st_size
-            except OSError:
-                size = 0
-            listing.insert("end", "%s  |  %.1f MiB" %
-                           (package.name, size / float(1024 * 1024)))
-        footer = ttk.Frame(window, padding=8)
-        footer.pack(fill="x")
-        ttk.Label(footer, text="%d package files" % len(packages)).pack(side="left")
-
-        def browse_selected():
-            indexes = listing.curselection()
-            if not indexes:
-                messagebox.showinfo(
-                    "Select package", "Select a .pkg package first.", parent=window)
-                return
-            package = packages[indexes[0]]
-            try:
-                members = list_zip_members(package)
-            except Exception as exc:
-                messagebox.showerror(
-                    "Package format", "%s\\n\\n%s" % (package.name, exc),
-                    parent=window)
-                self.logger.exception("Could not index package %s", package)
-                return
-            self._open_package_members(package, members)
-        ttk.Button(footer, text="Open package", command=browse_selected).pack(
-            side="right", padx=(4, 0))
-        ttk.Button(footer, text="Close", command=window.destroy).pack(side="right")
-
-    def _open_package_members(self, package, members):
-        """Show virtual package paths and export selected members to res/."""
-        window = tk.Toplevel(self.root)
-        window.title("Package contents — %s" % package.name)
-        window.geometry("900x600")
-        window.transient(self.root)
-        ttk.Label(
-            window,
-            text="Select files or folders' contents. Paths are restored below project res/."
-        ).pack(anchor="w", padx=8, pady=6)
-        body = ttk.Frame(window, padding=(8, 0, 8, 8))
-        body.pack(fill="both", expand=True)
-        body.rowconfigure(0, weight=1)
-        body.columnconfigure(0, weight=1)
-        listing = tk.Listbox(body, selectmode="extended", exportselection=False)
-        scroll = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
-        listing.configure(yscrollcommand=scroll.set)
-        listing.grid(row=0, column=0, sticky="nsew")
-        scroll.grid(row=0, column=1, sticky="ns")
-        for member in members:
-            listing.insert("end", "%s  |  %s bytes" % (
-                member["member_path"], member["size"]))
-        footer = ttk.Frame(window, padding=8)
-        footer.pack(fill="x")
-        ttk.Label(footer, text="%d files in package" % len(members)).pack(side="left")
-
-        def select_all():
-            listing.selection_set(0, "end")
-
-        def export_selected():
-            indexes = list(listing.curselection())
-            if not indexes:
-                messagebox.showinfo(
-                    "Export package files", "Select at least one member.", parent=window)
-                return
-            selected = [members[index]["member_path"] for index in indexes]
-            destination = workspace_root(__file__)
-            try:
-                extracted = extract_zip_members(
-                    package, destination, selected,
-                    overwrite=False,
-                    max_member_bytes=int(self.config.get("client_source", {}).get(
-                        "package_max_member_bytes", 536870912)),
-                    max_total_bytes=int(self.config.get("client_source", {}).get(
-                        "package_max_total_bytes", 2147483648)))
-                decoded_count = 0
-                decompiled_count = 0
-                python27_valid_count = 0
-                python27_invalid_count = 0
-                decode_errors = []
-                for item in extracted:
-                    try:
-                        source_path = Path(item["path"])
-                        if source_path.suffix.lower() in (".pyc", ".pyo"):
-                            result = decompile_pyc_resource(
-                                source_path, destination)
-                            if result.get("decompiled"):
-                                decompiled_count += 1
-                                if result.get("python27_compatible"):
-                                    python27_valid_count += 1
-                                else:
-                                    python27_invalid_count += 1
-                        else:
-                            result = decode_packed_resource(
-                                source_path, destination)
-                            if result.get("decoded"):
-                                decoded_count += 1
-                    except Exception as decode_error:
-                        decode_errors.append("%s: %s" % (
-                            item["relative_path"], decode_error))
-                        self.logger.exception(
-                            "Resource decoding/decompilation failed: %s",
-                            item["relative_path"])
-            except FileExistsError as exc:
-                messagebox.showwarning(
-                    "Existing file preserved",
-                    "%s\\n\\nNo existing file was overwritten. Resolve the conflict "
-                    "explicitly before retrying." % exc, parent=window)
-                return
-            except Exception as exc:
-                self.logger.exception("Package extraction failed: %s", package)
-                messagebox.showerror("Package extraction failed", str(exc), parent=window)
-                return
-            error_count = len(decode_errors)
-            self.client_source_status.set(
-                "Exported %d files; XML decoded %d; PYCs decompiled %d "
-                "(Python 2.7 syntax valid %d, review %d); errors %d." %
-                (len(extracted), decoded_count, decompiled_count,
-                 python27_valid_count, python27_invalid_count, error_count))
-            self._set_status(
-                "Exported %d files from %s; XML decoded %d; PYCs decompiled %d "
-                "(Python 2.7 valid %d, review %d); errors %d." %
-                (len(extracted), package.name, decoded_count, decompiled_count,
-                 python27_valid_count, python27_invalid_count, error_count))
-            self.logger.info(
-                "Exported %d members from %s into %s; XML decoded=%d PYCs decompiled=%d "
-                "Python27-valid=%d review=%d errors=%d",
-                len(extracted), package, destination, decoded_count,
-                decompiled_count, python27_valid_count, python27_invalid_count,
-                error_count)
-            details = (
-                "Exported %d files; decoded %d PackedSection XML files; "
-                "decompiled %d Python bytecode files. Python 2.7.18 syntax: "
-                "%d valid, %d need review. Errors: %d. Original package was not modified."
-            ) % (len(extracted), decoded_count, decompiled_count,
-                 python27_valid_count, python27_invalid_count, error_count)
-            if decode_errors:
-                details += "\n\n" + "\n".join(decode_errors[:5])
-            messagebox.showinfo(
-                "Export complete", details, parent=window)
-        ttk.Button(footer, text="Select all", command=select_all).pack(
-            side="right", padx=(4, 0))
-        ttk.Button(footer, text="Export selected to res", command=export_selected).pack(
-            side="right", padx=(4, 0))
-        ttk.Button(footer, text="Close", command=window.destroy).pack(side="right")
+    def _on_package_browser_status(self, message):
+        self.client_source_status.set(message)
+        self._set_status(message)
 
     def save_main_config(self):
         path = BASE / "main_config.json"
@@ -593,65 +490,89 @@ class App:
     def start_client_inventory(self):
         if (self._client_job_thread is not None and
                 self._client_job_thread.is_alive()):
-            self._set_status("A local client-source task is already running.")
+            self._set_status("Client Inventory is already running.")
             return
         root = Path(self.client_root_var.get().strip()).expanduser()
         if not root.is_dir():
             messagebox.showerror(
-                "Client folder",
-                "Select an existing World of Tanks client folder.")
+                "Client folder", "Select an existing World of Tanks client folder.")
+            self._refresh_client_source_controls()
             return
         self.config.setdefault("client_source", {})["root_path"] = str(root)
         self.save_main_config()
-        self.client_inventory_button.configure(state="disabled")
-        self.client_copy_button.configure(state="disabled")
-        self.client_source_status.set("Scanning local files...")
+        self._package_inventory_ready = False
+        self._package_inventory_summary = None
+        self._client_inventory = []
+        self._inventory_log = []
+        self._refresh_client_source_controls()
+        self.client_source_status.set("Inventory: scanning client folders and .pkg files...")
         self.status_progress.start(12)
-        self._set_status(
-            "Building local client inventory; REPL remains independent.")
+        self._set_status("Building a deep client inventory; package contents are not extracted.")
+
+        def report(message):
+            self._client_job_queue.put(("progress", str(message)))
 
         def run():
             try:
-                entries = inventory_client_tree(
-                    str(root), max_files=int(self.config.get("client_source", {}).get(
-                        "max_inventory_files", 200000)))
-                self._client_job_queue.put((entries, None))
+                result = build_client_inventory(
+                    root, self._inventory_path, progress=report,
+                    max_entries=int(self.config.get("client_source", {}).get(
+                        "max_inventory_entries", 2000000)))
+                self._client_job_queue.put(("result", result, None))
             except Exception as exc:
-                self._client_job_queue.put((None, exc))
+                self._client_job_queue.put(("result", None, exc))
+
         self._client_job_thread = threading.Thread(
-            target=run, name="client-source-inventory", daemon=True)
+            target=run, name="client-package-inventory", daemon=True)
         self._client_job_thread.start()
+        self._refresh_client_source_controls()
         self.root.after(150, self._poll_client_job)
 
     def _poll_client_job(self):
         try:
-            entries, error = self._client_job_queue.get_nowait()
+            message = self._client_job_queue.get_nowait()
         except queue.Empty:
-            if self._client_job_thread is not None and self._client_job_thread.is_alive():
+            if (self._client_job_thread is not None and
+                    self._client_job_thread.is_alive()):
                 self.root.after(150, self._poll_client_job)
             return
-        self.status_progress.stop()
-        self.client_inventory_button.configure(state="normal")
-        if error is not None:
-            self.client_source_status.set("Inventory failed.")
-            self._set_status("Client inventory failed: %s" % error)
-            self.logger.error("Local client inventory failed: %s", error)
+
+        if message[0] == "progress":
+            line = message[1]
+            self._inventory_log.append(line)
+            self.client_source_status.set(line)
+            self._set_status(line)
+            self.root.after(100, self._poll_client_job)
             return
-        self._client_inventory = entries
-        inventory_dir = BASE / self.config.get("client_source", {}).get(
-            "inventory_dir", "wotdata/local_sources")
-        inventory_path = inventory_dir / "client_inventory.jsonl"
-        try:
-            save_inventory(inventory_path, entries)
-            self.client_source_status.set(
-                "%d files inventoried. Select files to copy into project res." % len(entries))
-            self.client_copy_button.configure(state="normal" if entries else "disabled")
-            self._set_status("Client inventory complete: %d files." % len(entries))
-            self.logger.info("Client inventory completed: %d files from %s",
-                             len(entries), self.client_root_var.get())
-        except Exception as exc:
-            self._set_status("Inventory created but could not be saved: %s" % exc)
-            self.logger.exception("Could not save local client inventory")
+
+        _, result, error = message
+        self.status_progress.stop()
+        self._client_job_thread = None
+        if error is not None:
+            self._package_inventory_ready = False
+            self.client_source_status.set("Inventory failed: %s" % error)
+            self._set_status("Client inventory failed: %s" % error)
+            self._inventory_log.append("Inventory failed: %s" % error)
+            self._refresh_client_source_controls()
+            return
+
+        summary = result["summary"]
+        self._package_inventory_summary = summary
+        self._client_inventory = result.get("regular_files", [])
+        self._package_inventory_ready = True
+        totals = summary.get("totals", {})
+        message = (
+            "Inventory complete: %d packages, %d package files, "
+            "%d client files, %d directories, %d issues. Map: %s" %
+            (summary.get("package_count", 0),
+             totals.get("package_files", 0),
+             totals.get("client_files", 0),
+             totals.get("client_directories", 0),
+             summary.get("error_count", 0), self._inventory_path))
+        self._inventory_log.append(message)
+        self.client_source_status.set(message)
+        self._set_status(message)
+        self._refresh_client_source_controls()
 
     def open_client_copy_dialog(self):
         if not self._client_inventory:
