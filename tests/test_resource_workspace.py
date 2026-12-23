@@ -209,7 +209,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         self.assertTrue(validate_python27_source(normalized)["valid"])
 
     def test_python27_grammar_accepts_python2_print_statement(self):
-        result = validate_python27_source("print 'legacy client\n'")
+        result = validate_python27_source(r"print 'legacy client\n'")
         self.assertTrue(result["valid"], result["error"])
 
     def test_package_source_manifest_label_is_portable(self):
