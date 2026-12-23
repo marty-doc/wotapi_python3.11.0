@@ -1,6 +1,8 @@
 import json
 import struct
 import tempfile
+import types
+import sys
 import unittest
 import zipfile
 from pathlib import Path
@@ -8,6 +10,7 @@ from pathlib import Path
 from include.resource_workspace import (
     decode_packed_resource,
     decode_packed_section_bytes,
+    decompile_pyc_resource,
     extract_zip_members,
     _safe_relative_path,
 )
@@ -115,6 +118,58 @@ class ResourceWorkspaceTests(unittest.TestCase):
                 decode_packed_resource(source, root)
 
             self.assertEqual(decoded.read_bytes(), b"previous-result")
+
+    def test_pyc_decompilation_uses_uncompyle6_and_preserves_bytecode(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "scripts" / "example.pyc"
+            source.parent.mkdir(parents=True)
+            original = b"python27-bytecode-fixture"
+            source.write_bytes(original)
+
+            fake_module = types.ModuleType("uncompyle6")
+
+            def fake_decompile_file(filename, output):
+                self.assertEqual(filename, str(source.resolve()))
+                output.write("# Decompiled fixture\\ndef example():\\n    return 42\\n")
+
+            fake_module.decompile_file = fake_decompile_file
+            previous = sys.modules.get("uncompyle6")
+            sys.modules["uncompyle6"] = fake_module
+            try:
+                result = decompile_pyc_resource(source, root)
+            finally:
+                if previous is None:
+                    sys.modules.pop("uncompyle6", None)
+                else:
+                    sys.modules["uncompyle6"] = previous
+
+            output = root / "scripts" / "example.py"
+            self.assertTrue(result["decompiled"])
+            self.assertEqual(source.read_bytes(), original)
+            self.assertIn("def example():", output.read_text(encoding="utf-8"))
+            rows = [json.loads(line) for line in (
+                root / "_source_manifest.jsonl").read_text(
+                    encoding="utf-8").splitlines()]
+            self.assertEqual(rows[-1]["source_project_path"],
+                             "scripts/example.pyc")
+            self.assertEqual(rows[-1]["decompiled_project_path"],
+                             "scripts/example.py")
+            self.assertEqual(rows[-1]["decompiler"], "uncompyle6")
+
+    def test_pyc_decompilation_does_not_overwrite_existing_py(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "example.pyc"
+            output = root / "example.py"
+            root.mkdir()
+            source.write_bytes(b"bytecode")
+            output.write_bytes(b"keep this")
+
+            with self.assertRaises(FileExistsError):
+                decompile_pyc_resource(source, root)
+
+            self.assertEqual(output.read_bytes(), b"keep this")
 
     def test_non_packed_file_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as temporary:
