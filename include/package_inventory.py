@@ -364,8 +364,9 @@ def export_package_inventory_entries(client_root, res_root, entries,
 
     results = []
     by_package = {}
-    for package_path, member, index, target in selected:
-        by_package.setdefault(package_path, []).append((member, index, target))
+    for package_path, member, index, target, export_member in selected:
+        by_package.setdefault(package_path, []).append(
+            (member, index, target, export_member))
     for package_path, members in by_package.items():
         with zipfile.ZipFile(str(package_path), "r") as archive:
             infos = archive.infolist()
