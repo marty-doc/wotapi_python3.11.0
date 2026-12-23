@@ -199,24 +199,24 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
 
     def test_only_final_unindented_module_return_is_removed(self):
-        source = ("def f():\\n    return 1\\nclass C(object):\\n"
-                  "    def m(self):\\n        return 2\\nreturn\\n")
+        source = ("def f():\n    return 1\nclass C(object):\n"
+                  "    def m(self):\n        return 2\nreturn\n")
         normalized, removed = normalize_decompiled_python27_source(source)
         self.assertTrue(removed)
         self.assertIn("    return 1", normalized)
         self.assertIn("        return 2", normalized)
-        self.assertNotRegex(normalized, r"(?m)^return\\s*$")
+        self.assertNotRegex(normalized, r"(?m)^return\s*$")
         self.assertTrue(validate_python27_source(normalized)["valid"])
 
     def test_python27_grammar_accepts_python2_print_statement(self):
-        result = validate_python27_source("print 'legacy client\\n'")
+        result = validate_python27_source("print 'legacy client\n'")
         self.assertTrue(result["valid"], result["error"])
 
     def test_package_source_manifest_label_is_portable(self):
         self.assertEqual(_portable_package_source(
-            r"D:\\Denis\\World_of_Tanks_EU\\res\\packages\\scripts.pkg"),
+            r"D:\\Denis\\World_of_Tanks_EU\\res\\packages\scripts.pkg"),
             "client:res/packages/scripts.pkg")
-        self.assertEqual(_portable_package_source(r"E:\\temp\\sample.pkg"),
+        self.assertEqual(_portable_package_source(r"E:\\temp\sample.pkg"),
                          "external-package:sample.pkg")
 
     def test_non_packed_file_is_left_unchanged(self):
