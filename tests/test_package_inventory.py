@@ -87,6 +87,37 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(package.read_bytes(), original_package)
             self.assertTrue((res_root / "_source_manifest.jsonl").is_file())
 
+    def test_export_strips_package_named_top_level_directory_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            package_dir = client / "res" / "packages"
+            package_dir.mkdir(parents=True)
+            package = package_dir / "advent_calendar.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr(
+                    "advent_calendar/scripts/client/__init__.py", b"# client")
+            res_root = base / "project" / "res"
+            inventory_path = res_root / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+
+            exported = export_package_inventory_entries(client, res_root, selected)
+
+            expected = res_root / "scripts" / "client" / "__init__.py"
+            redundant = res_root / "advent_calendar" / "scripts" / "client" / "__init__.py"
+            self.assertEqual(len(exported), 1)
+            self.assertEqual(Path(exported[0]["path"]), expected)
+            self.assertEqual(expected.read_bytes(), b"# client")
+            self.assertFalse(redundant.exists())
+            self.assertEqual(exported[0]["member_path"],
+                             "advent_calendar/scripts/client/__init__.py")
+
     def test_export_replaces_existing_project_file(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

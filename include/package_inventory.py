@@ -303,6 +303,15 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
     }
 
 
+def _package_export_member_path(package_path, member_path):
+    """Drop a redundant archive root only when it matches the .pkg filename."""
+    parts = member_path.split("/")
+    package_root = Path(package_path).stem
+    if len(parts) > 1 and parts[0].casefold() == package_root.casefold():
+        return "/".join(parts[1:])
+    return member_path
+
+
 def export_package_inventory_entries(client_root, res_root, entries,
                                      max_member_bytes=536870912,
                                      max_total_bytes=2147483648,
@@ -328,19 +337,21 @@ def export_package_inventory_entries(client_root, res_root, entries,
                              % package_relative)
         member = entry.get("member_path", "")
         relative, normalized = _safe_relative_path(member)
+        export_member = _package_export_member_path(package_path, normalized)
+        export_relative, export_normalized = _safe_relative_path(export_member)
         key = (str(package_path), normalized, int(entry.get("archive_index", -1)))
         if key in seen_sources:
             continue
         seen_sources.add(key)
-        target = (destination / relative).resolve()
+        target = (destination / export_relative).resolve()
         if not _inside(destination, target):
-            raise ValueError("Export path escapes project res/: %s" % normalized)
+            raise ValueError("Export path escapes project res/: %s" % export_normalized)
         target_key = os.path.normcase(str(target))
         if target_key in targets:
             raise ValueError(
                 "Selected package members collide at %s (sources: %s and %s). "
                 "Choose one source at a time." %
-                (normalized, targets[target_key], package_relative.as_posix()))
+                (export_normalized, targets[target_key], package_relative.as_posix()))
         targets[target_key] = package_relative.as_posix()
         size = int(entry.get("size", 0))
         if size > int(max_member_bytes):
@@ -348,7 +359,8 @@ def export_package_inventory_entries(client_root, res_root, entries,
         total_size += size
         if total_size > int(max_total_bytes):
             raise ValueError("Selected files exceed the total export size limit.")
-        selected.append((package_path, normalized, int(entry["archive_index"]), target))
+        selected.append((package_path, normalized, int(entry["archive_index"]), target,
+                        export_normalized))
 
     results = []
     by_package = {}
@@ -357,7 +369,7 @@ def export_package_inventory_entries(client_root, res_root, entries,
     for package_path, members in by_package.items():
         with zipfile.ZipFile(str(package_path), "r") as archive:
             infos = archive.infolist()
-            for member, index, target in members:
+            for member, index, target, export_member in members:
                 if index < 0 or index >= len(infos):
                     raise ValueError("Package index changed; rerun Inventory: %s" %
                                      package_path.name)
@@ -387,7 +399,7 @@ def export_package_inventory_entries(client_root, res_root, entries,
                 with archive.open(info, "r") as source:
                     result = install_package_member(
                         destination, str(package_path), member, source,
-                        overwrite=True)
+                        overwrite=True, project_path=export_member)
                 if after_export is not None:
                     try:
                         result["post_process"] = after_export(result)

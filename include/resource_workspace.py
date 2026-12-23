@@ -95,16 +95,19 @@ def validate_python27_source(source):
 
 
 def install_package_member(res_root, package_source, member_path, source,
-                           overwrite=False):
-    """Atomically extract one package member under res/member_path.
+                           overwrite=False, project_path=None):
+    """Atomically extract one package member under its project-relative path.
 
-    source may be bytes or a binary file-like object. Existing files are
-    preserved unless overwrite=True is explicitly requested.
+    member_path records the path inside the archive. project_path optionally
+    supplies a normalized destination path when the archive has a redundant
+    top-level directory matching the package name.
     """
     root = Path(res_root).resolve()
     relative, normalized = _safe_relative_path(member_path)
+    project_relative, project_normalized = _safe_relative_path(
+        project_path if project_path is not None else member_path)
     root.mkdir(parents=True, exist_ok=True)
-    target = (root / relative).resolve()
+    target = (root / project_relative).resolve()
     if not _inside(root, target):
         raise ValueError("Package member escapes project res/")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -135,7 +138,7 @@ def install_package_member(res_root, package_source, member_path, source,
 
     manifest = root / "_source_manifest.jsonl"
     row = {
-        "project_path": normalized,
+        "project_path": project_normalized,
         "source_kind": "package_member",
         "package_source": _portable_package_source(package_source),
         "member_path": normalized,
@@ -146,7 +149,8 @@ def install_package_member(res_root, package_source, member_path, source,
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
         stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-    return {"path": str(target), "relative_path": normalized,
+    return {"path": str(target), "relative_path": project_normalized,
+            "member_path": normalized,
             "size": row["size"], "sha256": digest}
 
 
