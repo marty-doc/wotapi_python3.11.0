@@ -376,7 +376,8 @@ def export_package_inventory_entries(client_root, res_root, entries,
                 if (int(info.file_size) != int(
                         next(row["size"] for row in entries
                              if row.get("kind") == "package_file" and
-                             row.get("package_path") == package_path.relative_to(root).as_posix() and
+                             row.get("package_path") ==
+                                 package_path.relative_to(root).as_posix() and
                              row.get("member_path") == member and
                              int(row.get("archive_index", -1)) == index))):
                     raise ValueError("Package member size changed; rerun Inventory: %s" %
