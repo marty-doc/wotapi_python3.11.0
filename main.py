@@ -1,13 +1,16 @@
 """WoT API Scanner — main GUI and application bootstrap."""
 import json
 import logging
+import queue
+import threading
 import tkinter as tk
 import tkinter.font as tkfont
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
+from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -84,6 +87,9 @@ class App:
         self._status_request_id = None
         self._active_scan_level = None
         self._data_callbacks = {}
+        self._client_inventory = []
+        self._client_job_thread = None
+        self._client_job_queue = queue.Queue()
         self.records = {}
         self.tree_actions = {}
         self.descriptions = {}
@@ -164,7 +170,32 @@ class App:
             self.level_progress[level] = progress
             self.level_state[level] = state
 
+
+        # Local client source is independent from the live REPL and from the
+        # existing WoT client res browser component.
+        source_cfg = self.config.setdefault("client_source", {})
+        source_box = ttk.LabelFrame(
+            outer, text="WoT Client — Research Source",
+            style="Section.TLabelframe", padding=6)
+        source_box.pack(fill="x", pady=(0, 8))
+        self.client_root_var = tk.StringVar(value=source_cfg.get("root_path", ""))
+        ttk.Label(source_box, text="Client folder:").pack(side="left")
+        self.client_path_entry = ttk.Entry(source_box, textvariable=self.client_root_var)
+        self.client_path_entry.pack(side="left", fill="x", expand=True, padx=(6, 6))
+        ttk.Button(source_box, text="Browse...", command=self.browse_client_root).pack(side="left", padx=(0, 4))
+        self.client_inventory_button = ttk.Button(
+            source_box, text="Inventory", command=self.start_client_inventory)
+        self.client_inventory_button.pack(side="left", padx=(0, 4))
+        self.client_copy_button = ttk.Button(
+            source_box, text="Copy selected...", command=self.open_client_copy_dialog,
+            state="disabled")
+        self.client_copy_button.pack(side="left")
+        self.client_source_status = tk.StringVar(value="No local client inventory yet.")
+        ttk.Label(source_box, textvariable=self.client_source_status,
+                  foreground="#666").pack(anchor="w", pady=(4, 0))
+
         # Left controls: REPL toggle above the WOTDATA load button.
+
         action_row = ttk.Frame(outer)
         action_row.pack(fill="x", pady=(0, 8))
         left_actions = ttk.Frame(action_row)
@@ -318,6 +349,132 @@ class App:
         widget.bind("<MouseWheel>", on_mousewheel)
         widget.bind("<Button-4>", on_mousewheel)
         widget.bind("<Button-5>", on_mousewheel)
+
+
+    def browse_client_root(self):
+        selected = filedialog.askdirectory(
+            title="Select World of Tanks client folder",
+            initialdir=self.client_root_var.get().strip() or str(Path.home()))
+        if selected:
+            self.client_root_var.set(selected)
+            self.config.setdefault("client_source", {})["root_path"] = selected
+            self.save_main_config()
+
+    def save_main_config(self):
+        path = BASE / "main_config.json"
+        temporary = path.with_suffix(".json.tmp")
+        temporary.write_text(
+            json.dumps(self.config, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+        temporary.replace(path)
+
+    def start_client_inventory(self):
+        if self._client_job_thread is not None and self._client_job_thread.is_alive():
+            self._set_status("A local client-source task is already running.")
+            return
+        root = Path(self.client_root_var.get().strip()).expanduser()
+        if not root.is_dir():
+            messagebox.showerror("Client folder", "Select an existing World of Tanks client folder.")
+            return
+        self.config.setdefault("client_source", {})["root_path"] = str(root)
+        self.save_main_config()
+        self.client_inventory_button.configure(state="disabled")
+        self.client_copy_button.configure(state="disabled")
+        self.client_source_status.set("Scanning local files...")
+        self.status_progress.start(12)
+        self._set_status("Building local client inventory; REPL remains independent.")
+        def run():
+            try:
+                entries = inventory_client_tree(
+                    str(root), max_files=int(self.config.get("client_source", {}).get(
+                        "max_inventory_files", 200000)))
+                self._client_job_queue.put((entries, None))
+            except Exception as exc:
+                self._client_job_queue.put((None, exc))
+        self._client_job_thread = threading.Thread(
+            target=run, name="client-source-inventory", daemon=True)
+        self._client_job_thread.start()
+        self.root.after(150, self._poll_client_job)
+
+    def _poll_client_job(self):
+        try:
+            entries, error = self._client_job_queue.get_nowait()
+        except queue.Empty:
+            if self._client_job_thread is not None and self._client_job_thread.is_alive():
+                self.root.after(150, self._poll_client_job)
+            return
+        self.status_progress.stop()
+        self.client_inventory_button.configure(state="normal")
+        if error is not None:
+            self.client_source_status.set("Inventory failed.")
+            self._set_status("Client inventory failed: %s" % error)
+            self.logger.error("Local client inventory failed: %s", error)
+            return
+        self._client_inventory = entries
+        inventory_dir = BASE / self.config.get("client_source", {}).get(
+            "inventory_dir", "wotdata/local_sources")
+        inventory_path = inventory_dir / "client_inventory.jsonl"
+        try:
+            save_inventory(inventory_path, entries)
+            self.client_source_status.set(
+                "%d files inventoried. Select files to copy into project res." % len(entries))
+            self.client_copy_button.configure(state="normal" if entries else "disabled")
+            self._set_status("Client inventory complete: %d files." % len(entries))
+            self.logger.info("Client inventory completed: %d files from %s",
+                             len(entries), self.client_root_var.get())
+        except Exception as exc:
+            self._set_status("Inventory created but could not be saved: %s" % exc)
+            self.logger.exception("Could not save local client inventory")
+
+    def open_client_copy_dialog(self):
+        if not self._client_inventory:
+            self._set_status("Run client Inventory first.")
+            return
+        window = tk.Toplevel(self.root)
+        window.title("Select client files to copy into project res")
+        window.geometry("850x520")
+        window.transient(self.root)
+        ttk.Label(window, text=(
+            "Select files explicitly. Originals in the installed game folder are never modified."
+        )).pack(fill="x", padx=8, pady=8)
+        body = ttk.Frame(window, padding=(8, 0, 8, 8))
+        body.pack(fill="both", expand=True)
+        body.rowconfigure(0, weight=1)
+        body.columnconfigure(0, weight=1)
+        listing = tk.Listbox(body, selectmode="extended", exportselection=False)
+        scroll = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
+        listing.configure(yscrollcommand=scroll.set)
+        listing.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        for entry in self._client_inventory:
+            listing.insert("end", "%s | %s bytes | %s" % (
+                entry["relative_path"], entry["size"], entry["category"]))
+        footer = ttk.Frame(window, padding=8)
+        footer.pack(fill="x")
+        ttk.Label(footer, text="%d files available; Ctrl/Shift selects multiple." %
+                  len(self._client_inventory)).pack(side="left")
+        def copy_now():
+            indexes = list(listing.curselection())
+            if not indexes:
+                messagebox.showinfo("Copy files", "Select at least one file.", parent=window)
+                return
+            selected = [self._client_inventory[index] for index in indexes]
+            destination = BASE / self.config.get("client_source", {}).get(
+                "project_res_path", "res")
+            try:
+                copied = copy_selected_client_files(
+                    self.client_root_var.get(), str(destination), selected)
+            except Exception as exc:
+                self.logger.exception("Client file copy failed")
+                messagebox.showerror("Copy failed", str(exc), parent=window)
+                return
+            window.destroy()
+            self.client_source_status.set("Copied %d files into %s." % (
+                len(copied), destination))
+            self._set_status("Copied %d selected client files into project res." % len(copied))
+            self.logger.info("Copied %d client files into %s", len(copied), destination)
+        ttk.Button(footer, text="Copy selected", command=copy_now).pack(side="right", padx=(4, 0))
+        ttk.Button(footer, text="Cancel", command=window.destroy).pack(side="right")
 
     def _set_status(self, message):
         self.status.set(message)

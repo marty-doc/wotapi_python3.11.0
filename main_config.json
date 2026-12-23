@@ -39,13 +39,23 @@
     "python_version": "2.7"
   },
   "research": {
-    "mode": "repl_only",
+    "mode": "hybrid_local_and_repl",
     "ai_enabled": false,
-    "local_source_research": false
+    "local_source_research": true
   },
   "ui": {
     "font_family": "Courier New",
     "font_size": 8,
     "font_weight": "normal"
+  },
+  "client_source": {
+    "root_path": "",
+    "project_res_path": "res",
+    "inventory_dir": "wotdata/local_sources",
+    "max_inventory_files": 200000,
+    "follow_symlinks": false,
+    "copy_policy": "selected_only",
+    "preserve_originals": true,
+    "hash_copied_files": true
   }
 }
