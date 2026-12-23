@@ -131,7 +131,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
             def fake_decompile_file(filename, output):
                 self.assertEqual(filename, str(source.resolve()))
-                output.write("# Decompiled fixture\\ndef example():\\n    return 42\\n")
+                output.write("# Decompiled fixture\ndef example():\n    return 42\n")
 
             fake_module.decompile_file = fake_decompile_file
             previous = sys.modules.get("uncompyle6")
