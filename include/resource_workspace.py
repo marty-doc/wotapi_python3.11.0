@@ -276,6 +276,92 @@ def decode_packed_resource(path, res_root):
     }
 
 
+
+def decompile_pyc_resource(path, res_root):
+    """Decompile one Python 2.7/other supported .pyc using uncompyle6.
+
+    The original bytecode is retained. Source is written atomically as a
+    sibling .py file and never replaces an existing source file.
+    """
+    import io
+
+    path = Path(path).resolve()
+    root = Path(res_root).resolve()
+    if not _inside(root, path) or not path.is_file():
+        raise ValueError("Decompile input must be an existing file inside project res/")
+    if path.suffix.lower() not in (".pyc", ".pyo"):
+        return {"decompiled": False, "path": str(path),
+                "reason": "not_python_bytecode"}
+
+    output_path = path.with_suffix(".py")
+    if output_path.exists():
+        raise FileExistsError(
+            "Decompiled source destination already exists: %s" % output_path)
+
+    try:
+        from uncompyle6 import decompile_file
+    except ImportError as exc:
+        raise RuntimeError(
+            "uncompyle6 is not installed in the Python 3.11 environment "
+            "running WoT API Browser.") from exc
+
+    buffer = io.StringIO()
+    try:
+        decompile_file(str(path), buffer)
+    except Exception as exc:
+        raise RuntimeError("uncompyle6 could not decompile %s: %s" %
+                           (path.name, exc)) from exc
+    source = buffer.getvalue()
+    if not source.strip():
+        raise RuntimeError("uncompyle6 returned empty source for %s" % path.name)
+
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=".wot_decompiled_", suffix=".tmp", dir=str(path.parent))
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+            stream.write(source)
+            if not source.endswith("\\n"):
+                stream.write("\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        if output_path.exists():
+            raise FileExistsError(
+                "Decompiled source destination already exists: %s" % output_path)
+        os.replace(str(temporary), str(output_path))
+    except Exception:
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        raise
+
+    relative_source = path.relative_to(root).as_posix()
+    relative_output = output_path.relative_to(root).as_posix()
+    manifest = root / "_source_manifest.jsonl"
+    row = {
+        "source_kind": "decompiled_python_bytecode",
+        "source_project_path": relative_source,
+        "decompiled_project_path": relative_output,
+        "source_sha256": _sha256_file(path),
+        "decompiled_sha256": _sha256_file(output_path),
+        "size": int(output_path.stat().st_size),
+        "decompiled_at": int(time.time()),
+        "decompiler": "uncompyle6",
+        "decompiler_runtime": "Python %d.%d" % (
+            __import__("sys").version_info[0],
+            __import__("sys").version_info[1])
+    }
+    with manifest.open("a", encoding="utf-8", newline="") as stream:
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+
+    return {
+        "decompiled": True,
+        "path": str(output_path),
+        "source_path": str(path),
+        "size": int(output_path.stat().st_size)
+    }
+
 def list_zip_members(package_path):
     """List members of ZIP-compatible containers without extracting them.
 
