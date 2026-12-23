@@ -56,6 +56,9 @@
     "follow_symlinks": false,
     "copy_policy": "selected_only",
     "preserve_originals": true,
-    "hash_copied_files": true
+    "hash_copied_files": true,
+    "package_member_policy": "preserve_virtual_path",
+    "package_overwrite_policy": "never",
+    "package_max_member_bytes": 536870912
   }
 }
