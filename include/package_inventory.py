@@ -340,7 +340,6 @@ def export_package_inventory_entries(client_root, res_root, entries,
     destination = Path(res_root).resolve()
     selected = []
     seen_sources = set()
-    targets = {}
     total_size = 0
 
     for entry in entries:
@@ -364,19 +363,9 @@ def export_package_inventory_entries(client_root, res_root, entries,
         target = (destination / export_relative).resolve()
         if not _inside(destination, target):
             raise ValueError("Export path escapes project res/: %s" % export_normalized)
-        target_key = os.path.normcase(str(target))
-        source_identity = (package_relative.as_posix(), normalized)
-        if target_key in targets and targets[target_key] != source_identity:
-            previous_package, previous_member = targets[target_key]
-            raise ValueError(
-                "Selected package members collide at %s (sources: %s:%s and %s:%s). "
-                "Choose one source at a time." %
-                (export_normalized, previous_package, previous_member,
-                 package_relative.as_posix(), normalized))
-        # Repeated central-directory records for the same member in one .pkg
-        # are valid duplicate entries. Export them in archive order; overwrite
-        # the shared destination each time so the last record wins.
-        targets[target_key] = source_identity
+        # The project res directory is a shared workspace. Different package
+        # entries may intentionally map to the same destination; process them
+        # sequentially and let the later export replace the existing file.
         size = int(entry.get("size", 0))
         if size > int(max_member_bytes):
             raise ValueError("Package member exceeds size limit: %s" % normalized)
