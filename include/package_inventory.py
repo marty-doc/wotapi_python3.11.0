@@ -440,12 +440,9 @@ class PackageBrowserWindow:
         ttk.Label(top, text="Original .pkg files remain unchanged",
                   foreground="#47734a").pack(side="right")
 
-        panes = ttk.Panedwindow(outer, orient="horizontal")
-        panes.pack(fill="both", expand=True)
-        tree_frame = ttk.LabelFrame(panes, text="Combined directory tree", padding=5)
-        ext_frame = ttk.LabelFrame(panes, text="File extensions", padding=5)
-        panes.add(tree_frame, weight=4)
-        panes.add(ext_frame, weight=1)
+        tree_frame = ttk.LabelFrame(
+            outer, text="Combined directory tree", padding=5)
+        tree_frame.pack(fill="both", expand=True)
         tree_frame.rowconfigure(0, weight=1)
         tree_frame.columnconfigure(0, weight=1)
         self.tree = ttk.Treeview(
@@ -455,7 +452,7 @@ class PackageBrowserWindow:
         self.tree.heading("source", text="Package source")
         self.tree.heading("size", text="Bytes")
         self.tree.column("#0", width=360, minwidth=180)
-        self.tree.column("source", width=180, minwidth=100)
+        self.tree.column("source", width=260, minwidth=140)
         self.tree.column("size", width=85, anchor="e", stretch=False)
         yscroll = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
         xscroll = ttk.Scrollbar(tree_frame, orient="horizontal", command=self.tree.xview)
@@ -466,16 +463,25 @@ class PackageBrowserWindow:
         self.tree.bind("<<TreeviewOpen>>", self._expand_node)
         self._bind_wheel(self.tree)
 
-        ext_frame.rowconfigure(1, weight=1)
-        ext_frame.columnconfigure(0, weight=1)
-        ttk.Button(ext_frame, text="Select all", command=self._select_all_extensions).grid(
-            row=0, column=0, sticky="ew", pady=(0, 4))
-        self.ext_canvas = tk.Canvas(ext_frame, highlightthickness=0, width=230)
+        ext_frame = ttk.LabelFrame(
+            outer, text="Choose file extensions to export", padding=5)
+        ext_frame.pack(fill="x", pady=(6, 0))
+        ext_header = ttk.Frame(ext_frame)
+        ext_header.pack(fill="x")
+        ttk.Label(
+            ext_header,
+            text="Tick one or more extensions; counts show total package files."
+        ).pack(side="left")
+        ttk.Button(
+            ext_header, text="Select all", command=self._select_all_extensions
+        ).pack(side="right")
+        self.ext_canvas = tk.Canvas(
+            ext_frame, highlightthickness=0, height=88)
         ext_scroll = ttk.Scrollbar(
             ext_frame, orient="vertical", command=self.ext_canvas.yview)
         self.ext_canvas.configure(yscrollcommand=ext_scroll.set)
-        self.ext_canvas.grid(row=1, column=0, sticky="nsew")
-        ext_scroll.grid(row=1, column=1, sticky="ns")
+        self.ext_canvas.pack(side="left", fill="x", expand=True)
+        ext_scroll.pack(side="right", fill="y")
         self.ext_inner = ttk.Frame(self.ext_canvas)
         self.ext_canvas_window = self.ext_canvas.create_window(
             (0, 0), window=self.ext_inner, anchor="nw")
@@ -614,12 +620,16 @@ class PackageBrowserWindow:
 
     def _build_extensions(self):
         counts = self.inventory["summary"].get("package_extension_counts", {})
-        for extension, count in sorted(counts.items(), key=lambda pair: pair[0]):
+        for index, (extension, count) in enumerate(
+                sorted(counts.items(), key=lambda pair: pair[0])):
             variable = tk.BooleanVar(value=False)
             self.extension_vars[extension] = variable
             ttk.Checkbutton(
                 self.ext_inner, text="%s  (%s)" % (extension, count),
-                variable=variable).pack(anchor="w", fill="x")
+                variable=variable).grid(
+                    row=index // 4, column=index % 4, sticky="w", padx=4, pady=1)
+        for column in range(4):
+            self.ext_inner.grid_columnconfigure(column, weight=1)
         if not counts:
             ttk.Label(self.ext_inner, text="No package files found.").pack(anchor="w")
 
