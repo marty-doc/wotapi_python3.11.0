@@ -45,3 +45,8 @@ include.wotscaner_manager.ScannerStateError: class member page failed for accoun
 2026-12-22 19:06:57,382 INFO [wotapi] Level scan requested: lvl2_components
 2026-12-23 13:44:27,175 INFO [wotapi] Application initialized; WOTDATA manager PID=8040
 2026-12-23 13:44:59,253 INFO [wotapi] Client inventory completed: 19230 files from D:/Denis/World_of_Tanks_EU
+2026-12-23 13:48:19,958 INFO [wotapi] Application initialized; WOTDATA manager PID=1496
+2026-12-23 13:48:48,999 INFO [wotapi] Exported 3 members from D:\Denis\World_of_Tanks_EU\res\packages\01_karelia.pkg into D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\res; decoded=2 errors=0
+2026-12-23 13:49:33,558 INFO [wotapi] Application initialized; WOTDATA manager PID=16132
+2026-12-23 13:49:40,436 INFO [wotapi] Client inventory completed: 19230 files from D:/Denis/World_of_Tanks_EU
+2026-12-23 13:50:39,349 INFO [wotapi] Exported 3 members from D:\Denis\World_of_Tanks_EU\res\packages\scripts.pkg into D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\res; decoded=2 errors=0
