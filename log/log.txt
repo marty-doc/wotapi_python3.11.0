@@ -50,3 +50,8 @@ include.wotscaner_manager.ScannerStateError: class member page failed for accoun
 2026-12-23 13:49:33,558 INFO [wotapi] Application initialized; WOTDATA manager PID=16132
 2026-12-23 13:49:40,436 INFO [wotapi] Client inventory completed: 19230 files from D:/Denis/World_of_Tanks_EU
 2026-12-23 13:50:39,349 INFO [wotapi] Exported 3 members from D:\Denis\World_of_Tanks_EU\res\packages\scripts.pkg into D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\res; decoded=2 errors=0
+2026-12-23 14:01:40,083 INFO [wotapi] Application initialized; WOTDATA manager PID=2876
+2026-12-23 14:01:43,128 INFO [wotapi] Client inventory completed: 19230 files from D:\Denis\World_of_Tanks_EU
+2026-12-23 14:02:55,044 INFO [wotapi] Application initialized; WOTDATA manager PID=13456
+2026-12-23 14:03:11,338 INFO [wotapi] Client inventory completed: 19230 files from D:\Denis\World_of_Tanks_EU
+2026-12-23 14:04:41,314 INFO [wotapi] Exported 87 members from D:\Denis\World_of_Tanks_EU\res\packages\scripts.pkg into D:\Denis\github\wotapi_python3.11.0\wotapi_python3.11.0\res; XML decoded=76 PYCs decompiled=11 errors=0
