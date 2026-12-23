@@ -206,7 +206,11 @@ def decode_packed_section_bytes(data, root_name="root"):
 
 
 def decode_packed_resource(path, res_root):
-    """Decode one extracted PackedSection file; preserve original bytes separately."""
+    """Decode one extracted PackedSection file to a sibling *_dec file.
+
+    The extracted source file is never modified. Decoded output is written
+    atomically beside it, preserving the original package member bytes.
+    """
     path = Path(path).resolve()
     root = Path(res_root).resolve()
     if not _inside(root, path) or not path.is_file():
@@ -214,32 +218,60 @@ def decode_packed_resource(path, res_root):
     raw = path.read_bytes()
     decoded = decode_packed_section_bytes(raw)
     if decoded is None:
-        return {"decoded": False, "path": str(path), "reason": "not_packed_section"}
-    relative = path.relative_to(root)
-    original = root / "_packed_original" / relative
-    original.parent.mkdir(parents=True, exist_ok=True)
-    if original.exists():
-        raise FileExistsError("Packed original already preserved: %s" % original)
-    shutil.copy2(str(path), str(original))
-    temporary = path.with_name(path.name + ".decoded")
+        return {
+            "decoded": False,
+            "path": str(path),
+            "reason": "not_packed_section"
+        }
+
+    decoded_name = path.stem + "_dec" + path.suffix
+    decoded_path = path.with_name(decoded_name)
+    if decoded_path.exists():
+        raise FileExistsError(
+            "Decoded destination already exists: %s" % decoded_path)
+
+    ET = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
+    ET.fromstring(decoded)
+
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=".wot_decoded_", suffix=".tmp", dir=str(path.parent))
+    temporary = Path(temporary_name)
     try:
-        with temporary.open("wb") as stream:
+        with os.fdopen(fd, "wb") as stream:
             stream.write(decoded)
             stream.flush()
             os.fsync(stream.fileno())
-        ET = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
-        ET.fromstring(decoded)
-        os.replace(str(temporary), str(path))
+        if decoded_path.exists():
+            raise FileExistsError(
+                "Decoded destination already exists: %s" % decoded_path)
+        os.replace(str(temporary), str(decoded_path))
     except Exception:
         try:
             temporary.unlink()
         except OSError:
             pass
         raise
+
+    relative_source = path.relative_to(root).as_posix()
+    relative_decoded = decoded_path.relative_to(root).as_posix()
+    manifest = root / "_source_manifest.jsonl"
+    row = {
+        "source_kind": "decoded_package_member",
+        "source_project_path": relative_source,
+        "decoded_project_path": relative_decoded,
+        "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "decoded_sha256": _sha256_file(decoded_path),
+        "size": int(decoded_path.stat().st_size),
+        "decoded_at": int(time.time()),
+        "decoder": "PackedSection-v0"
+    }
+    with manifest.open("a", encoding="utf-8", newline="\\n") as stream:
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+
     return {
         "decoded": True,
-        "path": str(path),
-        "original_path": str(original),
+        "path": str(decoded_path),
+        "source_path": str(path),
         "size": len(decoded)
     }
 
