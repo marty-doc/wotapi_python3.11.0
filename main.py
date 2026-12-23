@@ -15,7 +15,7 @@ from include.manager_workers import data_manager_worker, scanner_manager_worker
 from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
 from include.resource_workspace import (
     workspace_root, list_zip_members, extract_zip_members,
-    decode_packed_resource,
+    decode_packed_resource, decompile_pyc_resource,
 )
 
 BASE = Path(__file__).resolve().parent
@@ -512,18 +512,26 @@ class App:
                     max_total_bytes=int(self.config.get("client_source", {}).get(
                         "package_max_total_bytes", 2147483648)))
                 decoded_count = 0
+                decompiled_count = 0
                 decode_errors = []
                 for item in extracted:
                     try:
-                        result = decode_packed_resource(
-                            item["path"], destination)
-                        if result.get("decoded"):
-                            decoded_count += 1
+                        source_path = Path(item["path"])
+                        if source_path.suffix.lower() in (".pyc", ".pyo"):
+                            result = decompile_pyc_resource(
+                                source_path, destination)
+                            if result.get("decompiled"):
+                                decompiled_count += 1
+                        else:
+                            result = decode_packed_resource(
+                                source_path, destination)
+                            if result.get("decoded"):
+                                decoded_count += 1
                     except Exception as decode_error:
                         decode_errors.append("%s: %s" % (
                             item["relative_path"], decode_error))
                         self.logger.exception(
-                            "Packed resource decode failed: %s",
+                            "Resource decoding/decompilation failed: %s",
                             item["relative_path"])
             except FileExistsError as exc:
                 messagebox.showwarning(
@@ -537,18 +545,20 @@ class App:
                 return
             error_count = len(decode_errors)
             self.client_source_status.set(
-                "Exported %d files; decoded %d; decode errors %d." %
-                (len(extracted), decoded_count, error_count))
+                "Exported %d files; XML decoded %d; PYCs decompiled %d; errors %d." %
+                (len(extracted), decoded_count, decompiled_count, error_count))
             self._set_status(
-                "Exported %d files from %s; decoded %d; errors %d." %
-                (len(extracted), package.name, decoded_count, error_count))
+                "Exported %d files from %s; XML decoded %d; PYCs decompiled %d; errors %d." %
+                (len(extracted), package.name, decoded_count, decompiled_count, error_count))
             self.logger.info(
-                "Exported %d members from %s into %s; decoded=%d errors=%d",
-                len(extracted), package, destination, decoded_count, error_count)
+                "Exported %d members from %s into %s; XML decoded=%d PYCs decompiled=%d errors=%d",
+                len(extracted), package, destination, decoded_count,
+                decompiled_count, error_count)
             details = (
-                "Exported %d files; decoded %d PackedSection XML files. "
-                "Decode errors: %d. Original package was not modified."
-            ) % (len(extracted), decoded_count, error_count)
+                "Exported %d files; decoded %d PackedSection XML files; "
+                "decompiled %d Python bytecode files. Errors: %d. "
+                "Original package was not modified."
+            ) % (len(extracted), decoded_count, decompiled_count, error_count)
             if decode_errors:
                 details += "\n\n" + "\n".join(decode_errors[:5])
             messagebox.showinfo(
