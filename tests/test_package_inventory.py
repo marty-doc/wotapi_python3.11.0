@@ -124,7 +124,7 @@ class PackageInventoryTests(unittest.TestCase):
             client = base / "client"
             package_dir = client / "res" / "packages"
             package_dir.mkdir(parents=True)
-            package = package_dir / "calendar_assets.pkg"
+            package = package_dir / "advent_calendar.pkg"
             with zipfile.ZipFile(
                     str(package), "w", compression=zipfile.ZIP_STORED) as archive:
                 archive.writestr(
