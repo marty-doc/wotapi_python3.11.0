@@ -102,7 +102,7 @@ def install_package_member(res_root, package_source, member_path, source,
         "extracted_at": int(time.time()),
         "status": "extracted"
     }
-    with manifest.open("a", encoding="utf-8", newline="\\n") as stream:
+    with manifest.open("a", encoding="utf-8", newline="") as stream:
         stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
     return {"path": str(target), "relative_path": normalized,
             "size": row["size"], "sha256": digest}
@@ -130,7 +130,7 @@ def decode_packed_section_bytes(data, root_name="root"):
     while True:
         if pos >= len(data):
             fail("string table terminator is missing")
-        end = data.find(b"\\x00", pos)
+        end = data.find(b"\x00", pos)
         if end < 0:
             fail("truncated string table")
         if end == pos:
@@ -265,7 +265,7 @@ def decode_packed_resource(path, res_root):
         "decoded_at": int(time.time()),
         "decoder": "PackedSection-v0"
     }
-    with manifest.open("a", encoding="utf-8", newline="\\n") as stream:
+    with manifest.open("a", encoding="utf-8", newline="") as stream:
         stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
 
     return {
@@ -306,30 +306,55 @@ def list_zip_members(package_path):
 def extract_zip_members(package_path, res_root, member_paths,
                         overwrite=False, max_member_bytes=536870912,
                         max_total_bytes=2147483648):
-    """Extract selected ZIP members with path and size validation."""
+    """Extract only selected ZIP members after a complete safety preflight."""
     package_path = Path(package_path).resolve()
+    root = Path(res_root).resolve()
     selected = set(_safe_relative_path(path)[1] for path in member_paths)
-    results = []
-    total_bytes = 0
+    if not selected:
+        return []
+
     with zipfile.ZipFile(str(package_path), "r") as archive:
+        matches = {}
         for info in archive.infolist():
             if info.is_dir():
                 continue
             _, normalized = _safe_relative_path(info.filename)
-            if normalized not in selected:
-                continue
+            if normalized in selected:
+                if normalized in matches:
+                    raise ValueError(
+                        "Duplicate package member path: %s" % normalized)
+                matches[normalized] = info
+
+        missing = selected.difference(matches)
+        if missing:
+            raise ValueError(
+                "Selected package members were not found: %s" %
+                ", ".join(sorted(missing)))
+
+        total_bytes = 0
+        for normalized, info in matches.items():
             if info.file_size > int(max_member_bytes):
-                raise ValueError("Package member exceeds configured size limit: %s" % normalized)
+                raise ValueError(
+                    "Package member exceeds configured size limit: %s" %
+                    normalized)
             total_bytes += int(info.file_size)
             if total_bytes > int(max_total_bytes):
-                raise ValueError("Selected package members exceed total extraction limit")
+                raise ValueError(
+                    "Selected package members exceed total extraction limit")
+            relative, unused = _safe_relative_path(normalized)
+            target = (root / relative).resolve()
+            if not _inside(root, target):
+                raise ValueError(
+                    "Package member escapes project res/: %s" % normalized)
+            if target.exists() and not overwrite:
+                raise FileExistsError(
+                    "Destination already exists: %s" % target)
+
+        results = []
+        for normalized in sorted(matches):
+            info = matches[normalized]
             with archive.open(info, "r") as source:
                 results.append(install_package_member(
-                    res_root, str(package_path), normalized, source,
+                    root, str(package_path), normalized, source,
                     overwrite=overwrite))
-    missing = selected.difference(
-        item["relative_path"] for item in results)
-    if missing:
-        raise ValueError("Selected package members were not found: %s" %
-                         ", ".join(sorted(missing)))
     return results
