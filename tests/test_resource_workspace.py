@@ -1,0 +1,127 @@
+import json
+import struct
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from include.resource_workspace import (
+    decode_packed_resource,
+    decode_packed_section_bytes,
+    extract_zip_members,
+)
+
+
+def packed_section_fixture():
+    """Build a minimal PackedSection v0 root with one UTF-8 string child."""
+    magic = struct.pack("<I", 0x62A14E45)
+    string_table = b"child\x00\x00"
+    root_header = struct.pack("<HI", 1, 0)
+    child_record = struct.pack("<HI", 0, 0x10000003)
+    return magic + b"\x00" + string_table + root_header + child_record + b"abc"
+
+
+class ResourceWorkspaceTests(unittest.TestCase):
+    def test_selective_extraction_preserves_virtual_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            package = base / "scripts.pkg"
+            destination = base / "res"
+            with zipfile.ZipFile(str(package), "w") as archive:
+                archive.writestr("scripts/entities.xml", b"entity-data")
+                archive.writestr("scripts/unused.xml", b"unused-data")
+
+            result = extract_zip_members(
+                package, destination, ["scripts/entities.xml"])
+
+            self.assertEqual(len(result), 1)
+            self.assertEqual(
+                (destination / "scripts" / "entities.xml").read_bytes(),
+                b"entity-data")
+            self.assertFalse(
+                (destination / "scripts" / "unused.xml").exists())
+            manifest = destination / "_source_manifest.jsonl"
+            rows = [json.loads(line) for line in manifest.read_text(
+                encoding="utf-8").splitlines()]
+            self.assertEqual(rows[0]["project_path"], "scripts/entities.xml")
+
+    def test_preflight_prevents_partial_export_on_collision(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            package = base / "scripts.pkg"
+            destination = base / "res"
+            (destination / "scripts").mkdir(parents=True)
+            (destination / "scripts" / "existing.xml").write_bytes(b"keep")
+            with zipfile.ZipFile(str(package), "w") as archive:
+                archive.writestr("scripts/new.xml", b"new")
+                archive.writestr("scripts/existing.xml", b"replace")
+
+            with self.assertRaises(FileExistsError):
+                extract_zip_members(
+                    package, destination,
+                    ["scripts/new.xml", "scripts/existing.xml"])
+
+            self.assertFalse((destination / "scripts" / "new.xml").exists())
+            self.assertEqual(
+                (destination / "scripts" / "existing.xml").read_bytes(),
+                b"keep")
+
+    def test_packed_section_decode_writes_sibling_and_keeps_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "scripts" / "entities.xml"
+            source.parent.mkdir(parents=True)
+            original = packed_section_fixture()
+            source.write_bytes(original)
+
+            decoded = decode_packed_section_bytes(original)
+            self.assertIsNotNone(decoded)
+
+            result = decode_packed_resource(source, root)
+            output = root / "scripts" / "entities_dec.xml"
+            self.assertTrue(result["decoded"])
+            self.assertEqual(source.read_bytes(), original)
+            self.assertTrue(output.is_file())
+            self.assertEqual(
+                output.read_text(encoding="utf-8").split("<child>", 1)[1]
+                .split("</child>", 1)[0],
+                "abc")
+
+            rows = [json.loads(line) for line in (
+                root / "_source_manifest.jsonl").read_text(
+                    encoding="utf-8").splitlines()]
+            self.assertEqual(rows[-1]["source_project_path"],
+                             "scripts/entities.xml")
+            self.assertEqual(rows[-1]["decoded_project_path"],
+                             "scripts/entities_dec.xml")
+
+    def test_existing_decoded_sibling_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "scripts" / "entities.xml"
+            decoded = root / "scripts" / "entities_dec.xml"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(packed_section_fixture())
+            decoded.write_bytes(b"previous-result")
+
+            with self.assertRaises(FileExistsError):
+                decode_packed_resource(source, root)
+
+            self.assertEqual(decoded.read_bytes(), b"previous-result")
+
+    def test_non_packed_file_is_left_unchanged(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "plain.xml"
+            root.mkdir()
+            source.write_bytes(b"<root />")
+
+            result = decode_packed_resource(source, root)
+
+            self.assertFalse(result["decoded"])
+            self.assertEqual(source.read_bytes(), b"<root />")
+            self.assertFalse((root / "plain_dec.xml").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
