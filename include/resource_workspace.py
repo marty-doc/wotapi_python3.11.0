@@ -276,7 +276,6 @@ def decode_packed_resource(path, res_root):
     }
 
 
-
 def decompile_pyc_resource(path, res_root):
     """Decompile one Python 2.7/other supported .pyc using uncompyle6.
 
@@ -362,11 +361,12 @@ def decompile_pyc_resource(path, res_root):
         "size": int(output_path.stat().st_size)
     }
 
-def list_zip_members(package_path):
-    """List members of ZIP-compatible containers without extracting them.
 
-    This is a generic adapter only; it does not imply that WoT .pkg files
-    use ZIP. Non-ZIP packages are reported as unsupported.
+def list_zip_members(package_path):
+    """List uncompressed ZIP_STORED members without extracting them.
+
+    WoT .pkg files are treated as ZIP-compatible containers with no compression.
+    Non-ZIP packages or compressed members are reported as unsupported.
     """
     package_path = Path(package_path)
     if not zipfile.is_zipfile(str(package_path)):
