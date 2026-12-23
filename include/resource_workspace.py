@@ -378,6 +378,10 @@ def list_zip_members(package_path):
         for info in archive.infolist():
             if info.is_dir():
                 continue
+            if info.compress_type != zipfile.ZIP_STORED:
+                raise ValueError(
+                    "WoT .pkg member is compressed; expected ZIP_STORED: %s" %
+                    info.filename)
             relative, normalized = _safe_relative_path(info.filename)
             rows.append({
                 "member_path": normalized,
@@ -406,6 +410,10 @@ def extract_zip_members(package_path, res_root, member_paths,
                 continue
             _, normalized = _safe_relative_path(info.filename)
             if normalized in selected:
+                if info.compress_type != zipfile.ZIP_STORED:
+                    raise ValueError(
+                        "WoT .pkg member is compressed; expected ZIP_STORED: %s" %
+                        normalized)
                 if normalized in matches:
                     raise ValueError(
                         "Duplicate package member path: %s" % normalized)
