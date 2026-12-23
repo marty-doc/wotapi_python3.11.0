@@ -1,6 +1,8 @@
 """WoT API Scanner — main GUI and application bootstrap."""
 import json
 import logging
+import os
+import sys
 import queue
 import threading
 import tkinter as tk
