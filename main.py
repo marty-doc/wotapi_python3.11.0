@@ -11,6 +11,7 @@ from pathlib import Path
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
 from include.client_source import inventory_client_tree, copy_selected_client_files, save_inventory
+from include.resource_workspace import workspace_root
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -29,7 +30,7 @@ LEVEL_TITLES = (
 def bootstrap():
     config_path = BASE / "main_config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    for folder in ("include", "log", "wotdata"):
+    for folder in ("include", "log", "wotdata", "res"):
         (BASE / folder).mkdir(parents=True, exist_ok=True)
 
     log_file = BASE / config["paths"].get("log_file", "log/log.txt")
@@ -194,6 +195,14 @@ class App:
         self.client_source_status = tk.StringVar(value="No local client inventory yet.")
         ttk.Label(source_box, textvariable=self.client_source_status,
                   foreground="#666").pack(anchor="w", pady=(4, 0))
+        workspace_row = ttk.Frame(source_box)
+        workspace_row.pack(fill="x", pady=(4, 0))
+        self.resource_workspace = workspace_root(__file__)
+        ttk.Label(workspace_row, text="Local research workspace:").pack(side="left")
+        ttk.Label(workspace_row, text=str(self.resource_workspace),
+                  foreground="#245b8a").pack(side="left", padx=(5, 8))
+        ttk.Button(workspace_row, text="Open res",
+                   command=self.open_resource_workspace).pack(side="right")
 
         # Left controls: REPL toggle above the WOTDATA load button.
 
@@ -351,6 +360,22 @@ class App:
         widget.bind("<Button-4>", on_mousewheel)
         widget.bind("<Button-5>", on_mousewheel)
 
+    def open_resource_workspace(self):
+        """Open the project-local resource workspace, never the game folder."""
+        self.resource_workspace.mkdir(parents=True, exist_ok=True)
+        try:
+            if os.name == "nt":
+                os.startfile(str(self.resource_workspace))
+            elif sys.platform == "darwin":
+                import subprocess
+                subprocess.Popen(["open", str(self.resource_workspace)])
+            else:
+                import subprocess
+                subprocess.Popen(["xdg-open", str(self.resource_workspace)])
+        except Exception as exc:
+            self.logger.exception("Could not open project res directory")
+            messagebox.showerror("Open res", str(exc))
+
     def browse_client_root(self):
         selected = filedialog.askdirectory(
             title="Select World of Tanks client folder",
@@ -467,8 +492,7 @@ class App:
                 messagebox.showinfo("Copy files", "Select at least one file.", parent=window)
                 return
             selected = [self._client_inventory[index] for index in indexes]
-            destination = BASE / self.config.get("client_source", {}).get(
-                "project_res_path", "res")
+            destination = workspace_root(__file__)
             try:
                 copied = copy_selected_client_files(
                     self.client_root_var.get(), str(destination), selected)
