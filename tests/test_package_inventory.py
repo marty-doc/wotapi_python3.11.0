@@ -84,6 +84,32 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(package.read_bytes(), original_package)
             self.assertTrue((res_root / "_source_manifest.jsonl").is_file())
 
+    def test_export_replaces_existing_project_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            package = self._client(client)
+            inventory_path = base / "project" / "res" / "client_inventory.jsonl"
+            res_root = base / "project" / "res"
+            target = res_root / "scripts" / "entities.xml"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"old project copy")
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file" and
+                row.get("member_path") == "scripts/entities.xml"
+            ]
+
+            exported = export_package_inventory_entries(client, res_root, selected)
+
+            self.assertEqual(len(exported), 1)
+            self.assertEqual(target.read_bytes(), b"<entities />")
+            with zipfile.ZipFile(str(package), "r") as archive:
+                self.assertEqual(
+                    archive.read("scripts/entities.xml"), b"<entities />")
+
     def test_duplicate_virtual_paths_are_not_silently_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

@@ -247,7 +247,7 @@ def decode_packed_section_bytes(data, root_name="root"):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def decode_packed_resource(path, res_root):
+def decode_packed_resource(path, res_root, overwrite=False):
     """Decode one extracted PackedSection file to a sibling *_dec file.
 
     The extracted source file is never modified. Decoded output is written
@@ -268,7 +268,7 @@ def decode_packed_resource(path, res_root):
 
     decoded_name = path.stem + "_dec" + path.suffix
     decoded_path = path.with_name(decoded_name)
-    if decoded_path.exists():
+    if decoded_path.exists() and not overwrite:
         raise FileExistsError(
             "Decoded destination already exists: %s" % decoded_path)
 
@@ -283,7 +283,7 @@ def decode_packed_resource(path, res_root):
             stream.write(decoded)
             stream.flush()
             os.fsync(stream.fileno())
-        if decoded_path.exists():
+        if decoded_path.exists() and not overwrite:
             raise FileExistsError(
                 "Decoded destination already exists: %s" % decoded_path)
         os.replace(str(temporary), str(decoded_path))
@@ -318,7 +318,7 @@ def decode_packed_resource(path, res_root):
     }
 
 
-def decompile_pyc_resource(path, res_root):
+def decompile_pyc_resource(path, res_root, overwrite=False):
     """Decompile one Python 2.7/other supported .pyc using uncompyle6.
 
     The original bytecode is retained. Source is written atomically as a
@@ -335,7 +335,7 @@ def decompile_pyc_resource(path, res_root):
                 "reason": "not_python_bytecode"}
 
     output_path = path.with_suffix(".py")
-    if output_path.exists():
+    if output_path.exists() and not overwrite:
         raise FileExistsError(
             "Decompiled source destination already exists: %s" % output_path)
 
@@ -369,7 +369,7 @@ def decompile_pyc_resource(path, res_root):
                 stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
-        if output_path.exists():
+        if output_path.exists() and not overwrite:
             raise FileExistsError(
                 "Decompiled source destination already exists: %s" % output_path)
         os.replace(str(temporary), str(output_path))

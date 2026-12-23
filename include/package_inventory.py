@@ -306,7 +306,7 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
 def export_package_inventory_entries(client_root, res_root, entries,
                                      max_member_bytes=536870912,
                                      max_total_bytes=2147483648):
-    """Export selected package members without overwriting or flattening paths."""
+    """Export selected package members, replacing existing project copies safely."""
     root = Path(client_root).expanduser().resolve()
     destination = Path(res_root).resolve()
     selected = []
@@ -348,12 +348,6 @@ def export_package_inventory_entries(client_root, res_root, entries,
             raise ValueError("Selected files exceed the total export size limit.")
         selected.append((package_path, normalized, int(entry["archive_index"]), target))
 
-    existing = [str(target) for _, _, _, target in selected if target.exists()]
-    if existing:
-        raise FileExistsError(
-            "Existing project resources are never overwritten:\n" +
-            "\n".join(existing[:10]))
-
     results = []
     by_package = {}
     for package_path, member, index, target in selected:
@@ -391,7 +385,7 @@ def export_package_inventory_entries(client_root, res_root, entries,
                 with archive.open(info, "r") as source:
                     results.append(install_package_member(
                         destination, str(package_path), member, source,
-                        overwrite=False))
+                        overwrite=True))
     return results
 
 
@@ -713,10 +707,10 @@ class PackageBrowserWindow:
                     source = Path(result["path"])
                     try:
                         if source.suffix.lower() in (".pyc", ".pyo"):
-                            outcome = decompile_pyc_resource(source, self.res_root)
+                            outcome = decompile_pyc_resource(source, self.res_root, overwrite=True)
                             decompiled += int(bool(outcome.get("decompiled")))
                         else:
-                            outcome = decode_packed_resource(source, self.res_root)
+                            outcome = decode_packed_resource(source, self.res_root, overwrite=True)
                             decoded += int(bool(outcome.get("decoded")))
                     except Exception as exc:
                         errors.append("%s: %s" % (result["relative_path"], exc))
