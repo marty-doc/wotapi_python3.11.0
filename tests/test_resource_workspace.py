@@ -197,7 +197,6 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
             self.assertEqual(output.read_bytes(), b"keep this")
 
-
     def test_only_final_unindented_module_return_is_removed(self):
         source = ("def f():\n    return 1\nclass C(object):\n"
                   "    def m(self):\n        return 2\nreturn\n")
