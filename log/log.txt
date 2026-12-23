@@ -43,3 +43,5 @@ include.wotscaner_manager.ScannerStateError: class member page failed for accoun
 2026-12-22 19:06:50,649 INFO [wotapi] Application initialized; WOTDATA manager PID=7504
 2026-12-22 19:06:53,414 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
 2026-12-22 19:06:57,382 INFO [wotapi] Level scan requested: lvl2_components
+2026-12-23 13:44:27,175 INFO [wotapi] Application initialized; WOTDATA manager PID=8040
+2026-12-23 13:44:59,253 INFO [wotapi] Client inventory completed: 19230 files from D:/Denis/World_of_Tanks_EU

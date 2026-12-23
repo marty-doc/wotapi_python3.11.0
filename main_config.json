@@ -49,7 +49,7 @@
     "font_weight": "normal"
   },
   "client_source": {
-    "root_path": "",
+    "root_path": "D:\\Denis\\World_of_Tanks_EU",
     "project_res_path": "res",
     "inventory_dir": "wotdata/local_sources",
     "max_inventory_files": 200000,
