@@ -270,6 +270,38 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertFalse(any(
                 result.get("post_process_error") for result in results))
 
+    def test_duplicate_member_records_in_same_package_are_exported_in_order(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            packages = client / "res" / "packages"
+            packages.mkdir(parents=True)
+            package = packages / "duplicate.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr("scripts/client/__init__.pyc", b"first bytecode")
+                archive.writestr("scripts/client/__init__.pyc", b"second bytecode")
+            res_root = base / "project" / "res"
+            inventory_path = res_root / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+            processed = []
+
+            def record_each_export(result):
+                processed.append(Path(result["path"]).read_bytes())
+
+            results = export_package_inventory_entries(
+                client, res_root, selected, after_export=record_each_export)
+
+            target = res_root / "scripts" / "client" / "__init__.pyc"
+            self.assertEqual(len(results), 2)
+            self.assertEqual(processed, [b"first bytecode", b"second bytecode"])
+            self.assertEqual(target.read_bytes(), b"second bytecode")
+
     def test_duplicate_virtual_paths_are_not_silently_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
