@@ -672,34 +672,23 @@ class PackageBrowserWindow:
         return rows
 
     def _selected_entries(self):
-        selected = []
-        for iid in self.tree.selection():
-            if iid in self.file_nodes:
-                selected.append(self.file_nodes[iid])
-            elif iid in self.folder_nodes:
-                selected.extend(self._descendant_files(self.folder_nodes[iid]))
+        """Return every inventory member matching checked extensions.
+
+        The merged tree is a navigation/inspection view only. Its current
+        folder, expanded branch, or selected rows must never constrain export.
+        """
         selected_extensions = {
             extension for extension, variable in self.extension_vars.items()
             if variable.get()
         }
-        if selected_extensions:
-            if not selected:
-                selected = [
-                    entry for entry in self.inventory["entries"]
-                    if entry.get("kind") == "package_file"
-                ]
-            selected = [
-                entry for entry in selected
-                if entry.get("extension") in selected_extensions
-            ]
-        elif not selected:
-            raise ValueError("Select files/folders in the tree or tick file extensions.")
-        unique = {}
-        for entry in selected:
-            key = (entry["package_path"], entry["member_path"],
-                   entry["archive_index"])
-            unique[key] = entry
-        return list(unique.values())
+        if not selected_extensions:
+            raise ValueError("Tick at least one file extension to export.")
+
+        return [
+            entry for entry in self.inventory["entries"]
+            if entry.get("kind") == "package_file" and
+            entry.get("extension") in selected_extensions
+        ]
 
     def _start_export(self):
         if self.job_thread is not None and self.job_thread.is_alive():

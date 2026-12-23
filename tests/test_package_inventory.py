@@ -8,6 +8,7 @@ from include.package_inventory import (
     build_client_inventory,
     export_package_inventory_entries,
     load_client_inventory,
+    PackageBrowserWindow,
 )
 from include.resource_workspace import decode_packed_resource
 
@@ -24,6 +25,56 @@ class PackageInventoryTests(unittest.TestCase):
             archive.writestr("scripts/entities.xml", b"<entities />")
             archive.writestr("scripts/item_defs/avatar.pyc", b"bytecode")
         return package
+
+    def test_export_selection_uses_only_checked_extensions_not_tree_selection(self):
+        browser = object.__new__(PackageBrowserWindow)
+
+        class Variable:
+            def __init__(self, value):
+                self.value = value
+
+            def get(self):
+                return self.value
+
+        first = {
+            "kind": "package_file", "extension": ".pyc",
+            "package_path": "one.pkg", "member_path": "scripts/a.pyc",
+            "archive_index": 0,
+        }
+        second = {
+            "kind": "package_file", "extension": ".pyc",
+            "package_path": "two.pkg", "member_path": "scripts/b.pyc",
+            "archive_index": 0,
+        }
+        third = {
+            "kind": "package_file", "extension": ".xml",
+            "package_path": "three.pkg", "member_path": "scripts/c.xml",
+            "archive_index": 0,
+        }
+        browser.inventory = {"entries": [first, second, third]}
+        browser.extension_vars = {
+            ".pyc": Variable(True),
+            ".xml": Variable(False),
+        }
+        # Deliberately select a single tree item: it must be ignored.
+        browser.tree = type("Tree", (), {
+            "selection": lambda self: ("selected-one-file",)
+        })()
+        browser.file_nodes = {"selected-one-file": third}
+        browser.folder_nodes = {}
+
+        selected = browser._selected_entries()
+
+        self.assertEqual(selected, [first, second])
+
+    def test_export_selection_requires_at_least_one_checked_extension(self):
+        browser = object.__new__(PackageBrowserWindow)
+        browser.inventory = {"entries": []}
+        browser.extension_vars = {".pyc": type(
+            "Variable", (), {"get": lambda self: False})()}
+
+        with self.assertRaisesRegex(ValueError, "Tick at least one"):
+            browser._selected_entries()
 
     def test_inventory_includes_client_tree_and_nested_package_members(self):
         with tempfile.TemporaryDirectory() as temporary:
