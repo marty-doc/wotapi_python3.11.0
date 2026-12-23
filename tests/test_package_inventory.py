@@ -118,6 +118,39 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(exported[0]["member_path"],
                              "advent_calendar/scripts/client/__init__.py")
 
+    def test_export_removes_nested_package_folder_and_duplicate_resource_root(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            package_dir = client / "res" / "packages"
+            package_dir.mkdir(parents=True)
+            package = package_dir / "calendar_assets.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr(
+                    "scripts/advent_calendar/scripts/client/__init__.py",
+                    b"# client")
+            res_root = base / "project" / "res"
+            inventory_path = res_root / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+
+            exported = export_package_inventory_entries(client, res_root, selected)
+
+            expected = res_root / "scripts" / "client" / "__init__.py"
+            redundant = res_root / "scripts" / "advent_calendar"
+            self.assertEqual(len(exported), 1)
+            self.assertEqual(Path(exported[0]["path"]), expected)
+            self.assertEqual(expected.read_bytes(), b"# client")
+            self.assertFalse(redundant.exists())
+            self.assertEqual(
+                exported[0]["member_path"],
+                "scripts/advent_calendar/scripts/client/__init__.py")
+
     def test_export_replaces_existing_project_file(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

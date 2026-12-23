@@ -304,12 +304,23 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
 
 
 def _package_export_member_path(package_path, member_path):
-    """Drop a redundant archive root only when it matches the .pkg filename."""
-    parts = member_path.split("/")
-    package_root = Path(package_path).stem
-    if len(parts) > 1 and parts[0].casefold() == package_root.casefold():
-        return "/".join(parts[1:])
-    return member_path
+    """Map a member into shared res without package-name folders.
+
+    Packages may repeat their own name inside a resource directory, e.g.
+    scripts/advent_calendar/scripts/client/file.py. Remove package-name
+    components and collapse adjacent repeated directory names.
+    """
+    parts = [part for part in member_path.split("/") if part]
+    package_root = Path(package_path).stem.casefold()
+    if parts and parts[0].casefold() == package_root:
+        parts = parts[1:]
+    parts = [part for part in parts if part.casefold() != package_root]
+    collapsed = []
+    for part in parts:
+        if collapsed and collapsed[-1].casefold() == part.casefold():
+            continue
+        collapsed.append(part)
+    return "/".join(collapsed)
 
 
 def export_package_inventory_entries(client_root, res_root, entries,
