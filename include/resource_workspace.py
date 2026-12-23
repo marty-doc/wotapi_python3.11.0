@@ -321,8 +321,8 @@ def decompile_pyc_resource(path, res_root):
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
             stream.write(source)
-            if not source.endswith("\\n"):
-                stream.write("\\n")
+            if not source.endswith("\n"):
+                stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         if output_path.exists():
@@ -353,7 +353,7 @@ def decompile_pyc_resource(path, res_root):
             __import__("sys").version_info[1])
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
-        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
     return {
         "decompiled": True,
