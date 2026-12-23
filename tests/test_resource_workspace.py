@@ -12,6 +12,7 @@ from include.resource_workspace import (
     decode_packed_section_bytes,
     decompile_pyc_resource,
     extract_zip_members,
+    list_zip_members,
     _safe_relative_path,
 )
 
@@ -54,6 +55,21 @@ class ResourceWorkspaceTests(unittest.TestCase):
             rows = [json.loads(line) for line in manifest.read_text(
                 encoding="utf-8").splitlines()]
             self.assertEqual(rows[0]["project_path"], "scripts/entities.xml")
+
+    def test_compressed_pkg_member_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            package = Path(temporary) / "compressed.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("scripts/example.pyc", b"bytecode")
+
+            with self.assertRaisesRegex(ValueError, "ZIP_STORED"):
+                list_zip_members(package)
+
+            with self.assertRaisesRegex(ValueError, "ZIP_STORED"):
+                extract_zip_members(
+                    package, Path(temporary) / "res",
+                    ["scripts/example.pyc"])
 
     def test_preflight_prevents_partial_export_on_collision(self):
         with tempfile.TemporaryDirectory() as temporary:
