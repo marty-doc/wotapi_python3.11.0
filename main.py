@@ -12,7 +12,6 @@ from pathlib import Path
 
 from include.manager_protocol import ProcessWorker, ProcessDataManagerProxy
 from include.manager_workers import data_manager_worker, scanner_manager_worker
-from include.client_source import copy_selected_client_files
 from include.package_inventory import (
     INVENTORY_NAME, PackageBrowserWindow, build_client_inventory,
     load_client_inventory,
@@ -97,7 +96,6 @@ class App:
         self._status_request_id = None
         self._active_scan_level = None
         self._data_callbacks = {}
-        self._client_inventory = []
         self._client_job_thread = None
         self._client_job_queue = queue.Queue()
         self._package_inventory_ready = False
@@ -212,10 +210,6 @@ class App:
             source_box, text="Client res browser", command=self.open_package_browser,
             state="disabled")
         self.package_browser_button.pack(side="left", padx=(0, 4))
-        self.client_copy_button = ttk.Button(
-            source_box, text="Copy selected...", command=self.open_client_copy_dialog,
-            state="disabled")
-        self.client_copy_button.pack(side="left")
         self.client_source_status = tk.StringVar(value="No local client inventory yet.")
         ttk.Label(source_box, textvariable=self.client_source_status,
                   foreground="#666").pack(anchor="w", pady=(4, 0))
@@ -416,8 +410,7 @@ class App:
             self._last_client_root = current
             self._package_inventory_ready = False
             self._package_inventory_summary = None
-            self._client_inventory = []
-            self.client_source_status.set(
+                self.client_source_status.set(
                 "Client folder changed. Run Inventory to build a new map.")
         self._refresh_client_source_controls()
 
@@ -430,8 +423,6 @@ class App:
         self.package_browser_button.configure(
             state="normal" if valid_root and self._package_inventory_ready and
             not busy else "disabled")
-        self.client_copy_button.configure(
-            state="normal" if self._client_inventory and not busy else "disabled")
 
     def _restore_client_inventory(self):
         root_text = self.client_root_var.get().strip()
@@ -442,16 +433,11 @@ class App:
             return
         try:
             inventory = load_client_inventory(
-                self._inventory_path, expected_root=root,
-                kinds=("client_file",))
+                self._inventory_path, expected_root=root, kinds=())
         except Exception:
             return
         self._package_inventory_ready = True
         self._package_inventory_summary = inventory["summary"]
-        self._client_inventory = [
-            row for row in inventory["entries"]
-            if row.get("kind") == "client_file"
-        ]
         self.client_source_status.set(
             "Inventory restored: %d package files in %d packages." % (
                 inventory["summary"].get("totals", {}).get("package_files", 0),
@@ -503,7 +489,6 @@ class App:
         self.save_main_config()
         self._package_inventory_ready = False
         self._package_inventory_summary = None
-        self._client_inventory = []
         self._inventory_log = []
         self._inventory_job_root = root.resolve()
         self._client_inventory_running = True
@@ -579,7 +564,6 @@ class App:
         self._inventory_job_root = None
         summary = result["summary"]
         self._package_inventory_summary = summary
-        self._client_inventory = result.get("regular_files", [])
         self._package_inventory_ready = True
         totals = summary.get("totals", {})
         message = (
@@ -594,58 +578,6 @@ class App:
         self.client_source_status.set(message)
         self._set_status(message)
         self._refresh_client_source_controls()
-
-    def open_client_copy_dialog(self):
-        if not self._client_inventory:
-            self._set_status("Run client Inventory first.")
-            return
-        window = tk.Toplevel(self.root)
-        window.title("Select client files to copy into project res")
-        window.geometry("850x520")
-        window.transient(self.root)
-        ttk.Label(window, text=(
-            "Select files explicitly. Originals in the installed game folder are never modified."
-        )).pack(fill="x", padx=8, pady=8)
-        body = ttk.Frame(window, padding=(8, 0, 8, 8))
-        body.pack(fill="both", expand=True)
-        body.rowconfigure(0, weight=1)
-        body.columnconfigure(0, weight=1)
-        listing = tk.Listbox(body, selectmode="extended", exportselection=False)
-        scroll = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
-        listing.configure(yscrollcommand=scroll.set)
-        listing.grid(row=0, column=0, sticky="nsew")
-        scroll.grid(row=0, column=1, sticky="ns")
-        for entry in self._client_inventory:
-            listing.insert("end", "%s | %s bytes | %s" % (
-                entry["relative_path"], entry["size"], entry["category"]))
-        footer = ttk.Frame(window, padding=8)
-        footer.pack(fill="x")
-        ttk.Label(
-            footer,
-            text="%d files available; Ctrl/Shift selects multiple." %
-            len(self._client_inventory)).pack(side="left")
-
-        def copy_now():
-            indexes = list(listing.curselection())
-            if not indexes:
-                messagebox.showinfo("Copy files", "Select at least one file.", parent=window)
-                return
-            selected = [self._client_inventory[index] for index in indexes]
-            destination = workspace_root(__file__)
-            try:
-                copied = copy_selected_client_files(
-                    self.client_root_var.get(), str(destination), selected)
-            except Exception as exc:
-                self.logger.exception("Client file copy failed")
-                messagebox.showerror("Copy failed", str(exc), parent=window)
-                return
-            window.destroy()
-            self.client_source_status.set("Copied %d files into %s." % (
-                len(copied), destination))
-            self._set_status("Copied %d selected client files into project res." % len(copied))
-            self.logger.info("Copied %d client files into %s", len(copied), destination)
-        ttk.Button(footer, text="Copy selected", command=copy_now).pack(side="right", padx=(4, 0))
-        ttk.Button(footer, text="Cancel", command=window.destroy).pack(side="right")
 
     def _set_status(self, message):
         self.status.set(message)
