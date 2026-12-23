@@ -170,7 +170,6 @@ class App:
             self.level_progress[level] = progress
             self.level_state[level] = state
 
-
         # Local client source is independent from the live REPL and from the
         # existing WoT client res browser component.
         source_cfg = self.config.setdefault("client_source", {})
@@ -182,7 +181,9 @@ class App:
         ttk.Label(source_box, text="Client folder:").pack(side="left")
         self.client_path_entry = ttk.Entry(source_box, textvariable=self.client_root_var)
         self.client_path_entry.pack(side="left", fill="x", expand=True, padx=(6, 6))
-        ttk.Button(source_box, text="Browse...", command=self.browse_client_root).pack(side="left", padx=(0, 4))
+        browse_button = ttk.Button(
+            source_box, text="Browse...", command=self.browse_client_root)
+        browse_button.pack(side="left", padx=(0, 4))
         self.client_inventory_button = ttk.Button(
             source_box, text="Inventory", command=self.start_client_inventory)
         self.client_inventory_button.pack(side="left", padx=(0, 4))
@@ -350,7 +351,6 @@ class App:
         widget.bind("<Button-4>", on_mousewheel)
         widget.bind("<Button-5>", on_mousewheel)
 
-
     def browse_client_root(self):
         selected = filedialog.askdirectory(
             title="Select World of Tanks client folder",
@@ -369,12 +369,15 @@ class App:
         temporary.replace(path)
 
     def start_client_inventory(self):
-        if self._client_job_thread is not None and self._client_job_thread.is_alive():
+        if (self._client_job_thread is not None and
+                self._client_job_thread.is_alive()):
             self._set_status("A local client-source task is already running.")
             return
         root = Path(self.client_root_var.get().strip()).expanduser()
         if not root.is_dir():
-            messagebox.showerror("Client folder", "Select an existing World of Tanks client folder.")
+            messagebox.showerror(
+                "Client folder",
+                "Select an existing World of Tanks client folder.")
             return
         self.config.setdefault("client_source", {})["root_path"] = str(root)
         self.save_main_config()
@@ -382,7 +385,9 @@ class App:
         self.client_copy_button.configure(state="disabled")
         self.client_source_status.set("Scanning local files...")
         self.status_progress.start(12)
-        self._set_status("Building local client inventory; REPL remains independent.")
+        self._set_status(
+            "Building local client inventory; REPL remains independent.")
+
         def run():
             try:
                 entries = inventory_client_tree(
@@ -451,8 +456,11 @@ class App:
                 entry["relative_path"], entry["size"], entry["category"]))
         footer = ttk.Frame(window, padding=8)
         footer.pack(fill="x")
-        ttk.Label(footer, text="%d files available; Ctrl/Shift selects multiple." %
-                  len(self._client_inventory)).pack(side="left")
+        ttk.Label(
+            footer,
+            text="%d files available; Ctrl/Shift selects multiple." %
+            len(self._client_inventory)).pack(side="left")
+
         def copy_now():
             indexes = list(listing.curselection())
             if not indexes:
