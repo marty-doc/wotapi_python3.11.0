@@ -63,6 +63,3 @@ def getAccountHelpersConfig(manager):
     from account_helpers import settings_core
     manager.addConfig(settings_core.getSettingsCoreConfig)
     return
-
-
-return

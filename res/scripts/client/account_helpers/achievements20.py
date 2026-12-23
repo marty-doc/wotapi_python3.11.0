@@ -67,6 +67,3 @@ class Achievements20(object):
         if callback is not None:
             callback(resultID, self.__cache)
         return
-
-
-return

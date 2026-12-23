@@ -250,6 +250,3 @@ class BaseSyncDataCache(object):
 
 def isFullSyncDiff(diff):
     return diff.get('prevRev', None) is None
-
-
-return

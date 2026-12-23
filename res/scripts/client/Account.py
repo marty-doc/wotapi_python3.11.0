@@ -1587,4 +1587,3 @@ def delAccountRepository():
 
 _CLIENT_SERVER_VERSION = readClientServerVersion()
 g_accountRepository = None
-return

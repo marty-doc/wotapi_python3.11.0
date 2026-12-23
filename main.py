@@ -513,6 +513,8 @@ class App:
                         "package_max_total_bytes", 2147483648)))
                 decoded_count = 0
                 decompiled_count = 0
+                python27_valid_count = 0
+                python27_invalid_count = 0
                 decode_errors = []
                 for item in extracted:
                     try:
@@ -522,6 +524,10 @@ class App:
                                 source_path, destination)
                             if result.get("decompiled"):
                                 decompiled_count += 1
+                                if result.get("python27_compatible"):
+                                    python27_valid_count += 1
+                                else:
+                                    python27_invalid_count += 1
                         else:
                             result = decode_packed_resource(
                                 source_path, destination)
@@ -545,20 +551,27 @@ class App:
                 return
             error_count = len(decode_errors)
             self.client_source_status.set(
-                "Exported %d files; XML decoded %d; PYCs decompiled %d; errors %d." %
-                (len(extracted), decoded_count, decompiled_count, error_count))
+                "Exported %d files; XML decoded %d; PYCs decompiled %d "
+                "(Python 2.7 syntax valid %d, review %d); errors %d." %
+                (len(extracted), decoded_count, decompiled_count,
+                 python27_valid_count, python27_invalid_count, error_count))
             self._set_status(
-                "Exported %d files from %s; XML decoded %d; PYCs decompiled %d; errors %d." %
-                (len(extracted), package.name, decoded_count, decompiled_count, error_count))
+                "Exported %d files from %s; XML decoded %d; PYCs decompiled %d "
+                "(Python 2.7 valid %d, review %d); errors %d." %
+                (len(extracted), package.name, decoded_count, decompiled_count,
+                 python27_valid_count, python27_invalid_count, error_count))
             self.logger.info(
-                "Exported %d members from %s into %s; XML decoded=%d PYCs decompiled=%d errors=%d",
+                "Exported %d members from %s into %s; XML decoded=%d PYCs decompiled=%d "
+                "Python27-valid=%d review=%d errors=%d",
                 len(extracted), package, destination, decoded_count,
-                decompiled_count, error_count)
+                decompiled_count, python27_valid_count, python27_invalid_count,
+                error_count)
             details = (
                 "Exported %d files; decoded %d PackedSection XML files; "
-                "decompiled %d Python bytecode files. Errors: %d. "
-                "Original package was not modified."
-            ) % (len(extracted), decoded_count, decompiled_count, error_count)
+                "decompiled %d Python bytecode files. Python 2.7.18 syntax: "
+                "%d valid, %d need review. Errors: %d. Original package was not modified."
+            ) % (len(extracted), decoded_count, decompiled_count,
+                 python27_valid_count, python27_invalid_count, error_count)
             if decode_errors:
                 details += "\n\n" + "\n".join(decode_errors[:5])
             messagebox.showinfo(

@@ -200,6 +200,3 @@ def WW_setVolumeThreshold(*args, **kwargs):
 
 def WW_setSoundSystem(*args, **kwargs):
     return
-
-
-return

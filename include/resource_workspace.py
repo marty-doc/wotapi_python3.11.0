@@ -52,6 +52,48 @@ def _sha256_file(path):
     return digest.hexdigest()
 
 
+def _portable_package_source(package_source):
+    """Return a useful package label without leaking a machine-specific path."""
+    value = str(package_source).replace("\\", "/")
+    parts = [part for part in value.split("/") if part]
+    lowered = [part.lower() for part in parts]
+    for index in range(len(lowered) - 1):
+        if lowered[index:index + 2] == ["res", "packages"]:
+            return "client:res/packages/" + "/".join(parts[index + 2:])
+    name = parts[-1] if parts else "unknown.pkg"
+    return "external-package:" + name
+
+
+def normalize_decompiled_python27_source(source):
+    """Remove uncompyle6's synthetic final module-level return only."""
+    lines = source.splitlines()
+    last = len(lines) - 1
+    while last >= 0 and not lines[last].strip():
+        last -= 1
+    removed = False
+    if (last >= 0 and lines[last].strip() == "return" and
+            not lines[last].startswith((" ", "\t"))):
+        del lines[last]
+        removed = True
+    return "\n".join(lines).rstrip() + "\n", removed
+
+
+def validate_python27_source(source):
+    """Parse client source using the legacy grammar, never Python 3 compile()."""
+    try:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            from lib2to3 import pygram, pytree
+            from lib2to3.pgen2 import driver
+        parser = driver.Driver(pygram.python_grammar, convert=pytree.convert)
+        parser.parse_string(source if source.endswith("\n") else source + "\n")
+        return {"valid": True, "validator": "lib2to3-python-grammar", "error": None}
+    except Exception as exc:
+        return {"valid": False, "validator": "lib2to3-python-grammar",
+                "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def install_package_member(res_root, package_source, member_path, source,
                            overwrite=False):
     """Atomically extract one package member under res/member_path.
@@ -95,7 +137,7 @@ def install_package_member(res_root, package_source, member_path, source,
     row = {
         "project_path": normalized,
         "source_kind": "package_member",
-        "package_source": str(package_source),
+        "package_source": _portable_package_source(package_source),
         "member_path": normalized,
         "size": int(target.stat().st_size),
         "sha256": digest,
@@ -314,6 +356,9 @@ def decompile_pyc_resource(path, res_root):
     if not source.strip():
         raise RuntimeError("uncompyle6 returned empty source for %s" % path.name)
 
+    source, module_return_removed = normalize_decompiled_python27_source(source)
+    validation = validate_python27_source(source)
+
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_decompiled_", suffix=".tmp", dir=str(path.parent))
     temporary = Path(temporary_name)
@@ -349,7 +394,12 @@ def decompile_pyc_resource(path, res_root):
         "decompiler": "uncompyle6",
         "decompiler_runtime": "Python %d.%d" % (
             __import__("sys").version_info[0],
-            __import__("sys").version_info[1])
+            __import__("sys").version_info[1]),
+        "decompilation_valid": True,
+        "module_level_return_removed": module_return_removed,
+        "python27_compatible": validation["valid"],
+        "python27_validator": validation["validator"],
+        "python27_validation_error": validation["error"]
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
         stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
@@ -358,7 +408,10 @@ def decompile_pyc_resource(path, res_root):
         "decompiled": True,
         "path": str(output_path),
         "source_path": str(path),
-        "size": int(output_path.stat().st_size)
+        "size": int(output_path.stat().st_size),
+        "python27_compatible": validation["valid"],
+        "python27_validation_error": validation["error"],
+        "module_level_return_removed": module_return_removed
     }
 
 

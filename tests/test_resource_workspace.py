@@ -14,6 +14,9 @@ from include.resource_workspace import (
     extract_zip_members,
     list_zip_members,
     _safe_relative_path,
+    normalize_decompiled_python27_source,
+    validate_python27_source,
+    _portable_package_source,
 )
 
 
@@ -147,7 +150,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
             def fake_decompile_file(filename, output):
                 self.assertEqual(filename, str(source.resolve()))
-                output.write("# Decompiled fixture\ndef example():\n    return 42\n")
+                output.write("# Decompiled fixture\ndef example():\n    return 42\nreturn\n")
 
             fake_module.decompile_file = fake_decompile_file
             previous = sys.modules.get("uncompyle6")
@@ -163,7 +166,12 @@ class ResourceWorkspaceTests(unittest.TestCase):
             output = root / "scripts" / "example.py"
             self.assertTrue(result["decompiled"])
             self.assertEqual(source.read_bytes(), original)
-            self.assertIn("def example():", output.read_text(encoding="utf-8"))
+            recovered = output.read_text(encoding="utf-8")
+            self.assertIn("def example():", recovered)
+            self.assertIn("    return 42", recovered)
+            self.assertNotRegex(recovered, r"(?m)^return\s*$")
+            self.assertTrue(result["python27_compatible"])
+            self.assertTrue(result["module_level_return_removed"])
             rows = [json.loads(line) for line in (
                 root / "_source_manifest.jsonl").read_text(
                     encoding="utf-8").splitlines()]
@@ -172,6 +180,8 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertEqual(rows[-1]["decompiled_project_path"],
                              "scripts/example.py")
             self.assertEqual(rows[-1]["decompiler"], "uncompyle6")
+            self.assertTrue(rows[-1]["decompilation_valid"])
+            self.assertTrue(rows[-1]["python27_compatible"])
 
     def test_pyc_decompilation_does_not_overwrite_existing_py(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -186,6 +196,28 @@ class ResourceWorkspaceTests(unittest.TestCase):
                 decompile_pyc_resource(source, root)
 
             self.assertEqual(output.read_bytes(), b"keep this")
+
+
+    def test_only_final_unindented_module_return_is_removed(self):
+        source = ("def f():\\n    return 1\\nclass C(object):\\n"
+                  "    def m(self):\\n        return 2\\nreturn\\n")
+        normalized, removed = normalize_decompiled_python27_source(source)
+        self.assertTrue(removed)
+        self.assertIn("    return 1", normalized)
+        self.assertIn("        return 2", normalized)
+        self.assertNotRegex(normalized, r"(?m)^return\\s*$")
+        self.assertTrue(validate_python27_source(normalized)["valid"])
+
+    def test_python27_grammar_accepts_python2_print_statement(self):
+        result = validate_python27_source("print 'legacy client\\n'")
+        self.assertTrue(result["valid"], result["error"])
+
+    def test_package_source_manifest_label_is_portable(self):
+        self.assertEqual(_portable_package_source(
+            r"D:\\Denis\\World_of_Tanks_EU\\res\\packages\\scripts.pkg"),
+            "client:res/packages/scripts.pkg")
+        self.assertEqual(_portable_package_source(r"E:\\temp\\sample.pkg"),
+                         "external-package:sample.pkg")
 
     def test_non_packed_file_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as temporary:

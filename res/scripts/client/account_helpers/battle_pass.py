@@ -80,6 +80,3 @@ def _makeProxy(callback):
         return (lambda requestID, resultID, errorStr, ext={}: callback(resultID))
     else:
         return
-
-
-return

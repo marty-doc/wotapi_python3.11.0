@@ -160,6 +160,3 @@ class InventoryTankmenValidator(AccountValidator):
 
         yield wg_async.wg_await(wg_async.distributeLoopOverTicks(validateInventoryTankmenAsync(), minPerTick=10, maxPerTick=100, logID='validateOutfitsAsync', tickLength=0.0))
         return
-
-
-return

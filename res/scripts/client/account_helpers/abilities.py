@@ -64,6 +64,3 @@ class AbilitiesHelper(object):
         else:
             self.abilitiesManager.removePerksByVehicle(vehicleID)
         return
-
-
-return

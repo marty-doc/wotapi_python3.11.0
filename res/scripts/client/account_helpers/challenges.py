@@ -98,6 +98,3 @@ class Challenges(object):
         if callback is not None:
             callback(resultID, self.__cache)
         return
-
-
-return

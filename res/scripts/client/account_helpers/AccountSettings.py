@@ -3142,6 +3142,3 @@ class AccountSettings(object):
         if not playerName:
             return Settings.g_instance.userPrefs[Settings.KEY_LOGIN_INFO].readString('user', playerName)
         return playerName
-
-
-return
