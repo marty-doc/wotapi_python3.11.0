@@ -154,6 +154,42 @@ def install_package_member(res_root, package_source, member_path, source,
             "size": row["size"], "sha256": digest}
 
 
+def _format_xml_four_spaces(data):
+    """Pretty-print element-only XML with four spaces without altering text.
+
+    Mixed-content subtrees and xml:space="preserve" regions are left untouched
+    so formatting never changes meaningful character data.
+    """
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(data)
+
+    def format_element(element, depth, preserve=False):
+        space = element.attrib.get("{http://www.w3.org/XML/1998/namespace}space")
+        preserve = preserve or space == "preserve"
+        if preserve or (space == "default" and preserve):
+            return
+        children = list(element)
+        if not children:
+            return
+        # Do not inject indentation into mixed content: whitespace there may
+        # be part of the document's actual text value.
+        if ((element.text is not None and element.text.strip()) or
+                any(child.tail is not None and child.tail.strip()
+                    for child in children)):
+            return
+        child_indent = "\\n" + "    " * (depth + 1)
+        closing_indent = "\\n" + "    " * depth
+        element.text = child_indent
+        for child in children:
+            format_element(child, depth + 1, preserve)
+            child.tail = child_indent
+        children[-1].tail = closing_indent
+
+    format_element(root, 0)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 PACKED_SECTION_MAGIC = 0x62A14E45
 
 
@@ -276,6 +312,11 @@ def decode_packed_resource(path, res_root, overwrite=False):
     # Parse before touching any destination. A malformed result must never
     # replace the successfully exported source bytes.
     ET.fromstring(decoded)
+    if path.suffix.lower() == ".xml":
+        decoded = _format_xml_four_spaces(decoded)
+        # Validate the formatted representation before it can replace the
+        # exported source copy.
+        ET.fromstring(decoded)
 
     decoded_name = path.stem + "_dec" + path.suffix
     decoded_path = path.with_name(decoded_name)
