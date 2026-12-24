@@ -16,6 +16,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from .resource_workspace import (
     _safe_relative_path, install_package_member,
+    package_member_project_path,
     decode_packed_resource, decompile_pyc_resource,
 )
 
@@ -304,21 +305,8 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
 
 
 def _package_export_member_path(package_path, member_path):
-    """Map a package member to the project res/ virtual path.
-
-    WoT packages may wrap their payload in a top-level directory matching the
-    package filename (for example comp7.pkg contains comp7/scripts/...).
-    That package-specific wrapper is not part of the project resource path,
-    so remove exactly that first component. Keep all remaining directories,
-    including any nested directory with the same name.
-    """
-    relative, normalized = _safe_relative_path(member_path)
-    package_root = Path(package_path).stem
-    parts = relative.parts
-    if len(parts) > 1 and parts[0].casefold() == package_root.casefold():
-        relative = Path(*parts[1:])
-        normalized = relative.as_posix()
-    return normalized
+    """Compatibility wrapper for the shared package path mapper."""
+    return package_member_project_path(package_path, member_path)
 
 
 def export_package_inventory_entries(client_root, res_root, entries,
