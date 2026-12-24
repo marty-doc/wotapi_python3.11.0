@@ -95,7 +95,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
                 (destination / "scripts" / "existing.xml").read_bytes(),
                 b"keep")
 
-    def test_packed_section_decode_writes_sibling_and_keeps_source(self):
+    def test_packed_section_xml_replaces_export_and_removes_sibling(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "res"
             source = root / "scripts" / "entities.xml"
@@ -109,10 +109,12 @@ class ResourceWorkspaceTests(unittest.TestCase):
             result = decode_packed_resource(source, root)
             output = root / "scripts" / "entities_dec.xml"
             self.assertTrue(result["decoded"])
-            self.assertEqual(source.read_bytes(), original)
-            self.assertTrue(output.is_file())
+            self.assertTrue(result["replaced_exported_xml"])
+            self.assertEqual(source.read_bytes(), decoded)
+            self.assertFalse(output.exists())
+            self.assertEqual(result["path"], str(source.resolve()))
             self.assertEqual(
-                output.read_text(encoding="utf-8").split("<child>", 1)[1]
+                source.read_text(encoding="utf-8").split("<child>", 1)[1]
                 .split("</child>", 1)[0],
                 "abc")
 
@@ -122,7 +124,9 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertEqual(rows[-1]["source_project_path"],
                              "scripts/entities.xml")
             self.assertEqual(rows[-1]["decoded_project_path"],
-                             "scripts/entities_dec.xml")
+                             "scripts/entities.xml")
+            self.assertTrue(rows[-1]["in_place_replacement"])
+            self.assertTrue(rows[-1]["temporary_dec_file_removed"])
 
     def test_existing_decoded_sibling_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -137,6 +141,25 @@ class ResourceWorkspaceTests(unittest.TestCase):
                 decode_packed_resource(source, root)
 
             self.assertEqual(decoded.read_bytes(), b"previous-result")
+
+    def test_invalid_decoded_xml_keeps_exported_file_unchanged(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "scripts" / "entities.xml"
+            source.parent.mkdir(parents=True)
+            original = packed_section_fixture()
+            source.write_bytes(original)
+
+            with patch("include.resource_workspace.decode_packed_section_bytes",
+                       return_value=b"<root>"):
+                with self.assertRaises(Exception):
+                    decode_packed_resource(source, root, overwrite=True)
+
+            self.assertEqual(source.read_bytes(), original)
+            self.assertFalse((source.parent / "entities_dec.xml").exists())
+            self.assertFalse((root / "_source_manifest.jsonl").exists())
 
     def test_pyc_decompilation_uses_uncompyle6_and_preserves_bytecode(self):
         with tempfile.TemporaryDirectory() as temporary:
