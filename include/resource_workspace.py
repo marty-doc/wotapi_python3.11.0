@@ -181,8 +181,8 @@ def _format_xml_four_spaces(data):
                 any(child.tail is not None and child.tail.strip()
                     for child in children)):
             return
-        child_indent = "\\n" + "    " * (depth + 1)
-        closing_indent = "\\n" + "    " * depth
+        child_indent = "\n" + "    " * (depth + 1)
+        closing_indent = "\n" + "    " * depth
         element.text = child_indent
         for child in children:
             format_element(child, depth + 1, preserve)
