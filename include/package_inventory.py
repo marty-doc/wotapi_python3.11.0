@@ -304,18 +304,14 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
 
 
 def _package_export_member_path(package_path, member_path):
-    """Keep the package's internal tree, omitting only a package-name wrapper.
+    """Return the exact virtual path stored inside the package.
 
-    The .pkg filename is never used as an export directory. If the archive
-    itself has a leading directory matching its package name, that single
-    wrapper component is omitted; all remaining internal directories are
-    preserved exactly, including repeated names at different levels.
+    The package filename is never added as a directory. Conversely, a
+    same-named directory that is actually present inside the archive is part
+    of its virtual path and must be preserved.
     """
-    parts = [part for part in member_path.split("/") if part]
-    package_root = Path(package_path).stem.casefold()
-    if parts and parts[0].casefold() == package_root:
-        parts = parts[1:]
-    return "/".join(parts)
+    _, normalized = _safe_relative_path(member_path)
+    return normalized
 
 
 def export_package_inventory_entries(client_root, res_root, entries,
