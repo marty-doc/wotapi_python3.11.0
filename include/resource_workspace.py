@@ -287,6 +287,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_decoded_", suffix=".tmp", dir=str(path.parent))
     temporary = Path(temporary_name)
+    published_decoded = False
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(decoded)
@@ -305,6 +306,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
                         "Decoded destination already exists: %s" % decoded_path)
                 decoded_path.unlink()
             os.replace(str(temporary), str(decoded_path))
+            published_decoded = True
             os.replace(str(decoded_path), str(path))
             final_path = path
             decoded_project_path = path.relative_to(root).as_posix()
@@ -313,12 +315,14 @@ def decode_packed_resource(path, res_root, overwrite=False):
                 raise FileExistsError(
                     "Decoded destination already exists: %s" % decoded_path)
             os.replace(str(temporary), str(decoded_path))
+            published_decoded = True
             final_path = decoded_path
             decoded_project_path = decoded_path.relative_to(root).as_posix()
     except Exception:
         for leftover in (temporary, decoded_path):
             try:
-                if leftover.exists() and leftover != path:
+                if leftover.exists() and leftover != path and (
+                        leftover == temporary or published_decoded):
                     leftover.unlink()
             except OSError:
                 pass
