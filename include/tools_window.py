@@ -18,47 +18,56 @@ class ToolsWindow:
         self.worker = None
         self.window = tk.Toplevel(parent)
         self.window.title("Tools — resource decoding and decompilation")
-        self.window.geometry("760x390")
-        self.window.minsize(620, 330)
+        self.window.geometry("780x430")
+        self.window.minsize(640, 360)
         self.window.transient(parent)
+        self.window.protocol("WM_DELETE_WINDOW", self._close)
         self._build()
 
     def _build(self):
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
 
-        ttk.Label(outer, text="Target folder").pack(anchor="w")
+        ttk.Label(outer, text="Target folder (including all subfolders)").pack(
+            anchor="w")
         row = ttk.Frame(outer)
         row.pack(fill="x", pady=(4, 12))
         self.folder_var = tk.StringVar(value=str(self.folder))
-        ttk.Entry(row, textvariable=self.folder_var).pack(
-            side="left", fill="x", expand=True)
-        ttk.Button(row, text="Browse...", command=self._browse).pack(
-            side="left", padx=(6, 0))
+        self.folder_entry = ttk.Entry(row, textvariable=self.folder_var)
+        self.folder_entry.pack(side="left", fill="x", expand=True)
+        self.browse_button = ttk.Button(
+            row, text="Browse...", command=self._browse)
+        self.browse_button.pack(side="left", padx=(6, 0))
 
-        actions = ttk.LabelFrame(outer, text="Processing", padding=10)
+        actions = ttk.LabelFrame(outer, text="File operations", padding=10)
         actions.pack(fill="x")
         self.pyc_button = ttk.Button(
-            actions, text="Uncompile .pyc folder",
+            actions, text="Decompile all .pyc files",
             command=lambda: self._start(".pyc"))
         self.pyc_button.pack(fill="x", pady=4)
         self.xml_button = ttk.Button(
-            actions, text="Uncompile .xml folder",
+            actions, text="Decode PackedSection in .xml files",
             command=lambda: self._start(".xml"))
         self.xml_button.pack(fill="x", pady=4)
 
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100)
         self.progress.pack(fill="x", pady=(12, 5))
-        self.status_var = tk.StringVar(value="Choose a folder and processing action.")
+        self.status_var = tk.StringVar(
+            value="Choose a folder and an operation. Subfolders are included.")
         ttk.Label(outer, textvariable=self.status_var, anchor="w").pack(fill="x")
 
-        log_frame = ttk.LabelFrame(outer, text="Results", padding=6)
+        log_frame = ttk.LabelFrame(outer, text="Progress and results", padding=6)
         log_frame.pack(fill="both", expand=True, pady=(10, 0))
-        self.log = tk.Text(log_frame, height=7, wrap="word", state="disabled")
+        self.log = tk.Text(log_frame, height=8, wrap="word", state="disabled")
         scroll = ttk.Scrollbar(log_frame, orient="vertical", command=self.log.yview)
         self.log.configure(yscrollcommand=scroll.set)
         self.log.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
+
+    def _close(self):
+        # A running worker only communicates through its queue; it never touches
+        # Tk widgets. It is therefore safe to close this window during a batch.
+        self.window.destroy()
 
     def _browse(self):
         selected = filedialog.askdirectory(
@@ -73,65 +82,90 @@ class ToolsWindow:
         self.log.see("end")
         self.log.configure(state="disabled")
 
+    def _set_busy(self, busy):
+        state = "disabled" if busy else "normal"
+        self.pyc_button.configure(state=state)
+        self.xml_button.configure(state=state)
+        self.browse_button.configure(state=state)
+        self.folder_entry.configure(state=state)
+
     def _start(self, extension):
         if self.worker is not None and self.worker.is_alive():
             return
         root = Path(self.folder_var.get().strip()).expanduser()
         if not root.is_dir():
-            messagebox.showerror("Tools", "Select an existing folder.",
-                                 parent=self.window)
+            messagebox.showerror(
+                "Tools", "Select an existing folder.", parent=self.window)
             return
+        root = root.resolve()
         files = sorted(
             (path for path in root.rglob("*")
              if path.is_file() and path.suffix.lower() == extension),
             key=lambda path: str(path).lower())
         if not files:
-            messagebox.showinfo("Tools", "No %s files found." % extension,
-                                parent=self.window)
+            messagebox.showinfo(
+                "Tools", "No %s files found in this folder or its subfolders."
+                % extension, parent=self.window)
             return
 
-        self.pyc_button.configure(state="disabled")
-        self.xml_button.configure(state="disabled")
+        self._set_busy(True)
         self.progress.configure(maximum=len(files), value=0)
-        self.status_var.set("Processing %d %s files..." % (len(files), extension))
-        self._append("Started %s batch: %d files in %s" %
+        self.status_var.set("Found %d %s files. Starting..." %
+                            (len(files), extension))
+        self._append("Started %s batch: %d files under %s" %
                      (extension, len(files), root))
 
         def run():
             succeeded = 0
             skipped = 0
             errors = 0
-            for index, path in enumerate(files, 1):
-                try:
-                    if extension == ".pyc":
-                        result = decompile_pyc_resource(path, root, overwrite=True)
-                        success = bool(result.get("decompiled"))
-                        description = "decompiled" if success else result.get(
-                            "reason", "skipped")
-                    else:
-                        result = decode_packed_resource(path, root, overwrite=True)
-                        success = bool(result.get("decoded"))
-                        description = "decoded" if success else result.get(
-                            "reason", "not_packed_section")
-                    if success:
-                        succeeded += 1
-                    else:
-                        skipped += 1
-                    self.queue.put(("item", index, len(files),
-                                    "%s: %s" % (path.relative_to(root), description)))
-                except Exception as exc:
-                    errors += 1
-                    self.queue.put(("item", index, len(files),
-                                    "%s: ERROR: %s" %
-                                    (path.relative_to(root), exc)))
-            self.queue.put(("done", succeeded, skipped, errors, len(files), extension))
+            try:
+                for index, path in enumerate(files, 1):
+                    try:
+                        if extension == ".pyc":
+                            result = decompile_pyc_resource(
+                                path, root, overwrite=True)
+                            success = bool(result.get("decompiled"))
+                            description = (
+                                "decompiled" if success else
+                                result.get("reason", "skipped"))
+                        else:
+                            result = decode_packed_resource(
+                                path, root, overwrite=True)
+                            success = bool(result.get("decoded"))
+                            description = (
+                                "decoded" if success else
+                                result.get("reason", "not_packed_section"))
+                        if success:
+                            succeeded += 1
+                        else:
+                            skipped += 1
+                        message = "%s: %s" % (
+                            path.relative_to(root), description)
+                    except Exception as exc:
+                        errors += 1
+                        message = "%s: ERROR: %s" % (
+                            path.relative_to(root), exc)
+                    self.queue.put(("item", index, len(files), message))
+            finally:
+                self.queue.put((
+                    "done", succeeded, skipped, errors, len(files), extension))
 
         self.worker = threading.Thread(
             target=run, name="tools-%s" % extension[1:], daemon=True)
-        self.worker.start()
+        try:
+            self.worker.start()
+        except Exception as exc:
+            self._set_busy(False)
+            self.status_var.set("Could not start processing.")
+            self._append("ERROR starting worker: %s" % exc)
+            messagebox.showerror("Tools", str(exc), parent=self.window)
+            return
         self.window.after(100, self._poll)
 
     def _poll(self):
+        if not self.window.winfo_exists():
+            return
         done = False
         while True:
             try:
@@ -146,16 +180,14 @@ class ToolsWindow:
             elif item[0] == "done":
                 _, succeeded, skipped, errors, total, extension = item
                 done = True
-                self.pyc_button.configure(state="normal")
-                self.xml_button.configure(state="normal")
+                self._set_busy(False)
                 self.status_var.set(
                     "Finished %s: success %d, skipped %d, errors %d." %
                     (extension, succeeded, skipped, errors))
                 self._append(
                     "Finished: %d total; success %d; skipped %d; errors %d." %
                     (total, succeeded, skipped, errors))
-        if not done and self.worker is not None and self.worker.is_alive():
+        # Keep polling until the worker's explicit completion record arrives.
+        # The thread may have exited just before its final queue item is read.
+        if not done:
             self.window.after(100, self._poll)
-        elif not done:
-            self.pyc_button.configure(state="normal")
-            self.xml_button.configure(state="normal")
