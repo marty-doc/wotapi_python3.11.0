@@ -770,7 +770,12 @@ class PackageBrowserWindow:
                 self._log("Exported %s; immediate processing: %s." %
                           (relative, action))
                 if action == "decoded":
-                    self._log("PackedSection output: %s" % outcome.get("path"))
+                    if outcome.get("replaced_exported_xml"):
+                        self._log(
+                            "PackedSection XML validated and replaced in res/: %s; "
+                            "temporary *_dec.xml removed." % outcome.get("path"))
+                    else:
+                        self._log("PackedSection output: %s" % outcome.get("path"))
                 elif action == "decompiled":
                     self._log("Python source: %s; Python 2 compatible: %s" %
                               (outcome.get("path"),
