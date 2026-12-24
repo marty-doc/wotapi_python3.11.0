@@ -138,7 +138,7 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(package.read_bytes(), original_package)
             self.assertTrue((res_root / "_source_manifest.jsonl").is_file())
 
-    def test_export_strips_package_named_top_level_directory_only(self):
+    def test_export_preserves_package_named_top_level_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
             client = base / "client"
@@ -160,12 +160,11 @@ class PackageInventoryTests(unittest.TestCase):
 
             exported = export_package_inventory_entries(client, res_root, selected)
 
-            expected = res_root / "scripts" / "client" / "__init__.py"
-            redundant = res_root / "advent_calendar" / "scripts" / "client" / "__init__.py"
+            expected = (res_root / "advent_calendar" / "scripts" /
+                        "client" / "__init__.py")
             self.assertEqual(len(exported), 1)
             self.assertEqual(Path(exported[0]["path"]), expected)
             self.assertEqual(expected.read_bytes(), b"# client")
-            self.assertFalse(redundant.exists())
             self.assertEqual(exported[0]["member_path"],
                              "advent_calendar/scripts/client/__init__.py")
 
@@ -302,22 +301,25 @@ class PackageInventoryTests(unittest.TestCase):
                         exported, res_root, overwrite=True)
                     processed.append((
                         exported.read_bytes(),
-                        Path(outcome["path"]).read_bytes(),
+                        outcome["replaced_exported_xml"],
                     ))
                 else:
-                    # The next entry is reached only after the prior sibling
-                    # has been refreshed successfully.
-                    processed.append((exported.name, decoded.read_bytes()))
+                    # The next entry is reached only after the prior XML has
+                    # been decoded in place and its temporary sibling removed.
+                    processed.append((
+                        exported.name, source.read_bytes(), decoded.exists()))
 
             results = export_package_inventory_entries(
                 client, res_root, selected, after_export=decode_before_continuing)
 
             self.assertEqual(len(results), 2)
-            self.assertEqual(source.read_bytes(), packed)
-            self.assertIn(b">new<", decoded.read_bytes())
-            self.assertEqual(processed[0][0], packed)
+            self.assertIn(b">new<", source.read_bytes())
+            self.assertFalse(decoded.exists())
+            self.assertIn(b">new<", processed[0][0])
+            self.assertTrue(processed[0][1])
             self.assertEqual(processed[1][0], "next.xml")
-            self.assertEqual(processed[1][1], decoded.read_bytes())
+            self.assertEqual(processed[1][1], source.read_bytes())
+            self.assertFalse(processed[1][2])
             self.assertFalse(any(
                 result.get("post_process_error") for result in results))
 
