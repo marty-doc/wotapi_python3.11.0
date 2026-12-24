@@ -195,7 +195,8 @@ class PackageInventoryTests(unittest.TestCase):
             exported = export_package_inventory_entries(client, res_root, selected)
 
             nested = res_root / "scripts" / "advent_calendar" / "scripts" / "client" / "__init__.py"
-            wrapped = res_root / "scripts" / "client" / "wrapped.py"
+            wrapped = (res_root / "advent_calendar" / "scripts" /
+                       "client" / "wrapped.py")
             self.assertEqual(len(exported), 2)
             self.assertEqual(nested.read_bytes(), b"# client")
             self.assertEqual(wrapped.read_bytes(), b"# wrapped")
