@@ -252,10 +252,12 @@ def decode_packed_section_bytes(data, root_name="root"):
 
 
 def decode_packed_resource(path, res_root, overwrite=False):
-    """Decode one extracted PackedSection file to a sibling *_dec file.
+    """Decode an exported PackedSection resource.
 
-    The extracted source file is never modified. Decoded output is written
-    atomically beside it, preserving the original package member bytes.
+    For .xml resources, the validated decoded XML is first written to a
+    sibling *_dec.xml file and then atomically replaces the exported file.
+    The temporary sibling is removed by the replacement. Other PackedSection
+    resource types retain the historical sibling-output behavior.
     """
     path = Path(path).resolve()
     root = Path(res_root).resolve()
@@ -270,14 +272,17 @@ def decode_packed_resource(path, res_root, overwrite=False):
             "reason": "not_packed_section"
         }
 
+    ET = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
+    # Parse before touching any destination. A malformed result must never
+    # replace the successfully exported source bytes.
+    ET.fromstring(decoded)
+
     decoded_name = path.stem + "_dec" + path.suffix
     decoded_path = path.with_name(decoded_name)
+    replace_exported_xml = path.suffix.lower() == ".xml"
     if decoded_path.exists() and not overwrite:
         raise FileExistsError(
             "Decoded destination already exists: %s" % decoded_path)
-
-    ET = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
-    ET.fromstring(decoded)
 
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_decoded_", suffix=".tmp", dir=str(path.parent))
@@ -287,38 +292,62 @@ def decode_packed_resource(path, res_root, overwrite=False):
             stream.write(decoded)
             stream.flush()
             os.fsync(stream.fileno())
-        if decoded_path.exists() and not overwrite:
-            raise FileExistsError(
-                "Decoded destination already exists: %s" % decoded_path)
-        os.replace(str(temporary), str(decoded_path))
+
+        # Validate the bytes actually staged on disk, not only the in-memory
+        # decoder result. This catches incomplete writes before publication.
+        ET.parse(str(temporary))
+        if replace_exported_xml:
+            # Publish the required intermediate sibling, then atomically
+            # replace the exported XML with it. os.replace consumes *_dec.xml.
+            if decoded_path.exists():
+                if not overwrite:
+                    raise FileExistsError(
+                        "Decoded destination already exists: %s" % decoded_path)
+                decoded_path.unlink()
+            os.replace(str(temporary), str(decoded_path))
+            os.replace(str(decoded_path), str(path))
+            final_path = path
+            decoded_project_path = path.relative_to(root).as_posix()
+        else:
+            if decoded_path.exists() and not overwrite:
+                raise FileExistsError(
+                    "Decoded destination already exists: %s" % decoded_path)
+            os.replace(str(temporary), str(decoded_path))
+            final_path = decoded_path
+            decoded_project_path = decoded_path.relative_to(root).as_posix()
     except Exception:
-        try:
-            temporary.unlink()
-        except OSError:
-            pass
+        for leftover in (temporary, decoded_path):
+            try:
+                if leftover.exists() and leftover != path:
+                    leftover.unlink()
+            except OSError:
+                pass
         raise
 
     relative_source = path.relative_to(root).as_posix()
-    relative_decoded = decoded_path.relative_to(root).as_posix()
     manifest = root / "_source_manifest.jsonl"
     row = {
         "source_kind": "decoded_package_member",
         "source_project_path": relative_source,
-        "decoded_project_path": relative_decoded,
+        "decoded_project_path": decoded_project_path,
         "source_sha256": hashlib.sha256(raw).hexdigest(),
-        "decoded_sha256": _sha256_file(decoded_path),
-        "size": int(decoded_path.stat().st_size),
+        "decoded_sha256": _sha256_file(final_path),
+        "size": int(final_path.stat().st_size),
         "decoded_at": int(time.time()),
-        "decoder": "PackedSection-v0"
+        "decoder": "PackedSection-v0",
+        "in_place_replacement": bool(replace_exported_xml),
+        "temporary_dec_file_removed": bool(replace_exported_xml)
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
         stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
     return {
         "decoded": True,
-        "path": str(decoded_path),
+        "path": str(final_path),
         "source_path": str(path),
-        "size": len(decoded)
+        "size": int(final_path.stat().st_size),
+        "replaced_exported_xml": bool(replace_exported_xml),
+        "temporary_dec_path": None if replace_exported_xml else str(decoded_path)
     }
 
 
