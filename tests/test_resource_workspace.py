@@ -59,6 +59,32 @@ class ResourceWorkspaceTests(unittest.TestCase):
                 encoding="utf-8").splitlines()]
             self.assertEqual(rows[0]["project_path"], "scripts/entities.xml")
 
+    def test_selective_extraction_strips_package_wrapper_for_any_extension(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            destination = base / "res"
+            cases = (
+                ("comp7.pkg", "comp7/scripts/item_defs/vehicle.xml",
+                 "scripts/item_defs/vehicle.xml", b"<vehicle />"),
+                ("vehicles.pkg", "vehicles/scripts/client.pyc",
+                 "scripts/client.pyc", b"bytecode"),
+                ("gui.pkg", "gui/flash/interface.dds",
+                 "flash/interface.dds", b"texture"),
+            )
+            for package_name, member, expected, payload in cases:
+                package = base / package_name
+                with zipfile.ZipFile(
+                        str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                    archive.writestr(member, payload)
+
+                result = extract_zip_members(
+                    package, destination, [member], overwrite=True)
+
+                target = destination / expected
+                self.assertEqual(len(result), 1)
+                self.assertEqual(target.read_bytes(), payload)
+                self.assertFalse((destination / Path(package_name).stem).exists())
+
     def test_compressed_pkg_member_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             package = Path(temporary) / "compressed.pkg"
