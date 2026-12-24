@@ -304,13 +304,20 @@ def load_client_inventory(inventory_path, expected_root=None, kinds=None):
 
 
 def _package_export_member_path(package_path, member_path):
-    """Return the exact virtual path stored inside the package.
+    """Map a package member to the project res/ virtual path.
 
-    The package filename is never added as a directory. Conversely, a
-    same-named directory that is actually present inside the archive is part
-    of its virtual path and must be preserved.
+    WoT packages may wrap their payload in a top-level directory matching the
+    package filename (for example comp7.pkg contains comp7/scripts/...).
+    That package-specific wrapper is not part of the project resource path,
+    so remove exactly that first component. Keep all remaining directories,
+    including any nested directory with the same name.
     """
-    _, normalized = _safe_relative_path(member_path)
+    relative, normalized = _safe_relative_path(member_path)
+    package_root = Path(package_path).stem
+    parts = relative.parts
+    if len(parts) > 1 and parts[0].casefold() == package_root.casefold():
+        relative = Path(*parts[1:])
+        normalized = relative.as_posix()
     return normalized
 
 
