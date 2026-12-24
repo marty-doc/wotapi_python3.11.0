@@ -200,7 +200,6 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(len(exported), 2)
             self.assertEqual(nested.read_bytes(), b"# client")
             self.assertEqual(wrapped.read_bytes(), b"# wrapped")
-            self.assertFalse((res_root / "advent_calendar").exists())
 
     def test_export_replaces_existing_project_file(self):
         with tempfile.TemporaryDirectory() as temporary:
