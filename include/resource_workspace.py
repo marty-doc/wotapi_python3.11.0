@@ -95,19 +95,12 @@ def validate_python27_source(source):
 
 
 def package_member_project_path(package_path, member_path):
-    """Map a package member to its project-relative resource path.
+    """Return the complete virtual path stored inside a package.
 
-    Some WoT packages wrap resources in a top-level directory matching the
-    package filename (for example comp7.pkg contains comp7/scripts/...).
-    That wrapper is stripped for every exported file type; the remaining
-    internal directory structure is preserved.
+    Package names and internal directory names are independent. Preserve
+    every path component exactly as it appears inside the package.
     """
-    relative, normalized = _safe_relative_path(member_path)
-    package_root = Path(package_path).stem
-    parts = relative.parts
-    if len(parts) > 1 and parts[0].casefold() == package_root.casefold():
-        relative = Path(*parts[1:])
-        normalized = relative.as_posix()
+    unused, normalized = _safe_relative_path(member_path)
     return normalized
 
 
