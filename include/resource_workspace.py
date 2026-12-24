@@ -166,8 +166,11 @@ def _format_xml_four_spaces(data):
 
     def format_element(element, depth, preserve=False):
         space = element.attrib.get("{http://www.w3.org/XML/1998/namespace}space")
-        preserve = preserve or space == "preserve"
-        if preserve or (space == "default" and preserve):
+        if space == "preserve":
+            preserve = True
+        elif space == "default":
+            preserve = False
+        if preserve:
             return
         children = list(element)
         if not children:
