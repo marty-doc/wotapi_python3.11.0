@@ -138,7 +138,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             decode_packed_resource(source, root)
             content = source.read_text(encoding="utf-8")
             self.assertIn(
-                '<root>\\n    <child>abc</child>\\n</root>', content)
+                '<root>\n    <child>abc</child>\n</root>', content)
 
     def test_xml_formatter_preserves_mixed_content_and_xml_space(self):
         from include.resource_workspace import _format_xml_four_spaces
@@ -151,7 +151,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         preserved = (b'<root xml:space="preserve"><a><b>text</b></a>'
                      b'</root>')
         formatted_preserved = _format_xml_four_spaces(preserved)
-        self.assertNotIn(b'\\n', formatted_preserved)
+        self.assertNotIn(b'\n', formatted_preserved)
 
     def test_existing_decoded_sibling_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
