@@ -94,6 +94,23 @@ def validate_python27_source(source):
                 "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def package_member_project_path(package_path, member_path):
+    """Map a package member to its project-relative resource path.
+
+    Some WoT packages wrap resources in a top-level directory matching the
+    package filename (for example comp7.pkg contains comp7/scripts/...).
+    That wrapper is stripped for every exported file type; the remaining
+    internal directory structure is preserved.
+    """
+    relative, normalized = _safe_relative_path(member_path)
+    package_root = Path(package_path).stem
+    parts = relative.parts
+    if len(parts) > 1 and parts[0].casefold() == package_root.casefold():
+        relative = Path(*parts[1:])
+        normalized = relative.as_posix()
+    return normalized
+
+
 def install_package_member(res_root, package_source, member_path, source,
                            overwrite=False, project_path=None):
     """Atomically extract one package member under its project-relative path.
@@ -570,7 +587,9 @@ def extract_zip_members(package_path, res_root, member_paths,
             if total_bytes > int(max_total_bytes):
                 raise ValueError(
                     "Selected package members exceed total extraction limit")
-            relative, unused = _safe_relative_path(normalized)
+            project_member = package_member_project_path(
+                package_path, normalized)
+            relative, unused = _safe_relative_path(project_member)
             target = (root / relative).resolve()
             if not _inside(root, target):
                 raise ValueError(
@@ -590,5 +609,7 @@ def extract_zip_members(package_path, res_root, member_paths,
             with archive.open(info, "r") as source:
                 results.append(install_package_member(
                     root, str(package_path), normalized, source,
-                    overwrite=overwrite))
+                    overwrite=overwrite,
+                    project_path=package_member_project_path(
+                        package_path, normalized)))
     return results
