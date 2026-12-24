@@ -128,6 +128,31 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertTrue(rows[-1]["in_place_replacement"])
             self.assertTrue(rows[-1]["temporary_dec_file_removed"])
 
+    def test_packed_xml_is_formatted_with_four_space_indentation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "nested.xml"
+            root.mkdir()
+            source.write_bytes(packed_section_fixture())
+
+            decode_packed_resource(source, root)
+            content = source.read_text(encoding="utf-8")
+            self.assertIn(
+                '<root>\\n    <child>abc</child>\\n</root>', content)
+
+    def test_xml_formatter_preserves_mixed_content_and_xml_space(self):
+        from include.resource_workspace import _format_xml_four_spaces
+
+        mixed = b'<root>before <b>bold</b> after</root>'
+        formatted_mixed = _format_xml_four_spaces(mixed)
+        self.assertIn(b'before ', formatted_mixed)
+        self.assertIn(b' after', formatted_mixed)
+
+        preserved = (b'<root xml:space="preserve"><a><b>text</b></a>'
+                     b'</root>')
+        formatted_preserved = _format_xml_four_spaces(preserved)
+        self.assertNotIn(b'\\n', formatted_preserved)
+
     def test_existing_decoded_sibling_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "res"
