@@ -1,0 +1,27 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/gui/impl/gen/view_models/views/lobby/hangar/manageable_vehicle_playlists_model.py
+from frameworks.wulf import ViewModel
+
+class ManageableVehiclePlaylistsModel(ViewModel):
+    __slots__ = ('onReset', 'onSelectVehicle')
+    INVALID_VEHICLE_INTCD = -1
+
+    def __init__(self, properties=1, commands=2):
+        super(ManageableVehiclePlaylistsModel, self).__init__(properties=properties, commands=commands)
+        return
+
+    def getIntCD(self):
+        return self._getNumber(0)
+
+    def setIntCD(self, value):
+        self._setNumber(0, value)
+        return
+
+    def _initialize(self):
+        super(ManageableVehiclePlaylistsModel, self)._initialize()
+        self._addNumberProperty('intCD', 0)
+        self.onReset = self._addCommand('onReset')
+        self.onSelectVehicle = self._addCommand('onSelectVehicle')
+        return

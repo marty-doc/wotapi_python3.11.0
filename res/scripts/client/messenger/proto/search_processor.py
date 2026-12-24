@@ -1,0 +1,83 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/messenger/proto/search_processor.py
+from __future__ import absolute_import
+import weakref, BigWorld
+from debug_utils import LOG_DEBUG, LOG_ERROR
+from messenger.proto.interfaces import ISearchHandler, ISearchProcessor
+from soft_exception import SoftException
+
+class SearchProcessor(ISearchProcessor):
+
+    def __init__(self):
+        super(SearchProcessor, self).__init__()
+        self._handlers = set()
+        self._lastRequestID = None
+        return
+
+    def __del__(self):
+        LOG_DEBUG('SearchProcessor deleted:', self)
+        return
+
+    def init(self):
+        return
+
+    def fini(self):
+        self._lastRequestID = None
+        self._handlers.clear()
+        return
+
+    def addHandler(self, handler):
+        if isinstance(handler, ISearchHandler):
+            self._handlers.add(weakref.ref(handler))
+        else:
+            raise SoftException('Handler must implement ISearchHandler')
+        return
+
+    def removeHandler(self, handler):
+        handlerRef = weakref.ref(handler)
+        if handlerRef in self._handlers:
+            self._handlers.remove(handlerRef)
+        return
+
+    def find(self, token, **kwargs):
+        raise NotImplementedError('Routine SearchProcessor.find must be implemented')
+        return
+
+    def getSearchResultLimit(self):
+        raise NotImplementedError('Routine SearchProcessor.getSearchResultLimit must be implemented')
+        return
+
+    def getSearchCoolDown(self):
+        raise NotImplementedError('Routine SearchProcessor.getSearchCoolDown must be implemented')
+        return
+
+    def _makeRequestID(self):
+        return BigWorld.player().acquireRequestID()
+
+    def _invokeHandlerMethod(self, methodName, *args):
+        for handlerRef in self._handlers.copy():
+            handler = handlerRef()
+            if handler:
+                method = getattr(handler, methodName, None)
+                if method and callable(method):
+                    method(*args)
+                else:
+                    LOG_ERROR('Method is not found', handler, methodName)
+
+        return
+
+    def _onSearchTokenComplete(self, requestID, result):
+        if self._lastRequestID != requestID:
+            return
+        self._invokeHandlerMethod('onSearchComplete', result)
+        return
+
+    def _onSearchFailed(self, reason):
+        self._invokeHandlerMethod('onSearchFailed', reason)
+        return
+
+    def _onExcludeFromSearch(self, entity):
+        self._invokeHandlerMethod('onExcludeFromSearch', entity)
+        return

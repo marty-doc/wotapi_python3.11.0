@@ -1,0 +1,162 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/messenger/gui/Scaleform/channels/bw_chat2/lobby_controllers.py
+from __future__ import absolute_import
+from gui.prb_control.entities.base.legacy.listener import ILegacyListener
+from gui.prb_control.settings import PREBATTLE_ROSTER
+from gui.shared import g_eventBus, EVENT_BUS_SCOPE
+from gui.shared.events import MessengerEvent
+from messenger.formatters.users_messages import getBroadcastIsInCoolDownMessage
+from messenger.gui.Scaleform.channels.layout import LobbyLayout
+from messenger.m_constants import PROTO_TYPE
+from messenger.proto import proto_getter
+from messenger.proto.bw_chat2.entities import BWMemberEntity
+from messenger.proto.events import g_messengerEvents
+from messenger_common_chat2 import MESSENGER_LIMITS
+
+class UnitChannelController(LobbyLayout):
+
+    def __init__(self, channel, mBuilder=None):
+        super(UnitChannelController, self).__init__(channel, mBuilder)
+        self.fireInitEvent()
+        return
+
+    @proto_getter(PROTO_TYPE.BW_CHAT2)
+    def proto(self):
+        return
+
+    def setView(self, view):
+        super(UnitChannelController, self).setView(view)
+        self._getChat().addHistory()
+        return
+
+    def getHistory(self):
+        self._getChat().addHistory()
+        return super(UnitChannelController, self).getHistory()
+
+    def canSendMessage(self):
+        result, errorMsg = True, ''
+        if self._getChat().isBroadcastInCooldown():
+            result, errorMsg = False, getBroadcastIsInCoolDownMessage(MESSENGER_LIMITS.BROADCASTS_FROM_CLIENT_COOLDOWN_SEC)
+        return (result, errorMsg)
+
+    def _getChat(self):
+        return self.proto.unitChat
+
+    def sendCommand(self, command):
+        self._getChat().send(command)
+        return
+
+    def _broadcast(self, message):
+        self._getChat().broadcast(message)
+        return
+
+    def _format(self, message, doFormatting=True):
+        if not doFormatting:
+            return message.text
+        dbID = message.accountDBID
+        return self._mBuilder.setGuiType(dbID).setName(dbID, message.accountName).setTime(message.sentAt).setText(message.text).build()
+
+    def _fireInitEvent(self):
+        g_eventBus.handleEvent(MessengerEvent(MessengerEvent.PRB_CHANNEL_CTRL_INITED, {'prbType': (self._channel.getPrebattleType()), 
+           'controller': self}), scope=EVENT_BUS_SCOPE.LOBBY)
+        return
+
+    def _fireDestroyEvent(self):
+        g_eventBus.handleEvent(MessengerEvent(MessengerEvent.PRB_CHANNEL_CTRL_DESTROYED, {'prbType': (self._channel.getPrebattleType()), 
+           'controller': self}), scope=EVENT_BUS_SCOPE.LOBBY)
+        return
+
+
+class LobbyChannelController(UnitChannelController):
+
+    def _addListeners(self):
+        super(LobbyChannelController, self)._addListeners()
+        uEvents = g_messengerEvents.users
+        uEvents.onUsersListReceived += self.__me_onUsersListReceived
+        uEvents.onUserActionReceived += self.__me_onUserActionReceived
+        return
+
+    def _removeListeners(self):
+        super(LobbyChannelController, self)._removeListeners()
+        uEvents = g_messengerEvents.users
+        uEvents.onUsersListReceived -= self.__me_onUsersListReceived
+        uEvents.onUserActionReceived -= self.__me_onUserActionReceived
+        return
+
+    def _fireInitEvent(self):
+        g_eventBus.handleEvent(MessengerEvent(MessengerEvent.LOBBY_CHANNEL_CTRL_INITED, {'controller': self}), scope=EVENT_BUS_SCOPE.LOBBY)
+        return
+
+    def _fireDestroyEvent(self):
+        g_eventBus.handleEvent(MessengerEvent(MessengerEvent.LOBBY_CHANNEL_CTRL_DESTROYED, {'controller': self}), scope=EVENT_BUS_SCOPE.LOBBY)
+        return
+
+    def __me_onUsersListReceived(self, _):
+        self._refreshMembersDP()
+        return
+
+    def __me_onUserActionReceived(self, _, user, shadowMode):
+        if self._channel.hasMember(user.getID()):
+            self._refreshMembersDP()
+        return
+
+
+class TrainingChannelController(LobbyChannelController, ILegacyListener):
+
+    def __init__(self, channel, mBuilder=None):
+        super(TrainingChannelController, self).__init__(channel, mBuilder)
+        self.__isListening = False
+        return
+
+    def setView(self, view):
+        if not self.__isListening:
+            self.__isListening = True
+            self.startPrbListening()
+            self._buildMembersList()
+        super(TrainingChannelController, self).setView(view)
+        return
+
+    def onPlayerAdded(self, entity, playerInfo):
+        self._channel.addMembers([
+         BWMemberEntity(playerInfo.dbID, playerInfo.name)])
+        self._refreshMembersDP()
+        return
+
+    def onPlayerRemoved(self, entity, playerInfo):
+        self._channel.clearMembers()
+        self._buildMembersList()
+        return
+
+    def onPlayerStateChanged(self, entity, roster, accountInfo):
+        if accountInfo.isOffline():
+            self._channel.removeMembers([accountInfo.dbID])
+            self._refreshMembersDP()
+        elif not self._channel.hasMember(accountInfo.dbID):
+            self._channel.addMembers([
+             BWMemberEntity(accountInfo.dbID, accountInfo.name)])
+            self._refreshMembersDP()
+        return
+
+    def _removeListeners(self):
+        super(TrainingChannelController, self)._removeListeners()
+        if self.__isListening:
+            self.__isListening = False
+            self.stopPrbListening()
+        return
+
+    def _buildMembersList(self):
+        if not self.prbEntity:
+            return
+        rosters = self.prbEntity.getRosters()
+
+        def __convert(pInfo):
+            return BWMemberEntity(pInfo.dbID, pInfo.name)
+
+        members = [__convert(item) for item in rosters[PREBATTLE_ROSTER.ASSIGNED_IN_TEAM1]]
+        members.extend(__convert(item) for item in rosters[PREBATTLE_ROSTER.ASSIGNED_IN_TEAM2])
+        members.extend(__convert(item) for item in rosters[PREBATTLE_ROSTER.UNASSIGNED])
+        self._channel.addMembers(members)
+        self._refreshMembersDP()
+        return

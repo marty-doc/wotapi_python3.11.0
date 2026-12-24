@@ -1,0 +1,45 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/gui/shared/utils/requesters/quest_deltas_settings.py
+from __future__ import absolute_import
+import typing
+from future.utils import PY3, iteritems
+from account_helpers import AccountSettings
+from account_helpers.AccountSettings import QUEST_DELTAS, QUESTS
+if PY3:
+    from collections import UserDict as IterableUserDict
+else:
+    from UserDict import IterableUserDict
+if typing.TYPE_CHECKING:
+    from typing import Any, Hashable
+
+class QuestDeltasSettings(IterableUserDict):
+
+    def __init__(self, subKey=''):
+        IterableUserDict.__init__(self)
+        self._subKey = subKey
+        savedSettings = AccountSettings.getSettings(QUESTS).get(QUEST_DELTAS, {}).get(self._subKey)
+        if savedSettings is None:
+            return
+        else:
+            for k, v in iteritems(savedSettings):
+                self.data[k] = v
+
+            return
+
+    def __setitem__(self, key, item):
+        IterableUserDict.__setitem__(self, key, item)
+        self._saveToSettings()
+        return
+
+    def __delitem__(self, key):
+        IterableUserDict.__delitem__(self, key)
+        self._saveToSettings()
+        return
+
+    def _saveToSettings(self):
+        questSettings = AccountSettings.getSettings(QUESTS)
+        questSettings.get(QUEST_DELTAS, {})[self._subKey] = dict(self.data)
+        AccountSettings.setSettings(QUESTS, questSettings)
+        return

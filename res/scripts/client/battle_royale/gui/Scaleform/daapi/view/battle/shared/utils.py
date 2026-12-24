@@ -1,0 +1,10 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: battle_royale/scripts/client/battle_royale/gui/Scaleform/daapi/view/battle/shared/utils.py
+from __future__ import absolute_import
+from items.vehicles import VehicleDescr
+
+def getVehicleLevel(vType):
+    descriptor = VehicleDescr(compactDescr=vType.strCompactDescr)
+    return max(descriptor.chassis.level, descriptor.turret.level, descriptor.gun.level, descriptor.radio.level, descriptor.engine.level)

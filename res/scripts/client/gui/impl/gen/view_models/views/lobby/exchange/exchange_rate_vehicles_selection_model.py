@@ -1,0 +1,56 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/gui/impl/gen/view_models/views/lobby/exchange/exchange_rate_vehicles_selection_model.py
+from gui.impl.gen.view_models.views.lobby.common.vehicle_model import VehicleModel
+
+class ExchangeRateVehiclesSelectionModel(VehicleModel):
+    __slots__ = ()
+
+    def __init__(self, properties=15, commands=0):
+        super(ExchangeRateVehiclesSelectionModel, self).__init__(properties=properties, commands=commands)
+        return
+
+    def getIsFieldModernizationAvailable(self):
+        return self._getBool(10)
+
+    def setIsFieldModernizationAvailable(self, value):
+        self._setBool(10, value)
+        return
+
+    def getIsFieldModernizationComplited(self):
+        return self._getBool(11)
+
+    def setIsFieldModernizationComplited(self, value):
+        self._setBool(11, value)
+        return
+
+    def getLevelOfFieldModernization(self):
+        return self._getNumber(12)
+
+    def setLevelOfFieldModernization(self, value):
+        self._setNumber(12, value)
+        return
+
+    def getAmountOfCombatXp(self):
+        return self._getNumber(13)
+
+    def setAmountOfCombatXp(self, value):
+        self._setNumber(13, value)
+        return
+
+    def getNationOrder(self):
+        return self._getNumber(14)
+
+    def setNationOrder(self, value):
+        self._setNumber(14, value)
+        return
+
+    def _initialize(self):
+        super(ExchangeRateVehiclesSelectionModel, self)._initialize()
+        self._addBoolProperty('isFieldModernizationAvailable', False)
+        self._addBoolProperty('isFieldModernizationComplited', False)
+        self._addNumberProperty('levelOfFieldModernization', 1)
+        self._addNumberProperty('amountOfCombatXp', 1)
+        self._addNumberProperty('nationOrder', 1)
+        return
