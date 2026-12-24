@@ -18,8 +18,8 @@ from include.package_inventory import (
 )
 from include.resource_workspace import (
     workspace_root, list_zip_members, extract_zip_members,
-    decode_packed_resource, decompile_pyc_resource,
 )
+from include.tools_window import ToolsWindow
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -278,9 +278,8 @@ class App:
         tree_header = ttk.Frame(tree_panel)
         tree_header.grid(row=0, column=0, sticky="nsew", pady=(0, 5))
         tree_header.grid_columnconfigure(1, weight=1)
-        # Placeholder button reserved for future WOT DATA tools.
         self.tool_button = ttk.Button(
-            tree_header, text="Tool", width=7, command=lambda: None)
+            tree_header, text="Tools", width=7, command=self.open_tools)
         self.tool_button.grid(row=0, column=0, sticky="w")
         ttk.Label(tree_header, text="Wot data",
                   font=self.ui_font, anchor="center").grid(
@@ -377,6 +376,20 @@ class App:
         widget.bind("<MouseWheel>", on_mousewheel)
         widget.bind("<Button-4>", on_mousewheel)
         widget.bind("<Button-5>", on_mousewheel)
+
+    def open_tools(self):
+        """Open the independent resource decoding/decompilation tools."""
+        try:
+            current = getattr(self, "tools_window", None)
+            if current is not None and current.window.winfo_exists():
+                current.window.deiconify()
+                current.window.lift()
+                current.window.focus_force()
+                return
+            self.tools_window = ToolsWindow(self.root, self.resource_workspace)
+        except Exception as exc:
+            self.logger.exception("Could not open Tools window")
+            messagebox.showerror("Tools", str(exc), parent=self.root)
 
     def open_resource_workspace(self):
         """Open the project-local resource workspace, never the game folder."""
