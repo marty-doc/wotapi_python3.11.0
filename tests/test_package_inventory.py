@@ -160,13 +160,42 @@ class PackageInventoryTests(unittest.TestCase):
 
             exported = export_package_inventory_entries(client, res_root, selected)
 
-            expected = (res_root / "advent_calendar" / "scripts" /
-                        "client" / "__init__.py")
+            expected = res_root / "scripts" / "client" / "__init__.py"
             self.assertEqual(len(exported), 1)
             self.assertEqual(Path(exported[0]["path"]), expected)
             self.assertEqual(expected.read_bytes(), b"# client")
             self.assertEqual(exported[0]["member_path"],
-                             "advent_calendar/scripts/client/__init__.py")
+                             "scripts/client/__init__.py")
+
+    def test_export_strips_package_named_wrapper_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            client = base / "client"
+            package_dir = client / "res" / "packages"
+            package_dir.mkdir(parents=True)
+            package = package_dir / "comp7.pkg"
+            with zipfile.ZipFile(
+                    str(package), "w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr(
+                    "comp7/scripts/item_defs/vehicles/common/vehicle_comp7.xml",
+                    b"<vehicle />")
+            res_root = base / "project" / "res"
+            inventory_path = res_root / "client_inventory.jsonl"
+            build_client_inventory(client, inventory_path)
+            inventory = load_client_inventory(inventory_path, expected_root=client)
+            selected = [
+                row for row in inventory["entries"]
+                if row.get("kind") == "package_file"
+            ]
+
+            exported = export_package_inventory_entries(client, res_root, selected)
+
+            expected = (res_root / "scripts" / "item_defs" / "vehicles" /
+                        "common" / "vehicle_comp7.xml")
+            self.assertEqual(len(exported), 1)
+            self.assertEqual(Path(exported[0]["path"]), expected)
+            self.assertEqual(expected.read_bytes(), b"<vehicle />")
+            self.assertFalse((res_root / "comp7").exists())
 
     def test_export_preserves_internal_directories_without_package_root(self):
         with tempfile.TemporaryDirectory() as temporary:
