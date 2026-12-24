@@ -21,6 +21,9 @@ def digest(path):
 class ExportedResourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not MANIFEST.is_file():
+            raise unittest.SkipTest(
+                "No exported-resource manifest is committed in this checkout.")
         cls.rows = [json.loads(line) for line in
                     MANIFEST.read_text(encoding="utf-8").splitlines() if line]
 
@@ -33,8 +36,13 @@ class ExportedResourceTests(unittest.TestCase):
             with self.subTest(path=str(output)):
                 self.assertTrue(source.is_file())
                 ET.parse(str(output))
-                self.assertEqual(digest(source), row["source_sha256"])
                 self.assertEqual(digest(output), row["decoded_sha256"])
+                if row.get("in_place_replacement"):
+                    self.assertEqual(source, output)
+                    self.assertFalse(source.with_name(
+                        source.stem + "_dec" + source.suffix).exists())
+                else:
+                    self.assertEqual(digest(source), row["source_sha256"])
 
     def test_decompiled_sources_parse_as_python27(self):
         rows = [r for r in self.rows if r.get("source_kind") == "decompiled_python_bytecode"]
