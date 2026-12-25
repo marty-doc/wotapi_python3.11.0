@@ -826,10 +826,9 @@ def encode_packed_resource(xml_path, destination_path, overwrite=False):
 def decode_packed_resource(path, res_root, overwrite=False):
     """Decode an exported PackedSection resource.
 
-    For .xml resources, the validated decoded XML is first written to a
-    sibling *_dec.xml file and then atomically replaces the exported file.
-    The temporary sibling is removed by the replacement. Other PackedSection
-    resource types retain the historical sibling-output behavior.
+    XML, model and visual resources are staged in a same-directory temporary
+    file, validated from disk, and atomically replaced in place. Other
+    PackedSection resource types retain sibling-output behavior.
     """
     path = Path(path).resolve()
     root = Path(res_root).resolve()
@@ -874,6 +873,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
 
         # Validate the staged bytes from disk before publishing any result.
         ET.parse(str(temporary))
+        shutil.copystat(str(path), str(temporary))
         if replace_in_place:
             os.replace(str(temporary), str(path))
             final_path = path
@@ -904,8 +904,14 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "in_place_replacement": bool(replace_in_place),
         "temporary_dec_file_removed": bool(replace_in_place)
     }
-    with manifest.open("a", encoding="utf-8", newline="") as stream:
-        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    manifest_warning = None
+    try:
+        with manifest.open("a", encoding="utf-8", newline="") as stream:
+            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    except OSError as exc:
+        # A bookkeeping failure must not turn a successfully published decode
+        # into a reported decode failure after the source has been replaced.
+        manifest_warning = "%s: %s" % (type(exc).__name__, exc)
 
     return {
         "decoded": True,
@@ -914,7 +920,8 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "size": int(final_path.stat().st_size),
         "replaced_exported_xml": bool(path.suffix.lower() == ".xml"),
         "replaced_source": bool(replace_in_place),
-        "temporary_dec_path": None if replace_in_place else str(decoded_path)
+        "temporary_dec_path": None if replace_in_place else str(decoded_path),
+        "manifest_warning": manifest_warning
     }
 
 
