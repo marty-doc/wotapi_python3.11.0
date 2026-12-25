@@ -5,7 +5,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from .resource_workspace import decode_packed_resource, decompile_pyc_resource
+from .resource_workspace import (decode_packed_resource, decompile_pyc_resource,\n                                  encode_packed_resource)
 
 
 class ToolsWindow:
@@ -51,6 +51,10 @@ class ToolsWindow:
             actions, text="Decode PackedSection in .xml files",
             command=lambda: self._start(".xml"))
         self.xml_button.pack(fill="x", pady=4)
+        self.encode_button = ttk.Button(
+            actions, text="Encode XML as .packed files (keep original)",
+            command=lambda: self._start(".xml", "encode"))
+        self.encode_button.pack(fill="x", pady=4)
 
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100)
         self.progress.pack(fill="x", pady=(12, 5))
@@ -123,10 +127,13 @@ class ToolsWindow:
         state = "disabled" if busy else "normal"
         self.pyc_button.configure(state=state)
         self.xml_button.configure(state=state)
+        self.encode_button.configure(state=state)
         self.browse_button.configure(state=state)
         self.folder_entry.configure(state=state)
 
-    def _start(self, extension):
+    def _start(self, extension, operation=None):
+        if operation is None:
+            operation = "decompile" if extension == ".pyc" else "decode"
         if self.worker is not None and self.worker.is_alive():
             return
         root = Path(self.folder_var.get().strip()).expanduser()
@@ -150,7 +157,7 @@ class ToolsWindow:
         self.status_var.set("Found %d %s files. Starting..." %
                             (len(files), extension))
         self._append("Started %s batch: %d files under %s" %
-                     (extension, len(files), root))
+                     (operation, len(files), root))
 
         def run():
             succeeded = 0
@@ -159,13 +166,21 @@ class ToolsWindow:
             try:
                 for index, path in enumerate(files, 1):
                     try:
-                        if extension == ".pyc":
+                        if operation == "decompile":
                             result = decompile_pyc_resource(
                                 path, root, overwrite=True)
                             success = bool(result.get("decompiled"))
                             description = (
                                 "decompiled" if success else
                                 result.get("reason", "skipped"))
+                        elif operation == "encode":
+                            destination = path.with_name(path.name + ".packed")
+                            result = encode_packed_resource(
+                                path, destination, overwrite=True)
+                            success = bool(result.get("encoded"))
+                            description = (
+                                "encoded -> %s" % destination.relative_to(root)
+                                if success else result.get("reason", "skipped"))
                         else:
                             result = decode_packed_resource(
                                 path, root, overwrite=True)
@@ -186,10 +201,10 @@ class ToolsWindow:
                     self.queue.put(("item", index, len(files), message))
             finally:
                 self.queue.put((
-                    "done", succeeded, skipped, errors, len(files), extension))
+                    "done", succeeded, skipped, errors, len(files), operation))
 
         self.worker = threading.Thread(
-            target=run, name="tools-%s" % extension[1:], daemon=True)
+            target=run, name="tools-%s" % operation, daemon=True)
         try:
             self.worker.start()
         except Exception as exc:
@@ -215,12 +230,12 @@ class ToolsWindow:
                 self.status_var.set("Processed %d/%d" % (current, total))
                 self._append(message)
             elif item[0] == "done":
-                _, succeeded, skipped, errors, total, extension = item
+                _, succeeded, skipped, errors, total, operation = item
                 done = True
                 self._set_busy(False)
                 self.status_var.set(
                     "Finished %s: success %d, skipped %d, errors %d." %
-                    (extension, succeeded, skipped, errors))
+                    (operation, succeeded, skipped, errors))
                 self._append(
                     "Finished: %d total; success %d; skipped %d; errors %d." %
                     (total, succeeded, skipped, errors))
