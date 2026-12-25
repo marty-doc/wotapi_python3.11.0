@@ -46,13 +46,25 @@ class ToolsWindow:
         actions = ttk.LabelFrame(outer, text="File operations", padding=10)
         actions.pack(fill="x")
         self.pyc_button = ttk.Button(
-            actions, text="Decompile all .pyc files",
+            actions, text="Uncompile .pyc to .py",
             command=lambda: self._start(".pyc"))
         self.pyc_button.pack(fill="x", pady=4)
         self.xml_button = ttk.Button(
-            actions, text="Decode PackedSection in .xml files",
+            actions, text="Decode .xml",
             command=lambda: self._start(".xml"))
         self.xml_button.pack(fill="x", pady=4)
+        self.model_button = ttk.Button(
+            actions, text="Decode .model",
+            command=lambda: self._start(".model"))
+        self.model_button.pack(fill="x", pady=4)
+        self.visual_button = ttk.Button(
+            actions, text="Decode .visual",
+            command=lambda: self._start(".visual"))
+        self.visual_button.pack(fill="x", pady=4)
+        self.visual_processed_button = ttk.Button(
+            actions, text="Decode .visual_processed",
+            command=lambda: self._start(".visual_processed"))
+        self.visual_processed_button.pack(fill="x", pady=4)
         self.encode_button = ttk.Button(
             actions, text="Encode XML as .packed files (keep original)",
             command=lambda: self._start(".xml", "encode"))
@@ -140,6 +152,9 @@ class ToolsWindow:
         self.encode_button.configure(state=state)
         self.metadata_button.configure(state=state)
         self.repack_button.configure(state=state)
+        self.model_button.configure(state=state)
+        self.visual_button.configure(state=state)
+        self.visual_processed_button.configure(state=state)
         self.browse_button.configure(state=state)
         self.folder_entry.configure(state=state)
 
