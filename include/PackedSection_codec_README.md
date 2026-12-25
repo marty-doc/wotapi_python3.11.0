@@ -98,12 +98,16 @@ encode operations.
   requested C++ signed/unsigned integer cast.
 - A 48-byte `TYPE_FLOAT` payload is a Matrix34 (four Vector3 rows).
   `decode_matrix34()` and `encode_matrix34()` expose that structure;
-  `PackedNode.is_matrix34` and `matrix34_rows()` expose its virtual rows
-  without inserting synthetic children into the binary tree.
+  `PackedNode.is_matrix34`, `matrix34_rows()`, `count_children()`,
+  `open_child()`, and `find_child()` expose virtual rows without inserting
+  synthetic children into the stored binary tree.
 - `PackedNode` also exposes typed convenience accessors
   (`as_bool/int/uint/int64/float/vector2/vector3/vector4/matrix34/blob`)
   for inspecting stored values and common XML-style fallbacks. These are
   read-only projections; they never rewrite the original payload.
+- `decode_scalar()` and `encode_scalar()` handle typed scalar payloads.
+  `scalar_to_text()` and `scalar_from_text()` provide reversible display/edit
+  forms for supported scalar types.
 - `infer_scalar_from_text()` conservatively infers BOOL, canonical INT,
   canonical Base64 BLOB, or STRING. FLOAT inference is opt-in and requires
   the caller's exact engine-compatible formatter, avoiding lossy guesses.
@@ -124,7 +128,11 @@ allows structural inspection, but does not claim full compatibility.
 - `PackedSectionCodec.encode(document, mode="preserve")`
 - `PackedSectionCodec.validate(document)`
 - `PackedSectionDocument.to_dict()` / `from_dict(mapping)`
-- Module helpers: `is_packed_section(data)`, `decode(data)`, `encode(document)`
+- Module helpers: `is_packed_section(data)`, `decode(data, profile=None)`,
+  `encode(document)`, and `encode_to(document, writer)`.
+- Typed helpers: `decode_scalar()`, `encode_scalar()`,
+  `decode_integer_cast()`, `decode_matrix34()`, `encode_matrix34()`,
+  `decrypt_encrypted_blob()`, and `encrypt_encrypted_blob()`.
 
 The resource Workers in the parent project are adapters. They are not imported
 by this module and are not required to use the codec.
