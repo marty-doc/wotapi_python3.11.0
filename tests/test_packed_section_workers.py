@@ -56,6 +56,44 @@ WOT_CYLINDER_MODEL_B64 = (
 )
 
 
+WOT_CYLINDER_VISUAL_PROCESSED_B64 = (
+    "RU6hYgBib3VuZGluZ0JveABjb2xsaXNpb25GbGFncwBnZW9tZXRyeQBnZW9t"
+    "ZXRyeVNpemUAZ3JvdXBPcmlnaW4AaWRlbnRpZmllcgBtYXRlcmlhbABtYXRl"
+    "cmlhbEtpbmQAbWF4AG1pbgBub2RlAHByaW1pdGl2ZQBwcmltaXRpdmVHcm91"
+    "cAByZW5kZXJTZXQAdHJhbnNmb3JtAHRyZWF0QXNXb3JsZFNwYWNlT2JqZWN0"
+    "AHZlcnRpY2VzAAAEAAAAABAKAEwAAAANANAAAAAAAPoAAAADAPwAACACAAAA"
+    "ABAFAAoAABAOADoAADBTY2VuZSBSb290AACAPwAAAAAAAAAAAAAAAAAAgD8A"
+    "AAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAwAAAAAQDwAAAABACgAKAAAQ"
+    "AgBsAAAAU2NlbmUgUm9vdAMAAAAAEBAABgAAUAsADQAAEAwASgAAAL3q7YnH"
+    "rGluZGljZXMCAAAAACAGAB8AAAAEACsAADADAAAAABAFAAUAABABAAcAACAH"
+    "AAcAACBzX25kMIMAAAAAAAAAAD8AAAAAAgAAAAAQCQAMAAAwCAAYAAAwAACA"
+    "vwAAAIAAAIC/AACAPwAAgD8AAIA/gAc="
+)
+WOT_SPHERE_MODEL_B64 = (
+    "RU6hYgBtYXgAbWluAG5vZGVsZXNzVmlzdWFsAHZpc2liaWxpdHlCb3gAAAIA"
+    "AAAAEAIAGQAAEAMAOAAAAG9iamVjdHMvbWlzYy9iYm94L3NwaGVyZTECAAAA"
+    "ABABAAgAABAAAA0AABAtMSAtMSAtMTEgMSAx"
+)
+WOT_SPHERE_VISUAL_PROCESSED_B64 = (
+    "RU6hYgBCb29sAEludABUZXh0dXJlAGJvdW5kaW5nQm94AGNvbGxpc2lvbkZs"
+    "YWdzAGZ4AGdlb21ldHJ5AGdlb21ldHJ5U2l6ZQBncm91cE9yaWdpbgBpZGVu"
+    "dGlmaWVyAG1hdGVyaWFsAG1hdGVyaWFsS2luZABtYXgAbWluAG5vZGUAcHJp"
+    "bWl0aXZlAHByaW1pdGl2ZUdyb3VwAHByb3BlcnR5AHJlbmRlclNldAB0cmFu"
+    "c2Zvcm0AdHJlYXRBc1dvcmxkU3BhY2VPYmplY3QAdmVydGljZXMAAAQAAAAA"
+    "EA4ATAAAABIAlgEAAAMAwAEAAAcAwgEAIAIAAAAAEAkACgAAEBMAOgAAMFNj"
+    "ZW5lIFJvb3QAAIA/AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8A"
+    "AAAAAAAAAAAAAAADAAAAABAUAAAAAEAOAAoAABAGADIBAABTY2VuZSBSb290"
+    "AwAAAAAQFQAGAABQDwANAAAQEAAQAQAAverticesaW5kaWNlcwIAAAAAIAoA"
+    "5QAAAAgA8QAAMAgAAAAAEAkABQAAEAQABQAAIAsABQAAIAUAKwAAEBEARQAA"
+    "ABEAXQAAABEAeAAAABEArwAAAHNfbmQwc2hhZGVycy9zdGRfZWZmZWN0cy9s"
+    "aWdodG9ubHlfYWxwaGEuZngBAA4AABABAA4AACBhbHBoYVJlZmVyZW5jZQEA"
+    "CwAAEAAADAAAQGRvdWJsZVNpZGVkAQEADwAAEAAADwAAQGFscGhhVGVzdEVu"
+    "YWJsZQEACgAAEAIAKwAAEGRpZmZ1c2VNYXBvYmplY3RzL21pc2MvaGFsZl90"
+    "cmFuc3BhcmVudC5kZHMAAAAAAAAAAAAAAAACAAAAABANAAwAADAMABgAADAA"
+    "AIC/AACAvwAAgL8AAIA/AACAPwAAgD/AEQ=="
+)
+
+
 class PackedSectionCodecTests(unittest.TestCase):
     def setUp(self):
         self.codec = PackedSectionCodec()
@@ -345,6 +383,26 @@ class PackedSectionCodecTests(unittest.TestCase):
             self.assertFalse(document.is_memory_mapped)
             self.assertIsInstance(document.original_bytes, bytes)
             self.assertEqual(self.codec.encode(document), raw)
+
+    def test_real_model_fixtures_roundtrip_byte_exactly(self):
+        worker = ModelWorker()
+        for encoded in (WOT_CYLINDER_MODEL_B64, WOT_SPHERE_MODEL_B64):
+            raw = base64.b64decode(encoded)
+            document = worker.decode(raw)
+            self.assertEqual(
+                document["packed_section_metadata"]["profile"], "wot_client")
+            self.assertEqual(worker.encode(document), raw)
+
+    def test_real_visual_processed_fixtures_roundtrip_byte_exactly(self):
+        worker = VisualProcessedWorker()
+        for encoded in (
+                WOT_CYLINDER_VISUAL_PROCESSED_B64,
+                WOT_SPHERE_VISUAL_PROCESSED_B64):
+            raw = base64.b64decode(encoded)
+            document = worker.decode(raw)
+            self.assertEqual(
+                document["packed_section_metadata"]["profile"], "wot_client")
+            self.assertEqual(worker.encode(document), raw)
 
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
