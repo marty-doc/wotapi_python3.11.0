@@ -755,6 +755,52 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertEqual(len(added), 1)
         self.assertEqual(added[0]["value"], "new value")
 
+    def test_xml_worker_typed_sidecar_can_rename_without_rewriting_shared_name(self):
+        worker = XMLWorker()
+        document = worker.decode(packed_fixture())
+        children = document["typed_document"]["root"]["children"]
+        duplicates = [item for item in children if item["name"] == "duplicate"]
+        original_index = duplicates[0]["name_index"]
+        duplicates[0]["name"] = "renamed_duplicate"
+
+        rebuilt = worker.encode(document)
+        decoded = worker.decode(rebuilt)
+        rebuilt_children = decoded["typed_document"]["root"]["children"]
+        self.assertEqual(rebuilt_children[0]["name"], "renamed_duplicate")
+        self.assertEqual(rebuilt_children[0]["name_index"], original_index + 1)
+        self.assertEqual(rebuilt_children[1]["name"], "duplicate")
+        self.assertEqual(rebuilt_children[1]["name_index"], original_index + 1)
+
+    def test_xml_worker_typed_sidecar_edits_matrix34_rows(self):
+        worker = XMLWorker()
+        source = (
+            b"<root><transform><row0>1 0 0</row0><row1>0 1 0</row1>"
+            b"<row2>0 0 1</row2><row3>4 5 6</row3></transform></root>")
+        packed = worker.encode_packed_section(source)
+        document = worker.decode(packed)
+        matrix = document["typed_document"]["root"]["children"][0]
+        self.assertEqual(len(matrix["matrix34_rows"]), 4)
+        matrix["matrix34_rows"][3] = [7.0, 8.0, 9.0]
+
+        rebuilt = worker.encode(document)
+        decoded = worker.decode(rebuilt)
+        rows = decoded["typed_document"]["root"]["children"][0]["matrix34_rows"]
+        self.assertEqual(rows[3], [7.0, 8.0, 9.0])
+
+    def test_xml_worker_preserves_xmlref_namespace_prefix(self):
+        worker = XMLWorker()
+        source = (
+            b'<root xmlns:xmlref="http://bwt/xmlref">'
+            b'<item /></root>')
+        packed = worker.encode_packed_section(source)
+        decoded = worker.decode(packed)
+        self.assertIn(
+            'xmlns:xmlref="http://bwt/xmlref"', decoded["text"])
+        rebuilt = worker.encode_packed_section(decoded["text"])
+        decoded_again = worker.decode(rebuilt)
+        self.assertIn(
+            'xmlns:xmlref="http://bwt/xmlref"', decoded_again["text"])
+
     def test_xml_worker_decodes_packed_section(self):
         worker = XMLWorker()
         document = worker.decode(packed_fixture())
