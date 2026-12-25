@@ -5,6 +5,7 @@ from .packed_section_worker_support import (
     to_legacy_typed_document, encode_legacy_typed_document,
 )
 from .xml_worker import XMLWorker
+from .model_semantics import analyze_visual_processed_document
 
 
 class VisualProcessedWorker:
@@ -29,6 +30,7 @@ class VisualProcessedWorker:
         if kind == "packed_section":
             document = to_legacy_typed_document(
                 raw, self.extension, self.codec)
+            document["semantic"] = analyze_visual_processed_document(document)
             # Provide a human-readable DataSection view without discarding the
             # original typed values or their exact binary representations.
             try:
