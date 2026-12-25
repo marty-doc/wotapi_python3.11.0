@@ -147,6 +147,24 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn("<name>Tank</name>", document["text"])
         self.assertEqual(worker.encode(document), data)
 
+    def test_matrix34_uses_bigworld_float_blob_and_restores_rows(self):
+        from include.resource_workspace import (
+            encode_packed_section_bytes, decode_packed_section_bytes)
+        source = (
+            b"<root><transform>"
+            b"<row0>1 0 0</row0><row1>0 1 0</row1>"
+            b"<row2>0 0 1</row2><row3>4 5 6</row3>"
+            b"</transform></root>")
+        packed = encode_packed_section_bytes(source)
+        document = PackedSectionCodec().decode(packed)
+        matrix = document.root.find_children("transform")[0]
+        self.assertEqual(matrix.node_kind, "value")
+        self.assertEqual(matrix.data_type, 3)
+        self.assertEqual(len(matrix.raw_data), 48)
+        restored = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
+        root = restored.fromstring(decode_packed_section_bytes(packed))
+        self.assertEqual(root.find("transform/row3").text, "4 5 6")
+
     def test_bigworld_bool_false_uses_empty_payload(self):
         from include.resource_workspace import encode_packed_section_bytes
         packed = encode_packed_section_bytes(
