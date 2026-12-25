@@ -355,8 +355,6 @@ def decode_packed_section_bytes(data, root_name="root"):
         fail("unexpected trailing bytes")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
-
-
 def decode_packed_section_metadata(data):
     """Decode PackedSection into a lossless, JSON-compatible raw-byte tree."""
     import base64
@@ -817,8 +815,6 @@ def encode_packed_resource(xml_path, destination_path, overwrite=False):
             "size": int(destination.stat().st_size),
             "format": "PackedSection-v0",
             "roundtrip_validated": True}
-
-
 
 def decode_packed_resource(path, res_root, overwrite=False):
     """Decode an exported PackedSection resource.
