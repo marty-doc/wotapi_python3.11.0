@@ -43,6 +43,7 @@ class ModelWorker:
                 "original_text": parsed["text"],
                 "source_text": parsed.get("source_text"),
                 "encoding": parsed.get("encoding", "utf-8"),
+                "had_utf8_bom": parsed.get("had_utf8_bom", False),
                 "raw_base64": base64.b64encode(raw).decode("ascii"),
                 "source_size": len(raw),
                 "xml_valid": True,
@@ -61,7 +62,10 @@ class ModelWorker:
             if not isinstance(text, str):
                 raise ValueError("Model XML text must be a string")
             ET.fromstring(text)
-            return text.encode("utf-8")
+            payload = text.encode("utf-8")
+            if document.get("had_utf8_bom"):
+                payload = b"\\xef\\xbb\\xbf" + payload
+            return payload
         raise ValueError("Unsupported .model worker document")
 
     def validate(self, data):
