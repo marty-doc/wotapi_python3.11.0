@@ -439,7 +439,5 @@ class ResourceWorkerTests(unittest.TestCase):
             codec.encode_to(document, writer)
         self.assertEqual(writer.output, b"")
 
-
-
 if __name__ == "__main__":
     unittest.main()
