@@ -386,7 +386,7 @@ class App:
                 current.window.lift()
                 current.window.focus_force()
                 return
-            self.tools_window = ToolsWindow(self.root, self.resource_workspace)
+            self.tools_window = ToolsWindow(self.root, self.resource_workspace, self.config)
         except Exception as exc:
             self.logger.exception("Could not open Tools window")
             messagebox.showerror("Tools", str(exc), parent=self.root)
