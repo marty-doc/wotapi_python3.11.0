@@ -246,6 +246,7 @@ def _format_xml_four_spaces(data):
     format_element(root, 0)
     return ET.tostring(root, encoding="utf-8", xml_declaration=False)
 
+
 PACKED_SECTION_MAGIC = 0x62A14E45
 
 
@@ -553,8 +554,8 @@ def encode_packed_resource(xml_path, destination_path, overwrite=False):
     decoded = decode_packed_section_bytes(packed, root_name=ET.parse(str(source)).getroot().tag)
     ET.fromstring(decoded)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary_name = tempfile.mkstemp(prefix=".wot_packed_", suffix=".tmp",
-                                           dir=str(destination.parent))
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=".wot_packed_", suffix=".tmp", dir=str(destination.parent))
     temporary = Path(temporary_name)
     try:
         with os.fdopen(fd, "wb") as stream:
