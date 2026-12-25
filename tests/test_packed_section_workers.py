@@ -407,5 +407,18 @@ class ResourceWorkerTests(unittest.TestCase):
 
 
 
+    def test_xml_worker_detects_and_rebuilds_bom_xml(self):
+        source = b"\xef\xbb\xbf<root><name>Tank</name></root>"
+        worker = XMLWorker()
+        document = worker.decode(source)
+        self.assertEqual(document["kind"], "xml")
+        self.assertTrue(document["had_utf8_bom"])
+        document["text"] = document["text"].replace("Tank", "Edited")
+        rebuilt = worker.encode(document)
+        self.assertTrue(rebuilt.startswith(b"\xef\xbb\xbf"))
+        self.assertIn(b"<name>Edited</name>", rebuilt)
+
+
+
 if __name__ == "__main__":
     unittest.main()
