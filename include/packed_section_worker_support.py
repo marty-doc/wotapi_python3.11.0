@@ -12,7 +12,10 @@ def scalar_document_value(type_id, raw):
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         text = raw.decode("latin-1")
-    value = text.replace("\\", "\\\\").replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
+    value = (
+        text.replace("\\", "\\\\").replace("\r", "\\r")
+        .replace("\n", "\\n").replace("\t", "\\t")
+    )
     kind = "unknown"
     if type_id == 1:
         kind = "string"
