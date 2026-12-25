@@ -27,7 +27,15 @@ class VisualProcessedWorker:
         raw = bytes(data)
         kind = self.detect(raw)
         if kind == "packed_section":
-            return to_legacy_typed_document(raw, self.extension, self.codec)
+            document = to_legacy_typed_document(
+                raw, self.extension, self.codec)
+            # Provide a human-readable DataSection view without discarding the
+            # original typed values or their exact binary representations.
+            projection = self.xml_worker.decode(
+                raw, root_name="visual_processed")
+            document["readable_format"] = "xml"
+            document["readable_text"] = projection["text"]
+            return document
         if kind == "xml":
             result = self.xml_worker.decode(raw, root_name="visual_processed")
             return {
