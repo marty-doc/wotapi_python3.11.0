@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import base64
 import hashlib
+import mmap
+import os
 import struct
 from typing import Iterable, Optional
 
@@ -368,18 +370,70 @@ class PackedSectionDocument:
     root: PackedNode
     record_layout: str = "HI"
     trailing_data: bytes | memoryview = b""
-    original_bytes: Optional[bytes] = None
+    original_bytes: Optional[bytes | memoryview] = None
     source_size: int = 0
     warnings: list[str] = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
     profile_name: Optional[str] = None
+    source_owner: object = field(default=None, repr=False, compare=False)
+
+    @property
+    def is_memory_mapped(self):
+        return self.source_owner is not None
 
     def find(self, path: Iterable[str]):
         current = [self.root]
         for part in path:
-            current = [child for node in current for child in node.children
-                       if child.name == part]
+            current = [child for node in current
+                       for child in node.find_children(part)]
         return current
+
+    def materialize(self):
+        """Copy mapped payload views into owned bytes while preserving the tree."""
+        def visit(node):
+            if isinstance(node.raw_data, memoryview):
+                node.raw_data = bytes(node.raw_data)
+            for child in node.children:
+                visit(child)
+
+        visit(self.root)
+        if isinstance(self.trailing_data, memoryview):
+            self.trailing_data = bytes(self.trailing_data)
+        if isinstance(self.original_bytes, memoryview):
+            self.original_bytes = bytes(self.original_bytes)
+        if "original_tree" in self.metadata:
+            self.metadata["original_tree"] = (
+                tuple(self.string_table), self._node_signature_for_materialized(),
+                self.record_layout, self.version, self.trailing_data,
+                self.profile_name)
+        return self
+
+    def _node_signature_for_materialized(self):
+        def signature(node):
+            return (
+                node.name, node.name_index, node.node_kind, node.data_type,
+                bytes(node.raw_data),
+                tuple(signature(child) for child in node.children))
+        return signature(self.root)
+
+    def close(self):
+        """Materialize mapped data and close its mapping when no views remain."""
+        self.materialize()
+        owner = self.source_owner
+        if owner is None:
+            return True
+        try:
+            owner.close()
+        except BufferError:
+            return False
+        self.source_owner = None
+        return True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
 
     def to_dict(self):
         def item(node):
@@ -722,10 +776,38 @@ class PackedSectionCodec:
             "size": len(raw), "supported_version": raw[4] == VERSION_0,
         }
 
+    def decode_file(self, path, *, use_mmap=True, **options):
+        """Decode a file directly; mmap mode avoids copying the whole resource."""
+        if not use_mmap:
+            with open(path, "rb") as stream:
+                return self.decode(stream.read(), **options)
+        with open(path, "rb") as stream:
+            if os.fstat(stream.fileno()).st_size == 0:
+                return self.decode(b"", **options)
+            mapped = mmap.mmap(
+                stream.fileno(), 0, access=mmap.ACCESS_READ)
+        try:
+            document = self.decode(mapped, **options)
+        except Exception:
+            mapped.close()
+            raise
+        document.source_owner = mapped
+        return document
+
     def decode(self, data, *, layout="auto", allow_unknown_version=False,
                profile=None):
-        raw = bytes(data)
-        if len(raw) < 5 or raw[:4] != MAGIC_BYTES:
+        try:
+            source_view = memoryview(data)
+        except TypeError as exc:
+            raise TypeError("data must be bytes-like") from exc
+        if not source_view.c_contiguous:
+            raise PackedSectionFormatError("Input memoryview must be contiguous")
+        try:
+            source_view = source_view.cast("B")
+        except TypeError:
+            raise PackedSectionFormatError("Input must expose byte-sized data")
+        raw = source_view if source_view.readonly else bytes(source_view)
+        if len(raw) < 5 or bytes(raw[:4]) != MAGIC_BYTES:
             raise PackedSectionFormatError("Input does not contain PackedSection magic")
         version = raw[4]
         if version != VERSION_0 and not allow_unknown_version:
@@ -741,7 +823,7 @@ class PackedSectionCodec:
         else:
             layouts = ("HI", "IH") if layout == "auto" else (layout,)
         names, position = self._read_string_table(raw)
-        view = memoryview(raw)
+        view = raw if isinstance(raw, memoryview) else memoryview(raw)
         errors, candidates = [], []
         for selected in layouts:
             counter = [0]
@@ -775,12 +857,21 @@ class PackedSectionCodec:
         raise PackedSectionFormatError(
             "Unable to parse PackedSection: " + "; ".join(errors))
 
+    @staticmethod
+    def _find_string_terminator(data, start):
+        if isinstance(data, bytes):
+            return data.find(b"\\x00", start)
+        for index in range(start, len(data)):
+            if data[index] == 0:
+                return index
+        return -1
+
     def _read_string_table(self, data):
         pos, names, total = 5, [], 0
         while True:
             if pos >= len(data):
                 raise PackedSectionFormatError("String table terminator is missing")
-            end = data.find(b"\x00", pos)
+            end = self._find_string_terminator(data, pos)
             if end < 0:
                 raise PackedSectionFormatError("String table is truncated")
             if end == pos:
@@ -788,7 +879,7 @@ class PackedSectionCodec:
             total += end - pos + 1
             if total > self.max_string_table_bytes:
                 raise PackedSectionFormatError("String table exceeds configured limit")
-            names.append(_decode_table_name(data[pos:end]))
+            names.append(_decode_table_name(bytes(data[pos:end])))
             if len(names) > MAX_STRING_TABLE_ENTRIES:
                 raise PackedSectionFormatError("String table exceeds 16-bit table capacity")
             pos = end + 1
@@ -1202,6 +1293,10 @@ def decode(data, **options):
     return PackedSectionCodec().decode(data, **options)
 
 
+def decode_file(path, **options):
+    return PackedSectionCodec().decode_file(path, **options)
+
+
 def encode(document, **options):
     return PackedSectionCodec().encode(document, **options)
 
@@ -1229,6 +1324,6 @@ __all__ = [
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
     "PackedNode", "PackedSectionDocument", "PackedSectionCodec",
-    "decode", "encode", "encode_to", "is_packed_section",
+    "decode", "decode_file", "encode", "encode_to", "is_packed_section",
     "decode_scalar", "encode_scalar",
 ]
