@@ -486,7 +486,8 @@ class PackedSectionCodec:
             raise PackedSectionFormatError("Invalid own type")
         return total
 
-    def _write_node_to(self, writer, node, indexes, layout, depth=0):
+    def _write_node_to(self, writer, node, indexes, layout, depth=0,
+                       preserve_indices=False, string_table=None):
         if depth > self.max_depth:
             raise PackedSectionFormatError("Nesting depth exceeds configured limit")
         own_length = len(node.raw_data)
@@ -513,6 +514,12 @@ class PackedSectionCodec:
             relative_end += child_size
             descriptor = (child_type << 28) | relative_end
             idx = indexes.get(child.name)
+            if (preserve_indices and string_table is not None
+                    and child.name_index is not None
+                    and 0 <= child.name_index <= MAX_KEY_INDEX
+                    and child.name_index < len(string_table)
+                    and string_table[child.name_index] == child.name):
+                idx = child.name_index
             if idx is None or not 0 <= idx <= MAX_KEY_INDEX:
                 raise PackedSectionFormatError(
                     "Child string-table index exceeds signed int16 range")
@@ -525,7 +532,8 @@ class PackedSectionCodec:
         for child in node.children:
             if child.node_kind == "section":
                 written += self._write_node_to(
-                    writer, child, indexes, layout, depth + 1)
+                    writer, child, indexes, layout, depth + 1,
+                    preserve_indices, string_table)
             else:
                 written += self._write_all(writer, child.raw_data)
         return written
@@ -560,7 +568,8 @@ class PackedSectionCodec:
             written += self._write_all(writer, b"\\x00")
         written += self._write_all(writer, b"\\x00")
         written += self._write_node_to(
-            writer, document.root, indexes, layout)
+            writer, document.root, indexes, layout,
+            mode == "preserve", names)
         if document.trailing_data:
             written += self._write_all(writer, document.trailing_data)
         return written
