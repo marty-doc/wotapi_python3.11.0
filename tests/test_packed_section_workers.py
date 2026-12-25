@@ -1,0 +1,141 @@
+import base64
+import struct
+import unittest
+
+from include.PackedSection_codec import (
+    MAGIC_BYTES, PackedNode, PackedSectionCodec, PackedSectionDocument,
+    PackedSectionFormatError, TYPE_DATA_SECTION, TYPE_STRING,
+)
+from include.model_worker import ModelWorker
+from include.visual_worker import VisualWorker
+from include.visual_processed_worker import VisualProcessedWorker
+from include.xml_worker import XMLWorker
+
+
+def _node(own_type=0, own=b"", children=(), layout="HI"):
+    records, payloads = [], [own]
+    end = len(own)
+    for name_index, child_type, payload in children:
+        end += len(payload)
+        descriptor = (child_type << 28) | end
+        records.append(
+            struct.pack("<HI", name_index, descriptor) if layout == "HI"
+            else struct.pack("<IH", descriptor, name_index))
+        payloads.append(payload)
+    return (struct.pack("<hI", len(children), (own_type << 28) | len(own)) +
+            b"".join(records) + b"".join(payloads))
+
+
+def packed_fixture(layout="HI", trailing=b""):
+    nested = _node(2, b"\x07", [(3, 6, b"\x00encrypted")], layout)
+    root = _node(1, b"root-value", [
+        (0, 1, b"first"),
+        (1, 9, b"\xff\x00unknown"),
+        (2, 0, nested),
+    ], layout)
+    # Duplicate string-table entries are intentional: both duplicate-name
+    # children refer to different original indices.
+    table = b"duplicate\x00duplicate\x00nested\x00leaf\x00\x00"
+    return MAGIC_BYTES + b"\x00" + table + root + trailing
+
+
+class PackedSectionCodecTests(unittest.TestCase):
+    def setUp(self):
+        self.codec = PackedSectionCodec()
+
+    def test_detect_and_inspect(self):
+        data = packed_fixture()
+        self.assertTrue(self.codec.detect(data))
+        self.assertTrue(self.codec.inspect(data)["supported_version"])
+        self.assertFalse(self.codec.detect(b"not packed"))
+
+    def test_lossless_roundtrip_preserves_duplicate_names_unknown_types_and_tail(self):
+        data = packed_fixture(trailing=b"tail-bytes")
+        document = self.codec.decode(data)
+        self.assertEqual(document.record_layout, "HI")
+        duplicates = document.root.find_children("duplicate")
+        self.assertEqual(len(duplicates), 2)
+        self.assertEqual(duplicates[0].raw_data, b"first")
+        self.assertEqual(duplicates[1].data_type, 9)
+        self.assertEqual(duplicates[1].raw_data, b"\xff\x00unknown")
+        self.assertEqual(document.trailing_data, b"tail-bytes")
+        self.assertEqual(self.codec.encode(document), data)
+
+    def test_json_metadata_roundtrip_is_byte_identical(self):
+        data = packed_fixture(trailing=b"tail")
+        document = self.codec.decode(data)
+        restored = PackedSectionDocument.from_dict(document.to_dict())
+        self.assertEqual(self.codec.encode(restored), data)
+
+    def test_edit_appends_new_string_without_changing_existing_raw_values(self):
+        document = self.codec.decode(packed_fixture())
+        document.root.add_child(PackedNode(
+            name="added", node_kind="value", data_type=TYPE_STRING,
+            raw_data=b"new-value"))
+        rebuilt = self.codec.encode(document)
+        parsed = self.codec.decode(rebuilt)
+        self.assertEqual(parsed.root.children[-1].name, "added")
+        self.assertEqual(parsed.root.children[-1].raw_data, b"new-value")
+        self.assertEqual(parsed.root.children[0].raw_data, b"first")
+
+    def test_canonical_rebuild_deduplicates_string_table(self):
+        document = self.codec.decode(packed_fixture())
+        rebuilt = self.codec.encode(document, mode="canonical")
+        parsed = self.codec.decode(rebuilt)
+        self.assertEqual(parsed.record_layout, "HI")
+        self.assertEqual(parsed.string_table, ["duplicate", "leaf", "nested"])
+        self.assertEqual([x.name for x in parsed.root.children],
+                         ["duplicate", "duplicate", "nested"])
+
+    def test_ih_layout_is_supported_as_compatibility_fallback(self):
+        data = packed_fixture(layout="IH")
+        document = self.codec.decode(data)
+        self.assertEqual(document.record_layout, "IH")
+        self.assertEqual(self.codec.encode(document), data)
+
+    def test_negative_signed_child_count_is_rejected(self):
+        data = MAGIC_BYTES + b"\x00\x00" + struct.pack("<hI", -1, 0)
+        with self.assertRaises(PackedSectionFormatError):
+            self.codec.decode(data)
+
+
+class ResourceWorkerTests(unittest.TestCase):
+    def test_model_and_visual_processed_use_shared_codec_and_roundtrip(self):
+        data = packed_fixture()
+        for worker in (ModelWorker(), VisualProcessedWorker()):
+            document = worker.decode(data)
+            self.assertEqual(document["format"], "BigWorldPackedSection")
+            self.assertEqual(worker.encode(document), data)
+
+    def test_visual_text_preserves_bom_crlf_and_encoding(self):
+        data = b"\xef\xbb\xbf<visual>\r\n  <name>Tank</name>\r\n</visual>"
+        worker = VisualWorker()
+        document = worker.decode(data)
+        self.assertTrue(document["xml_valid"])
+        self.assertEqual(worker.encode(document), data)
+
+    def test_model_detects_xml_by_content(self):
+        data = b"<model>\n    <name>Tank</name>\n</model>"
+        worker = ModelWorker()
+        self.assertEqual(worker.detect(data), "xml")
+        document = worker.decode(data)
+        self.assertEqual(document["format"], "BigWorldModelXML")
+        self.assertEqual(worker.encode(document), data)
+
+    def test_xml_worker_formats_xml_without_changing_leaf_text(self):
+        data = b"<root><items><item><name>Tank</name></item></items></root>"
+        worker = XMLWorker()
+        document = worker.decode(data)
+        self.assertIn("\n    <items>", document["text"])
+        self.assertIn("<name>Tank</name>", document["text"])
+        self.assertEqual(worker.encode(document), data)
+
+    def test_xml_worker_decodes_packed_section(self):
+        document = XMLWorker().decode(packed_fixture())
+        self.assertEqual(document["kind"], "packed_section")
+        self.assertIn("<duplicate>first</duplicate>", document["text"])
+        self.assertIn("unknown", document["text"])
+
+
+if __name__ == "__main__":
+    unittest.main()
