@@ -1,24 +1,24 @@
-"""Standalone GUI for PackedSection decoding and Python bytecode decompilation."""
+"""Standalone GUI for recursive resource decoding and Python decompilation."""
 import queue
 import threading
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from .resource_workspace import (
-    decode_packed_resource, decompile_pyc_resource, encode_packed_resource,
-    export_packed_metadata_resource, encode_packed_metadata_resource)
+from .resource_workspace import decode_packed_resource, decompile_pyc_resource
+
+
+PACKED_EXTENSIONS = (".xml", ".model", ".visual", ".visual_processed")
 
 
 class ToolsWindow:
-    """Run resource transformations independently from Client res browser."""
+    """Run folder-wide or single-file resource transformations."""
 
     def __init__(self, parent, initial_folder):
         self.parent = parent
         self.folder = Path(initial_folder).resolve()
         self.queue = queue.Queue()
         self.worker = None
-        # Keep the log in this window and in memory until explicitly saved.
         self.log_lines = []
         self.window = tk.Toplevel(parent)
         self.window.title("Tools — resource decoding and decompilation")
@@ -32,65 +32,44 @@ class ToolsWindow:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
 
-        ttk.Label(outer, text="Target folder (including all subfolders)").pack(
-            anchor="w")
-        row = ttk.Frame(outer)
-        row.pack(fill="x", pady=(4, 12))
-        self.folder_var = tk.StringVar(value=str(self.folder))
-        self.folder_entry = ttk.Entry(row, textvariable=self.folder_var)
-        self.folder_entry.pack(side="left", fill="x", expand=True)
-        self.browse_button = ttk.Button(
-            row, text="Browse...", command=self._browse)
-        self.browse_button.pack(side="left", padx=(6, 0))
-
         actions = ttk.LabelFrame(outer, text="File operations", padding=10)
         actions.pack(fill="x")
-        self.pyc_button = ttk.Button(
-            actions, text="Uncompile .pyc to .py",
-            command=lambda: self._start(".pyc"))
-        self.pyc_button.pack(fill="x", pady=4)
-        self.xml_button = ttk.Button(
-            actions, text="Decode .xml",
-            command=lambda: self._start(".xml"))
-        self.xml_button.pack(fill="x", pady=4)
-        self.model_button = ttk.Button(
-            actions, text="Decode .model",
-            command=lambda: self._start(".model"))
-        self.model_button.pack(fill="x", pady=4)
-        self.visual_button = ttk.Button(
-            actions, text="Decode .visual",
-            command=lambda: self._start(".visual"))
-        self.visual_button.pack(fill="x", pady=4)
-        self.visual_processed_button = ttk.Button(
-            actions, text="Decode .visual_processed",
-            command=lambda: self._start(".visual_processed"))
-        self.visual_processed_button.pack(fill="x", pady=4)
-        self.encode_button = ttk.Button(
-            actions, text="Encode XML as .packed files (keep original)",
-            command=lambda: self._start(".xml", "encode"))
-        self.encode_button.pack(fill="x", pady=4)
-        self.metadata_button = ttk.Button(
-            actions, text="Export exact PackedSection metadata (.packed.json)",
-            command=lambda: self._start(".xml", "metadata"))
-        self.metadata_button.pack(fill="x", pady=4)
-        self.repack_button = ttk.Button(
-            actions, text="Repack from exact metadata (.packed.json)",
-            command=lambda: self._start(".packed.json", "repack"))
-        self.repack_button.pack(fill="x", pady=4)
+
+        self.pyc_folder_button = ttk.Button(
+            actions, text="Uncompile .pyc to .py Folder",
+            command=lambda: self._choose_folder("decompile"))
+        self.pyc_folder_button.pack(fill="x", pady=4)
+
+        self.pyc_file_button = ttk.Button(
+            actions, text="Uncompile .pyc to .py File",
+            command=lambda: self._choose_file("decompile"))
+        self.pyc_file_button.pack(fill="x", pady=4)
+
+        self.decode_folder_button = ttk.Button(
+            actions, text="Decode PackedSection Folder",
+            command=lambda: self._choose_folder("decode"))
+        self.decode_folder_button.pack(fill="x", pady=4)
+
+        self.decode_file_button = ttk.Button(
+            actions, text="Decode PackedSection File",
+            command=lambda: self._choose_file("decode"))
+        self.decode_file_button.pack(fill="x", pady=4)
 
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100)
         self.progress.pack(fill="x", pady=(12, 5))
         self.status_var = tk.StringVar(
-            value="Choose a folder and an operation. Subfolders are included.")
+            value="Choose a folder or an individual file to process.")
         ttk.Label(outer, textvariable=self.status_var, anchor="w").pack(fill="x")
 
         log_frame = ttk.LabelFrame(outer, text="Progress and results", padding=6)
         log_frame.pack(fill="both", expand=True, pady=(10, 0))
         self.log = tk.Text(log_frame, height=8, wrap="word", state="disabled")
-        scroll = ttk.Scrollbar(log_frame, orient="vertical", command=self.log.yview)
+        scroll = ttk.Scrollbar(
+            log_frame, orient="vertical", command=self.log.yview)
         self.log.configure(yscrollcommand=scroll.set)
         self.log.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
+
         log_actions = ttk.Frame(outer)
         log_actions.pack(fill="x", pady=(6, 0))
         self.save_log_button = ttk.Button(
@@ -98,20 +77,9 @@ class ToolsWindow:
         self.save_log_button.pack(side="right")
 
     def _close(self):
-        # A running worker only communicates through its queue; it never touches
-        # Tk widgets. It is therefore safe to close this window during a batch.
         self.window.destroy()
 
-    def _browse(self):
-        selected = filedialog.askdirectory(
-            parent=self.window, title="Select folder to process",
-            initialdir=self.folder_var.get() or str(Path.home()))
-        if selected:
-            self.folder_var.set(selected)
-
     def _append(self, message):
-        # Keep the complete log only in this window's in-memory session.
-        # No log file is created unless the user presses Save log.txt.
         line = str(message)
         self.log_lines.append(line)
         self.log.configure(state="normal")
@@ -120,16 +88,13 @@ class ToolsWindow:
         self.log.configure(state="disabled")
 
     def _save_log(self):
-        """Save the in-memory GUI log only when explicitly requested."""
         if not self.log_lines:
             messagebox.showinfo(
                 "Save log.txt", "The log is empty.", parent=self.window)
             return
         destination = filedialog.asksaveasfilename(
-            parent=self.window,
-            title="Save Tools log",
-            defaultextension=".txt",
-            initialfile="log.txt",
+            parent=self.window, title="Save Tools log",
+            defaultextension=".txt", initialfile="log.txt",
             filetypes=(("Text files", "*.txt"), ("All files", "*.*")))
         if not destination:
             return
@@ -142,52 +107,95 @@ class ToolsWindow:
                 parent=self.window)
             return
         messagebox.showinfo(
-            "Save log.txt", "Log saved to:\\n%s" % destination,
+            "Save log.txt", "Log saved to:\n%s" % destination,
             parent=self.window)
 
     def _set_busy(self, busy):
         state = "disabled" if busy else "normal"
-        self.pyc_button.configure(state=state)
-        self.xml_button.configure(state=state)
-        self.encode_button.configure(state=state)
-        self.metadata_button.configure(state=state)
-        self.repack_button.configure(state=state)
-        self.model_button.configure(state=state)
-        self.visual_button.configure(state=state)
-        self.visual_processed_button.configure(state=state)
-        self.browse_button.configure(state=state)
-        self.folder_entry.configure(state=state)
+        for button in (
+            self.pyc_folder_button, self.pyc_file_button,
+            self.decode_folder_button, self.decode_file_button
+        ):
+            button.configure(state=state)
 
-    def _start(self, extension, operation=None):
-        if operation is None:
-            operation = "decompile" if extension == ".pyc" else "decode"
-        if self.worker is not None and self.worker.is_alive():
+    def _choose_folder(self, operation):
+        if self._is_busy():
             return
-        root = Path(self.folder_var.get().strip()).expanduser()
-        if not root.is_dir():
-            messagebox.showerror(
-                "Tools", "Select an existing folder.", parent=self.window)
+        selected = filedialog.askdirectory(
+            parent=self.window,
+            title=("Select folder containing .pyc files" if operation == "decompile"
+                   else "Select folder containing PackedSection resources"),
+            initialdir=str(self.folder if self.folder.is_dir() else self.folder.parent))
+        if selected:
+            self._start(operation, Path(selected), recursive=True)
+
+    def _choose_file(self, operation):
+        if self._is_busy():
             return
-        root = root.resolve()
-        files = sorted(
-            (path for path in root.rglob("*")
-             if path.is_file() and (
-                 path.name.lower().endswith(extension)
-                 if extension == ".packed.json"
-                 else path.suffix.lower() == extension)),
-            key=lambda path: str(path).lower())
+        if operation == "decompile":
+            filetypes = (("Python bytecode", "*.pyc"), ("All files", "*.*"))
+            title = "Select one .pyc file to decompile"
+        else:
+            filetypes = (
+                ("PackedSection resources", "*.xml *.model *.visual *.visual_processed"),
+                ("All files", "*.*"))
+            title = "Select one PackedSection resource to decode"
+        selected = filedialog.askopenfilename(
+            parent=self.window, title=title,
+            initialdir=str(self.folder if self.folder.is_dir() else self.folder.parent),
+            filetypes=filetypes)
+        if selected:
+            self._start(operation, Path(selected), recursive=False)
+
+    def _is_busy(self):
+        return self.worker is not None and self.worker.is_alive()
+
+    def _start(self, operation, selected_path, recursive):
+        if self._is_busy():
+            return
+        selected_path = selected_path.expanduser().resolve()
+        if recursive:
+            if not selected_path.is_dir():
+                messagebox.showerror(
+                    "Tools", "Select an existing folder.", parent=self.window)
+                return
+            extensions = ((".pyc",) if operation == "decompile"
+                          else PACKED_EXTENSIONS)
+            files = sorted(
+                (path for path in selected_path.rglob("*")
+                 if path.is_file() and path.suffix.lower() in extensions),
+                key=lambda path: str(path).lower())
+            root = selected_path
+        else:
+            if not selected_path.is_file():
+                messagebox.showerror(
+                    "Tools", "Select an existing file.", parent=self.window)
+                return
+            allowed = ((".pyc",) if operation == "decompile"
+                       else PACKED_EXTENSIONS)
+            if selected_path.suffix.lower() not in allowed:
+                messagebox.showerror(
+                    "Tools", "Unsupported file extension: %s" %
+                    selected_path.suffix, parent=self.window)
+                return
+            files = [selected_path]
+            root = selected_path.parent
+
         if not files:
+            description = ".pyc" if operation == "decompile" else (
+                ", ".join(PACKED_EXTENSIONS))
             messagebox.showinfo(
-                "Tools", "No %s files found in this folder or its subfolders."
-                % extension, parent=self.window)
+                "Tools", "No supported files found (%s)." % description,
+                parent=self.window)
             return
 
         self._set_busy(True)
         self.progress.configure(maximum=len(files), value=0)
-        self.status_var.set("Found %d %s files. Starting..." %
-                            (len(files), extension))
-        self._append("Started %s batch: %d files under %s" %
-                     (operation, len(files), root))
+        mode = "folder" if recursive else "single file"
+        self.status_var.set("Found %d file(s). Starting..." % len(files))
+        self._append(
+            "Started %s %s: %d file(s) under %s" %
+            (operation, mode, len(files), root))
 
         def run():
             succeeded = 0
@@ -201,39 +209,15 @@ class ToolsWindow:
                                 path, root, overwrite=True)
                             success = bool(result.get("decompiled"))
                             description = (
-                                "decompiled" if success else
-                                result.get("reason", "skipped"))
-                        elif operation == "encode":
-                            destination = path.with_name(path.name + ".packed")
-                            result = encode_packed_resource(
-                                path, destination, overwrite=True)
-                            success = bool(result.get("encoded"))
-                            description = (
-                                "encoded -> %s" % destination.relative_to(root)
+                                "decompiled -> %s" % result.get("path")
                                 if success else result.get("reason", "skipped"))
-                        elif operation == "metadata":
-                            destination = path.with_name(
-                                path.name + ".packed.json")
-                            result = export_packed_metadata_resource(
-                                path, destination, overwrite=True)
-                            success = bool(result.get("exported"))
-                            description = "metadata -> %s" % (
-                                destination.relative_to(root))
-                        elif operation == "repack":
-                            destination = path.with_name(
-                                path.name[:-len(".packed.json")])
-                            result = encode_packed_metadata_resource(
-                                path, destination, overwrite=True)
-                            success = bool(result.get("encoded"))
-                            description = "repacked -> %s" % (
-                                destination.relative_to(root))
                         else:
                             result = decode_packed_resource(
                                 path, root, overwrite=True)
                             success = bool(result.get("decoded"))
                             description = (
-                                "decoded" if success else
-                                result.get("reason", "not_packed_section"))
+                                "decoded -> %s" % result.get("path")
+                                if success else result.get("reason", "not_packed_section"))
                             if result.get("manifest_warning"):
                                 description += "; manifest warning: %s" % (
                                     result["manifest_warning"])
@@ -245,8 +229,11 @@ class ToolsWindow:
                             path.relative_to(root), description)
                     except Exception as exc:
                         errors += 1
-                        message = "%s: ERROR: %s" % (
-                            path.relative_to(root), exc)
+                        try:
+                            relative = path.relative_to(root)
+                        except ValueError:
+                            relative = path
+                        message = "%s: ERROR: %s" % (relative, exc)
                     self.queue.put(("item", index, len(files), message))
             finally:
                 self.queue.put((
@@ -288,7 +275,5 @@ class ToolsWindow:
                 self._append(
                     "Finished: %d total; success %d; skipped %d; errors %d." %
                     (total, succeeded, skipped, errors))
-        # Keep polling until the worker's explicit completion record arrives.
-        # The thread may have exited just before its final queue item is read.
         if not done:
             self.window.after(100, self._poll)
