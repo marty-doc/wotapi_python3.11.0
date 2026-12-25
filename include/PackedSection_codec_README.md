@@ -44,13 +44,48 @@ open files or infer resource extensions.
 - `canonical`: rebuilds a sorted, unique string table and uses the BigWorld
   logical child-record layout.
 
-## Binary compatibility notes
+## Binary compatibility profiles
 
-BigWorld's logical child-record layout is `<HI`: uint16 string-table index
-followed by uint32 end-position/type descriptor. The C++ ChildRecord structure
-is physically packed as int32+int16, but its methods read/write the next
-record's DataPos field. Treating that physical struct as a direct `<IH`
-wire record is incorrect for the standard engine format.
+The wire conventions are not identical across every BigWorld/WoT generation.
+Use an explicit profile when the resource's engine family is known:
+
+- `WOT_CLIENT_PROFILE` (`wot_client`): `HI` child records, unsigned
+  16-bit child counts and string-table indices. This layout is verified
+  against the repository's original `cylinder1.model` fixture.
+- `BIGWORLD_2_0_1_PROFILE` (`bigworld_2_0_1`): `IH` child records and
+  signed 16-bit counts/indices, matching the 2.0.1 C++ declarations.
+- `WOT_14_4_1_PROFILE` (`wot_14_4_1`): WoT wire layout plus the 0xC9
+  encrypted-blob key profile.
+
+Example:
+
+```python
+from include.PackedSection_codec import (
+    PackedSectionCodec, WOT_CLIENT_PROFILE,
+)
+
+codec = PackedSectionCodec()
+document = codec.decode(data, profile=WOT_CLIENT_PROFILE)
+rebuilt = codec.encode(document, mode="preserve")
+assert rebuilt == data
+```
+
+Without a profile, the existing signed-layout auto-detection remains available
+for backward compatibility. The codec does not silently guess an encryption
+key. Use `decrypt_encrypted_blob(data, profile=...)` or pass an explicit
+one-byte `key`; encrypted payloads remain untouched by ordinary decode and
+encode operations.
+
+## Scalar semantics
+
+- `TYPE_BLOB` is raw binary data. `scalar_to_text()` projects it to the
+  Base64 representation used by BigWorld's `DataSection::asString()`.
+- `TYPE_BOOL` follows BigWorld `asBool()`: every non-empty payload is true.
+- `decode_integer_cast()` models signed compact INT decoding followed by a
+  requested C++ signed/unsigned integer cast.
+- A 48-byte `TYPE_FLOAT` payload is a Matrix34 (four Vector3 rows).
+  `decode_matrix34()` and `encode_matrix34()` expose that structure without
+  changing the stored binary representation.
 
 The codec currently decodes PackedSection version 0. It preserves raw payloads
 for all 4-bit type IDs, including types it does not semantically interpret.
