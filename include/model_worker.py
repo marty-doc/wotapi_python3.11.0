@@ -34,7 +34,15 @@ class ModelWorker:
         raw = bytes(data)
         kind = self.detect(raw)
         if kind == "packed_section":
-            return to_legacy_typed_document(raw, self.extension, self.codec)
+            document = to_legacy_typed_document(
+                raw, self.extension, self.codec)
+            # Keep the typed sidecar lossless, and expose a readable DataSection
+            # XML projection for inspection. XML is never used for byte-exact
+            # rebuilding; encode() continues to use the typed raw metadata.
+            projection = self.xml_worker.decode(raw, root_name="model")
+            document["readable_format"] = "xml"
+            document["readable_text"] = projection["text"]
+            return document
         if kind == "xml":
             parsed = self.xml_worker.decode(raw, root_name="model")
             return {
