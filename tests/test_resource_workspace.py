@@ -314,7 +314,6 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(), b"<root />")
             self.assertFalse((root / "plain_dec.xml").exists())
 
-
     def test_packed_section_rejects_encrypted_empty_node_value_type(self):
         packed = (
             struct.pack("<I", 0x62A14E45) + bytes((0,)) + bytes((0,)) +
@@ -408,7 +407,6 @@ class ResourceWorkspaceTests(unittest.TestCase):
         from include.resource_workspace import _format_xml_four_spaces
         self.assertEqual(_format_xml_four_spaces(b"<root></root>"), b"<root />")
         self.assertEqual(_format_xml_four_spaces(b"<root />"), b"<root />")
-
 
     def test_encode_packed_resource_writes_sibling_and_keeps_xml_source(self):
         from include.resource_workspace import (
