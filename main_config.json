@@ -62,5 +62,13 @@
     "package_max_member_bytes": 536870912,
     "package_max_total_bytes": 2147483648,
     "max_inventory_entries": 2000000
+  },
+  "tools": {
+    "packed_section_extensions": [
+      ".xml",
+      ".model",
+      ".visual",
+      ".visual_processed"
+    ]
   }
 }
