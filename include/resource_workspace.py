@@ -224,8 +224,9 @@ def _format_xml_four_spaces(data):
         if has_scalar:
             # Do not add a newline after own scalar or between child sections.
             for child in children:
-                if child.tail is None or not child.tail.strip():
-                    child.tail = None
+                if child.tail is not None and child.tail.strip():
+                    raise ValueError("Mixed text between child sections is not supported")
+                child.tail = None
             return
 
         child_indent = "\\n" + "    " * (depth + 1)
@@ -372,6 +373,7 @@ def _infer_packed_xml_scalar(text):
     import base64
     import math
     import re
+    import struct
     value = text if text is not None else ""
     if value == "true" or value == "false":
         return PACKED_TYPE_BOOL, b"\\x01" if value == "true" else b"\\x00"
@@ -402,9 +404,15 @@ def encode_packed_section_bytes(xml_data):
     import xml.etree.ElementTree as ET
 
     if isinstance(xml_data, str):
-        root = ET.fromstring(xml_data)
+        xml_bytes = xml_data.encode("utf-8")
     else:
-        root = ET.fromstring(xml_data.decode("utf-8-sig"))
+        xml_bytes = bytes(xml_data)
+    import io
+    namespace_declarations = []
+    for unused_event, namespace in ET.iterparse(
+            io.BytesIO(xml_bytes), events=("start-ns",)):
+        namespace_declarations.append(namespace)
+    root = ET.fromstring(xml_bytes)
 
     names = []
     name_indices = {}
@@ -443,6 +451,10 @@ def encode_packed_section_bytes(xml_data):
         # Namespace declarations are encoded as scalar children before the
         # regular child sections, matching the established WoT convention.
         namespace_items = []
+        if element is root:
+            for prefix, uri in namespace_declarations:
+                attr_name = "xmlns" if not prefix else "xmlns:" + prefix
+                namespace_items.append((attr_name, uri))
         for attr_name, attr_value in element.attrib.items():
             if attr_name == "xmlns" or attr_name.startswith("xmlns:"):
                 namespace_items.append((attr_name, attr_value))
@@ -495,6 +507,9 @@ def encode_packed_section_bytes(xml_data):
     # table must be built before the root payload is emitted. Build twice:
     # first pass reserves every child name, second pass creates descriptors.
     def collect(element):
+        if element is root:
+            for prefix, unused_uri in namespace_declarations:
+                add_name("xmlns" if not prefix else "xmlns:" + prefix)
         for key in element.attrib:
             if key == "xmlns" or key.startswith("xmlns:"):
                 add_name(key)
