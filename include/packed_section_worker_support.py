@@ -83,7 +83,16 @@ def _typed_scalar_bytes(item):
         except (ValueError, UnicodeEncodeError) as exc:
             raise ValueError("Invalid original scalar bytes: %s" % exc)
     if kind == "string" or type_id == 1:
-        return 1, value.encode("utf-8")
+        output, index = [], 0
+        escapes = {"r": "\\r", "n": "\\n", "t": "\\t", "\\\\": "\\\\"}
+        while index < len(value):
+            if value[index] == "\\\\" and index + 1 < len(value) and value[index + 1] in escapes:
+                output.append(escapes[value[index + 1]])
+                index += 2
+            else:
+                output.append(value[index])
+                index += 1
+        return 1, "".join(output).encode("utf-8")
     if kind == "int" or type_id == 2:
         number = int(value)
         for fmt, low, high in (
