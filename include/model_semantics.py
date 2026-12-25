@@ -21,6 +21,18 @@ def _one(node, name):
     return matches[0] if matches else None
 
 
+def _walk(node, path=()):
+    for child in _children(node):
+        child_path = path + (child.get("name", ""),)
+        yield child_path, child
+        yield from _walk(child, child_path)
+
+
+def _find_all(node, name):
+    return [(path, item) for path, item in _walk(node)
+            if item.get("name") == name]
+
+
 def _raw_size(node):
     encoded = node.get("raw_base64", "") if isinstance(node, dict) else ""
     try:
@@ -146,16 +158,20 @@ def analyze_visual_processed_document(document):
         result["bounding_box"] = _bounds(bounds_node)
         result["recognized_fields"].append("boundingBox")
 
-    transform = _one(root, "transform")
-    if transform is not None:
-        result["transform"] = _matrix34(transform)
+    transforms = _find_all(root, "transform")
+    if transforms:
+        result["transform"] = [
+            {"path": list(path), "matrix34": _matrix34(item)}
+            for path, item in transforms
+        ]
         result["recognized_fields"].append("transform")
 
     for name, destination in (
             ("geometry", "geometry"), ("renderSet", "render_sets"),
             ("material", "materials")):
-        for item in _named(root, name):
-            summary = {"child_count": len(_children(item))}
+        for path, item in _find_all(root, name):
+            summary = {"path": list(path),
+                       "child_count": len(_children(item))}
             for child_name in ("geometrySize", "groupOrigin", "identifier",
                                "materialKind", "node", "primitive",
                                "vertices", "indices", "fx"):
@@ -176,7 +192,7 @@ def analyze_visual_processed_document(document):
     # These fields also occur outside a geometry section in some client builds.
     for name in ("vertices", "indices", "groupOrigin", "geometrySize",
                  "collisionFlags", "treatAsWorldSpaceObject"):
-        if _one(root, name) is not None:
+        if _find_all(root, name):
             result["recognized_fields"].append(name)
 
     result["recognized_fields"] = list(dict.fromkeys(
