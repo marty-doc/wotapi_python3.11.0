@@ -184,7 +184,7 @@ class PackedNode:
 
     def as_int(self, default=0):
         value = self.as_int64(default)
-        return value if -(1 << 31) <= value < (1 << 31) else default
+        return ((value + (1 << 31)) & 0xFFFFFFFF) - (1 << 31)
 
     def as_uint(self, default=0):
         if self.data_type == TYPE_INT:
