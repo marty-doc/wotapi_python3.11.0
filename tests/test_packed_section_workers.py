@@ -110,7 +110,7 @@ class PackedSectionCodecTests(unittest.TestCase):
         descriptor = (TYPE_STRING << 28) | 1
         root = (struct.pack("<hI", 1, 0) +
                 struct.pack("<hI", -1, descriptor) + b"x")
-        data = MAGIC_BYTES + b"\x00" + b"name\\x00\\x00" + root
+        data = MAGIC_BYTES + b"\x00" + b"name\x00\x00" + root
         with self.assertRaises(PackedSectionFormatError):
             self.codec.decode(data)
 
@@ -118,7 +118,7 @@ class PackedSectionCodecTests(unittest.TestCase):
         descriptor = (TYPE_STRING << 28) | 1
         root = (struct.pack("<hI", 1, 0) +
                 struct.pack("<HI", 32768, descriptor) + b"x")
-        data = MAGIC_BYTES + b"\x00" + b"name\\x00\\x00" + root
+        data = MAGIC_BYTES + b"\x00" + b"name\x00\x00" + root
         with self.assertRaises(PackedSectionFormatError):
             self.codec.decode(data)
 
@@ -126,7 +126,7 @@ class PackedSectionCodecTests(unittest.TestCase):
         descriptor = (TYPE_STRING << 28) | 1
         root = (struct.pack("<hI", 1, 0) +
                 struct.pack("<hI", 32767, descriptor) + b"x")
-        table = b"name\\x00" * 32768 + b"\\x00"
+        table = b"name\x00" * 32768 + b"\x00"
         data = MAGIC_BYTES + b"\x00" + table + root
         document = self.codec.decode(data, layout="HI")
         self.assertEqual(document.root.children[0].name_index, 32767)
@@ -136,17 +136,28 @@ class PackedSectionCodecTests(unittest.TestCase):
         descriptor = (TYPE_STRING << 28) | 1
         root = (struct.pack("<hI", 1, 0) +
                 struct.pack("<hI", 0, descriptor) + b"x")
-        data = MAGIC_BYTES + b"\x00" + b"\\xffname\\x00\\x00" + root
+        data = MAGIC_BYTES + b"\x00" + b"\xffname\x00\x00" + root
         document = self.codec.decode(data)
         self.assertEqual(self.codec.encode(document), data)
 
     def test_unknown_version_allows_only_unchanged_passthrough(self):
-        data = MAGIC_BYTES + b"\\x07" + b"name\\x00\\x00" + _node()
+        data = MAGIC_BYTES + b"\x07" + b"name\x00\x00" + _node()
         document = self.codec.decode(data, allow_unknown_version=True)
         self.assertEqual(self.codec.encode(document), data)
         document.root.raw_data = b"changed"
         with self.assertRaises(PackedSectionFormatError):
             self.codec.encode(document)
+
+
+    def test_analyze_reports_structure_without_mutating_document(self):
+        document = self.codec.decode(packed_fixture())
+        before = self.codec.encode(document)
+        stats = self.codec.analyze(document)
+        self.assertEqual(stats["node_count"], 5)
+        self.assertEqual(stats["section_count"], 2)
+        self.assertEqual(stats["value_count"], 3)
+        self.assertEqual(stats["duplicate_sibling_names"], 1)
+        self.assertEqual(self.codec.encode(document), before)
 
 
 class ResourceWorkerTests(unittest.TestCase):
