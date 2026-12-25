@@ -532,6 +532,7 @@ def export_packed_metadata_resource(packed_path, destination_path=None,
                                     overwrite=False):
     """Write a raw metadata JSON sidecar beside a PackedSection resource."""
     import json
+    import struct
     import os
     import tempfile
     from pathlib import Path
