@@ -351,6 +351,26 @@ class ResourceWorkspaceTests(unittest.TestCase):
                         (root / ("broken_dec" + extension)).exists())
                     self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
 
+    def test_atomic_replace_failure_preserves_original_resource(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            root.mkdir()
+            source = root / "sample.visual"
+            original = packed_section_fixture()
+            source.write_bytes(original)
+
+            with patch(
+                    "include.resource_workspace.os.replace",
+                    side_effect=OSError("simulated replace failure")):
+                with self.assertRaisesRegex(OSError, "simulated replace failure"):
+                    decode_packed_resource(source, root, overwrite=True)
+
+            self.assertEqual(source.read_bytes(), original)
+            self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
+            self.assertFalse((root / "_source_manifest.jsonl").exists())
+
     def test_non_packed_file_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "res"
