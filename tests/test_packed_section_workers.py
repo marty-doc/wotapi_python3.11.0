@@ -259,7 +259,6 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(self.codec.encode_to(document, output), len(data))
         self.assertEqual(output.getvalue(), data)
 
-
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
         document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
@@ -339,7 +338,6 @@ class PackedSectionCodecTests(unittest.TestCase):
             base64.b64encode(b"hello").decode("ascii"))
         self.assertEqual(
             scalar_to_text(TYPE_FLOAT, struct.pack("<12f", *range(12))), "")
-
 
 
 class ResourceWorkerTests(unittest.TestCase):
