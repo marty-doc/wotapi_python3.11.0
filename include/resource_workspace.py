@@ -672,7 +672,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
                     ", ".join(existing))
 
         payload = (json.dumps(
-            document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            document, ensure_ascii=True, indent=2) + "\n").encode("utf-8")
         staged = []
         try:
             outputs = [(decoded_path, payload)]
