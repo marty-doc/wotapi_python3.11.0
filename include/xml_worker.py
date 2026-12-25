@@ -198,7 +198,8 @@ class XMLWorker:
         raw = bytes(data)
         if self.codec.detect(raw):
             return "packed_section"
-        stripped = raw.lstrip(b" \t\r\n")
+        probe = raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw
+        stripped = probe.lstrip(b" \t\r\n")
         return "xml" if stripped.startswith(b"<") else None
 
     def decode(self, data, *, root_name="root"):
