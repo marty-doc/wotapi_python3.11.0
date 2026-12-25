@@ -401,20 +401,19 @@ class PackedSectionDocument:
             self.trailing_data = bytes(self.trailing_data)
         if isinstance(self.original_bytes, memoryview):
             self.original_bytes = bytes(self.original_bytes)
-        if "original_tree" in self.metadata:
+        original = self.metadata.get("original_tree")
+        if original is not None:
+            def materialize_signature(node_signature):
+                return (
+                    node_signature[0], node_signature[1],
+                    node_signature[2], node_signature[3],
+                    bytes(node_signature[4]),
+                    tuple(materialize_signature(child)
+                          for child in node_signature[5]))
             self.metadata["original_tree"] = (
-                tuple(self.string_table), self._node_signature_for_materialized(),
-                self.record_layout, self.version, self.trailing_data,
-                self.profile_name)
+                original[0], materialize_signature(original[1]),
+                original[2], original[3], bytes(original[4]), original[5])
         return self
-
-    def _node_signature_for_materialized(self):
-        def signature(node):
-            return (
-                node.name, node.name_index, node.node_kind, node.data_type,
-                bytes(node.raw_data),
-                tuple(signature(child) for child in node.children))
-        return signature(self.root)
 
     def close(self):
         """Materialize mapped data and close its mapping when no views remain."""
