@@ -301,7 +301,7 @@ def _legacy_packed_value(type_id, raw):
         value = " ".join("%.9g" % item for item in values)
     elif type_id == 4 and len(raw) in (0, 1):
         kind = "bool"
-        value = "false" if not raw or raw == b"\x00" else "true"
+        value = "false" if not raw else "true"
     elif type_id == 5:
         kind = "blob"
         value = base64.b64encode(raw).decode("ascii")
@@ -375,7 +375,7 @@ def _legacy_typed_value_bytes(item, warnings):
         normalized = str(value).lower()
         if normalized not in ("true", "false", "1", "0"):
             raise ValueError("Boolean must be true or false")
-        return 4, b"\x01" if normalized in ("true", "1") else b"\x00"
+        return 4, b"\x01" if normalized in ("true", "1") else b""
     if kind == "blob" or type_id == 5:
         try:
             return 5, base64.b64decode(str(value).encode("ascii"), validate=True)
@@ -584,7 +584,7 @@ def _infer_packed_xml_scalar(text):
     import struct
     value = text if text is not None else ""
     if value == "true" or value == "false":
-        return PACKED_TYPE_BOOL, b"\x01" if value == "true" else b"\x00"
+        return PACKED_TYPE_BOOL, b"\x01" if value == "true" else b""
     if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
         number = int(value, 10)
         if -2147483648 <= number <= 2147483647:
