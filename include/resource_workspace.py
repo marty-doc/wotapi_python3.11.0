@@ -1145,11 +1145,11 @@ def encode_packed_resource(xml_path, destination_path, overwrite=False):
 
 
 def decode_packed_resource(path, res_root, overwrite=False):
-    """Decode an exported PackedSection resource.
+    """Decode an exported resource using its extension-specific codec.
 
-    XML, model and visual resources are staged in a same-directory temporary
-    file, validated from disk, and atomically replaced in place. Other
-    PackedSection resource types retain sibling-output behavior.
+    .model and .visual_processed are written as typed JSON sidecars;
+    .visual is treated as text/XML and written as a lossless JSON sidecar.
+    PackedSection XML decoding retains the existing staged XML behavior.
     """
     path = Path(path).resolve()
     root = Path(res_root).resolve()
