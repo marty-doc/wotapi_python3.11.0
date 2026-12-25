@@ -313,13 +313,12 @@ def decode_matrix34(raw_data):
 def encode_matrix34(rows):
     """Encode four rows of three float32 components as Matrix34."""
     try:
-        values = tuple(component for row in rows for component in row)
+        rows = tuple(tuple(row) for row in rows)
     except TypeError as exc:
         raise PackedSectionFormatError("Matrix34 must contain four 3D rows") from exc
-    if len(values) != 12:
+    if len(rows) != 4 or any(len(row) != 3 for row in rows):
         raise PackedSectionFormatError("Matrix34 must contain four 3D rows")
-    if any(len(tuple(row)) != 3 for row in rows):
-        raise PackedSectionFormatError("Matrix34 rows must have three components")
+    values = tuple(component for row in rows for component in row)
     return encode_scalar(TYPE_FLOAT, values)
 
 
@@ -354,7 +353,7 @@ def encrypt_encrypted_blob(raw_data, *, profile=None, key=None):
         raise ValueError("An explicit encryption key or keyed profile is required")
     if not 0 <= key <= 255:
         raise ValueError("Encryption key must be a byte")
-    return b"\\x01" + bytes(value ^ key for value in raw)
+    return b"\x01" + bytes(value ^ key for value in raw)
 
 
 def scalar_to_text(type_id, raw_data):
