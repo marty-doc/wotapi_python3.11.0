@@ -407,18 +407,17 @@ class PackedSectionCodecTests(unittest.TestCase):
     def test_committed_original_wot_resources_roundtrip_byte_exactly(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         fixtures = (
-            ("res/objects/misc/bbox/Original/cylinder1.model", ModelWorker()),
-            ("res/objects/misc/bbox/Original/cylinder1_proxy.model",
-             ModelWorker()),
-            ("res/objects/misc/bbox/Original/sphere1.model", ModelWorker()),
-            ("res/objects/misc/bbox/Original/cylinder1.visual_processed",
-             VisualProcessedWorker()),
-            ("res/objects/misc/bbox/Original/cylinder1_proxy.visual_processed",
-             VisualProcessedWorker()),
-            ("res/objects/misc/bbox/Original/sphere1.visual_processed",
-             VisualProcessedWorker()),
+            ("res/objects/misc/bbox/cylinder_10m.model",
+             ModelWorker(), "model"),
+            ("res/objects/misc/bbox/sphere1.model",
+             ModelWorker(), "model"),
+            ("res/objects/misc/bbox/cylinder_10m.visual_processed",
+             VisualProcessedWorker(), "visual_processed"),
+            ("res/objects/misc/bbox/sphere1.visual_processed",
+             VisualProcessedWorker(), "visual_processed"),
         )
-        for relative_path, worker in fixtures:
+        import xml.etree.ElementTree as ET
+        for relative_path, worker, expected_root in fixtures:
             path = os.path.join(root, *relative_path.split("/"))
             with self.subTest(resource=relative_path):
                 self.assertTrue(os.path.isfile(path), relative_path)
@@ -428,7 +427,37 @@ class PackedSectionCodecTests(unittest.TestCase):
                 self.assertEqual(
                     document["packed_section_metadata"]["profile"],
                     "wot_client")
+                self.assertEqual(document["readable_format"], "xml")
+                readable_root = ET.fromstring(document["readable_text"])
+                self.assertEqual(readable_root.tag, expected_root)
+                self.assertTrue(list(readable_root))
                 self.assertEqual(worker.encode(document), original)
+
+    def test_workspace_writes_readable_xml_and_lossless_metadata_sidecars(self):
+        from include.resource_workspace import (
+            decode_packed_resource, encode_packed_metadata_resource)
+        original = base64.b64decode(WOT_CYLINDER_MODEL_B64)
+        with tempfile.TemporaryDirectory() as directory:
+            source = os.path.join(directory, "cylinder_10m.model")
+            with open(source, "wb") as stream:
+                stream.write(original)
+
+            result = decode_packed_resource(source, directory, overwrite=True)
+            self.assertTrue(result["readable_xml"])
+            self.assertTrue(os.path.isfile(result["readable_path"]))
+            self.assertTrue(os.path.isfile(result["metadata_path"]))
+            with open(result["readable_path"], "rb") as stream:
+                readable = stream.read()
+            import xml.etree.ElementTree as ET
+            self.assertEqual(ET.fromstring(readable).tag, "model")
+
+            rebuilt_path = os.path.join(directory, "roundtrip.model")
+            encode_packed_metadata_resource(
+                result["metadata_path"], rebuilt_path, overwrite=True)
+            with open(rebuilt_path, "rb") as stream:
+                self.assertEqual(stream.read(), original)
+            with open(source, "rb") as stream:
+                self.assertEqual(stream.read(), original)
 
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
