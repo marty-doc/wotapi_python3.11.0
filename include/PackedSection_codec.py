@@ -228,6 +228,39 @@ class PackedNode:
     def as_vector4(self, default=(0.0, 0.0, 0.0, 0.0)):
         return self._as_vector(4, default)
 
+    def _strict_float_values(self, count):
+        if self.data_type == TYPE_FLOAT and len(self.raw_data) == count * 4:
+            return struct.unpack("<" + "f" * count, self.raw_data)
+        parts = self.as_string().split()
+        if len(parts) != count:
+            return None
+        try:
+            return tuple(float(part) for part in parts)
+        except ValueError:
+            return None
+
+    @property
+    def is_matrix34_section(self):
+        if not self.is_section or len(self.children) != 4:
+            return False
+        return all(
+            (child := self.find_child("row%d" % index)) is not None
+            and child._strict_float_values(3) is not None
+            for index in range(4))
+
+    def to_matrix34_value(self):
+        if self.is_matrix34:
+            return self
+        if not self.is_matrix34_section:
+            raise PackedSectionFormatError(
+                "Section does not contain four valid Matrix34 rows")
+        rows = tuple(
+            self.find_child("row%d" % index)._strict_float_values(3)
+            for index in range(4))
+        return PackedNode(
+            name=self.name, name_index=self.name_index, node_kind="value",
+            data_type=TYPE_FLOAT, raw_data=encode_matrix34(rows))
+
     def as_matrix34(self, default=None):
         if default is None:
             default = (
@@ -238,6 +271,10 @@ class PackedNode:
             )
         if self.is_matrix34:
             rows = self.matrix34_rows()
+        elif self.is_matrix34_section:
+            rows = tuple(
+                self.find_child("row%d" % index)._strict_float_values(3)
+                for index in range(4))
         else:
             rows = []
             for index in range(4):
@@ -586,6 +623,53 @@ def scalar_from_text(type_id, text, *, blob_format="base64"):
         raise PackedSectionFormatError(
             "Encrypted blobs require the explicit encrypt_encrypted_blob helper")
     raise PackedSectionFormatError("Unsupported scalar type for text encoding")
+
+
+def infer_scalar_from_text(text, *, float_formatter=None):
+    """Conservatively infer a BigWorld scalar type from XML-style text.
+
+    Float inference is opt-in because BigWorld accepts it only when the
+    engine's own DataSection formatter reproduces the original text exactly.
+    Pass that formatter as float_formatter(values) to enable it.
+    Returns (type_id, raw_payload).
+    """
+    if not isinstance(text, str):
+        raise TypeError("Scalar text must be str")
+    if text == "":
+        return TYPE_STRING, b""
+    if text == "true":
+        return TYPE_BOOL, b"\x01"
+    if text == "false":
+        return TYPE_BOOL, b""
+
+    try:
+        integer = int(text, 10)
+    except ValueError:
+        integer = None
+    if integer is not None and str(integer) == text:
+        if -(1 << 63) <= integer <= (1 << 63) - 1:
+            return TYPE_INT, encode_scalar(TYPE_INT, integer)
+        return TYPE_STRING, text.encode("utf-8", "surrogateescape")
+
+    if float_formatter is not None:
+        parts = text.split()
+        if 1 <= len(parts) <= 4:
+            try:
+                values = tuple(float(part) for part in parts)
+                if float_formatter(values) == text:
+                    return TYPE_FLOAT, encode_scalar(TYPE_FLOAT, values)
+            except (TypeError, ValueError, OverflowError):
+                pass
+
+    try:
+        encoded = text.encode("ascii")
+        blob = base64.b64decode(encoded, validate=True)
+        if base64.b64encode(blob).decode("ascii") == text:
+            return TYPE_BLOB, blob
+    except (ValueError, UnicodeEncodeError):
+        pass
+
+    return TYPE_STRING, text.encode("utf-8", "surrogateescape")
 
 
 class PackedSectionCodec:
@@ -1121,7 +1205,7 @@ __all__ = [
     "LEGACY_IH_COMPAT_PROFILE", "PACKED_SECTION_PROFILES", "get_profile",
     "decode_integer_cast", "decode_matrix34", "encode_matrix34",
     "decrypt_encrypted_blob", "encrypt_encrypted_blob",
-    "scalar_to_text", "scalar_from_text",
+    "scalar_to_text", "scalar_from_text", "infer_scalar_from_text",
     "TYPE_DATA_SECTION", "TYPE_STRING", "TYPE_INT", "TYPE_FLOAT",
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
