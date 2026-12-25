@@ -501,6 +501,26 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertEqual(decoded.find("item").text, "1531")
             self.assertEqual(decoded.find("item/count").text, "2")
 
+    def test_raw_metadata_codec_detects_legacy_ih_layout_and_preserves_trailing_bytes(self):
+        import struct
+        from include.resource_workspace import (
+            decode_packed_section_metadata, encode_packed_section_metadata)
+
+        magic = struct.pack("<I", 0x62A14E45)
+        string_table = b"child\\x00\\x00"
+        root_header = struct.pack("<HI", 1, 0)
+        # Legacy IH record order: uint32 descriptor, then uint16 name index.
+        child_record = struct.pack("<IH", 0x10000003, 0)
+        trailing = b"\\x91\\x00\\xfe"
+        packed = (magic + b"\\x00" + string_table + root_header +
+                  child_record + b"abc" + trailing)
+
+        metadata = decode_packed_section_metadata(packed)
+        self.assertEqual(metadata["record_layout"], "IH")
+        self.assertEqual(
+            __import__("base64").b64decode(metadata["trailing_b64"]), trailing)
+        self.assertEqual(encode_packed_section_metadata(metadata), packed)
+
     def test_raw_metadata_codec_is_bit_exact_and_preserves_duplicate_names(self):
         from include.resource_workspace import (
             decode_packed_section_metadata, encode_packed_section_metadata)
