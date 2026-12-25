@@ -470,7 +470,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             struct.pack("<IH", 0x60000003, 3),
         ))
         packed = (struct.pack("<I", 0x62A14E45) + b"\\x00" + names +
-                  struct.pack("<HI", 4, 0) + records + b"\\x07\\x00abc")
+                  struct.pack("<HI", 4, 0) + records + b"\\x07ab")
         metadata = decode_packed_section_metadata(packed)
         self.assertEqual(encode_packed_section_metadata(metadata), packed)
 
