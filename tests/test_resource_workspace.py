@@ -349,8 +349,6 @@ class ResourceWorkspaceTests(unittest.TestCase):
         from include.resource_workspace import _format_xml_four_spaces
         formatted = _format_xml_four_spaces(decoded)
         formatted_root = ET.fromstring(formatted)
-        self.assertEqual(
-            formatted_root.attrib["xmlns:xmlref"], "http://bwt/xmlref")
         self.assertEqual(formatted_root.find("child").text, "value")
         self.assertIn(b'xmlns:xmlref="http://bwt/xmlref"', formatted)
         self.assertNotIn(b"<xmlns:xmlref>", formatted)
