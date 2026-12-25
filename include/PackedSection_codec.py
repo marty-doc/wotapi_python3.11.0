@@ -311,6 +311,10 @@ class PackedSectionCodec:
         if not isinstance(document, PackedSectionDocument):
             raise TypeError("document must be PackedSectionDocument")
         errors, counter = [], [0]
+        if not isinstance(document.root, PackedNode):
+            raise TypeError("document.root must be PackedNode")
+        if document.root.node_kind != "section":
+            errors.append("PackedSection root must be a section")
         if (not isinstance(document.version, int) or isinstance(document.version, bool)
                 or not 0 <= document.version <= 255):
             errors.append("Version must be an unsigned byte")
@@ -356,6 +360,8 @@ class PackedSectionCodec:
                 )
                 if child.name_index is not None and invalid_index:
                     errors.append("Child string-table index is invalid")
+                if child.node_kind == "value" and child.data_type == TYPE_DATA_SECTION:
+                    errors.append("Scalar children cannot use DATA_SECTION type")
                 visit(child, depth + 1)
         visit(document.root, 0)
         return errors
@@ -507,9 +513,12 @@ class PackedSectionCodec:
         child_sizes = []
         payload_end = own_length
         for child in node.children:
-            child_size = (
-                self._node_encoded_size(child, depth + 1)
-                if child.node_kind == "section" else len(child.raw_data))
+            if child.node_kind == "section":
+                child_size = self._node_encoded_size(child, depth + 1)
+            elif child.node_kind == "value" and child.data_type != TYPE_DATA_SECTION:
+                child_size = len(child.raw_data)
+            else:
+                raise PackedSectionFormatError("Invalid scalar child")
             payload_end += child_size
             if payload_end > DESCRIPTOR_LENGTH_MASK:
                 raise PackedSectionFormatError(
