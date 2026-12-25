@@ -182,15 +182,16 @@ class PackedSectionCodec:
         if layout not in ("auto", "HI", "IH"):
             raise ValueError("layout must be auto, HI, or IH")
         names, position = self._read_string_table(raw)
+        view = memoryview(raw)
         errors, candidates = [], []
         for selected in (("HI", "IH") if layout == "auto" else (layout,)):
             counter = [0]
             try:
                 root, consumed = self._parse_node(
-                    raw, position, len(raw), names, selected, 0, counter)
+                    view, position, len(view), names, selected, 0, counter)
                 doc = PackedSectionDocument(
                     version=version, string_table=names, root=root,
-                    record_layout=selected, trailing_data=raw[consumed:],
+                    record_layout=selected, trailing_data=view[consumed:],
                     original_bytes=raw, source_size=len(raw),
                     metadata={"node_count": counter[0],
                               "source_sha256": hashlib.sha256(raw).hexdigest()})
@@ -328,8 +329,10 @@ class PackedSectionCodec:
             if (not isinstance(node.data_type, int) or isinstance(node.data_type, bool)
                     or not 0 <= node.data_type <= 15):
                 errors.append("Invalid data type")
-            if not isinstance(node.raw_data, bytes):
-                errors.append("raw_data must be bytes")
+            if not isinstance(node.raw_data, (bytes, bytearray, memoryview)):
+                errors.append("raw_data must be a bytes-like object")
+            elif isinstance(node.raw_data, memoryview) and not node.raw_data.c_contiguous:
+                errors.append("raw_data memoryview must be contiguous")
             if node.node_kind == "value" and node.children:
                 errors.append("Scalar nodes cannot have children")
             if node.node_kind == "section" and len(node.children) > MAX_CHILDREN:
@@ -399,13 +402,145 @@ class PackedSectionCodec:
         walk(root)
         return result
 
-    def encode(self, document, *, mode="preserve", target_layout=None):
+    def _prepare_encoding(self, document, mode, target_layout):
+        if not isinstance(document, PackedSectionDocument):
+            raise TypeError("document must be PackedSectionDocument")
         if mode not in ("preserve", "canonical"):
             raise ValueError("mode must be preserve or canonical")
         if target_layout not in (None, "HI", "IH"):
             raise ValueError("target_layout must be HI or IH")
-        # Unknown versions are opaque: exact unchanged passthrough is safe,
-        # but rebuilding their undocumented layout is not.
+        errors = self.validate(document)
+        if errors:
+            raise PackedSectionFormatError("; ".join(errors))
+        layout = target_layout or (
+            "HI" if mode == "canonical" else document.record_layout)
+        if mode == "canonical":
+            names = sorted(set(
+                document.string_table + self._collect_names(document.root)))
+        else:
+            names = list(document.string_table)
+            known = set(names)
+            for name in self._collect_names(document.root):
+                if name not in known:
+                    names.append(name)
+                    known.add(name)
+        if len(names) > MAX_STRING_TABLE_ENTRIES:
+            raise PackedSectionFormatError(
+                "String table exceeds 16-bit table capacity")
+        table_size = 1
+        indexes = {}
+        for index, name in enumerate(names):
+            if not isinstance(name, str) or "\\x00" in name:
+                raise PackedSectionFormatError("Invalid string-table entry")
+            encoded = _encode_table_name(name)
+            table_size += len(encoded) + 1
+            indexes.setdefault(name, index)
+        if table_size > self.max_string_table_bytes:
+            raise PackedSectionFormatError(
+                "String table exceeds configured limit")
+        for name in self._collect_names(document.root):
+            if indexes[name] > MAX_KEY_INDEX:
+                raise PackedSectionFormatError(
+                    "Child string-table index exceeds signed int16 range")
+        return layout, names, indexes
+
+    @staticmethod
+    def _write_all(writer, data):
+        view = memoryview(data)
+        written = 0
+        while written < len(view):
+            count = writer.write(view[written:])
+            if count is None:
+                raise OSError("Binary writer returned no byte count")
+            if not isinstance(count, int) or count <= 0:
+                raise OSError("Binary writer made no forward progress")
+            if count > len(view) - written:
+                raise OSError("Binary writer reported an invalid byte count")
+            written += count
+        return written
+
+    def _node_encoded_size(self, node, depth=0):
+        if depth > self.max_depth or node.node_kind != "section":
+            raise PackedSectionFormatError("Invalid nested section")
+        if len(node.children) > MAX_CHILDREN:
+            raise PackedSectionFormatError("Child count exceeds signed int16")
+        own_length = len(node.raw_data)
+        if own_length > DESCRIPTOR_LENGTH_MASK:
+            raise PackedSectionFormatError(
+                "Own data exceeds 28-bit descriptor")
+        total = 6 + len(node.children) * 6 + own_length
+        payload_end = own_length
+        for child in node.children:
+            if child.node_kind == "section":
+                child_size = self._node_encoded_size(child, depth + 1)
+            elif child.node_kind == "value" and child.data_type != TYPE_DATA_SECTION:
+                child_size = len(child.raw_data)
+            else:
+                raise PackedSectionFormatError("Invalid scalar child")
+            payload_end += child_size
+            if payload_end > DESCRIPTOR_LENGTH_MASK:
+                raise PackedSectionFormatError(
+                    "Child data exceeds 28-bit descriptor")
+            total += child_size
+        if not 0 <= node.data_type <= 15:
+            raise PackedSectionFormatError("Invalid own type")
+        return total
+
+    def _write_node_to(self, writer, node, indexes, layout, depth=0):
+        if depth > self.max_depth:
+            raise PackedSectionFormatError("Nesting depth exceeds configured limit")
+        own_length = len(node.raw_data)
+        child_sizes = []
+        payload_end = own_length
+        for child in node.children:
+            child_size = (
+                self._node_encoded_size(child, depth + 1)
+                if child.node_kind == "section" else len(child.raw_data))
+            payload_end += child_size
+            if payload_end > DESCRIPTOR_LENGTH_MASK:
+                raise PackedSectionFormatError(
+                    "Child data exceeds 28-bit descriptor")
+            child_sizes.append(child_size)
+
+        own_descriptor = (node.data_type << 28) | own_length
+        written = self._write_all(
+            writer, _HEADER.pack(len(node.children), own_descriptor))
+        relative_end = own_length
+        for child, child_size in zip(node.children, child_sizes):
+            child_type = (
+                TYPE_DATA_SECTION if child.node_kind == "section"
+                else child.data_type)
+            relative_end += child_size
+            descriptor = (child_type << 28) | relative_end
+            idx = indexes.get(child.name)
+            if idx is None or not 0 <= idx <= MAX_KEY_INDEX:
+                raise PackedSectionFormatError(
+                    "Child string-table index exceeds signed int16 range")
+            record = (
+                _RECORD_HI.pack(idx, descriptor) if layout == "HI"
+                else _RECORD_IH.pack(descriptor, idx))
+            written += self._write_all(writer, record)
+
+        written += self._write_all(writer, node.raw_data)
+        for child in node.children:
+            if child.node_kind == "section":
+                written += self._write_node_to(
+                    writer, child, indexes, layout, depth + 1)
+            else:
+                written += self._write_all(writer, child.raw_data)
+        return written
+
+    def encode_to(self, document, writer, *, mode="preserve",
+                  target_layout=None):
+        """Encode to a binary writer without assembling intermediate payloads.
+
+        The writer must provide write(bytes-like) and may perform short writes.
+        This method does not close, flush, seek, or truncate the writer.
+        """
+        if not callable(getattr(writer, "write", None)):
+            raise TypeError("writer must provide write(bytes-like)")
+        if not isinstance(document, PackedSectionDocument):
+            raise TypeError("document must be PackedSectionDocument")
         unchanged = (
             mode == "preserve" and
             target_layout in (None, document.record_layout) and
@@ -413,76 +548,30 @@ class PackedSectionCodec:
             document.metadata.get("original_tree") == self._fingerprint(document)
         )
         if unchanged:
-            return document.original_bytes
-        errors = self.validate(document)
-        if errors:
-            raise PackedSectionFormatError("; ".join(errors))
-        layout = target_layout or ("HI" if mode == "canonical" else document.record_layout)
-        if layout not in ("HI", "IH"):
-            raise ValueError("target_layout must be HI or IH")
-        if mode == "canonical":
-            names = sorted(set(document.string_table + self._collect_names(document.root)))
-        else:
-            names = list(document.string_table)
-            for name in self._collect_names(document.root):
-                if name not in names:
-                    names.append(name)
-        if len(names) > MAX_STRING_TABLE_ENTRIES:
-            raise PackedSectionFormatError("String table exceeds 16-bit table capacity")
-        indexes = {}
-        for index, name in enumerate(names):
-            if not isinstance(name, str) or "\x00" in name:
-                raise PackedSectionFormatError("Invalid string-table entry")
-            indexes.setdefault(name, index)
-        payload = self._write_node(
-            document.root, indexes, layout, 0, mode == "preserve", names)
-        table = b"".join(_encode_table_name(name) + b"\x00" for name in names) + b"\x00"
-        return MAGIC_BYTES + bytes((document.version,)) + table + payload + document.trailing_data
+            return self._write_all(writer, document.original_bytes)
 
-    def _write_node(self, node, indexes, layout, depth,
-                    preserve_indices=False, string_table=None):
-        if depth > self.max_depth or node.node_kind != "section":
-            raise PackedSectionFormatError("Invalid nested section")
-        if len(node.children) > MAX_CHILDREN:
-            raise PackedSectionFormatError("Child count exceeds signed int16")
-        if not 0 <= node.data_type <= 15:
-            raise PackedSectionFormatError("Invalid own type")
-        own = bytes(node.raw_data)
-        if len(own) > DESCRIPTOR_LENGTH_MASK:
-            raise PackedSectionFormatError("Own data exceeds 28-bit descriptor")
-        records, payloads, end = [], [own], len(own)
-        for child in node.children:
-            if child.name not in indexes:
-                raise PackedSectionFormatError("Missing child name")
-            if child.node_kind == "section":
-                child_type = TYPE_DATA_SECTION
-                raw = self._write_node(
-                    child, indexes, layout, depth + 1,
-                    preserve_indices, string_table)
-            elif child.node_kind == "value" and child.data_type != TYPE_DATA_SECTION:
-                child_type, raw = child.data_type, bytes(child.raw_data)
-            else:
-                raise PackedSectionFormatError("Invalid scalar child")
-            end += len(raw)
-            if end > DESCRIPTOR_LENGTH_MASK:
-                raise PackedSectionFormatError("Child data exceeds 28-bit descriptor")
-            descriptor = (child_type << 28) | end
-            idx = indexes[child.name]
-            if (preserve_indices and string_table is not None and
-                    child.name_index is not None and
-                    0 <= child.name_index <= MAX_KEY_INDEX and
-                    child.name_index < len(string_table) and
-                    string_table[child.name_index] == child.name):
-                idx = child.name_index
-            if not 0 <= idx <= MAX_KEY_INDEX:
-                raise PackedSectionFormatError(
-                    "Child string-table index exceeds signed int16 range")
-            records.append(_RECORD_HI.pack(idx, descriptor) if layout == "HI"
-                           else _RECORD_IH.pack(descriptor, idx))
-            payloads.append(raw)
-        own_descriptor = (node.data_type << 28) | len(own)
-        return (struct.pack("<hI", len(node.children), own_descriptor) +
-                b"".join(records) + b"".join(payloads))
+        layout, names, indexes = self._prepare_encoding(
+            document, mode, target_layout)
+        written = 0
+        written += self._write_all(writer, MAGIC_BYTES)
+        written += self._write_all(writer, bytes((document.version,)))
+        for name in names:
+            written += self._write_all(writer, _encode_table_name(name))
+            written += self._write_all(writer, b"\\x00")
+        written += self._write_all(writer, b"\\x00")
+        written += self._write_node_to(
+            writer, document.root, indexes, layout)
+        if document.trailing_data:
+            written += self._write_all(writer, document.trailing_data)
+        return written
+
+    def encode(self, document, *, mode="preserve", target_layout=None):
+        """Return encoded bytes; use encode_to() to avoid the final in-memory copy."""
+        import io
+        output = io.BytesIO()
+        self.encode_to(
+            document, output, mode=mode, target_layout=target_layout)
+        return output.getvalue()
 
 
 def decode(data, **options):
@@ -491,6 +580,10 @@ def decode(data, **options):
 
 def encode(document, **options):
     return PackedSectionCodec().encode(document, **options)
+
+
+def encode_to(document, writer, **options):
+    return PackedSectionCodec().encode_to(document, writer, **options)
 
 
 def is_packed_section(data):
@@ -504,5 +597,5 @@ __all__ = [
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
     "PackedNode", "PackedSectionDocument", "PackedSectionCodec",
-    "decode", "encode", "is_packed_section",
+    "decode", "encode", "encode_to", "is_packed_section",
 ]
