@@ -225,7 +225,8 @@ def _format_xml_four_spaces(data):
             # Do not add a newline after own scalar or between child sections.
             for child in children:
                 if child.tail is not None and child.tail.strip():
-                    raise ValueError("Mixed text between child sections is not supported")
+                    raise ValueError(
+                        "Text after a child section is not supported by BigWorld DataSection")
                 child.tail = None
             return
 
@@ -236,8 +237,8 @@ def _format_xml_four_spaces(data):
         for child in children:
             tail = child.tail
             if tail is not None and tail.strip():
-                # Preserve actual mixed XML text; never rewrite it as layout.
-                continue
+                raise ValueError(
+                    "Text between child sections is not supported by BigWorld DataSection")
             child.tail = child_indent
         if children[-1].tail is None or not children[-1].tail.strip():
             children[-1].tail = closing_indent
