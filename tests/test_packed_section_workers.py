@@ -312,6 +312,15 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(document.record_layout, "IH")
         self.assertEqual(self.codec.encode(document), raw)
 
+    def test_profile_registry_rejects_invalid_and_unregistered_profiles(self):
+        from include.PackedSection_codec import PackedSectionProfile, get_profile
+        with self.assertRaises(ValueError):
+            PackedSectionProfile("bad", "ZZ", True, True)
+        custom = PackedSectionProfile("custom", "HI", True, True)
+        with self.assertRaises(ValueError):
+            get_profile(custom)
+        self.assertIs(get_profile("wot_client"), WOT_CLIENT_PROFILE)
+
     def test_profile_survives_metadata_serialization(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
         document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
