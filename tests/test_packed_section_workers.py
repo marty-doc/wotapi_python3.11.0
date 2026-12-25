@@ -12,7 +12,7 @@ from include.PackedSection_codec import (
     LEGACY_IH_COMPAT_PROFILE,
     decode_scalar, encode_scalar, decode_integer_cast, decode_matrix34,
     encode_matrix34, decrypt_encrypted_blob, encrypt_encrypted_blob,
-    scalar_to_text, scalar_from_text,
+    scalar_to_text, scalar_from_text, infer_scalar_from_text,
 )
 from include.model_worker import ModelWorker
 from include.visual_worker import VisualWorker
@@ -400,6 +400,52 @@ class PackedSectionCodecTests(unittest.TestCase):
             node_kind="value", data_type=TYPE_BLOB, raw_data=b"raw")
         self.assertEqual(blob.as_blob(), b"raw")
         self.assertEqual(blob.as_string(blob_format="hex"), "0x726177")
+
+    def test_matrix34_row_section_can_be_collapsed_to_packed_value(self):
+        section = PackedNode(name="transform", node_kind="section", data_type=0)
+        rows = (
+            "1 0 0",
+            "0 1 0",
+            "0 0 1",
+            "5 10 15",
+        )
+        for index, row in enumerate(rows):
+            section.add_child(PackedNode(
+                name="row%d" % index, node_kind="value",
+                data_type=TYPE_STRING, raw_data=row.encode("ascii")))
+        self.assertTrue(section.is_matrix34_section)
+        self.assertEqual(section.as_matrix34()[3], (5.0, 10.0, 15.0, 1.0))
+        packed = section.to_matrix34_value()
+        self.assertTrue(packed.is_matrix34)
+        self.assertEqual(packed.matrix34_rows()[3], (5.0, 10.0, 15.0))
+        self.assertEqual(packed.children, [])
+
+    def test_conservative_bigworld_scalar_inference(self):
+        self.assertEqual(
+            infer_scalar_from_text("true"), (TYPE_BOOL, b"\x01"))
+        self.assertEqual(
+            infer_scalar_from_text("false"), (TYPE_BOOL, b""))
+        self.assertEqual(
+            infer_scalar_from_text("42"), (TYPE_INT, b"\x2a"))
+        self.assertEqual(
+            infer_scalar_from_text("0042"), (TYPE_STRING, b"0042"))
+        self.assertEqual(
+            infer_scalar_from_text("9223372036854775808"),
+            (TYPE_STRING, b"9223372036854775808"))
+        self.assertEqual(
+            infer_scalar_from_text("YWJj"), (TYPE_BLOB, b"abc"))
+        self.assertEqual(
+            infer_scalar_from_text("not base64"),
+            (TYPE_STRING, b"not base64"))
+
+        formatter = lambda values: " ".join("%.6f" % value for value in values)
+        type_id, raw = infer_scalar_from_text(
+            "1.000000 2.000000", float_formatter=formatter)
+        self.assertEqual(type_id, TYPE_FLOAT)
+        self.assertEqual(struct.unpack("<2f", raw), (1.0, 2.0))
+        self.assertEqual(
+            infer_scalar_from_text("1.0", float_formatter=formatter),
+            (TYPE_STRING, b"1.0"))
 
     def test_matrix34_accessor_supports_packed_value_and_row_sections(self):
         rows = (
