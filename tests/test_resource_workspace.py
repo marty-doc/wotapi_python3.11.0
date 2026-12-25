@@ -511,7 +511,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         root_header = struct.pack("<HI", 1, 0)
         # Legacy IH record order: uint32 descriptor, then uint16 name index.
         child_record = struct.pack("<IH", 0x10000003, 0)
-        trailing = b"\\x91\x00\\xfe"
+        trailing = b"\x91\x00\xfe"
         packed = (magic + b"\x00" + string_table + root_header +
                   child_record + b"abc" + trailing)
 
@@ -542,7 +542,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         string_table = b"child\x00\x00"
         root_header = struct.pack("<HI", 1, 0)
         child_record = struct.pack("<IH", 0x10000003, 0)
-        trailing = b"\\x91\x00\\xfe"
+        trailing = b"\x91\x00\xfe"
         original = (magic + b"\x00" + string_table + root_header +
                     child_record + b"abc" + trailing)
         document = decode_packed_section_typed(original, ".model")
