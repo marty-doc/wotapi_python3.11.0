@@ -100,11 +100,13 @@ class PackedSectionDocument:
     def from_dict(cls, value):
         if value.get("format") != "BigWorld PackedSection raw metadata":
             raise PackedSectionFormatError("Unsupported document format")
+
         def raw(text):
             try:
                 return base64.b64decode(text.encode("ascii"), validate=True)
             except (AttributeError, UnicodeEncodeError, ValueError) as exc:
                 raise PackedSectionFormatError("Invalid base64 payload: %s" % exc)
+
         def build(obj):
             kind = obj.get("node_kind", "section")
             if kind not in ("section", "value"):
@@ -300,9 +302,11 @@ class PackedSectionCodec:
             for child in node.children:
                 if not isinstance(child.name, str) or "\x00" in child.name:
                     errors.append("Child name is invalid")
-                if child.name_index is not None and (
-                    not isinstance(child.name_index, int) or
-                    not 0 <= child.name_index < len(document.string_table)):
+                invalid_index = (
+                    not isinstance(child.name_index, int)
+                    or not 0 <= child.name_index < len(document.string_table)
+                )
+                if child.name_index is not None and invalid_index:
                     errors.append("Child string-table index is invalid")
                 visit(child, depth + 1)
         visit(document.root, 0)
@@ -311,6 +315,7 @@ class PackedSectionCodec:
     @staticmethod
     def _collect_names(root):
         result = []
+
         def walk(node):
             for child in node.children:
                 result.append(child.name)
