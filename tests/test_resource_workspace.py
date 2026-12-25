@@ -329,6 +329,17 @@ class ResourceWorkspaceTests(unittest.TestCase):
         root = ET.fromstring(decoded)
         self.assertEqual(root.find("child").text, "value")
 
+        # The namespace declaration must survive the complete XML formatting
+        # path as well as the initial PackedSection decode.
+        from include.resource_workspace import _format_xml_four_spaces
+        formatted = _format_xml_four_spaces(decoded)
+        formatted_root = ET.fromstring(formatted)
+        self.assertEqual(
+            formatted_root.attrib["xmlns:xmlref"], "http://bwt/xmlref")
+        self.assertEqual(formatted_root.find("child").text, "value")
+        self.assertIn(b'xmlns:xmlref="http://bwt/xmlref"', formatted)
+        self.assertNotIn(b"<xmlns:xmlref>", formatted)
+
     def test_xml_formatter_matches_bigworld_mixed_content_layout(self):
         from include.resource_workspace import _format_xml_four_spaces
         source = (
