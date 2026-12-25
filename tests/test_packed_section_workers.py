@@ -145,6 +145,20 @@ class PackedSectionCodecTests(unittest.TestCase):
         document = self.codec.decode(data)
         self.assertEqual(self.codec.encode(document), data)
 
+    def test_encoder_rejects_scalar_root_and_scalar_data_section_child(self):
+        scalar_root = PackedSectionDocument(
+            version=0, string_table=[], root=PackedNode(
+                node_kind="value", data_type=TYPE_STRING, raw_data=b"root"))
+        with self.assertRaises(PackedSectionFormatError):
+            self.codec.encode(scalar_root)
+
+        invalid_child = PackedSectionDocument(
+            version=0, string_table=["child"], root=PackedNode(children=[
+                PackedNode(name="child", name_index=0, node_kind="value",
+                           data_type=TYPE_DATA_SECTION, raw_data=b"")]))
+        with self.assertRaises(PackedSectionFormatError):
+            self.codec.encode(invalid_child)
+
     def test_unknown_version_allows_only_unchanged_passthrough(self):
         data = MAGIC_BYTES + b"\x07" + b"name\x00\x00" + _node()
         document = self.codec.decode(data, allow_unknown_version=True)
