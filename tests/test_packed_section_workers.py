@@ -422,7 +422,8 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn(b"<name>Edited</name>", rebuilt)
 
     def test_streaming_preflight_rejects_bad_trailing_bytes(self):
-        document = self.codec.decode(packed_fixture())
+        codec = PackedSectionCodec()
+        document = codec.decode(packed_fixture())
         document.trailing_data = "not bytes"
 
         class Writer:
@@ -435,7 +436,7 @@ class ResourceWorkerTests(unittest.TestCase):
 
         writer = Writer()
         with self.assertRaises(PackedSectionFormatError):
-            self.codec.encode_to(document, writer)
+            codec.encode_to(document, writer)
         self.assertEqual(writer.output, b"")
 
 
