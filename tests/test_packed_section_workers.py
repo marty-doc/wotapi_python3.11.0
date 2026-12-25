@@ -421,8 +421,7 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertTrue(rebuilt.startswith(b"\xef\xbb\xbf"))
         self.assertIn(b"<name>Edited</name>", rebuilt)
 
-
-    def test_streaming_preflight_rejects_invalid_trailing_data_before_write(self):
+    def test_streaming_preflight_rejects_bad_trailing_bytes(self):
         document = self.codec.decode(packed_fixture())
         document.trailing_data = "not bytes"
 
