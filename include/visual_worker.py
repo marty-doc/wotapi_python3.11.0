@@ -23,6 +23,8 @@ class VisualWorker:
         raw = bytes(data)
         if self.codec.detect(raw):
             return "packed_section"
+        if raw.startswith(b"\xef\xbb\xbf"):
+            raw = raw[3:]
         if raw.lstrip(b" \t\r\n").startswith(b"<"):
             return "xml"
         return "text"
