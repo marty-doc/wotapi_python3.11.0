@@ -404,6 +404,30 @@ class PackedSectionCodecTests(unittest.TestCase):
                 document["packed_section_metadata"]["profile"], "wot_client")
             self.assertEqual(worker.encode(document), raw)
 
+    def test_committed_original_wot_resources_roundtrip_byte_exactly(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        fixtures = (
+            ("res/objects/misc/bbox/Original/cylinder1.model", ModelWorker()),
+            ("res/objects/misc/bbox/Original/sphere1.model", ModelWorker()),
+            ("res/objects/misc/bbox/Original/cylinder1.visual_processed",
+             VisualProcessedWorker()),
+            ("res/objects/misc/bbox/Original/cylinder1_proxy.visual_processed",
+             VisualProcessedWorker()),
+            ("res/objects/misc/bbox/Original/sphere1.visual_processed",
+             VisualProcessedWorker()),
+        )
+        for relative_path, worker in fixtures:
+            path = os.path.join(root, *relative_path.split("/"))
+            with self.subTest(resource=relative_path):
+                self.assertTrue(os.path.isfile(path), relative_path)
+                with open(path, "rb") as stream:
+                    original = stream.read()
+                document = worker.decode(original)
+                self.assertEqual(
+                    document["packed_section_metadata"]["profile"],
+                    "wot_client")
+                self.assertEqual(worker.encode(document), original)
+
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
         document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
