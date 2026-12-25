@@ -137,7 +137,8 @@ class ResourceWorkspaceTests(unittest.TestCase):
             output = root / "scripts" / "entities_dec.xml"
             self.assertTrue(result["decoded"])
             self.assertTrue(result["replaced_exported_xml"])
-            self.assertEqual(source.read_bytes(), decoded)
+            from include.resource_workspace import _format_xml_four_spaces
+            self.assertEqual(source.read_bytes(), _format_xml_four_spaces(decoded))
             self.assertFalse(output.exists())
             self.assertEqual(result["path"], str(source.resolve()))
             self.assertEqual(
@@ -305,6 +306,63 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertFalse(result["decoded"])
             self.assertEqual(source.read_bytes(), b"<root />")
             self.assertFalse((root / "plain_dec.xml").exists())
+
+
+    def test_packed_section_namespace_declaration_is_emitted_as_attribute(self):
+        magic = struct.pack("<I", 0x62A14E45)
+        string_table = b"xmlns:xmlref\\x00child\\x00\\x00"
+        namespace_value = b"http://bwt/xmlref"
+        child_value = b"value"
+        payload_size = len(namespace_value) + len(child_value)
+        root_header = struct.pack("<HI", 2, 0)
+        records = (
+            struct.pack("<HI", 0, 0x10000000 | len(namespace_value)) +
+            struct.pack("<HI", 1, 0x10000000 | payload_size)
+        )
+        packed = (magic + b"\\x00" + string_table + root_header + records +
+                  namespace_value + child_value)
+
+        decoded = decode_packed_section_bytes(packed)
+        self.assertIn(b'xmlns:xmlref="http://bwt/xmlref"', decoded)
+        self.assertNotIn(b"<xmlns:xmlref>", decoded)
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(decoded)
+        self.assertEqual(root.find("child").text, "value")
+
+    def test_xml_formatter_matches_bigworld_mixed_content_layout(self):
+        from include.resource_workspace import _format_xml_four_spaces
+        source = (
+            b'<root><scene>DefaultScene<post-effects><clear-scene />'
+            b'<invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>'
+            b'<refuse-training /></post-effects><runtime-effects />'
+            b'<gui-items /></scene></root>'
+        )
+        formatted = _format_xml_four_spaces(source).decode("utf-8")
+        expected = (
+            "<root>\\n"
+            "    <scene>DefaultScene\\n"
+            "        <post-effects>\\n"
+            "            <clear-scene />\\n"
+            "            <invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>\\n"
+            "            <refuse-training />\\n"
+            "        </post-effects>\\n"
+            "        <runtime-effects />\\n"
+            "        <gui-items />\\n"
+            "    </scene>\\n"
+            "</root>"
+        )
+        self.assertEqual(formatted, expected)
+        self.assertFalse(formatted.startswith("<?xml"))
+
+    def test_xml_formatter_keeps_empty_root_compact(self):
+        from include.resource_workspace import _format_xml_four_spaces
+        self.assertEqual(_format_xml_four_spaces(b"<root></root>"), b"<root />")
+        self.assertEqual(_format_xml_four_spaces(b"<root />"), b"<root />")
+
+    def test_xml_formatter_rejects_mismatched_tags(self):
+        from include.resource_workspace import _format_xml_four_spaces
+        with self.assertRaises(Exception):
+            _format_xml_four_spaces(b"<root><scene></root>")
 
 
 if __name__ == "__main__":
