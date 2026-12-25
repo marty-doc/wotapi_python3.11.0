@@ -354,6 +354,20 @@ class ResourceWorkspaceTests(unittest.TestCase):
         self.assertEqual(formatted, expected)
         self.assertFalse(formatted.startswith("<?xml"))
 
+    def test_xml_formatter_preserves_namespace_prefixes(self):
+        from include.resource_workspace import _format_xml_four_spaces
+        source = (
+            b'<root xmlns:xmlref="http://bwt/xmlref">'
+            b'<item xmlref:ref="value" /></root>'
+        )
+        formatted = _format_xml_four_spaces(source)
+        self.assertIn(b'xmlns:xmlref="http://bwt/xmlref"', formatted)
+        self.assertIn(b'xmlref:ref="value"', formatted)
+
+        unused = _format_xml_four_spaces(
+            b'<root xmlns:xmlref="http://bwt/xmlref"><item /></root>')
+        self.assertIn(b'xmlns:xmlref="http://bwt/xmlref"', unused)
+
     def test_xml_formatter_keeps_empty_root_compact(self):
         from include.resource_workspace import _format_xml_four_spaces
         self.assertEqual(_format_xml_four_spaces(b"<root></root>"), b"<root />")
