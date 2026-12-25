@@ -179,7 +179,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         preserved = (b'<root xml:space="preserve"><a><b>text</b></a>'
                      b'</root>')
         formatted_preserved = _format_xml_four_spaces(preserved)
-        self.assertNotIn(b'\\n', formatted_preserved)
+        self.assertNotIn(b'\n', formatted_preserved)
 
     def test_xml_formatter_rejects_text_between_structural_children(self):
         from include.resource_workspace import _format_xml_four_spaces
