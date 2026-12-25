@@ -300,6 +300,23 @@ class PackedSectionCodecTests(unittest.TestCase):
             self.assertIsInstance(document.root.children[0].raw_data, bytes)
             self.assertEqual(self.codec.encode(document), raw)
 
+    def test_mmap_materialization_does_not_hide_existing_edits(self):
+        payload = b"original-" * 50
+        root = _node(0, b"", [(0, TYPE_STRING, payload)])
+        raw = MAGIC_BYTES + b"\x00" + b"large\x00\x00" + root
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "large.model")
+            with open(path, "wb") as stream:
+                stream.write(raw)
+            document = self.codec.decode_file(
+                path, profile=WOT_CLIENT_PROFILE)
+            document.root.children[0].raw_data = b"edited"
+            self.assertTrue(document.close())
+            rebuilt = self.codec.encode(document)
+            self.assertNotEqual(rebuilt, raw)
+            parsed = self.codec.decode(rebuilt, profile=WOT_CLIENT_PROFILE)
+            self.assertEqual(parsed.root.children[0].raw_data, b"edited")
+
     def test_memory_mapped_file_close_waits_for_external_views(self):
         payload = b"x" * 400
         root = _node(0, b"", [(0, TYPE_STRING, payload)])
