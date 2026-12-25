@@ -303,7 +303,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
     def test_package_source_manifest_label_is_portable(self):
         self.assertEqual(_portable_package_source(
-            r"D:\\Denis\\World_of_Tanks_EU\\res\\packages\scripts.pkg"),
+            r"D:\\Denis\\World_of_Tanks_EU\res\\packages\scripts.pkg"),
             "client:res/packages/scripts.pkg")
         self.assertEqual(_portable_package_source(r"E:\\temp\sample.pkg"),
                          "external-package:sample.pkg")
@@ -507,12 +507,12 @@ class ResourceWorkspaceTests(unittest.TestCase):
             decode_packed_section_metadata, encode_packed_section_metadata)
 
         magic = struct.pack("<I", 0x62A14E45)
-        string_table = b"child\\x00\\x00"
+        string_table = b"child\x00\x00"
         root_header = struct.pack("<HI", 1, 0)
         # Legacy IH record order: uint32 descriptor, then uint16 name index.
         child_record = struct.pack("<IH", 0x10000003, 0)
-        trailing = b"\\x91\\x00\\xfe"
-        packed = (magic + b"\\x00" + string_table + root_header +
+        trailing = b"\\x91\x00\\xfe"
+        packed = (magic + b"\x00" + string_table + root_header +
                   child_record + b"abc" + trailing)
 
         metadata = decode_packed_section_metadata(packed)
@@ -539,11 +539,11 @@ class ResourceWorkspaceTests(unittest.TestCase):
             decode_packed_section_typed, encode_packed_section_typed)
 
         magic = struct.pack("<I", 0x62A14E45)
-        string_table = b"child\\x00\\x00"
+        string_table = b"child\x00\x00"
         root_header = struct.pack("<HI", 1, 0)
         child_record = struct.pack("<IH", 0x10000003, 0)
-        trailing = b"\\x91\\x00\\xfe"
-        original = (magic + b"\\x00" + string_table + root_header +
+        trailing = b"\\x91\x00\\xfe"
+        original = (magic + b"\x00" + string_table + root_header +
                     child_record + b"abc" + trailing)
         document = decode_packed_section_typed(original, ".model")
         self.assertEqual(document["record_layout"], "IH")
@@ -554,7 +554,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         from include.resource_workspace import (
             decode_visual_text_bytes, encode_visual_text_document)
 
-        original = b"\\xef\\xbb\\xbf<visual>\\r\\n  <name>Tank</name>\\r\\n</visual>"
+        original = b"\xef\xbb\xbf<visual>\r\n  <name>Tank</name>\r\n</visual>"
         document = decode_visual_text_bytes(original)
         self.assertTrue(document["xml_valid"])
         self.assertTrue(document["had_utf8_bom"])
@@ -562,7 +562,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         document["text"] = document["text"].replace("Tank", "Vehicle")
         self.assertEqual(
             encode_visual_text_document(document),
-            b"\\xef\\xbb\\xbf<visual>\\r\\n  <name>Vehicle</name>\\r\\n</visual>")
+            b"\xef\xbb\xbf<visual>\r\n  <name>Vehicle</name>\r\n</visual>")
 
     def test_raw_metadata_codec_is_bit_exact_and_preserves_duplicate_names(self):
         from include.resource_workspace import (
@@ -640,7 +640,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             encode_packed_section_bytes, decode_packed_section_bytes)
         source = (
             b'<root><item>1531<count>2</count><count>3</count></item>'
-            b'<consume>100<force /></consume><code>  x = 1\\n</code></root>')
+            b'<consume>100<force /></consume><code>  x = 1\n</code></root>')
         packed = encode_packed_section_bytes(source)
         decoded = decode_packed_section_bytes(packed)
         root = ET.fromstring(decoded)
@@ -648,7 +648,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         self.assertEqual(item.text, "1531")
         self.assertEqual([node.text for node in item.findall("count")], ["2", "3"])
         self.assertEqual(root.find("consume").text, "100")
-        self.assertEqual(root.find("code").text, "  x = 1\\n")
+        self.assertEqual(root.find("code").text, "  x = 1\n")
 
     def test_packed_encoder_keeps_noncanonical_numeric_strings_as_strings(self):
         from include.resource_workspace import (
