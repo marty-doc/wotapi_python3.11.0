@@ -248,7 +248,10 @@ class XMLWorker:
         collect(root)
 
         def build_section(element, is_root=False):
-            own_type, own_raw = _infer_xml_scalar(element.text or "")
+            own_text = element.text or ""
+            if list(element) and not own_text.strip():
+                own_text = ""
+            own_type, own_raw = _infer_xml_scalar(own_text)
             children = []
             namespace_items = []
             for prefix, uri in namespace_by_element.get(id(element), []):
