@@ -357,18 +357,24 @@ def decode_packed_section_bytes(data, root_name="root"):
 
 
 def decode_packed_section_metadata(data):
-    """Decode PackedSection into a lossless, JSON-compatible raw-byte tree."""
+    """Decode PackedSection v0 to a lossless raw-byte metadata tree.
+
+    The parser is adapted from the legacy model/visual_processed workers:
+    it detects both child-record layouts (HI and IH), retains every scalar's
+    original type and bytes, and preserves bytes following the root node.
+    """
     import base64
     import struct
 
-    if len(data) < 5 or struct.unpack("<I", data[:4])[0] != PACKED_SECTION_MAGIC:
-        raise ValueError("Input is not a PackedSection file")
+    if len(data) < 11 or struct.unpack_from("<I", data, 0)[0] != PACKED_SECTION_MAGIC:
+        raise ValueError("Input is not a complete PackedSection file")
     version = data[4]
     if version != 0:
         raise ValueError("Unsupported PackedSection version %d" % version)
 
     position = 5
     string_table = []
+    table_bytes = 0
     while True:
         if position >= len(data):
             raise ValueError("PackedSection string table terminator is missing")
@@ -378,85 +384,112 @@ def decode_packed_section_metadata(data):
         if end == position:
             position += 1
             break
+        table_bytes += end - position + 1
+        if table_bytes > 64 * 1024 * 1024:
+            raise ValueError("PackedSection string table exceeds 64 MiB")
         string_table.append(data[position:end].decode("utf-8", "strict"))
-        position = end + 1
         if len(string_table) > 65536:
             raise ValueError("PackedSection string table exceeds uint16 indices")
+        position = end + 1
 
-    def parse_node(offset, limit, name_index=None, depth=0):
-        if depth > 256 or offset < 0 or offset + 6 > limit:
+    def parse_node(offset, limit, layout, depth, counter):
+        if depth > 256:
+            raise ValueError("PackedSection nesting depth exceeds 256")
+        counter[0] += 1
+        if counter[0] > 1000000:
+            raise ValueError("PackedSection node count exceeds 1,000,000")
+        if offset < 0 or offset + 6 > limit or limit > len(data):
             raise ValueError("Invalid PackedSection node boundary")
+
         child_count, own_descriptor = struct.unpack_from("<HI", data, offset)
-        own_type = own_descriptor >> 28
+        own_type = (own_descriptor >> 28) & 0x0F
         own_length = own_descriptor & 0x0FFFFFFF
         records_start = offset + 6
-        records_end = records_start + child_count * 6
-        payload_start = records_end
-        if records_end > limit or own_length > limit - payload_start:
+        payload_start = records_start + child_count * 6
+        if payload_start > limit or own_length > limit - payload_start:
             raise ValueError("PackedSection node payload exceeds its boundary")
 
         own_raw = data[payload_start:payload_start + own_length]
         cursor = payload_start + own_length
+        previous_end = own_length
         node = {
             "type": own_type,
             "data_b64": base64.b64encode(own_raw).decode("ascii"),
             "children": []
         }
-        if name_index is not None:
-            node["name_index"] = name_index
 
         for index in range(child_count):
             record = records_start + index * 6
-            child_name_index, child_descriptor = struct.unpack_from(
-                "<HI", data, record)
-            child_type = child_descriptor >> 28
-            child_end = payload_start + (child_descriptor & 0x0FFFFFFF)
+            if layout == "HI":
+                child_name_index, child_descriptor = struct.unpack_from(
+                    "<HI", data, record)
+            else:
+                child_descriptor, child_name_index = struct.unpack_from(
+                    "<IH", data, record)
+            child_type = (child_descriptor >> 28) & 0x0F
+            relative_end = child_descriptor & 0x0FFFFFFF
             if child_name_index >= len(string_table):
                 raise ValueError("PackedSection child name index is out of range")
+            if relative_end < previous_end:
+                raise ValueError("PackedSection child offsets are not monotonic")
+            child_end = payload_start + relative_end
             if child_end < cursor or child_end > limit:
-                raise ValueError("PackedSection child offset is invalid")
+                raise ValueError("PackedSection child payload is outside parent")
 
             if child_type == 0:
                 child, consumed = parse_node(
-                    cursor, child_end, child_name_index, depth + 1)
+                    cursor, child_end, layout, depth + 1, counter)
                 if consumed != child_end:
                     raise ValueError("PackedSection nested section size mismatch")
             else:
                 raw = data[cursor:child_end]
                 child = {
-                    "name_index": child_name_index,
                     "type": child_type,
                     "data_b64": base64.b64encode(raw).decode("ascii"),
                     "children": []
                 }
+            child["name_index"] = child_name_index
             node["children"].append(child)
             cursor = child_end
+            previous_end = relative_end
 
         return node, cursor
 
-    root, consumed = parse_node(position, len(data))
-    if consumed != len(data):
-        raise ValueError("Unexpected trailing bytes after PackedSection root")
-    return {
-        "format": "BigWorld PackedSection raw metadata",
-        "version": version,
-        "string_table": string_table,
-        "root": root
-    }
+    failures = []
+    for layout in ("HI", "IH"):
+        counter = [0]
+        try:
+            root, consumed = parse_node(position, len(data), layout, 0, counter)
+            trailing = data[consumed:]
+            return {
+                "format": "BigWorld PackedSection raw metadata",
+                "version": version,
+                "record_layout": layout,
+                "string_table": string_table,
+                "root": root,
+                "trailing_b64": base64.b64encode(trailing).decode("ascii"),
+                "source_size": len(data),
+                "node_count": counter[0]
+            }
+        except (ValueError, struct.error, IndexError) as exc:
+            failures.append("%s: %s" % (layout, exc))
+    raise ValueError("Unable to parse PackedSection using HI or IH layout: " +
+                     "; ".join(failures))
 
 
 def encode_packed_section_metadata(metadata):
-    """Rebuild PackedSection from raw metadata without scalar type inference."""
+    """Rebuild PackedSection from lossless raw metadata without type inference."""
     import base64
     import struct
 
     if metadata.get("format") != "BigWorld PackedSection raw metadata":
         raise ValueError("Unsupported PackedSection metadata format")
     version = metadata.get("version", 0)
-    if not isinstance(version, int) or not 0 <= version <= 255:
-        raise ValueError("PackedSection version must be a byte")
-    if version != 0:
-        raise ValueError("Unsupported PackedSection version %d" % version)
+    if not isinstance(version, int) or version != 0:
+        raise ValueError("Unsupported PackedSection version %r" % (version,))
+    layout = metadata.get("record_layout", "HI")
+    if layout not in ("HI", "IH"):
+        raise ValueError("Unsupported PackedSection child record layout")
 
     string_table = list(metadata.get("string_table", []))
     if len(string_table) > 65536:
@@ -509,15 +542,16 @@ def encode_packed_section_metadata(metadata):
             child_type = child.get("type")
             if not isinstance(child_type, int) or not 0 <= child_type <= 15:
                 raise ValueError("Invalid PackedSection child type")
-            if child_type == 0:
-                child_raw = write_node(child, depth + 1)
-            else:
-                child_raw = raw_bytes(child.get("data_b64", ""))
+            child_raw = (write_node(child, depth + 1) if child_type == 0
+                         else raw_bytes(child.get("data_b64", "")))
             current_offset += len(child_raw)
             if current_offset > 0x0FFFFFFF:
                 raise ValueError("PackedSection node payload exceeds 28-bit limit")
-            records.append(struct.pack(
-                "<HI", name_index, (child_type << 28) | current_offset))
+            descriptor = (child_type << 28) | current_offset
+            record = (struct.pack("<HI", name_index, descriptor)
+                      if layout == "HI" else
+                      struct.pack("<IH", descriptor, name_index))
+            records.append(record)
             payloads.append(child_raw)
 
         header = struct.pack(
@@ -526,7 +560,9 @@ def encode_packed_section_metadata(metadata):
 
     root_raw = write_node(metadata["root"])
     table = b"".join(name + b"\x00" for name in encoded_names) + b"\x00"
-    return struct.pack("<I", PACKED_SECTION_MAGIC) + bytes((version,)) + table + root_raw
+    trailing = raw_bytes(metadata.get("trailing_b64", ""))
+    return (struct.pack("<I", PACKED_SECTION_MAGIC) + bytes((version,)) +
+            table + root_raw + trailing)
 
 
 def export_packed_metadata_resource(packed_path, destination_path=None,
