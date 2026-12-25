@@ -114,8 +114,14 @@ def _infer_xml_scalar(value):
         return TYPE_BOOL, b"\x01" if value == "true" else b""
     if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
         number = int(value, 10)
-        if -2147483648 <= number <= 2147483647:
-            return TYPE_INT, struct.pack("<i", number)
+        if number == 0:
+            return TYPE_INT, b""
+        for fmt, low, high in (
+                ("<b", -128, 127), ("<h", -32768, 32767),
+                ("<i", -2147483648, 2147483647),
+                ("<q", -(1 << 63), (1 << 63) - 1)):
+            if low <= number <= high:
+                return TYPE_INT, struct.pack(fmt, number)
     float_pattern = (
         r"^-?(?:(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
         r"|[0-9]+[eE][+-]?[0-9]+)$")
@@ -124,6 +130,32 @@ def _infer_xml_scalar(value):
         if math.isfinite(number):
             return TYPE_FLOAT, struct.pack("<f", number)
     return TYPE_STRING, value.encode("utf-8")
+
+
+def _matrix_values(element):
+    """Return 12 row-major floats for the BigWorld Matrix34 XML convention."""
+    children = list(element)
+    if len(children) != 4:
+        return None
+    by_name = {}
+    for child in children:
+        if child.tag not in ("row0", "row1", "row2", "row3"):
+            return None
+        if child.tag in by_name or list(child):
+            return None
+        by_name[child.tag] = child
+    if len(by_name) != 4:
+        return None
+    values = []
+    try:
+        for index in range(4):
+            parts = (by_name["row%d" % index].text or "").split()
+            if len(parts) != 3:
+                return None
+            values.extend(float(part) for part in parts)
+    except ValueError:
+        return None
+    return values
 
 
 class XMLWorker:
@@ -243,7 +275,8 @@ class XMLWorker:
                 add_name(key)
             for child in list(element):
                 add_name(child.tag)
-                collect(child)
+                if _matrix_values(child) is None:
+                    collect(child)
 
         collect(root)
 
@@ -274,7 +307,13 @@ class XMLWorker:
                 has_namespaces = bool(namespace_by_element.get(id(child))) or any(
                     key == "xmlns" or key.startswith("xmlns:")
                     for key in child.attrib)
-                if list(child) or has_namespaces:
+                matrix = _matrix_values(child)
+                if matrix is not None and not has_namespaces and not child.attrib:
+                    child_node = PackedNode(
+                        name=child.tag, name_index=indexes[child.tag],
+                        node_kind="value", data_type=TYPE_FLOAT,
+                        raw_data=struct.pack("<12f", *matrix))
+                elif list(child) or has_namespaces:
                     child_node = build_section(child)
                     child_node.name = child.tag
                     child_node.name_index = indexes[child.tag]
