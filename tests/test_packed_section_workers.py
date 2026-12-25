@@ -297,6 +297,9 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(child.name_index, 32768)
         self.assertEqual(child.name, "tag")
         self.assertEqual(self.codec.encode(document), raw)
+        from include.packed_section_worker_support import decode_packed_section
+        detected = decode_packed_section(raw)
+        self.assertEqual(detected.profile_name, "wot_u16_compat")
 
     def test_bigworld_201_profile_uses_logical_hi_wire_layout(self):
         raw = packed_fixture(layout="HI")
