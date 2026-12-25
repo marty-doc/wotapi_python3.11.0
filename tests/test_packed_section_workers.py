@@ -448,7 +448,8 @@ class PackedSectionCodecTests(unittest.TestCase):
             infer_scalar_from_text("not base64"),
             (TYPE_STRING, b"not base64"))
 
-        formatter = lambda values: " ".join("%.6f" % value for value in values)
+        def formatter(values):
+            return " ".join("%.6f" % value for value in values)
         type_id, raw = infer_scalar_from_text(
             "1.000000 2.000000", float_formatter=formatter)
         self.assertEqual(type_id, TYPE_FLOAT)
