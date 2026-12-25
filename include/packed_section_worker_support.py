@@ -4,7 +4,8 @@ import base64
 import struct
 from .PackedSection_codec import (
     PackedSectionCodec, PackedSectionDocument, PackedNode,
-    WOT_CLIENT_PROFILE, LEGACY_IH_COMPAT_PROFILE, scalar_to_text,
+    WOT_CLIENT_PROFILE, WOT_U16_COMPAT_PROFILE,
+    LEGACY_IH_COMPAT_PROFILE, scalar_to_text,
 )
 
 
@@ -40,9 +41,12 @@ def decode_packed_section(data, codec=None):
         return codec.decode(data, profile=WOT_CLIENT_PROFILE)
     except ValueError as wot_error:
         try:
-            return codec.decode(data, profile=LEGACY_IH_COMPAT_PROFILE)
+            return codec.decode(data, profile=WOT_U16_COMPAT_PROFILE)
         except ValueError:
-            raise wot_error
+            try:
+                return codec.decode(data, profile=LEGACY_IH_COMPAT_PROFILE)
+            except ValueError:
+                raise wot_error
 
 
 def to_legacy_typed_document(data, extension, codec=None):
