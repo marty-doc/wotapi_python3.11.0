@@ -46,16 +46,27 @@ open files or infer resource extensions.
 
 ## Binary compatibility profiles
 
-The wire conventions are not identical across every BigWorld/WoT generation.
-Use an explicit profile when the resource's engine family is known:
+The C++ `ChildRecord` is physically `DataPos+KeyPos`, but the file stream
+is not a sequence of direct `IH` records. The first `DataPos` stores the
+section's own descriptor; each following `DataPos` stores the preceding
+child's end/type descriptor. The resulting logical child record is `HI`:
+16-bit key index followed by 32-bit end/type descriptor.
 
-- `WOT_CLIENT_PROFILE` (`wot_client`): `HI` child records, unsigned
-  16-bit child counts and string-table indices. This layout is verified
-  against the repository's original `cylinder1.model` fixture.
-- `BIGWORLD_2_0_1_PROFILE` (`bigworld_2_0_1`): `IH` child records and
-  signed 16-bit counts/indices, matching the 2.0.1 C++ declarations.
-- `WOT_14_4_1_PROFILE` (`wot_14_4_1`): WoT wire layout plus the 0xC9
-  encrypted-blob key profile.
+Use an explicit profile when the engine family/build is known:
+
+- `WOT_CLIENT_PROFILE` (`wot_client`): logical `HI`, signed 16-bit child
+  counts and key indices. Verified against the repository's original
+  `cylinder1.model` fixture.
+- `BIGWORLD_2_0_1_PROFILE` (`bigworld_2_0_1`): logical `HI`, signed
+  fields, with the 0x9C key found in the source variant.
+- `BIGWORLD_2_0_1_SHIPPED_PROFILE`: logical `HI`, signed fields and the
+  0xC9 key reported for shipped binaries.
+- `WOT_14_4_1_PROFILE` (`wot_14_4_1`): logical `HI` with the 0xC9
+  encrypted-blob key.
+- `LEGACY_IH_COMPAT_PROFILE`: retained only for compatibility with older
+  experimental files/tools; it is not the standard BigWorld wire layout.
+- `WOT_U16_COMPAT_PROFILE`: unsigned-field compatibility for tools that
+  model the indices/counts as uint16 rather than the engine's int16 types.
 
 Example:
 
