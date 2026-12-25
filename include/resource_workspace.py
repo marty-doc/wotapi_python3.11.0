@@ -650,33 +650,67 @@ def decode_packed_resource(path, res_root, overwrite=False):
         else:
             document = decode_packed_section_typed(raw, extension)
         decoded_path = path.with_name(path.name + ".packed.json")
-        if decoded_path.exists() and not overwrite:
-            raise FileExistsError(
-                "Decoded destination already exists: %s" % decoded_path)
-        payload = json.dumps(
-            document, ensure_ascii=True, indent=2).encode("utf-8")
-        fd, temporary_name = tempfile.mkstemp(
-            prefix=".wot_resource_json_", suffix=".tmp",
-            dir=str(path.parent))
+        readable_text = document.get("readable_text")
+        readable_path = None
+        readable_payload = None
+        if isinstance(readable_text, str):
+            readable_path = path.with_name(
+                path.stem + "_dec" + path.suffix)
+            readable_payload = readable_text.encode("utf-8")
+            # Validate the projection before publishing either sidecar.
+            import xml.etree.ElementTree as ET
+            ET.fromstring(readable_payload)
+
+        destinations = [decoded_path]
+        if readable_path is not None:
+            destinations.append(readable_path)
+        if not overwrite:
+            existing = [str(item) for item in destinations if item.exists()]
+            if existing:
+                raise FileExistsError(
+                    "Decoded destination already exists: %s" %
+                    ", ".join(existing))
+
+        payload = (json.dumps(
+            document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        staged = []
         try:
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(payload)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary_name, str(decoded_path))
+            outputs = [(decoded_path, payload)]
+            if readable_path is not None:
+                outputs.append((readable_path, readable_payload))
+            for destination, content in outputs:
+                fd, temporary_name = tempfile.mkstemp(
+                    prefix=".wot_resource_", suffix=".tmp",
+                    dir=str(path.parent))
+                staged.append((temporary_name, destination))
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(content)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            for temporary_name, destination in staged:
+                os.replace(temporary_name, str(destination))
         except Exception:
-            try:
-                os.unlink(temporary_name)
-            except OSError:
-                pass
+            for temporary_name, unused_destination in staged:
+                try:
+                    if os.path.exists(temporary_name):
+                        os.unlink(temporary_name)
+                except OSError:
+                    pass
             raise
         return {
             "decoded": True,
             "path": str(decoded_path),
+            "metadata_path": str(decoded_path),
+            "readable_path": (
+                str(readable_path) if readable_path is not None else None),
             "source_path": str(path),
             "size": len(payload),
+            "readable_size": (
+                len(readable_payload)
+                if readable_payload is not None else None),
             "replaced_source": False,
             "typed_json": document.get("format") == "BigWorldPackedSection",
+            "readable_xml": readable_path is not None,
             "visual_text_json": document.get("format") == "BigWorldVisualText",
             "manifest_warning": None
         }
