@@ -53,10 +53,13 @@ class PackedSectionProfile:
 
 BIGWORLD_2_0_1_PROFILE = PackedSectionProfile(
     "bigworld_2_0_1", "IH", True, True, 0x9C)
+WOT_CLIENT_PROFILE = PackedSectionProfile(
+    "wot_client", "HI", False, False)
 WOT_14_4_1_PROFILE = PackedSectionProfile(
     "wot_14_4_1", "HI", False, False, 0xC9)
 PACKED_SECTION_PROFILES = {
     BIGWORLD_2_0_1_PROFILE.name: BIGWORLD_2_0_1_PROFILE,
+    WOT_CLIENT_PROFILE.name: WOT_CLIENT_PROFILE,
     WOT_14_4_1_PROFILE.name: WOT_14_4_1_PROFILE,
 }
 
@@ -224,9 +227,11 @@ def decode_scalar(type_id, raw_data):
                 "Invalid INT payload length %d" % len(raw))
         return 0 if not raw else struct.unpack(formats[len(raw)], raw)[0]
     if type_id == TYPE_FLOAT:
-        if len(raw) not in (4, 8, 12, 16, 48):
+        if len(raw) not in (0, 4, 8, 12, 16, 48):
             raise PackedSectionFormatError(
                 "Invalid FLOAT payload length %d" % len(raw))
+        if not raw:
+            return (0.0,)
         return struct.unpack("<" + "f" * (len(raw) // 4), raw)
     if type_id == TYPE_BOOL:
         return bool(raw)
@@ -276,6 +281,101 @@ def encode_scalar(type_id, value):
             raise TypeError("Opaque scalar value must be bytes-like")
         return bytes(value)
     raise PackedSectionFormatError("DATA_SECTION is not a scalar type")
+
+
+
+def decode_integer_cast(raw_data, *, bits=32, signed=False):
+    """Interpret TYPE_INT as a requested C++ integer return type.
+
+    BigWorld reads signed compact integers first, then casts to the requested
+    unsigned type. For example, byte 0xFF becomes 0xFFFFFFFF for asUInt().
+    """
+    if bits not in (8, 16, 32, 64):
+        raise ValueError("bits must be 8, 16, 32, or 64")
+    value = decode_scalar(TYPE_INT, raw_data)
+    if signed:
+        low, high = -(1 << (bits - 1)), (1 << (bits - 1)) - 1
+        if not low <= value <= high:
+            raise PackedSectionFormatError(
+                "Integer does not fit requested signed width")
+        return value
+    return value & ((1 << bits) - 1)
+
+
+def decode_matrix34(raw_data):
+    """Return the four row3 vectors represented by a 48-byte FLOAT payload."""
+    values = decode_scalar(TYPE_FLOAT, raw_data)
+    if len(values) != 12:
+        raise PackedSectionFormatError("Matrix34 requires exactly 48 bytes")
+    return tuple(tuple(values[i:i + 3]) for i in range(0, 12, 3))
+
+
+def encode_matrix34(rows):
+    """Encode four rows of three float32 components as Matrix34."""
+    try:
+        values = tuple(component for row in rows for component in row)
+    except TypeError as exc:
+        raise PackedSectionFormatError("Matrix34 must contain four 3D rows") from exc
+    if len(values) != 12:
+        raise PackedSectionFormatError("Matrix34 must contain four 3D rows")
+    if any(len(tuple(row)) != 3 for row in rows):
+        raise PackedSectionFormatError("Matrix34 rows must have three components")
+    return encode_scalar(TYPE_FLOAT, values)
+
+
+def decrypt_encrypted_blob(raw_data, *, profile=None, key=None):
+    """Decode a TYPE_ENCRYPTED_BLOB payload with an explicit engine profile/key."""
+    raw = bytes(raw_data)
+    if not raw:
+        raise PackedSectionFormatError("Encrypted blob has no marker byte")
+    selected = get_profile(profile)
+    if key is None:
+        key = selected.encryption_key if selected is not None else None
+    if key is None or not isinstance(key, int) or isinstance(key, bool):
+        raise ValueError("An explicit encryption key or keyed profile is required")
+    if not 0 <= key <= 255:
+        raise ValueError("Encryption key must be a byte")
+    marker, payload = raw[0], raw[1:]
+    if marker == 0:
+        return payload
+    if marker == 1:
+        return bytes(value ^ key for value in payload)
+    raise PackedSectionFormatError(
+        "Invalid encrypted blob marker 0x%02X" % marker)
+
+
+def encrypt_encrypted_blob(raw_data, *, profile=None, key=None):
+    """Encode a TYPE_ENCRYPTED_BLOB payload using an explicit engine profile/key."""
+    raw = bytes(raw_data)
+    selected = get_profile(profile)
+    if key is None:
+        key = selected.encryption_key if selected is not None else None
+    if key is None or not isinstance(key, int) or isinstance(key, bool):
+        raise ValueError("An explicit encryption key or keyed profile is required")
+    if not 0 <= key <= 255:
+        raise ValueError("Encryption key must be a byte")
+    return b"\\x01" + bytes(value ^ key for value in raw)
+
+
+def scalar_to_text(type_id, raw_data):
+    """Project a typed scalar to BigWorld DataSection::asString-style text."""
+    raw = bytes(raw_data)
+    if type_id == TYPE_STRING:
+        return raw.decode("utf-8", "surrogateescape")
+    if type_id == TYPE_INT:
+        return str(decode_scalar(TYPE_INT, raw))
+    if type_id == TYPE_FLOAT:
+        values = decode_scalar(TYPE_FLOAT, raw)
+        if len(values) == 12:
+            return ""
+        return " ".join("%.9g" % value for value in values)
+    if type_id == TYPE_BOOL:
+        return "true" if raw else "false"
+    if type_id == TYPE_BLOB:
+        return base64.b64encode(raw).decode("ascii")
+    if type_id in (TYPE_ENCRYPTED_BLOB, TYPE_ERROR) or type_id > TYPE_ERROR:
+        return base64.b64encode(raw).decode("ascii")
+    raise PackedSectionFormatError("DATA_SECTION has no scalar text value")
 
 
 class PackedSectionCodec:
@@ -806,7 +906,10 @@ __all__ = [
     "MAX_CHILDREN", "MAX_KEY_INDEX", "MAX_CHILDREN_U16",
     "MAX_KEY_INDEX_U16", "MAX_STRING_TABLE_ENTRIES", "ZERO_COPY_MIN_BYTES",
     "PackedSectionProfile", "BIGWORLD_2_0_1_PROFILE",
-    "WOT_14_4_1_PROFILE", "PACKED_SECTION_PROFILES", "get_profile",
+    "WOT_CLIENT_PROFILE", "WOT_14_4_1_PROFILE",
+    "PACKED_SECTION_PROFILES", "get_profile",
+    "decode_integer_cast", "decode_matrix34", "encode_matrix34",
+    "decrypt_encrypted_blob", "encrypt_encrypted_blob", "scalar_to_text",
     "TYPE_DATA_SECTION", "TYPE_STRING", "TYPE_INT", "TYPE_FLOAT",
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
