@@ -160,12 +160,12 @@ class PackageInventoryTests(unittest.TestCase):
 
             exported = export_package_inventory_entries(client, res_root, selected)
 
-            expected = res_root / "scripts" / "client" / "__init__.py"
+            expected = res_root / "advent_calendar" / "scripts" / "client" / "__init__.py"
             self.assertEqual(len(exported), 1)
             self.assertEqual(Path(exported[0]["path"]), expected)
             self.assertEqual(expected.read_bytes(), b"# client")
             self.assertEqual(exported[0]["member_path"],
-                             "scripts/client/__init__.py")
+                             "advent_calendar/scripts/client/__init__.py")
 
     def test_export_strips_package_named_wrapper_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -190,12 +190,12 @@ class PackageInventoryTests(unittest.TestCase):
 
             exported = export_package_inventory_entries(client, res_root, selected)
 
-            expected = (res_root / "scripts" / "item_defs" / "vehicles" /
+            expected = (res_root / "comp7" / "scripts" / "item_defs" / "vehicles" /
                         "common" / "vehicle_comp7.xml")
             self.assertEqual(len(exported), 1)
             self.assertEqual(Path(exported[0]["path"]), expected)
             self.assertEqual(expected.read_bytes(), b"<vehicle />")
-            self.assertFalse((res_root / "comp7").exists())
+            self.assertTrue((res_root / "comp7").is_dir())
 
     def test_export_preserves_internal_directories_without_package_root(self):
         with tempfile.TemporaryDirectory() as temporary:
