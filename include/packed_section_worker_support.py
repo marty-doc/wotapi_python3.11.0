@@ -25,14 +25,7 @@ def scalar_document_value(type_id, raw):
     if kind != "unknown":
         value = scalar_to_text(type_id, raw)
     else:
-        try:
-            text = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            text = raw.decode("latin-1")
-        value = (
-            text.replace("\\\\", "\\\\\\\\").replace("\\r", "\\\\r")
-            .replace("\\n", "\\\\n").replace("\\t", "\\\\t")
-        )
+        value = base64.b64encode(raw).decode("ascii")
     return {
         "type": kind, "type_id": int(type_id), "value": value,
         "value_display": value, "original_value": value,
