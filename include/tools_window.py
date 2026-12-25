@@ -6,7 +6,8 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from .resource_workspace import (
-    decode_packed_resource, decompile_pyc_resource, encode_packed_resource)
+    decode_packed_resource, decompile_pyc_resource, encode_packed_resource,
+    export_packed_metadata_resource, encode_packed_metadata_resource)
 
 
 class ToolsWindow:
@@ -56,6 +57,14 @@ class ToolsWindow:
             actions, text="Encode XML as .packed files (keep original)",
             command=lambda: self._start(".xml", "encode"))
         self.encode_button.pack(fill="x", pady=4)
+        self.metadata_button = ttk.Button(
+            actions, text="Export exact PackedSection metadata (.packed.json)",
+            command=lambda: self._start(".xml", "metadata"))
+        self.metadata_button.pack(fill="x", pady=4)
+        self.repack_button = ttk.Button(
+            actions, text="Repack from exact metadata (.packed.json)",
+            command=lambda: self._start(".packed.json", "repack"))
+        self.repack_button.pack(fill="x", pady=4)
 
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100)
         self.progress.pack(fill="x", pady=(12, 5))
@@ -129,6 +138,8 @@ class ToolsWindow:
         self.pyc_button.configure(state=state)
         self.xml_button.configure(state=state)
         self.encode_button.configure(state=state)
+        self.metadata_button.configure(state=state)
+        self.repack_button.configure(state=state)
         self.browse_button.configure(state=state)
         self.folder_entry.configure(state=state)
 
@@ -145,7 +156,10 @@ class ToolsWindow:
         root = root.resolve()
         files = sorted(
             (path for path in root.rglob("*")
-             if path.is_file() and path.suffix.lower() == extension),
+             if path.is_file() and (
+                 path.name.lower().endswith(extension)
+                 if extension == ".packed.json"
+                 else path.suffix.lower() == extension)),
             key=lambda path: str(path).lower())
         if not files:
             messagebox.showinfo(
@@ -182,6 +196,22 @@ class ToolsWindow:
                             description = (
                                 "encoded -> %s" % destination.relative_to(root)
                                 if success else result.get("reason", "skipped"))
+                        elif operation == "metadata":
+                            destination = path.with_name(
+                                path.name + ".packed.json")
+                            result = export_packed_metadata_resource(
+                                path, destination, overwrite=True)
+                            success = bool(result.get("exported"))
+                            description = "metadata -> %s" % (
+                                destination.relative_to(root))
+                        elif operation == "repack":
+                            destination = path.with_name(
+                                path.name[:-len(".packed.json")])
+                            result = encode_packed_metadata_resource(
+                                path, destination, overwrite=True)
+                            success = bool(result.get("encoded"))
+                            description = "repacked -> %s" % (
+                                destination.relative_to(root))
                         else:
                             result = decode_packed_resource(
                                 path, root, overwrite=True)
