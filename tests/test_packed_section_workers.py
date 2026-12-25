@@ -143,8 +143,7 @@ class ResourceWorkerTests(unittest.TestCase):
         document = XMLWorker().decode(packed_fixture())
         self.assertEqual(document["kind"], "packed_section")
         self.assertIn("<duplicate>first</duplicate>", document["text"])
-        self.assertIn(base64.b64encode(b"\\xff\\x00unknown").decode("ascii"),
-                      document["text"])
+        self.assertIn("base64:/wB1bmtub3du", document["text"])
 
 
 if __name__ == "__main__":
