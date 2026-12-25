@@ -140,5 +140,35 @@ allows structural inspection, but does not claim full compatibility.
   `decode_integer_cast()`, `decode_matrix34()`, `encode_matrix34()`,
   `decrypt_encrypted_blob()`, and `encrypt_encrypted_blob()`.
 
+## Lossless XML Worker editing
+
+The XML Worker exposes an editable `typed_document` sidecar when decoding a
+PackedSection resource. Edit this tree rather than editing only its rendered
+XML text when the result must be encoded back to PackedSection.
+
+- Child nodes are represented as an ordered list, so repeated tag names remain
+  distinct. Matching is by list position and occurrence, not by a unique tag
+  dictionary.
+- Existing scalar nodes retain `type_id`, `raw_base64`, and
+  `original_value`. If their displayed value is unchanged, the original
+  payload bytes are reused exactly, including non-canonical integer, boolean,
+  float, blob, and unknown-type payloads.
+- Changed values are encoded using the node's existing type. Encrypted blobs
+  and unknown scalar types remain non-editable unless their raw payload is
+  explicitly preserved.
+- New child nodes may use `name_index=None`; the Worker appends the name to
+  the existing string table. Existing indices and duplicate string-table
+  entries are retained.
+- Removing or reordering list entries is supported and does not collapse
+  duplicate tags. Matrix34 values retain their packed 48-byte representation
+  unless explicitly replaced with another node representation.
+- The original binary stream is returned unchanged when the typed sidecar has
+  not been edited. Text-only edits to the rendered XML are intentionally not
+  treated as a safe PackedSection edit path.
+
+The generic codec remains independent of XML parsing and Worker-specific
+semantics. This sidecar is an adapter-layer editing model, not a new binary
+format.
+
 The resource Workers in the parent project are adapters. They are not imported
 by this module and are not required to use the codec.
