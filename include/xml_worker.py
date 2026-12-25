@@ -7,8 +7,9 @@ import xml.etree.ElementTree as ET
 from .PackedSection_codec import (
     PackedSectionCodec, PackedSectionDocument, PackedNode,
     TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL, TYPE_BLOB,
-    TYPE_ENCRYPTED_BLOB, infer_scalar_from_text,
+    TYPE_ENCRYPTED_BLOB, WOT_CLIENT_PROFILE, infer_scalar_from_text,
 )
+from .packed_section_worker_support import decode_packed_section
 
 
 def _decode_text(data):
@@ -183,7 +184,7 @@ class XMLWorker:
         raw = bytes(data)
         kind = self.detect(raw)
         if kind == "packed_section":
-            document = self.codec.decode(raw)
+            document = decode_packed_section(raw, self.codec)
             root = _packed_to_element(document.root, root_name, document.string_table)
             _format_element_tree(root)
             rendered = ET.tostring(root, encoding="utf-8", xml_declaration=True)
@@ -345,7 +346,8 @@ class XMLWorker:
                 children=children)
 
         document = PackedSectionDocument(
-            version=0, string_table=names, root=build_section(root))
+            version=0, string_table=names, root=build_section(root),
+            profile_name=WOT_CLIENT_PROFILE.name)
         return self.codec.encode(document, mode="canonical")
 
     def format(self, data):
