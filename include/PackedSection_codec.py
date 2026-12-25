@@ -262,13 +262,38 @@ class PackedNode:
                 return bytes(default)
         return bytes(default)
 
+    def count_children(self):
+        if self.is_matrix34:
+            return 4
+        return len(self.children)
+
+    def open_child(self, index):
+        if not isinstance(index, int) or isinstance(index, bool):
+            raise TypeError("child index must be an integer")
+        if index < 0:
+            return None
+        if self.is_matrix34:
+            if index >= 4:
+                return None
+            start = index * 12
+            raw = memoryview(self.raw_data)[start:start + 12]
+            return PackedNode(
+                name="row%d" % index, node_kind="value",
+                data_type=TYPE_FLOAT, raw_data=raw)
+        return self.children[index] if index < len(self.children) else None
+
     def add_child(self, child):
         if not isinstance(child, PackedNode):
             raise TypeError("child must be PackedNode")
+        if self.is_matrix34:
+            raise ValueError("Matrix34 rows are virtual and cannot be appended")
         self.children.append(child)
         return child
 
     def find_children(self, name):
+        if self.is_matrix34 and name in ("row0", "row1", "row2", "row3"):
+            index = int(name[-1])
+            return [self.open_child(index)]
         return [child for child in self.children if child.name == name]
 
     def find_child(self, name, occurrence=0):
