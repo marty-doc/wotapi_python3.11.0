@@ -310,7 +310,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
     def test_packed_section_namespace_declaration_is_emitted_as_attribute(self):
         magic = struct.pack("<I", 0x62A14E45)
-        string_table = b"xmlns:xmlref\\x00child\\x00\\x00"
+        string_table = b"xmlns:xmlref\x00child\x00\x00"
         namespace_value = b"http://bwt/xmlref"
         child_value = b"value"
         payload_size = len(namespace_value) + len(child_value)
@@ -319,7 +319,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             struct.pack("<HI", 0, 0x10000000 | len(namespace_value)) +
             struct.pack("<HI", 1, 0x10000000 | payload_size)
         )
-        packed = (magic + b"\\x00" + string_table + root_header + records +
+        packed = (magic + b"\x00" + string_table + root_header + records +
                   namespace_value + child_value)
 
         decoded = decode_packed_section_bytes(packed)
