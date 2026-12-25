@@ -100,6 +100,10 @@ encode operations.
   `decode_matrix34()` and `encode_matrix34()` expose that structure;
   `PackedNode.is_matrix34` and `matrix34_rows()` expose its virtual rows
   without inserting synthetic children into the binary tree.
+- `PackedNode` also exposes typed convenience accessors
+  (`as_bool/int/uint/int64/float/vector2/vector3/vector4/matrix34/blob`)
+  for inspecting stored values and common XML-style fallbacks. These are
+  read-only projections; they never rewrite the original payload.
 
 The codec currently decodes PackedSection version 0. It preserves raw payloads
 for all 4-bit type IDs, including types it does not semantically interpret.
