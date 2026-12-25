@@ -414,9 +414,11 @@ def encode_packed_section_bytes(xml_data):
     pending_namespaces = []
     root = None
     for event, value in ET.iterparse(
-            io.BytesIO(xml_bytes), events=("start-ns", "start")):
+            io.BytesIO(xml_bytes), events=("start-ns", "start", "comment", "pi")):
         if event == "start-ns":
             pending_namespaces.append(value)
+        elif event in ("comment", "pi"):
+            raise ValueError("Comments and processing instructions are not DataSections")
         else:
             if root is None:
                 root = value
@@ -483,7 +485,8 @@ def encode_packed_section_bytes(xml_data):
                 child_type, payload = _infer_packed_xml_scalar(child_value)
             else:
                 nested_children = list(child_element)
-                nested_has_namespace = any(
+                nested_has_namespace = bool(
+                    namespace_by_element.get(id(child_element))) or any(
                     key == "xmlns" or key.startswith("xmlns:")
                     for key in child_element.attrib)
                 if nested_children or nested_has_namespace:
