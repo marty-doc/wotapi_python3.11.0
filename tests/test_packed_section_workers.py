@@ -6,8 +6,11 @@ import unittest
 from include.PackedSection_codec import (
     MAGIC_BYTES, PackedNode, PackedSectionCodec, PackedSectionDocument,
     PackedSectionFormatError, TYPE_DATA_SECTION, TYPE_STRING,
-    TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_ENCRYPTED_BLOB,
-    decode_scalar, encode_scalar,
+    TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_ENCRYPTED_BLOB, TYPE_BLOB,
+    BIGWORLD_2_0_1_PROFILE, WOT_CLIENT_PROFILE, WOT_14_4_1_PROFILE,
+    decode_scalar, encode_scalar, decode_integer_cast, decode_matrix34,
+    encode_matrix34, decrypt_encrypted_blob, encrypt_encrypted_blob,
+    scalar_to_text,
 )
 from include.model_worker import ModelWorker
 from include.visual_worker import VisualWorker
@@ -40,6 +43,13 @@ def packed_fixture(layout="HI", trailing=b""):
     # children refer to different original indices.
     table = b"duplicate\x00duplicate\x00nested\x00leaf\x00\x00"
     return MAGIC_BYTES + b"\x00" + table + root + trailing
+
+
+WOT_CYLINDER_MODEL_B64 = (
+    "RU6hYgBtYXgAbWluAG5vZGVsZXNzVmlzdWFsAHZpc2liaWxpdHlCb3gAAAIA"
+    "AAAAEAIAGwAAEAMAQQAAAG9iamVjdHMvbWlzYy9iYm94L2N5bGluZGVyMQIA"
+    "AAAAEAEADwAAEAAAFAAAEC0xIC0wLjAwMDAwMCAtMTEgMSAx"
+)
 
 
 class PackedSectionCodecTests(unittest.TestCase):
@@ -248,6 +258,88 @@ class PackedSectionCodecTests(unittest.TestCase):
         output = io.BytesIO()
         self.assertEqual(self.codec.encode_to(document, output), len(data))
         self.assertEqual(output.getvalue(), data)
+
+
+    def test_explicit_wot_profile_decodes_real_repository_model(self):
+        raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
+        document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
+        self.assertEqual(document.profile_name, "wot_client")
+        self.assertEqual(document.record_layout, "HI")
+        self.assertEqual(
+            [child.name for child in document.root.children],
+            ["nodelessVisual", "visibilityBox"])
+        self.assertEqual(self.codec.encode(document), raw)
+
+    def test_wot_profile_supports_unsigned_key_indices(self):
+        table = b"tag\x00" * 32769 + b"\x00"
+        descriptor = (TYPE_STRING << 28) | 1
+        root = (
+            struct.pack("<HI", 1, 0) +
+            struct.pack("<HI", 32768, descriptor) + b"x")
+        raw = MAGIC_BYTES + b"\x00" + table + root
+        document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
+        child = document.root.children[0]
+        self.assertEqual(child.name_index, 32768)
+        self.assertEqual(child.name, "tag")
+        self.assertEqual(self.codec.encode(document), raw)
+
+    def test_bigworld_201_profile_uses_ih_signed_wire_layout(self):
+        raw = packed_fixture(layout="IH")
+        document = self.codec.decode(raw, profile=BIGWORLD_2_0_1_PROFILE)
+        self.assertEqual(document.profile_name, "bigworld_2_0_1")
+        self.assertEqual(document.record_layout, "IH")
+        self.assertEqual(self.codec.encode(document), raw)
+
+    def test_profile_survives_metadata_serialization(self):
+        raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
+        document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
+        restored = PackedSectionDocument.from_dict(document.to_dict())
+        self.assertEqual(restored.profile_name, "wot_client")
+        self.assertEqual(self.codec.encode(restored), raw)
+
+    def test_encrypted_blob_helpers_require_and_use_profile_keys(self):
+        payload = b"\x00binary\xffpayload"
+        encrypted_bw = encrypt_encrypted_blob(
+            payload, profile=BIGWORLD_2_0_1_PROFILE)
+        encrypted_wot = encrypt_encrypted_blob(
+            payload, profile=WOT_14_4_1_PROFILE)
+        self.assertEqual(encrypted_bw[0], 1)
+        self.assertEqual(encrypted_wot[0], 1)
+        self.assertEqual(
+            decrypt_encrypted_blob(
+                encrypted_bw, profile=BIGWORLD_2_0_1_PROFILE), payload)
+        self.assertEqual(
+            decrypt_encrypted_blob(
+                encrypted_wot, profile=WOT_14_4_1_PROFILE), payload)
+        self.assertEqual(decrypt_encrypted_blob(b"\x00" + payload, key=0x9C),
+                         payload)
+        with self.assertRaises(ValueError):
+            decrypt_encrypted_blob(encrypted_bw)
+        with self.assertRaises(PackedSectionFormatError):
+            decrypt_encrypted_blob(b"\x02bad", key=0x9C)
+
+    def test_integer_cast_and_matrix34_helpers(self):
+        self.assertEqual(decode_integer_cast(b"\xff"), 0xFFFFFFFF)
+        self.assertEqual(decode_integer_cast(b"\xff", signed=True), -1)
+        rows = (
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            (2.0, 3.0, 4.0),
+        )
+        raw = encode_matrix34(rows)
+        self.assertEqual(len(raw), 48)
+        self.assertEqual(decode_matrix34(raw), rows)
+
+    def test_scalar_text_projection_matches_blob_and_bool_semantics(self):
+        self.assertEqual(scalar_to_text(TYPE_BOOL, b"\x00"), "true")
+        self.assertEqual(scalar_to_text(TYPE_BOOL, b""), "false")
+        self.assertEqual(
+            scalar_to_text(TYPE_BLOB, b"hello"),
+            base64.b64encode(b"hello").decode("ascii"))
+        self.assertEqual(
+            scalar_to_text(TYPE_FLOAT, struct.pack("<12f", *range(12))), "")
+
 
 
 class ResourceWorkerTests(unittest.TestCase):
