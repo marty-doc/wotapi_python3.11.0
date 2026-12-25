@@ -482,6 +482,31 @@ class ResourceWorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "boundary"):
             decode_packed_section_metadata(packed)
 
+    def test_exact_metadata_sidecar_exports_and_repacks_original_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "vehicle.xml"
+            source.write_bytes(packed_section_fixture())
+
+            result = export_packed_metadata_resource(source)
+            self.assertTrue(result["exported"])
+            metadata_path = root / "vehicle.xml.packed.json"
+            self.assertTrue(metadata_path.is_file())
+
+            repacked = encode_packed_metadata_resource(
+                metadata_path, overwrite=True)
+            self.assertTrue(repacked["encoded"])
+            self.assertEqual(source.read_bytes(), packed_section_fixture())
+
+    def test_exact_metadata_export_skips_plain_xml(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "plain.xml"
+            source.write_bytes(b"<root />")
+            result = export_packed_metadata_resource(source)
+            self.assertFalse(result["exported"])
+            self.assertEqual(result["reason"], "not_packed_section")
+            self.assertFalse((source.parent / "plain.xml.packed.json").exists())
+
     def test_packed_encoder_supports_scalar_plus_children_and_repeated_tags(self):
         from include.resource_workspace import (
             encode_packed_section_bytes, decode_packed_section_bytes)
