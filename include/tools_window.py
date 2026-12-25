@@ -162,7 +162,7 @@ class ToolsWindow:
                     "Tools", "Select an existing folder.", parent=self.window)
                 return
             files = sorted(
-                (path for path in selected_path.rglob("*") if path.is_file(),
+                (path for path in selected_path.rglob("*") if path.is_file()),
                 key=lambda path: str(path).lower())
             root = selected_path
         else:
@@ -175,7 +175,7 @@ class ToolsWindow:
 
         if not files:
             description = ".pyc" if operation == "decompile" else (
-                ", ".join(PACKED_EXTENSIONS))
+                ", ".join(self.packed_extensions))
             messagebox.showinfo(
                 "Tools", "No supported files found (%s)." % description,
                 parent=self.window)
@@ -202,8 +202,8 @@ class ToolsWindow:
                                 skipped += 1
                                 description = "skipped: unsupported extension"
                             else:
-                                result = decompile_pyc_resource(
-                                path, root, overwrite=True)
+                                                result = decompile_pyc_resource(
+                                    path, root, overwrite=True)
                                 success = bool(result.get("decompiled"))
                                 if success:
                                     succeeded += 1
