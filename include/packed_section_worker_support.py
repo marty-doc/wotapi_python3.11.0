@@ -99,6 +99,8 @@ def _typed_scalar_bytes(item):
         return 1, "".join(output).encode("utf-8")
     if kind == "int" or type_id == 2:
         number = int(value)
+        if number == 0:
+            return 2, b""
         for fmt, low, high in (
             ("<b", -128, 127), ("<h", -32768, 32767),
             ("<i", -2147483648, 2147483647),
@@ -109,15 +111,15 @@ def _typed_scalar_bytes(item):
         raise ValueError("Integer is outside signed 64-bit range")
     if kind == "float" or type_id == 3:
         values = [float(part) for part in value.split()]
-        if not values:
-            raise ValueError("Float value is empty")
+        if len(values) not in (1, 2, 3, 4, 12):
+            raise ValueError("Float payload must contain 1, 2, 3, 4, or 12 values")
         return 3, struct.pack("<" + "f" * len(values), *values)
     if kind == "bool" or type_id == 4:
         normalized = value.lower()
         if normalized not in ("true", "false", "1", "0"):
             raise ValueError("Boolean must be true or false")
         # BigWorld asBool uses ownDataLen > 0; false is therefore empty.
-        return 4, b"\\x01" if normalized in ("true", "1") else b""
+        return 4, b"\x01" if normalized in ("true", "1") else b""
     if kind == "blob" or type_id == 5:
         try:
             return 5, base64.b64decode(value.encode("ascii"), validate=True)
