@@ -259,6 +259,20 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(self.codec.encode_to(document, output), len(data))
         self.assertEqual(output.getvalue(), data)
 
+    def test_model_worker_uses_and_preserves_wot_profile(self):
+        raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
+        worker = ModelWorker()
+        document = worker.decode(raw)
+        self.assertEqual(
+            document["packed_section_metadata"]["profile"], "wot_client")
+        self.assertEqual(worker.encode(document), raw)
+
+    def test_empty_float_payload_has_a_typed_worker_projection(self):
+        from include.packed_section_worker_support import scalar_document_value
+        value = scalar_document_value(TYPE_FLOAT, b"")
+        self.assertEqual(value["type"], "float")
+        self.assertEqual(value["value"], "0")
+
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
         document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
