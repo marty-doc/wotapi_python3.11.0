@@ -12,6 +12,7 @@ from .packed_section_worker_support import (
     to_legacy_typed_document, encode_legacy_typed_document,
 )
 from .xml_worker import XMLWorker
+from .model_semantics import analyze_model_document
 
 
 class ModelWorker:
@@ -36,6 +37,7 @@ class ModelWorker:
         if kind == "packed_section":
             document = to_legacy_typed_document(
                 raw, self.extension, self.codec)
+            document["semantic"] = analyze_model_document(document)
             # Keep the typed sidecar lossless, and expose a readable DataSection
             # XML projection for inspection. XML is never used for byte-exact
             # rebuilding; encode() continues to use the typed raw metadata.
