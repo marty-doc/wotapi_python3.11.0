@@ -273,6 +273,14 @@ def encode_packed_section_metadata(metadata):
     return PackedSectionCodec().encode(document, mode="preserve")
 
 
+def encode_packed_section_metadata_to(metadata, writer):
+    """Stream lossless PackedSection metadata to a binary writer."""
+    from .PackedSection_codec import PackedSectionCodec, PackedSectionDocument
+    document = PackedSectionDocument.from_dict(metadata)
+    return PackedSectionCodec().encode_to(
+        document, writer, mode="preserve")
+
+
 def _legacy_packed_value(type_id, raw):
     """Build the legacy typed-worker scalar while retaining exact source bytes."""
     import base64
@@ -528,8 +536,10 @@ def encode_packed_metadata_resource(metadata_path, destination_path=None,
     with source.open("r", encoding="utf-8") as stream:
         metadata = json.load(stream)
     document_format = metadata.get("format")
+    stream_raw_metadata = (
+        document_format == "BigWorld PackedSection raw metadata")
     if document_format == "BigWorld PackedSection raw metadata":
-        packed = encode_packed_section_metadata(metadata)
+        packed = None
     elif document_format == "BigWorldPackedSection":
         extension = metadata.get("resource_extension")
         packed, warnings = encode_packed_section_typed(metadata, extension)
@@ -551,7 +561,12 @@ def encode_packed_metadata_resource(metadata_path, destination_path=None,
         prefix=".wot_repack_", suffix=".tmp", dir=str(destination.parent))
     try:
         with os.fdopen(fd, "wb") as stream:
-            stream.write(packed)
+            if stream_raw_metadata:
+                encoded_size = encode_packed_section_metadata_to(
+                    metadata, stream)
+            else:
+                stream.write(packed)
+                encoded_size = len(packed)
         os.replace(temporary_name, str(destination))
     except Exception:
         try:
@@ -560,7 +575,7 @@ def encode_packed_metadata_resource(metadata_path, destination_path=None,
             pass
         raise
     return {"encoded": True, "path": str(destination.resolve()),
-            "bytes": len(packed)}
+            "bytes": encoded_size}
 
 
 # Compatibility aliases for callers that used the former workspace encoder.
