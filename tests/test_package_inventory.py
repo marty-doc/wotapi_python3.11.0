@@ -166,7 +166,7 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(exported[0]["member_path"],
                              "advent_calendar/scripts/client/__init__.py")
 
-    def test_export_strips_package_named_wrapper_directory(self):
+    def test_export_preserves_package_named_wrapper_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
             client = base / "client"
