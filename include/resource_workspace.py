@@ -565,6 +565,208 @@ def encode_packed_section_metadata(metadata):
             table + root_raw + trailing)
 
 
+def _legacy_packed_value(type_id, raw):
+    """Build the legacy typed-worker scalar while retaining exact source bytes."""
+    import base64
+    import struct
+
+    try:
+        text_value = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text_value = raw.decode("latin1")
+    def escaped(value):
+        return (value.replace("\\", "\\\\").replace("\r", "\\r")
+                .replace("\n", "\\n").replace("\t", "\\t"))
+
+    kind = "unknown"
+    value = escaped(text_value)
+    if type_id == 1:
+        kind = "string"
+    elif type_id == 2 and len(raw) in (0, 1, 2, 4, 8):
+        kind = "int"
+        fmt = {1: "<b", 2: "<h", 4: "<i", 8: "<q"}.get(len(raw))
+        value = "0" if not raw else str(struct.unpack(fmt, raw)[0])
+    elif type_id == 3 and len(raw) in (4, 8, 12, 16, 48):
+        kind = "float"
+        values = struct.unpack("<" + "f" * (len(raw) // 4), raw)
+        value = " ".join("%.9g" % item for item in values)
+    elif type_id == 4 and len(raw) in (0, 1):
+        kind = "bool"
+        value = "false" if not raw or raw == b"\x00" else "true"
+    elif type_id == 5:
+        kind = "blob"
+        value = base64.b64encode(raw).decode("ascii")
+    encoded = base64.b64encode(raw).decode("ascii")
+    return {
+        "type": kind, "type_id": int(type_id), "value": value,
+        "value_display": value, "original_value": value,
+        "raw_base64": encoded
+    }
+
+
+def decode_packed_section_typed(data, resource_extension):
+    """Legacy typed-JSON decode path for .model and .visual_processed."""
+    import base64
+
+    extension = str(resource_extension).lower()
+    if extension not in (".model", ".visual_processed"):
+        raise ValueError("Typed PackedSection decoding supports .model and .visual_processed")
+    metadata = decode_packed_section_metadata(data)
+    strings = metadata["string_table"]
+
+    def convert(node, name="root"):
+        type_id = node["type"]
+        raw = base64.b64decode(node.get("data_b64", "").encode("ascii"))
+        result = {
+            "name": name, "node_kind": "section" if type_id == 0 else "value",
+            "type": "section" if type_id == 0 else "unknown",
+            "type_id": type_id, "children": []
+        }
+        if type_id != 0:
+            result.update(_legacy_packed_value(type_id, raw))
+        elif raw:
+            result["self_value"] = _legacy_packed_value(type_id, raw)
+        for child in node.get("children", []):
+            child_name = strings[child["name_index"]]
+            result["children"].append(convert(child, child_name))
+        return result
+
+    typed_root = convert(metadata["root"])
+    if metadata.get("trailing_b64"):
+        typed_root["trailing_base64"] = metadata["trailing_b64"]
+    return {
+        "format": "BigWorldPackedSection",
+        "format_version": metadata["version"],
+        "magic": "0x62A14E45",
+        "record_layout": metadata["record_layout"],
+        "resource_extension": extension,
+        "source_size": len(data),
+        "root": typed_root
+    }
+
+
+def _legacy_typed_value_bytes(item, warnings):
+    import base64
+    import struct
+
+    kind = item.get("type", "unknown")
+    type_id = int(item.get("type_id", -1))
+    value = item.get("value", "")
+    if item.get("original_value") is not None and value == item.get("original_value"):
+        try:
+            return type_id, base64.b64decode(
+                item.get("raw_base64", "").encode("ascii"), validate=True)
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid original scalar bytes: %s" % exc)
+    def unescape(text):
+        output, index = [], 0
+        escapes = {"r": "\r", "n": "\n", "t": "\t", "\\": "\\"}
+        while index < len(text):
+            if text[index] == "\\" and index + 1 < len(text) and text[index + 1] in escapes:
+                output.append(escapes[text[index + 1]])
+                index += 2
+            else:
+                output.append(text[index])
+                index += 1
+        return "".join(output)
+    raw_text = unescape(str(value)).encode("utf-8")
+    if kind == "string" or type_id == 1:
+        return 1, raw_text
+    if kind == "int" or type_id == 2:
+        number = int(value)
+        for fmt, low, high in (
+            ("<b", -128, 127), ("<h", -32768, 32767),
+            ("<i", -2147483648, 2147483647),
+            ("<q", -(1 << 63), (1 << 63) - 1)
+        ):
+            if low <= number <= high:
+                return 2, struct.pack(fmt, number)
+        raise ValueError("Integer is outside signed 64-bit range")
+    if kind == "float" or type_id == 3:
+        values = [float(part) for part in str(value).split()]
+        if not values:
+            raise ValueError("Float value is empty")
+        return 3, struct.pack("<" + "f" * len(values), *values)
+    if kind == "bool" or type_id == 4:
+        normalized = str(value).lower()
+        if normalized not in ("true", "false", "1", "0"):
+            raise ValueError("Boolean must be true or false")
+        return 4, b"\x01" if normalized in ("true", "1") else b"\x00"
+    if kind == "blob" or type_id == 5:
+        try:
+            return 5, base64.b64decode(str(value).encode("ascii"), validate=True)
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid blob base64: %s" % exc)
+    if not 0 <= type_id <= 15 or type_id == 0:
+        raise ValueError("Unknown PackedSection scalar type id")
+    warnings.append("Edited UNKNOWN value encoded as UTF-8; binary semantics are unknown.")
+    return type_id, raw_text
+
+
+def encode_packed_section_typed(document, resource_extension=None):
+    """Legacy typed-JSON encoder, preserving untouched scalar byte payloads."""
+    import base64
+    import struct
+
+    if document.get("format") != "BigWorldPackedSection":
+        raise ValueError("JSON is not a BigWorldPackedSection document")
+    extension = str(resource_extension or document.get("resource_extension") or "").lower()
+    if extension not in (".model", ".visual_processed"):
+        raise ValueError("Typed PackedSection encoding supports .model and .visual_processed")
+    declared = document.get("resource_extension")
+    if declared not in (None, extension):
+        raise ValueError("Typed JSON belongs to another resource type")
+    layout = document.get("record_layout", "HI")
+    if layout not in ("HI", "IH"):
+        raise ValueError("Unsupported PackedSection child record layout")
+
+    names, indexes, warnings = [], {}, []
+    def name_index(name):
+        if name not in indexes:
+            if "\x00" in name:
+                raise ValueError("PackedSection names cannot contain NUL")
+            if len(names) >= 65536:
+                raise ValueError("PackedSection string table exceeds uint16 indices")
+            indexes[name] = len(names)
+            names.append(name.encode("utf-8"))
+        return indexes[name]
+
+    def serialize(node, depth=0):
+        if depth > 256:
+            raise ValueError("PackedSection nesting exceeds 256 levels")
+        children = list(node.get("children", []))
+        own = node.get("self_value")
+        own_type, own_raw = ((0, b"") if own is None else
+                             _legacy_typed_value_bytes(own, warnings))
+        if own_type < 0 or own_type > 15 or own_type == 0 and own_raw:
+            raise ValueError("Invalid PackedSection own scalar type")
+        records, payloads, total = [], [own_raw], len(own_raw)
+        for child in children:
+            idx = name_index(str(child.get("name", "")))
+            if child.get("node_kind") == "value":
+                child_type, child_raw = _legacy_typed_value_bytes(child, warnings)
+            else:
+                child_type, child_raw = 0, serialize(child, depth + 1)
+            total += len(child_raw)
+            if total > 0x0FFFFFFF:
+                raise ValueError("PackedSection node exceeds 28-bit descriptor limit")
+            descriptor = (child_type << 28) | total
+            records.append(struct.pack("<HI", idx, descriptor) if layout == "HI"
+                           else struct.pack("<IH", descriptor, idx))
+            payloads.append(child_raw)
+        if len(children) > 65535:
+            raise ValueError("PackedSection node has more than 65535 children")
+        return (struct.pack("<HI", len(children), (own_type << 28) | len(own_raw)) +
+                b"".join(records) + b"".join(payloads))
+
+    root_raw = serialize(document["root"])
+    table = b"".join(item + b"\x00" for item in names) + b"\x00"
+    trailing = base64.b64decode(
+        document.get("root", {}).get("trailing_base64", "").encode("ascii"))
+    packed = struct.pack("<IB", 0x62A14E45, 0) + table + root_raw + trailing
+    return packed, warnings
+
+
 def export_packed_metadata_resource(packed_path, destination_path=None,
                                     overwrite=False):
     """Write a raw metadata JSON sidecar beside a PackedSection resource."""
