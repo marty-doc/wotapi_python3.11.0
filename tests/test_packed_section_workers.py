@@ -186,6 +186,17 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(written, len(expected))
         self.assertEqual(output.getvalue(), expected)
 
+    def test_streaming_encoder_preserves_duplicate_string_table_indices(self):
+        document = self.codec.decode(packed_fixture())
+        self.assertEqual(
+            [node.name_index for node in document.root.children[:2]], [0, 1])
+        document.root.children[0].raw_data = b"edited"
+        output = io.BytesIO()
+        self.codec.encode_to(document, output)
+        restored = self.codec.decode(output.getvalue())
+        self.assertEqual(
+            [node.name_index for node in restored.root.children[:2]], [0, 1])
+
     def test_streaming_encoder_supports_short_writes(self):
         document = self.codec.decode(packed_fixture())
         document.root.children[0].raw_data = b"changed"
