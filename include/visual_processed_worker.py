@@ -57,7 +57,7 @@ class VisualProcessedWorker:
             ET.fromstring(text)
             payload = text.encode("utf-8")
             if document.get("had_utf8_bom"):
-                payload = b"\\xef\\xbb\\xbf" + payload
+                payload = b"\xef\xbb\xbf" + payload
             return payload
         raise ValueError("Unsupported .visual_processed worker document")
 
