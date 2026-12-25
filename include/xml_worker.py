@@ -1,6 +1,7 @@
 """XML/DataSection worker. Formatting is intentionally separate from the codec."""
 from __future__ import annotations
 import base64
+import copy
 import math
 import struct
 import xml.etree.ElementTree as ET
@@ -9,7 +10,10 @@ from .PackedSection_codec import (
     TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL, TYPE_BLOB,
     TYPE_ENCRYPTED_BLOB, WOT_CLIENT_PROFILE, infer_scalar_from_text,
 )
-from .packed_section_worker_support import decode_packed_section
+from .packed_section_worker_support import (
+    decode_packed_section, to_legacy_typed_document,
+    encode_legacy_typed_document,
+)
 
 
 def _decode_text(data):
@@ -188,6 +192,8 @@ class XMLWorker:
             root = _packed_to_element(document.root, root_name, document.string_table)
             _format_element_tree(root)
             rendered = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+            typed_document = to_legacy_typed_document(
+                raw, self.extension, self.codec)
             return {
                 "format": "BigWorldXML", "kind": kind,
                 "text": rendered.decode("utf-8"),
@@ -195,6 +201,8 @@ class XMLWorker:
                 "raw_base64": base64.b64encode(raw).decode("ascii"),
                 "original_text": rendered.decode("utf-8"),
                 "packed_metadata": document.to_dict(),
+                "typed_document": typed_document,
+                "typed_original": copy.deepcopy(typed_document),
                 "source_size": len(raw),
             }
         if kind != "xml":
@@ -225,12 +233,17 @@ class XMLWorker:
             raise ValueError("Not a BigWorldXML worker document")
         if document.get("packed_metadata"):
             if (document.get("text") == document.get("original_text")
-                    and document.get("raw_base64")):
+                    and document.get("raw_base64")
+                    and document.get("typed_document")
+                    == document.get("typed_original")):
                 return base64.b64decode(
                     document["raw_base64"].encode("ascii"), validate=True)
+            typed = document.get("typed_document")
+            if typed is not None:
+                return encode_legacy_typed_document(typed, self.codec)
             raise ValueError(
-                "Edited PackedSection XML cannot be rebuilt losslessly from text; "
-                "use the typed PackedSection sidecar or raw metadata workflow")
+                "Edited PackedSection XML needs its typed_document sidecar; "
+                "text-only edits cannot preserve original PackedSection types")
         original = document.get("raw_base64")
         text = document.get("text")
         if text == document.get("original_text") and original:
