@@ -42,6 +42,21 @@ class PackedSectionProfile:
     key_index_signed: bool
     encryption_key: Optional[int] = None
 
+    def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name:
+            raise ValueError("Profile name must be a non-empty string")
+        if self.record_layout not in ("HI", "IH"):
+            raise ValueError("Profile record_layout must be HI or IH")
+        if not isinstance(self.child_count_signed, bool):
+            raise TypeError("child_count_signed must be bool")
+        if not isinstance(self.key_index_signed, bool):
+            raise TypeError("key_index_signed must be bool")
+        if self.encryption_key is not None:
+            if (not isinstance(self.encryption_key, int)
+                    or isinstance(self.encryption_key, bool)
+                    or not 0 <= self.encryption_key <= 255):
+                raise ValueError("Profile encryption_key must be a byte")
+
     @property
     def max_children(self):
         return MAX_CHILDREN if self.child_count_signed else MAX_CHILDREN_U16
@@ -82,7 +97,11 @@ def get_profile(profile):
     if profile is None:
         return None
     if isinstance(profile, PackedSectionProfile):
-        return profile
+        registered = PACKED_SECTION_PROFILES.get(profile.name)
+        if registered != profile:
+            raise ValueError(
+                "Custom PackedSection profiles must be registered by name")
+        return registered
     try:
         return PACKED_SECTION_PROFILES[profile]
     except (KeyError, TypeError):
