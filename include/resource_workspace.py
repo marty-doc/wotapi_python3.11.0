@@ -413,6 +413,7 @@ def decode_packed_section_metadata(data):
         cursor = payload_start + own_length
         previous_end = own_length
         node = {
+            "node_kind": "section",
             "type": own_type,
             "data_b64": base64.b64encode(own_raw).decode("ascii"),
             "children": []
@@ -444,6 +445,7 @@ def decode_packed_section_metadata(data):
             else:
                 raw = data[cursor:child_end]
                 child = {
+                    "node_kind": "value",
                     "type": child_type,
                     "data_b64": base64.b64encode(raw).decode("ascii"),
                     "children": []
@@ -542,8 +544,13 @@ def encode_packed_section_metadata(metadata):
             child_type = child.get("type")
             if not isinstance(child_type, int) or not 0 <= child_type <= 15:
                 raise ValueError("Invalid PackedSection child type")
-            child_raw = (write_node(child, depth + 1) if child_type == 0
-                         else raw_bytes(child.get("data_b64", "")))
+            is_section = child.get("node_kind") == "section" or (
+                "node_kind" not in child and child_type == 0)
+            if is_section:
+                child_type = 0
+                child_raw = write_node(child, depth + 1)
+            else:
+                child_raw = raw_bytes(child.get("data_b64", ""))
             current_offset += len(child_raw)
             if current_offset > 0x0FFFFFFF:
                 raise ValueError("PackedSection node payload exceeds 28-bit limit")
@@ -617,6 +624,10 @@ def decode_packed_section_typed(data, resource_extension):
     def convert(node, name="root"):
         type_id = node["type"]
         raw = base64.b64decode(node.get("data_b64", "").encode("ascii"))
+        if node.get("node_kind") == "value":
+            result = {"name": name, "node_kind": "value"}
+            result.update(_legacy_packed_value(type_id, raw))
+            return result
         result = {
             "name": name, "node_kind": "section", "type": "section",
             "type_id": 0, "children": []
