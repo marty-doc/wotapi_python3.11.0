@@ -80,14 +80,16 @@ def _format_element_tree(root):
         if has_scalar:
             for child in children:
                 if child.tail and child.tail.strip():
-                    raise ValueError("Text after child section is not supported by BigWorld DataSection")
+                    raise ValueError(
+                        "Text after child section is not supported by BigWorld DataSection")
                 child.tail = None
             return
         indent = "\n" + "    " * (depth + 1)
         element.text = indent
         for child in children:
             if child.tail and child.tail.strip():
-                raise ValueError("Text between child sections is not supported by BigWorld DataSection")
+                raise ValueError(
+                    "Text between child sections is not supported by BigWorld DataSection")
             child.tail = indent
         children[-1].tail = "\n" + "    " * depth
     visit(root, 0)
