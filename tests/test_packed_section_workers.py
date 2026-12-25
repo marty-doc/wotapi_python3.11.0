@@ -422,5 +422,24 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn(b"<name>Edited</name>", rebuilt)
 
 
+    def test_streaming_preflight_rejects_invalid_trailing_data_before_write(self):
+        document = self.codec.decode(packed_fixture())
+        document.trailing_data = "not bytes"
+
+        class Writer:
+            def __init__(self):
+                self.output = bytearray()
+
+            def write(self, data):
+                self.output.extend(data)
+                return len(data)
+
+        writer = Writer()
+        with self.assertRaises(PackedSectionFormatError):
+            self.codec.encode_to(document, writer)
+        self.assertEqual(writer.output, b"")
+
+
+
 if __name__ == "__main__":
     unittest.main()
