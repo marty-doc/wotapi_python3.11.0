@@ -336,7 +336,6 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn("<duplicate>first</duplicate>", document["text"])
         self.assertIn("base64:/wB1bmtub3du", document["text"])
 
-
     def test_edited_xml_workers_restore_real_utf8_bom_bytes(self):
         source = b"\xef\xbb\xbf<model><name>Tank</name></model>"
         model = ModelWorker()
@@ -385,7 +384,6 @@ class ResourceWorkerTests(unittest.TestCase):
             _scalar_text(3, raw),
             "base64:" + base64.b64encode(raw).decode("ascii"))
 
-
     def test_codec_scalar_helpers_use_bigworld_safe_representations(self):
         self.assertEqual(decode_scalar(TYPE_INT, b""), 0)
         self.assertEqual(encode_scalar(TYPE_INT, 0), b"")
@@ -404,8 +402,6 @@ class ResourceWorkerTests(unittest.TestCase):
         payload = b"\x00\xffencrypted"
         self.assertEqual(decode_scalar(TYPE_ENCRYPTED_BLOB, payload), payload)
         self.assertEqual(encode_scalar(TYPE_ENCRYPTED_BLOB, payload), payload)
-
-
 
     def test_xml_worker_detects_and_rebuilds_bom_xml(self):
         source = b"\xef\xbb\xbf<root><name>Tank</name></root>"
