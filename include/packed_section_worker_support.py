@@ -32,16 +32,20 @@ def scalar_document_value(type_id, raw):
         "raw_base64": base64.b64encode(raw).decode("ascii"),
     }
 
-
-def to_legacy_typed_document(data, extension, codec=None):
+def decode_packed_section(data, codec=None):
+    """Decode WoT wire data first, then the explicit legacy IH variant."""
     codec = codec or PackedSectionCodec()
     try:
-        packed = codec.decode(data, profile=WOT_CLIENT_PROFILE)
+        return codec.decode(data, profile=WOT_CLIENT_PROFILE)
     except ValueError as wot_error:
         try:
-            packed = codec.decode(data, profile=LEGACY_IH_COMPAT_PROFILE)
+            return codec.decode(data, profile=LEGACY_IH_COMPAT_PROFILE)
         except ValueError:
             raise wot_error
+
+
+def to_legacy_typed_document(data, extension, codec=None):
+    packed = decode_packed_section(data, codec)
     names = packed.string_table
 
     def convert(node, name="root", name_index=None):
