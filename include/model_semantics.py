@@ -150,6 +150,7 @@ def analyze_visual_processed_document(document):
         "geometry": [],
         "render_sets": [],
         "materials": [],
+        "field_values": [],
         "recognized_fields": [],
     }
 
@@ -174,7 +175,8 @@ def analyze_visual_processed_document(document):
                        "child_count": len(_children(item))}
             for child_name in ("geometrySize", "groupOrigin", "identifier",
                                "materialKind", "node", "primitive",
-                               "vertices", "indices", "fx"):
+                               "vertices", "indices", "fx", "Texture",
+                               "texture", "property"):
                 child = _one(item, child_name)
                 if child is None:
                     continue
@@ -189,10 +191,18 @@ def analyze_visual_processed_document(document):
             result[destination].append(summary)
             result["recognized_fields"].append(name)
 
-    # These fields also occur outside a geometry section in some client builds.
+    # Index important values wherever they occur, retaining their full paths.
     for name in ("vertices", "indices", "groupOrigin", "geometrySize",
-                 "collisionFlags", "treatAsWorldSpaceObject"):
-        if _find_all(root, name):
+                 "collisionFlags", "treatAsWorldSpaceObject", "Texture",
+                 "texture", "materialKind", "identifier", "primitive", "fx"):
+        for path, item in _find_all(root, name):
+            value = _opaque_payload(item)
+            if value is None:
+                value = {"kind": "section",
+                         "child_count": len(_children(item))}
+            result["field_values"].append({
+                "name": name, "path": list(path), "data": value,
+            })
             result["recognized_fields"].append(name)
 
     result["recognized_fields"] = list(dict.fromkeys(
