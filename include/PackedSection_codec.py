@@ -247,7 +247,8 @@ class PackedSectionCodec:
             else:
                 descriptor, name_index = _RECORD_IH.unpack_from(data, record)
             if name_index < 0 or name_index > MAX_KEY_INDEX:
-                raise PackedSectionFormatError("Child string-table index is outside signed int16 range")
+                raise PackedSectionFormatError(
+                    "Child string-table index is outside signed int16 range")
             if name_index >= len(names):
                 raise PackedSectionFormatError("Child string-table index out of range")
             child_type = (descriptor >> 28) & 15
