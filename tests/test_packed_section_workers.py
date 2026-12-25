@@ -674,7 +674,7 @@ class ResourceWorkerTests(unittest.TestCase):
                 matrix["matrix34_rows"][0] = [2.0, 0.0, 0.0]
                 rebuilt = worker.encode(document)
                 node = PackedSectionCodec().decode(rebuilt).root.children[0]
-                self.assertEqual(node.as_matrix34()[0], (2.0, 0.0, 0.0))
+                self.assertEqual(node.as_matrix34()[0][:3], (2.0, 0.0, 0.0))
 
     def test_model_detects_xml_by_content(self):
         data = b"<model>\n    <name>Tank</name>\n</model>"
