@@ -163,17 +163,27 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(stats["duplicate_sibling_names"], 1)
         self.assertEqual(self.codec.encode(document), before)
 
-    def test_decode_uses_read_only_memoryviews_for_payloads(self):
-        source = bytearray(packed_fixture(trailing=b"tail"))
-        document = self.codec.decode(source)
-        first = document.root.children[0]
-        self.assertIsInstance(first.raw_data, memoryview)
-        self.assertTrue(first.raw_data.readonly)
-        self.assertIsInstance(document.trailing_data, memoryview)
+    def test_decode_uses_read_only_memoryviews_for_large_payloads(self):
+        document = PackedSectionDocument(
+            version=0, string_table=["large"],
+            root=PackedNode(children=[PackedNode(
+                name="large", name_index=0, node_kind="value",
+                data_type=TYPE_STRING, raw_data=b"x" * 1024)]),
+            trailing_data=b"tail" * 100)
+        encoded = self.codec.encode(document)
+        source = bytearray(encoded)
+        parsed = self.codec.decode(source)
+        large = parsed.root.children[0]
+        self.assertIsInstance(large.raw_data, memoryview)
+        self.assertTrue(large.raw_data.readonly)
+        self.assertIsInstance(parsed.trailing_data, memoryview)
         source[-1] = ord("X")
-        self.assertEqual(bytes(document.trailing_data), b"tail")
-        self.assertEqual(
-            self.codec.encode(document), packed_fixture(trailing=b"tail"))
+        self.assertEqual(bytes(parsed.trailing_data), b"tail" * 100)
+        self.assertEqual(self.codec.encode(parsed), encoded)
+
+    def test_decode_keeps_small_payloads_as_bytes(self):
+        document = self.codec.decode(packed_fixture())
+        self.assertIsInstance(document.root.children[0].raw_data, bytes)
 
     def test_streaming_encoder_matches_bytes_encoder_for_rebuilds(self):
         document = self.codec.decode(packed_fixture())
