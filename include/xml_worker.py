@@ -33,7 +33,9 @@ def _scalar_text(type_id, raw):
             return "base64:" + base64.b64encode(raw).decode("ascii")
         return "0" if not raw else str(struct.unpack(formats[len(raw)], raw)[0])
     if type_id == TYPE_FLOAT:
-        if len(raw) not in (4, 8, 12, 16, 48):
+        if len(raw) == 48 or not raw:
+            return ""
+        if len(raw) not in (4, 8, 12, 16):
             return "base64:" + base64.b64encode(raw).decode("ascii")
         values = struct.unpack("<" + "f" * (len(raw) // 4), raw)
         return " ".join("%.6f" % value for value in values)
