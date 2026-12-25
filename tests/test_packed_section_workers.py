@@ -273,7 +273,7 @@ class PackedSectionCodecTests(unittest.TestCase):
         from include.packed_section_worker_support import scalar_document_value
         value = scalar_document_value(TYPE_FLOAT, b"")
         self.assertEqual(value["type"], "float")
-        self.assertEqual(value["value"], "0")
+        self.assertEqual(value["value"], "")
 
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
