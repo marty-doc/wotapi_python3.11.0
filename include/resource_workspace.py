@@ -75,7 +75,9 @@ def normalize_decompiled_python27_source(source):
             not lines[last].startswith((" ", "\t"))):
         del lines[last]
         removed = True
-    return "\n".join(lines).rstrip() + "\n", removed
+    return "
+".join(lines).rstrip() + "
+", removed
 
 
 def validate_python27_source(source):
@@ -87,7 +89,9 @@ def validate_python27_source(source):
             from lib2to3 import pygram, pytree
             from lib2to3.pgen2 import driver
         parser = driver.Driver(pygram.python_grammar, convert=pytree.convert)
-        parser.parse_string(source if source.endswith("\n") else source + "\n")
+        parser.parse_string(source if source.endswith("
+") else source + "
+")
         return {"valid": True, "validator": "lib2to3-python-grammar", "error": None}
     except Exception as exc:
         return {"valid": False, "validator": "lib2to3-python-grammar",
@@ -158,7 +162,8 @@ def install_package_member(res_root, package_source, member_path, source,
         "status": "extracted"
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
-        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "
+")
     return {"path": str(target), "relative_path": project_normalized,
             "member_path": normalized,
             "size": row["size"], "sha256": digest}
@@ -230,8 +235,10 @@ def _format_xml_four_spaces(data):
                 child.tail = None
             return
 
-        child_indent = "\n" + "    " * (depth + 1)
-        closing_indent = "\n" + "    " * depth
+        child_indent = "
+" + "    " * (depth + 1)
+        closing_indent = "
+" + "    " * depth
         element.text = child_indent
 
         for child in children:
@@ -285,7 +292,9 @@ def _legacy_packed_value(type_id, raw):
 
     def escaped(value):
         return (value.replace("\\", "\\\\").replace("\r", "\\r")
-                .replace("\n", "\\n").replace("\t", "\\t"))
+                .replace("
+", "\
+").replace("\t", "\\t"))
 
     kind = "unknown"
     value = escaped(text_value)
@@ -344,7 +353,8 @@ def _legacy_typed_value_bytes(item, warnings):
 
     def unescape(text):
         output, index = [], 0
-        escapes = {"r": "\r", "n": "\n", "t": "\t", "\\": "\\"}
+        escapes = {"r": "\r", "n": "
+", "t": "\t", "\\": "\\"}
         while index < len(text):
             if text[index] == "\\" and index + 1 < len(text) and text[index + 1] in escapes:
                 output.append(escapes[text[index + 1]])
@@ -392,7 +402,11 @@ def encode_packed_section_typed(document, resource_extension=None):
     import base64
     import struct
 
-    if document.get("format") == "BigWorldPackedSection" and document.get("packed_section_metadata") is not None:\n        from .packed_section_worker_support import encode_legacy_typed_document\n        return encode_legacy_typed_document(document), []\n\n    if document.get("format") != "BigWorldPackedSection":
+    if document.get("format") == "BigWorldPackedSection" and document.get("packed_section_metadata") is not None:
+        from .packed_section_worker_support import encode_legacy_typed_document
+        return encode_legacy_typed_document(document), []
+
+    if document.get("format") != "BigWorldPackedSection":
         raise ValueError("JSON is not a BigWorldPackedSection document")
     extension = str(resource_extension or document.get("resource_extension") or "").lower()
     if extension not in (".model", ".visual_processed", ".visual"):
@@ -541,9 +555,11 @@ def export_packed_metadata_resource(packed_path, destination_path=None,
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_metadata_", suffix=".tmp", dir=str(destination.parent))
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="
+") as stream:
             json.dump(metadata, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
+            stream.write("
+")
         os.replace(temporary_name, str(destination))
     except Exception:
         try:
@@ -962,7 +978,8 @@ def decode_packed_resource(path, res_root, overwrite=False):
     manifest_warning = stale_sibling_warning
     try:
         with manifest.open("a", encoding="utf-8", newline="") as stream:
-            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "
+")
     except OSError as exc:
         # A bookkeeping failure must not turn a successfully published decode
         # into a reported decode failure after the source has been replaced.
@@ -1028,8 +1045,10 @@ def decompile_pyc_resource(path, res_root, overwrite=False):
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
             stream.write(source)
-            if not source.endswith("\n"):
-                stream.write("\n")
+            if not source.endswith("
+"):
+                stream.write("
+")
             stream.flush()
             os.fsync(stream.fileno())
         if output_path.exists() and not overwrite:
@@ -1065,7 +1084,8 @@ def decompile_pyc_resource(path, res_root, overwrite=False):
         "python27_validation_error": validation["error"]
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
-        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "
+")
 
     return {
         "decompiled": True,
