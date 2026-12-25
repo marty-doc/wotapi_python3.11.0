@@ -581,6 +581,7 @@ def _legacy_packed_value(type_id, raw):
         text_value = raw.decode("utf-8")
     except UnicodeDecodeError:
         text_value = raw.decode("latin1")
+
     def escaped(value):
         return (value.replace("\\", "\\\\").replace("\r", "\\r")
                 .replace("\n", "\\n").replace("\t", "\\t"))
