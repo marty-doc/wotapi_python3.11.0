@@ -104,6 +104,12 @@ encode operations.
   (`as_bool/int/uint/int64/float/vector2/vector3/vector4/matrix34/blob`)
   for inspecting stored values and common XML-style fallbacks. These are
   read-only projections; they never rewrite the original payload.
+- `infer_scalar_from_text()` conservatively infers BOOL, canonical INT,
+  canonical Base64 BLOB, or STRING. FLOAT inference is opt-in and requires
+  the caller's exact engine-compatible formatter, avoiding lossy guesses.
+- A four-row XML-style Matrix34 section can be checked with
+  `PackedNode.is_matrix34_section` and explicitly collapsed with
+  `to_matrix34_value()`; the original section is not mutated.
 
 The codec currently decodes PackedSection version 0. It preserves raw payloads
 for all 4-bit type IDs, including types it does not semantically interpret.
