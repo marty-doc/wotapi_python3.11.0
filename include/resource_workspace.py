@@ -395,8 +395,8 @@ def encode_packed_section_typed(document, resource_extension=None):
     if document.get("format") == "BigWorldPackedSection" and document.get("packed_section_metadata") is not None:\n        from .packed_section_worker_support import encode_legacy_typed_document\n        return encode_legacy_typed_document(document), []\n\n    if document.get("format") != "BigWorldPackedSection":
         raise ValueError("JSON is not a BigWorldPackedSection document")
     extension = str(resource_extension or document.get("resource_extension") or "").lower()
-    if extension not in (".model", ".visual_processed"):
-        raise ValueError("Typed PackedSection encoding supports .model and .visual_processed")
+    if extension not in (".model", ".visual_processed", ".visual"):
+        raise ValueError("Typed PackedSection encoding supports .model, .visual and .visual_processed")
     declared = document.get("resource_extension")
     if declared not in (None, extension):
         raise ValueError("Typed JSON belongs to another resource type")
@@ -875,8 +875,8 @@ def decode_packed_resource(path, res_root, overwrite=False):
             "source_path": str(path),
             "size": len(payload),
             "replaced_source": False,
-            "typed_json": extension in (".model", ".visual_processed"),
-            "visual_text_json": extension == ".visual",
+            "typed_json": document.get("format") == "BigWorldPackedSection",
+            "visual_text_json": document.get("format") == "BigWorldVisualText",
             "manifest_warning": None
         }
     decoded = decode_packed_section_bytes(raw)
