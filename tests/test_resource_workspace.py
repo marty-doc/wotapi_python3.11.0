@@ -443,8 +443,8 @@ class ResourceWorkspaceTests(unittest.TestCase):
         names = b"same" + bytes((0,)) + b"same" + bytes((0, 0))
         root_header = struct.pack("<HI", 2, 0)
         records = (
-            struct.pack("<IH", 0x10000001, 0) +
-            struct.pack("<IH", 0x10000002, 1)
+            struct.pack("<HI", 0x10000001, 0) +
+            struct.pack("<HI", 0x10000002, 1)
         )
         packed = (struct.pack("<I", 0x62A14E45) + bytes((0,)) +
                   names + root_header + records + b"ab")
@@ -463,10 +463,10 @@ class ResourceWorkspaceTests(unittest.TestCase):
             name.encode("ascii") + bytes((0,))
             for name in ("zero", "small", "flag", "encrypted")) + bytes((0,))
         records = b"".join((
-            struct.pack("<IH", 0x20000000, 0),
-            struct.pack("<IH", 0x20000001, 1),
-            struct.pack("<IH", 0x40000001, 2),
-            struct.pack("<IH", 0x60000003, 3),
+            struct.pack("<HI", 0x20000000, 0),
+            struct.pack("<HI", 0x20000001, 1),
+            struct.pack("<HI", 0x40000001, 2),
+            struct.pack("<HI", 0x60000003, 3),
         ))
         packed = (struct.pack("<I", 0x62A14E45) + bytes((0,)) + names +
                   struct.pack("<HI", 4, 0) + records +
