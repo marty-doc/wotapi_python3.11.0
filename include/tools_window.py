@@ -84,8 +84,12 @@ class ToolsWindow:
             self.folder_var.set(selected)
 
     def _append(self, message):
+        # Keep the complete log only in this window's in-memory session.
+        # No log file is created unless the user presses Save log.txt.
+        line = str(message)
+        self.log_lines.append(line)
         self.log.configure(state="normal")
-        self.log.insert("end", str(message) + "\n")
+        self.log.insert("end", line + "\n")
         self.log.see("end")
         self.log.configure(state="disabled")
 
@@ -105,7 +109,7 @@ class ToolsWindow:
             return
         try:
             with open(destination, "w", encoding="utf-8", newline="") as stream:
-                stream.write("\\n".join(self.log_lines) + "\\n")
+                stream.write("\n".join(self.log_lines) + "\n")
         except (IOError, OSError) as exc:
             messagebox.showerror(
                 "Save log.txt", "Could not save log: %s" % exc,
