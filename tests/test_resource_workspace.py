@@ -173,8 +173,9 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
         mixed = b'<root>before <b>bold</b> after</root>'
         formatted_mixed = _format_xml_four_spaces(mixed)
-        self.assertIn(b'before ', formatted_mixed)
-        self.assertIn(b' after', formatted_mixed)
+        self.assertEqual(
+            formatted_mixed,
+            b'<root>before <b>bold</b> after</root>')
 
         preserved = (b'<root xml:space="preserve"><a><b>text</b></a>'
                      b'</root>')
@@ -350,15 +351,12 @@ class ResourceWorkspaceTests(unittest.TestCase):
         )
         formatted = _format_xml_four_spaces(source).decode("utf-8")
         expected = (
-            "<root>\n"
-            "    <scene>DefaultScene<post-effects>\n"
-            "            <clear-scene />\n"
-            "            <invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>\n"
-            "            <refuse-training />\n"
-            "        </post-effects>\n"
-            "        <runtime-effects />\n"
-            "        <gui-items />\n"
-            "    </scene>\n"
+            "<root>\\n"
+            "    <scene>DefaultScene<post-effects>\\n"
+            "            <clear-scene />\\n"
+            "            <invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>\\n"
+            "            <refuse-training />\\n"
+            "        </post-effects><runtime-effects /><gui-items /></scene>\\n"
             "</root>"
         )
         self.assertEqual(formatted, expected)
