@@ -378,7 +378,7 @@ def _infer_packed_xml_scalar(text):
     import struct
     value = text if text is not None else ""
     if value == "true" or value == "false":
-        return PACKED_TYPE_BOOL, b"\\x01" if value == "true" else b"\\x00"
+        return PACKED_TYPE_BOOL, b"\x01" if value == "true" else b"\x00"
     if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
         number = int(value, 10)
         if -2147483648 <= number <= 2147483647:
@@ -386,7 +386,7 @@ def _infer_packed_xml_scalar(text):
     # Float inference is intentionally limited to canonical decimal/exponent
     # forms. Non-canonical numeric-looking strings remain strings.
     if (value and value == value.strip() and
-            re.match(r"^-?(?:(?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)$", value)):
+            re.match(r"^-?(?:(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)$", value)):
         number = float(value)
         if math.isfinite(number):
             return PACKED_TYPE_FLOAT, struct.pack("<f", number)
@@ -422,7 +422,7 @@ def encode_packed_section_bytes(xml_data):
     def add_name(name):
         if name not in name_indices:
             encoded = name.encode("utf-8")
-            if b"\\x00" in encoded:
+            if b"\x00" in encoded:
                 raise ValueError("PackedSection tag name contains a null byte")
             if len(names) >= 65535:
                 raise ValueError("PackedSection has more than 65535 unique names")
@@ -521,8 +521,8 @@ def encode_packed_section_bytes(xml_data):
 
     collect(root)
     payload = build_node(root)
-    table = b"".join(name.encode("utf-8") + b"\\x00" for name in names) + b"\\x00"
-    return struct.pack("<I", PACKED_SECTION_MAGIC) + b"\\x00" + table + payload
+    table = b"".join(name.encode("utf-8") + b"\x00" for name in names) + b"\x00"
+    return struct.pack("<I", PACKED_SECTION_MAGIC) + b"\x00" + table + payload
 
 
 def encode_packed_resource(xml_path, destination_path, overwrite=False):
