@@ -532,6 +532,7 @@ def encode_packed_resource(xml_path, destination_path, overwrite=False):
         raise ValueError("XML source does not exist: %s" % source)
     if destination.exists() and not overwrite:
         raise FileExistsError("Destination already exists: %s" % destination)
+    import xml.etree.ElementTree as ET
     packed = encode_packed_section_bytes(source.read_bytes())
     # Validate the produced stream through the production decoder before write.
     decoded = decode_packed_section_bytes(packed, root_name=ET.parse(str(source)).getroot().tag)
