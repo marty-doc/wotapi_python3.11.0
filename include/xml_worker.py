@@ -25,6 +25,7 @@ def _decode_text(data):
 
 
 def _scalar_text(type_id, raw):
+    raw = bytes(raw)
     if type_id == TYPE_STRING:
         return raw.decode("utf-8", "replace")
     if type_id == TYPE_INT:
