@@ -31,10 +31,18 @@ class VisualProcessedWorker:
                 raw, self.extension, self.codec)
             # Provide a human-readable DataSection view without discarding the
             # original typed values or their exact binary representations.
-            projection = self.xml_worker.decode(
-                raw, root_name="visual_processed")
-            document["readable_format"] = "xml"
-            document["readable_text"] = projection["text"]
+            try:
+                projection = self.xml_worker.decode(
+                    raw, root_name="visual_processed")
+                document["readable_format"] = "xml"
+                document["readable_text"] = projection["text"]
+            except (ValueError, UnicodeError) as exc:
+                # Do not make XML projection a prerequisite for lossless
+                # access to otherwise valid PackedSection binary data.
+                document["readable_format"] = None
+                document["readable_text"] = None
+                document["readable_error"] = "%s: %s" % (
+                    type(exc).__name__, exc)
             return document
         if kind == "xml":
             result = self.xml_worker.decode(raw, root_name="visual_processed")
