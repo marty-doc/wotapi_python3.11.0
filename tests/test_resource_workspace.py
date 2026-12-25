@@ -193,7 +193,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             _format_xml_four_spaces(
                 b'<root><first />meaningful text<second /></root>')
 
-    def test_existing_decoded_sibling_is_not_touched_during_in_place_decode(self):
+    def test_stale_decoded_sibling_is_removed_after_in_place_decode(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "res"
             source = root / "scripts" / "entities.xml"
@@ -205,8 +205,9 @@ class ResourceWorkspaceTests(unittest.TestCase):
             result = decode_packed_resource(source, root)
 
             self.assertTrue(result["decoded"])
-            self.assertEqual(decoded.read_bytes(), b"previous-result")
+            self.assertFalse(decoded.exists())
             self.assertTrue(result["replaced_source"])
+            self.assertTrue(result["stale_decoded_sibling_removed"])
 
     def test_invalid_decoded_xml_keeps_exported_file_unchanged(self):
         from unittest.mock import patch
