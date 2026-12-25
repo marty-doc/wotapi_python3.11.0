@@ -131,6 +131,10 @@ class PackedSectionCodecTests(unittest.TestCase):
         document = self.codec.decode(data, layout="HI")
         self.assertEqual(document.root.children[0].name_index, 32767)
         self.assertEqual(self.codec.encode(document), data)
+        rebuilt = self.codec.encode(document, target_layout="IH")
+        restored = self.codec.decode(rebuilt, layout="IH")
+        self.assertEqual(restored.root.children[0].name_index, 32767)
+        self.assertEqual(restored.root.children[0].name, "name")
 
     def test_invalid_utf8_string_table_is_lossless(self):
         descriptor = (TYPE_STRING << 28) | 1
