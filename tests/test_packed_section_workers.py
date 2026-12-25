@@ -93,6 +93,14 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(document.record_layout, "IH")
         self.assertEqual(self.codec.encode(document), data)
 
+    def test_explicit_target_layout_forces_rebuild(self):
+        document = self.codec.decode(packed_fixture())
+        rebuilt = self.codec.encode(document, target_layout="IH")
+        self.assertNotEqual(rebuilt, document.original_bytes)
+        parsed = self.codec.decode(rebuilt, layout="IH")
+        self.assertEqual(parsed.record_layout, "IH")
+        self.assertEqual(parsed.root.children[0].raw_data, b"first")
+
     def test_negative_signed_child_count_is_rejected(self):
         data = MAGIC_BYTES + b"\x00\x00" + struct.pack("<hI", -1, 0)
         with self.assertRaises(PackedSectionFormatError):
