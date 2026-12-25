@@ -25,7 +25,8 @@ class ModelWorker:
         raw = bytes(data)
         if self.codec.detect(raw):
             return "packed_section"
-        if raw.lstrip(b" \t\r\n").startswith(b"<"):
+        probe = raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw
+        if probe.lstrip(b" \t\r\n").startswith(b"<"):
             return "xml"
         return None
 
