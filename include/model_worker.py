@@ -39,9 +39,17 @@ class ModelWorker:
             # Keep the typed sidecar lossless, and expose a readable DataSection
             # XML projection for inspection. XML is never used for byte-exact
             # rebuilding; encode() continues to use the typed raw metadata.
-            projection = self.xml_worker.decode(raw, root_name="model")
-            document["readable_format"] = "xml"
-            document["readable_text"] = projection["text"]
+            try:
+                projection = self.xml_worker.decode(raw, root_name="model")
+                document["readable_format"] = "xml"
+                document["readable_text"] = projection["text"]
+            except (ValueError, UnicodeError) as exc:
+                # A valid binary tree may contain names that XML cannot
+                # represent. Keep its lossless typed view available.
+                document["readable_format"] = None
+                document["readable_text"] = None
+                document["readable_error"] = "%s: %s" % (
+                    type(exc).__name__, exc)
             return document
         if kind == "xml":
             parsed = self.xml_worker.decode(raw, root_name="model")
