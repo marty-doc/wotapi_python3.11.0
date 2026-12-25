@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 from .resource_workspace import decode_packed_resource, decompile_pyc_resource
 
 
-PACKED_EXTENSIONS = (".xml", ".model", ".visual", ".visual_processed")
+DEFAULT_PACKED_EXTENSIONS = (".xml", ".model", ".visual", ".visual_processed")
 
 
 class ToolsWindow:
@@ -19,7 +19,7 @@ class ToolsWindow:
         self.folder = Path(initial_folder).resolve()
         tools_config = (config or {}).get("tools", {})
         configured = tools_config.get("packed_section_extensions", DEFAULT_PACKED_EXTENSIONS)
-        self.packed_extensions = tuple(sorted({str(ext).lower() if str(ext).startswith(".") else "." + str(ext).lower() for ext in configured}))
+        self.packed_extensions = tuple(sorted({\n            str(ext).lower() if str(ext).startswith(".") else "." + str(ext).lower()\n            for ext in configured}))
         self.queue = queue.Queue()
         self.worker = None
         self.log_lines = []
@@ -188,7 +188,7 @@ class ToolsWindow:
         self._append(
             "Started %s %s: %d file(s) under %s" %
             (operation, mode, len(files), root))
-        self._append("PackedSection extension allowlist: %s" % (", ".join(self.packed_extensions) or "(empty)"))
+        self._append(\n            "PackedSection extension allowlist: %s" %\n            (", ".join(self.packed_extensions) or "(empty)"))
 
         def run():
             succeeded = 0
@@ -202,7 +202,7 @@ class ToolsWindow:
                                 skipped += 1
                                 description = "skipped: unsupported extension"
                             else:
-                                                result = decompile_pyc_resource(
+                                result = decompile_pyc_resource(
                                     path, root, overwrite=True)
                                 success = bool(result.get("decompiled"))
                                 if success:
