@@ -281,6 +281,7 @@ class PackedSectionCodec:
         for name in document.string_table:
             if not isinstance(name, str) or "\x00" in name:
                 errors.append("Invalid string-table entry")
+
         def visit(node, depth):
             counter[0] += 1
             if depth > self.max_depth:
