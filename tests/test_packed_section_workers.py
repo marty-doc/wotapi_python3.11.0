@@ -6,6 +6,8 @@ import unittest
 from include.PackedSection_codec import (
     MAGIC_BYTES, PackedNode, PackedSectionCodec, PackedSectionDocument,
     PackedSectionFormatError, TYPE_DATA_SECTION, TYPE_STRING,
+    TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_ENCRYPTED_BLOB,
+    decode_scalar, encode_scalar,
 )
 from include.model_worker import ModelWorker
 from include.visual_worker import VisualWorker
@@ -382,6 +384,27 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertEqual(
             _scalar_text(3, raw),
             "base64:" + base64.b64encode(raw).decode("ascii"))
+
+
+    def test_codec_scalar_helpers_use_bigworld_safe_representations(self):
+        self.assertEqual(decode_scalar(TYPE_INT, b""), 0)
+        self.assertEqual(encode_scalar(TYPE_INT, 0), b"")
+        self.assertEqual(encode_scalar(TYPE_INT, 127), b"\x7f")
+        self.assertEqual(encode_scalar(TYPE_INT, 128), b"\x80\x00")
+        self.assertTrue(decode_scalar(TYPE_BOOL, b"\x00"))
+        self.assertEqual(encode_scalar(TYPE_BOOL, True), b"\x01")
+        self.assertEqual(encode_scalar(TYPE_BOOL, False), b"")
+        self.assertEqual(
+            decode_scalar(TYPE_FLOAT, struct.pack("<3f", 1, 2, 3)),
+            (1.0, 2.0, 3.0))
+        with self.assertRaises(PackedSectionFormatError):
+            decode_scalar(TYPE_FLOAT, b"x" * 20)
+
+    def test_codec_keeps_encrypted_blob_payloads_opaque(self):
+        payload = b"\x00\xffencrypted"
+        self.assertEqual(decode_scalar(TYPE_ENCRYPTED_BLOB, payload), payload)
+        self.assertEqual(encode_scalar(TYPE_ENCRYPTED_BLOB, payload), payload)
+
 
 
 if __name__ == "__main__":
