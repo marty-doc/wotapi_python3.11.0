@@ -335,5 +335,54 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn("base64:/wB1bmtub3du", document["text"])
 
 
+    def test_edited_xml_workers_restore_real_utf8_bom_bytes(self):
+        source = b"\xef\xbb\xbf<model><name>Tank</name></model>"
+        model = ModelWorker()
+        document = model.decode(source)
+        document["text"] = document["text"].replace("Tank", "Edited")
+        rebuilt = model.encode(document)
+        self.assertTrue(rebuilt.startswith(b"\xef\xbb\xbf"))
+        self.assertIn(b"<name>Edited</name>", rebuilt)
+
+        source = b"\xef\xbb\xbf<visual_processed><name>Tank</name></visual_processed>"
+        worker = VisualProcessedWorker()
+        document = worker.decode(source)
+        document["text"] = document["text"].replace("Tank", "Edited")
+        rebuilt = worker.encode(document)
+        self.assertTrue(rebuilt.startswith(b"\xef\xbb\xbf"))
+        self.assertIn(b"<name>Edited</name>", rebuilt)
+
+    def test_packed_xml_worker_refuses_to_silently_discard_text_edits(self):
+        worker = XMLWorker()
+        document = worker.decode(packed_fixture())
+        self.assertEqual(worker.encode(document), packed_fixture())
+        document["text"] = document["text"].replace("first", "changed")
+        with self.assertRaisesRegex(ValueError, "cannot be rebuilt losslessly"):
+            worker.encode(document)
+
+    def test_worker_scalar_bool_and_zero_integer_use_canonical_empty_or_one_byte(self):
+        from include.packed_section_worker_support import _typed_scalar_bytes
+        true_value = {
+            "type": "bool", "type_id": 4, "value": "true",
+            "original_value": "false", "raw_base64": "",
+        }
+        false_value = dict(true_value, value="false")
+        self.assertEqual(_typed_scalar_bytes(true_value), (4, b"\x01"))
+        self.assertEqual(_typed_scalar_bytes(false_value), (4, b""))
+
+        zero_value = {
+            "type": "int", "type_id": 2, "value": "0",
+            "original_value": "1", "raw_base64": "AQ==",
+        }
+        self.assertEqual(_typed_scalar_bytes(zero_value), (2, b""))
+
+    def test_nonstandard_float_payload_length_is_not_rendered_as_float(self):
+        from include.xml_worker import _scalar_text
+        raw = b"x" * 20
+        self.assertEqual(
+            _scalar_text(3, raw),
+            "base64:" + base64.b64encode(raw).decode("ascii"))
+
+
 if __name__ == "__main__":
     unittest.main()
