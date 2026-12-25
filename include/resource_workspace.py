@@ -541,7 +541,11 @@ def export_packed_metadata_resource(packed_path, destination_path=None,
                    source.with_name(source.name + ".packed.json"))
     if destination.exists() and not overwrite:
         raise FileExistsError(str(destination))
-    metadata = decode_packed_section_metadata(source.read_bytes())
+    packed_data = source.read_bytes()
+    if (len(packed_data) < 5 or
+            packed_data[:4] != struct.pack("<I", PACKED_SECTION_MAGIC)):
+        return {"exported": False, "reason": "not_packed_section"}
+    metadata = decode_packed_section_metadata(packed_data)
     destination.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_metadata_", suffix=".tmp", dir=str(destination.parent))
