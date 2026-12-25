@@ -327,6 +327,7 @@ def decode_packed_section_typed(data, resource_extension):
         return VisualWorker().decode(data)
     raise ValueError("Unsupported PackedSection resource extension")
 
+
 def _legacy_typed_value_bytes(item, warnings):
     import base64
     import struct
