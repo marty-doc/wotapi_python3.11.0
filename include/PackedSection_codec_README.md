@@ -1,14 +1,14 @@
 # PackedSection_codec.py
 
 This is a single-file, standard-library-only Python implementation of the
-BigWorld PackedSection v0 binary format. It is intentionally independent from
-World of Tanks, the BigWorld runtime, GUI code, resource extensions, and
-extension-specific Workers. Copy this file into another Python project and
-import it directly.
+BigWorld PackedSection v0 binary format. It is independent from World of Tanks,
+the BigWorld runtime, GUI code, resource extensions, and extension-specific
+Workers. The optional file API uses only Python's standard filesystem and mmap
+modules. Copy this file into another Python project and import it directly.
 
 ## Requirements
 
-- Python 3.9 or newer.
+- Python 3.10 or newer.
 - No third-party packages.
 
 ## Minimal use
@@ -25,7 +25,11 @@ if codec.detect(data):
 ```
 
 The codec accepts bytes, bytearray, and other bytes-like objects. It does not
-open files or infer resource extensions.
+infer resource extensions. For large files, `decode_file(path, use_mmap=True)`
+maps the source read-only and avoids copying the complete resource into a
+second in-memory buffer. Call `document.close()` when finished, or use the
+document as a context manager. `document.materialize()` converts mapped views
+to owned bytes while keeping the document usable.
 
 ## Document model
 
@@ -124,12 +128,14 @@ allows structural inspection, but does not claim full compatibility.
 
 - `PackedSectionCodec.detect(data)`
 - `PackedSectionCodec.inspect(data)`
-- `PackedSectionCodec.decode(data, layout="auto")`
+- `PackedSectionCodec.decode(data, layout="auto", profile=None)`
+- `PackedSectionCodec.decode_file(path, use_mmap=True, profile=None)`
 - `PackedSectionCodec.encode(document, mode="preserve")`
 - `PackedSectionCodec.validate(document)`
 - `PackedSectionDocument.to_dict()` / `from_dict(mapping)`
 - Module helpers: `is_packed_section(data)`, `decode(data, profile=None)`,
-  `encode(document)`, and `encode_to(document, writer)`.
+  `decode_file(path, use_mmap=True, profile=None)`, `encode(document)`,
+  and `encode_to(document, writer)`.
 - Typed helpers: `decode_scalar()`, `encode_scalar()`,
   `decode_integer_cast()`, `decode_matrix34()`, `encode_matrix34()`,
   `decrypt_encrypted_blob()`, and `encrypt_encrypted_blob()`.
