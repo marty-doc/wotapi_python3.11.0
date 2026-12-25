@@ -867,7 +867,7 @@ class PackedSectionCodec:
     @staticmethod
     def _find_string_terminator(data, start):
         if isinstance(data, bytes):
-            return data.find(b"\\x00", start)
+            return data.find(b"\x00", start)
         for index in range(start, len(data)):
             if data[index] == 0:
                 return index
