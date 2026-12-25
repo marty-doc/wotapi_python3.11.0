@@ -2,7 +2,9 @@
 from __future__ import annotations
 import base64
 import struct
-from .PackedSection_codec import PackedSectionCodec, PackedSectionDocument
+from .PackedSection_codec import (
+    PackedSectionCodec, PackedSectionDocument, PackedNode,
+)
 
 
 def scalar_document_value(type_id, raw):
@@ -40,20 +42,22 @@ def to_legacy_typed_document(data, extension, codec=None):
     packed = codec.decode(data)
     names = packed.string_table
 
-    def convert(node, name="root"):
+    def convert(node, name="root", name_index=None):
         raw = node.raw_data
         if node.node_kind == "value":
-            result = {"name": name, "node_kind": "value"}
+            result = {"name": name, "name_index": name_index, "node_kind": "value"}
             result.update(scalar_document_value(node.data_type, raw))
             return result
         result = {
-            "name": name, "node_kind": "section", "type": "section",
+            "name": name, "name_index": name_index,
+            "node_kind": "section", "type": "section",
             "type_id": 0, "children": [],
         }
         if node.data_type != 0 or raw:
             result["self_value"] = scalar_document_value(node.data_type, raw)
         for child in node.children:
-            result["children"].append(convert(child, names[child.name_index]))
+            result["children"].append(convert(
+                child, names[child.name_index], child.name_index))
         return result
 
     return {
@@ -68,9 +72,88 @@ def to_legacy_typed_document(data, extension, codec=None):
     }
 
 
+def _typed_scalar_bytes(item):
+    kind = item.get("type", "unknown")
+    type_id = int(item.get("type_id", -1))
+    value = str(item.get("value", ""))
+    if item.get("original_value") is not None and value == item.get("original_value"):
+        try:
+            return type_id, base64.b64decode(
+                item.get("raw_base64", "").encode("ascii"), validate=True)
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid original scalar bytes: %s" % exc)
+    if kind == "string" or type_id == 1:
+        return 1, value.encode("utf-8")
+    if kind == "int" or type_id == 2:
+        number = int(value)
+        for fmt, low, high in (
+            ("<b", -128, 127), ("<h", -32768, 32767),
+            ("<i", -2147483648, 2147483647),
+            ("<q", -(1 << 63), (1 << 63) - 1),
+        ):
+            if low <= number <= high:
+                return 2, struct.pack(fmt, number)
+        raise ValueError("Integer is outside signed 64-bit range")
+    if kind == "float" or type_id == 3:
+        values = [float(part) for part in value.split()]
+        if not values:
+            raise ValueError("Float value is empty")
+        return 3, struct.pack("<" + "f" * len(values), *values)
+    if kind == "bool" or type_id == 4:
+        normalized = value.lower()
+        if normalized not in ("true", "false", "1", "0"):
+            raise ValueError("Boolean must be true or false")
+        # BigWorld asBool uses ownDataLen > 0; false is therefore empty.
+        return 4, b"\\x01" if normalized in ("true", "1") else b""
+    if kind == "blob" or type_id == 5:
+        try:
+            return 5, base64.b64decode(value.encode("ascii"), validate=True)
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid blob base64: %s" % exc)
+    if kind == "encrypted_blob" or type_id == 6:
+        raise ValueError("Encrypted blobs cannot be edited without an explicit key")
+    raise ValueError("Unknown scalar values must remain byte-for-byte unchanged")
+
+
 def encode_legacy_typed_document(document, codec=None):
+    """Convert the editable legacy view back to the generic codec tree."""
     metadata = document.get("packed_section_metadata")
     if metadata is None:
-        raise ValueError("This legacy sidecar has no raw PackedSection metadata")
-    packed = PackedSectionDocument.from_dict(metadata)
+        raise ValueError("This sidecar has no raw PackedSection metadata")
+    version = metadata.get("version", 0)
+    layout = metadata.get("record_layout", "HI")
+    names = list(metadata.get("string_table", []))
+    try:
+        trailing = base64.b64decode(
+            metadata.get("trailing_b64", "").encode("ascii"), validate=True)
+    except (ValueError, UnicodeEncodeError) as exc:
+        raise ValueError("Invalid trailing bytes metadata: %s" % exc)
+
+    def build(item, root=False):
+        kind = item.get("node_kind", "section")
+        name = item.get("name")
+        name_index = item.get("name_index")
+        if kind == "value":
+            data_type, raw = _typed_scalar_bytes(item)
+            if data_type == 0:
+                raise ValueError("A scalar child cannot have DATA_SECTION type")
+            return PackedNode(name=name, name_index=name_index,
+                              node_kind="value", data_type=data_type,
+                              raw_data=raw)
+        if kind != "section":
+            raise ValueError("Invalid typed node kind")
+        own = item.get("self_value")
+        if own is None:
+            own_type, own_raw = 0, b""
+        else:
+            own_type, own_raw = _typed_scalar_bytes(own)
+        children = [build(child) for child in item.get("children", [])]
+        return PackedNode(name=name, name_index=name_index,
+                          node_kind="section", data_type=own_type,
+                          raw_data=own_raw, children=children)
+
+    root = build(document.get("root", {}), True)
+    packed = PackedSectionDocument(
+        version=version, string_table=names, root=root,
+        record_layout=layout, trailing_data=trailing)
     return (codec or PackedSectionCodec()).encode(packed, mode="preserve")
