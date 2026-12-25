@@ -1,8 +1,6 @@
 """XML/DataSection worker. Formatting is intentionally separate from the codec."""
 from __future__ import annotations
 import base64
-import math
-import re
 import struct
 import xml.etree.ElementTree as ET
 from .PackedSection_codec import (
@@ -137,7 +135,7 @@ class XMLWorker:
         text, encoding, bom = _decode_text(raw)
         import io
         for event, namespace in ET.iterparse(
-                io.BytesIO(text.encode(encoding)), events=("start-ns",)):
+                io.StringIO(text), events=("start-ns",)):
             prefix, uri = namespace
             if prefix not in ("xml", "xmlns"):
                 ET.register_namespace(prefix, uri)
@@ -167,7 +165,10 @@ class XMLWorker:
             return base64.b64decode(original.encode("ascii"), validate=True)
         if not isinstance(text, str):
             raise ValueError("XML text must be a string")
-        return text.encode("utf-8")
+        payload = text.encode("utf-8")
+        if document.get("had_utf8_bom"):
+            payload = b"\\xef\\xbb\\xbf" + payload
+        return payload
 
     def format(self, data):
         if self.codec.detect(data):
