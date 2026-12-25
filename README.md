@@ -168,7 +168,7 @@ PackedSection, поэтому типы выводятся только для к
 Пример прямой работы:
 
 ```python
-from include.PackedSection_codec import PackedSectionCodec
+from include.PackedSection_codec import PackedSectionCodec, WOT_CLIENT_PROFILE
 
 codec = PackedSectionCodec()
 document = codec.decode(packed_bytes)
