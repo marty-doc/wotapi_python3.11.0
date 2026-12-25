@@ -36,7 +36,7 @@ def _scalar_text(type_id, raw):
         if not raw or len(raw) % 4:
             return "base64:" + base64.b64encode(raw).decode("ascii")
         values = struct.unpack("<" + "f" * (len(raw) // 4), raw)
-        return " ".join("%.9g" % value for value in values)
+        return " ".join("%.6f" % value for value in values)
     if type_id == TYPE_BOOL:
         # BigWorld DataSection::asBool treats every non-empty payload as true.
         return "true" if raw else "false"
@@ -54,7 +54,7 @@ def _packed_to_element(node, name, string_table):
         for row_index in range(4):
             row = ET.SubElement(element, "row%d" % row_index)
             row.text = " ".join(
-                "%.9g" % value for value in values[row_index * 3:row_index * 3 + 3])
+                "%.6f" % value for value in values[row_index * 3:row_index * 3 + 3])
     elif node.data_type != 0 or node.raw_data:
         element.text = _scalar_text(node.data_type, node.raw_data)
     for child in node.children:
@@ -70,7 +70,7 @@ def _packed_to_element(node, name, string_table):
             for row_index in range(4):
                 row = ET.SubElement(child_element, "row%d" % row_index)
                 row.text = " ".join(
-                    "%.9g" % value
+                    "%.6f" % value
                     for value in values[row_index * 3:row_index * 3 + 3])
         else:
             child_element = ET.Element(child_name)
@@ -124,25 +124,40 @@ def format_xml_bytes(data):
 
 def _infer_xml_scalar(value):
     value = value if value is not None else ""
+    if value == "":
+        return TYPE_STRING, b""
     if value == "true" or value == "false":
         return TYPE_BOOL, b"\x01" if value == "true" else b""
     if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
         number = int(value, 10)
-        if number == 0:
-            return TYPE_INT, b""
-        for fmt, low, high in (
-                ("<b", -128, 127), ("<h", -32768, 32767),
-                ("<i", -2147483648, 2147483647),
-                ("<q", -(1 << 63), (1 << 63) - 1)):
-            if low <= number <= high:
-                return TYPE_INT, struct.pack(fmt, number)
-    float_pattern = (
-        r"^-?(?:(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
-        r"|[0-9]+[eE][+-]?[0-9]+)$")
-    if value and value == value.strip() and re.match(float_pattern, value):
-        number = float(value)
-        if math.isfinite(number):
-            return TYPE_FLOAT, struct.pack("<f", number)
+        if -(1 << 63) <= number <= (1 << 63) - 1:
+            if number == 0:
+                return TYPE_INT, b""
+            for fmt, low, high in (
+                    ("<b", -128, 127), ("<h", -32768, 32767),
+                    ("<i", -2147483648, 2147483647),
+                    ("<q", -(1 << 63), (1 << 63) - 1)):
+                if low <= number <= high:
+                    return TYPE_INT, struct.pack(fmt, number)
+    if value == value.strip():
+        parts = value.split()
+        if 1 <= len(parts) <= 4:
+            try:
+                values = [struct.unpack(
+                    "<f", struct.pack("<f", float(part)))[0] for part in parts]
+            except (ValueError, OverflowError, struct.error):
+                values = []
+            if values and all(math.isfinite(item) for item in values):
+                canonical = " ".join("%.6f" % item for item in values)
+                if value == canonical:
+                    return TYPE_FLOAT, struct.pack(
+                        "<" + "f" * len(values), *values)
+    try:
+        blob = base64.b64decode(value.encode("ascii"), validate=True)
+    except (ValueError, UnicodeEncodeError):
+        blob = None
+    if blob is not None and base64.b64encode(blob).decode("ascii") == value:
+        return TYPE_BLOB, blob
     return TYPE_STRING, value.encode("utf-8")
 
 
