@@ -43,6 +43,8 @@ def _scalar_text(type_id, raw):
 
 
 def _packed_to_element(node, name, string_table):
+    if node.data_type == TYPE_ENCRYPTED_BLOB and not node.raw_data:
+        raise ValueError("invalid node value type 6: empty encrypted payload")
     element = ET.Element(name)
     if node.data_type != 0 or node.raw_data:
         element.text = _scalar_text(node.data_type, node.raw_data)
