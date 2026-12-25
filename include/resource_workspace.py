@@ -373,7 +373,6 @@ def _infer_packed_xml_scalar(text):
     into a different value. Callers that need exact original types should keep
     the original PackedSection or supply a future explicit type sidecar.
     """
-    import base64
     import math
     import re
     import struct
@@ -474,7 +473,8 @@ def encode_packed_section_bytes(xml_data):
         entries = [(name, value, None) for name, value in namespace_items]
         for child in children:
             if child.tail and child.tail.strip():
-                raise ValueError("Text between child sections cannot be represented by DataSection")
+                raise ValueError(
+                    "Text between child sections cannot be represented by DataSection")
             entries.append((child.tag, None, child))
 
         if len(entries) > 65535:
@@ -501,7 +501,8 @@ def encode_packed_section_bytes(xml_data):
                             child_type = PACKED_TYPE_DATA_SECTION
                             payload = build_node(child_element)
                         else:
-                            raise ValueError("PackedSection cannot preserve ordinary XML attributes")
+                            raise ValueError(
+                                "PackedSection cannot preserve ordinary XML attributes")
                     else:
                         child_type, payload = _infer_packed_xml_scalar(child_element.text or "")
             payload_offset += len(payload)
