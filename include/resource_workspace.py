@@ -848,62 +848,47 @@ def decode_packed_resource(path, res_root, overwrite=False):
     # Parse before touching any destination. A malformed result must never
     # replace the successfully exported source bytes.
     ET.fromstring(decoded)
+    # These resource types are decoded in place. The decoder never writes
+    # directly to the source: it stages and validates a sibling temporary
+    # file, then performs one atomic replacement. A failed decode therefore
+    # leaves the original bytes untouched.
+    replace_in_place = path.suffix.lower() in (
+        ".xml", ".model", ".visual", ".visual_processed")
     if path.suffix.lower() == ".xml":
         decoded = _format_xml_four_spaces(decoded)
-        # Validate the formatted representation before it can replace the
-        # exported source copy.
         ET.fromstring(decoded)
 
-    decoded_name = path.stem + "_dec" + path.suffix
-    decoded_path = path.with_name(decoded_name)
-    replace_exported_xml = path.suffix.lower() == ".xml"
-    if decoded_path.exists() and not overwrite:
+    decoded_path = path.with_name(path.stem + "_dec" + path.suffix)
+    if not replace_in_place and decoded_path.exists() and not overwrite:
         raise FileExistsError(
             "Decoded destination already exists: %s" % decoded_path)
 
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_decoded_", suffix=".tmp", dir=str(path.parent))
     temporary = Path(temporary_name)
-    published_decoded = False
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(decoded)
             stream.flush()
             os.fsync(stream.fileno())
 
-        # Validate the bytes actually staged on disk, not only the in-memory
-        # decoder result. This catches incomplete writes before publication.
+        # Validate the staged bytes from disk before publishing any result.
         ET.parse(str(temporary))
-        if replace_exported_xml:
-            # Publish the required intermediate sibling, then atomically
-            # replace the exported XML with it. os.replace consumes *_dec.xml.
-            if decoded_path.exists():
-                if not overwrite:
-                    raise FileExistsError(
-                        "Decoded destination already exists: %s" % decoded_path)
-                decoded_path.unlink()
-            os.replace(str(temporary), str(decoded_path))
-            published_decoded = True
-            os.replace(str(decoded_path), str(path))
+        if replace_in_place:
+            os.replace(str(temporary), str(path))
             final_path = path
-            decoded_project_path = path.relative_to(root).as_posix()
         else:
-            if decoded_path.exists() and not overwrite:
-                raise FileExistsError(
-                    "Decoded destination already exists: %s" % decoded_path)
             os.replace(str(temporary), str(decoded_path))
-            published_decoded = True
             final_path = decoded_path
-            decoded_project_path = decoded_path.relative_to(root).as_posix()
     except Exception:
-        for leftover in (temporary, decoded_path):
-            try:
-                if leftover.exists() and leftover != path and (
-                        leftover == temporary or published_decoded):
-                    leftover.unlink()
-            except OSError:
-                pass
+        try:
+            if temporary.exists():
+                temporary.unlink()
+        except OSError:
+            pass
         raise
+
+    decoded_project_path = final_path.relative_to(root).as_posix()
 
     relative_source = path.relative_to(root).as_posix()
     manifest = root / "_source_manifest.jsonl"
@@ -916,8 +901,8 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "size": int(final_path.stat().st_size),
         "decoded_at": int(time.time()),
         "decoder": "PackedSection-v0",
-        "in_place_replacement": bool(replace_exported_xml),
-        "temporary_dec_file_removed": bool(replace_exported_xml)
+        "in_place_replacement": bool(replace_in_place),
+        "temporary_dec_file_removed": bool(replace_in_place)
     }
     with manifest.open("a", encoding="utf-8", newline="") as stream:
         stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
@@ -927,8 +912,9 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "path": str(final_path),
         "source_path": str(path),
         "size": int(final_path.stat().st_size),
-        "replaced_exported_xml": bool(replace_exported_xml),
-        "temporary_dec_path": None if replace_exported_xml else str(decoded_path)
+        "replaced_exported_xml": bool(path.suffix.lower() == ".xml"),
+        "replaced_source": bool(replace_in_place),
+        "temporary_dec_path": None if replace_in_place else str(decoded_path)
     }
 
 
