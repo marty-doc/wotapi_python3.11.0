@@ -161,6 +161,107 @@ class PackedNode:
         return scalar_to_text(
             self.data_type, self.raw_data, blob_format=blob_format)
 
+    def as_bool(self, default=False):
+        if self.data_type == TYPE_BOOL:
+            return bool(self.raw_data)
+        value = self.as_string().strip().lower()
+        if value in ("true", "1"):
+            return True
+        if value in ("false", "0"):
+            return False
+        return default
+
+    def as_int64(self, default=0):
+        if self.data_type == TYPE_INT:
+            try:
+                return decode_scalar(TYPE_INT, self.raw_data)
+            except PackedSectionFormatError:
+                return default
+        try:
+            return int(self.as_string().strip(), 10)
+        except ValueError:
+            return default
+
+    def as_int(self, default=0):
+        value = self.as_int64(default)
+        return value if -(1 << 31) <= value < (1 << 31) else default
+
+    def as_uint(self, default=0):
+        if self.data_type == TYPE_INT:
+            try:
+                return decode_integer_cast(self.raw_data, bits=32)
+            except PackedSectionFormatError:
+                return default
+        try:
+            return int(self.as_string().strip(), 10) & 0xFFFFFFFF
+        except ValueError:
+            return default
+
+    def as_float(self, default=0.0):
+        if self.data_type == TYPE_FLOAT:
+            if len(self.raw_data) == 0:
+                return 0.0
+            if len(self.raw_data) == 4:
+                return struct.unpack("<f", self.raw_data)[0]
+        if self.data_type == TYPE_INT:
+            return float(self.as_int64(default))
+        try:
+            return float(self.as_string().strip().split()[0])
+        except (ValueError, IndexError):
+            return default
+
+    def _as_vector(self, count, default):
+        if self.data_type == TYPE_FLOAT and len(self.raw_data) == count * 4:
+            return struct.unpack("<" + "f" * count, self.raw_data)
+        try:
+            values = tuple(float(part) for part in self.as_string().split())
+        except ValueError:
+            return tuple(default)
+        return values[:count] if len(values) >= count else tuple(default)
+
+    def as_vector2(self, default=(0.0, 0.0)):
+        return self._as_vector(2, default)
+
+    def as_vector3(self, default=(0.0, 0.0, 0.0)):
+        return self._as_vector(3, default)
+
+    def as_vector4(self, default=(0.0, 0.0, 0.0, 0.0)):
+        return self._as_vector(4, default)
+
+    def as_matrix34(self, default=None):
+        if default is None:
+            default = (
+                (1.0, 0.0, 0.0, 0.0),
+                (0.0, 1.0, 0.0, 0.0),
+                (0.0, 0.0, 1.0, 0.0),
+                (0.0, 0.0, 0.0, 1.0),
+            )
+        if self.is_matrix34:
+            rows = self.matrix34_rows()
+        else:
+            rows = []
+            for index in range(4):
+                child = self.find_child("row%d" % index)
+                vector = (child.as_vector3(default[index][:3])
+                          if child is not None else default[index][:3])
+                rows.append(vector)
+        return tuple(
+            (row[0], row[1], row[2], default[index][3])
+            for index, row in enumerate(rows))
+
+    def as_blob(self, default=b""):
+        if self.data_type == TYPE_BLOB:
+            return bytes(self.raw_data)
+        if self.data_type == TYPE_STRING and not self.raw_data:
+            return b""
+        if self.data_type in (TYPE_INT, TYPE_BOOL):
+            try:
+                return base64.b64decode(
+                    self.as_string().encode("ascii"), validate=True)
+            except (ValueError, UnicodeEncodeError):
+                return bytes(default)
+        return bytes(default)
+
     def add_child(self, child):
         if not isinstance(child, PackedNode):
             raise TypeError("child must be PackedNode")
@@ -169,6 +270,14 @@ class PackedNode:
 
     def find_children(self, name):
         return [child for child in self.children if child.name == name]
+
+    def find_child(self, name, occurrence=0):
+        matches = self.find_children(name)
+        if not isinstance(occurrence, int) or isinstance(occurrence, bool):
+            raise TypeError("occurrence must be an integer")
+        if occurrence < 0:
+            raise ValueError("occurrence must not be negative")
+        return matches[occurrence] if occurrence < len(matches) else None
 
 
 @dataclass
