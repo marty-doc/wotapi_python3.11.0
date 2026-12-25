@@ -114,6 +114,15 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertTrue(document["xml_valid"])
         self.assertEqual(worker.encode(document), data)
 
+    def test_model_worker_rebuilds_edits_using_the_shared_codec(self):
+        data = packed_fixture()
+        worker = ModelWorker()
+        document = worker.decode(data)
+        document["root"]["children"][0]["value"] = "changed"
+        rebuilt = worker.encode(document)
+        parsed = PackedSectionCodec().decode(rebuilt)
+        self.assertEqual(parsed.root.children[0].raw_data, b"changed")
+
     def test_model_detects_xml_by_content(self):
         data = b"<model>\n    <name>Tank</name>\n</model>"
         worker = ModelWorker()
