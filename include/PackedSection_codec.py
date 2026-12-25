@@ -142,6 +142,76 @@ class PackedSectionDocument:
             source_size=int(value.get("source_size", 0) or 0))
 
 
+def decode_scalar(type_id, raw_data):
+    """Decode a known scalar payload without changing its original bytes.
+
+    Encrypted blobs, error payloads, and unknown type IDs remain opaque bytes.
+    BigWorld BOOL follows DataSection::asBool: any non-empty payload is true.
+    """
+    raw = bytes(raw_data)
+    if type_id == TYPE_STRING:
+        return raw.decode("utf-8", "surrogateescape")
+    if type_id == TYPE_INT:
+        formats = {0: None, 1: "<b", 2: "<h", 4: "<i", 8: "<q"}
+        if len(raw) not in formats:
+            raise PackedSectionFormatError(
+                "Invalid INT payload length %d" % len(raw))
+        return 0 if not raw else struct.unpack(formats[len(raw)], raw)[0]
+    if type_id == TYPE_FLOAT:
+        if len(raw) not in (4, 8, 12, 16, 48):
+            raise PackedSectionFormatError(
+                "Invalid FLOAT payload length %d" % len(raw))
+        return struct.unpack("<" + "f" * (len(raw) // 4), raw)
+    if type_id == TYPE_BOOL:
+        return bool(raw)
+    # BLOB, ENCRYPTED_BLOB, ERROR, and unknown types stay byte-exact.
+    return raw
+
+
+def encode_scalar(type_id, value):
+    """Encode a scalar using conservative BigWorld canonical representations.
+
+    TYPE_ENCRYPTED_BLOB is deliberately opaque: callers may preserve bytes but
+    this helper never guesses a client encryption key or transforms payloads.
+    """
+    if type_id == TYPE_STRING:
+        if isinstance(value, str):
+            return value.encode("utf-8", "surrogateescape")
+        if isinstance(value, (bytes, bytearray, memoryview)):
+            return bytes(value)
+        raise TypeError("STRING value must be str or bytes-like")
+    if type_id == TYPE_INT:
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise TypeError("INT value must be an integer")
+        if value == 0:
+            return b""
+        for fmt, low, high in (
+                ("<b", -128, 127), ("<h", -32768, 32767),
+                ("<i", -(1 << 31), (1 << 31) - 1),
+                ("<q", -(1 << 63), (1 << 63) - 1)):
+            if low <= value <= high:
+                return struct.pack(fmt, value)
+        raise PackedSectionFormatError("INT value is outside signed 64-bit range")
+    if type_id == TYPE_FLOAT:
+        values = (value,) if isinstance(value, (int, float)) else tuple(value)
+        if len(values) not in (1, 2, 3, 4, 12):
+            raise PackedSectionFormatError(
+                "FLOAT requires 1, 2, 3, 4, or 12 components")
+        try:
+            return struct.pack("<" + "f" * len(values), *values)
+        except (OverflowError, struct.error, TypeError) as exc:
+            raise PackedSectionFormatError("Invalid FLOAT value: %s" % exc)
+    if type_id == TYPE_BOOL:
+        if not isinstance(value, bool):
+            raise TypeError("BOOL value must be bool")
+        return b"\x01" if value else b""
+    if type_id in (TYPE_BLOB, TYPE_ENCRYPTED_BLOB, TYPE_ERROR) or type_id > TYPE_ERROR:
+        if not isinstance(value, (bytes, bytearray, memoryview)):
+            raise TypeError("Opaque scalar value must be bytes-like")
+        return bytes(value)
+    raise PackedSectionFormatError("DATA_SECTION is not a scalar type")
+
+
 class PackedSectionCodec:
     def __init__(self, *, max_depth=DEFAULT_MAX_DEPTH,
                  max_nodes=DEFAULT_MAX_NODES,
@@ -633,4 +703,5 @@ __all__ = [
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
     "PackedNode", "PackedSectionDocument", "PackedSectionCodec",
     "decode", "encode", "encode_to", "is_packed_section",
+    "decode_scalar", "encode_scalar",
 ]
