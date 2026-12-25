@@ -1,4 +1,5 @@
 import base64
+import io
 import struct
 import unittest
 
@@ -161,6 +162,55 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(stats["value_count"], 3)
         self.assertEqual(stats["duplicate_sibling_names"], 1)
         self.assertEqual(self.codec.encode(document), before)
+
+    def test_decode_uses_read_only_memoryviews_for_payloads(self):
+        source = bytearray(packed_fixture(trailing=b"tail"))
+        document = self.codec.decode(source)
+        first = document.root.children[0]
+        self.assertIsInstance(first.raw_data, memoryview)
+        self.assertTrue(first.raw_data.readonly)
+        self.assertIsInstance(document.trailing_data, memoryview)
+        source[-1] = ord("X")
+        self.assertEqual(bytes(document.trailing_data), b"tail")
+        self.assertEqual(
+            self.codec.encode(document), packed_fixture(trailing=b"tail"))
+
+    def test_streaming_encoder_matches_bytes_encoder_for_rebuilds(self):
+        document = self.codec.decode(packed_fixture())
+        document.root.add_child(PackedNode(
+            name="streamed", node_kind="value", data_type=TYPE_STRING,
+            raw_data=b"large-payload" * 100))
+        expected = self.codec.encode(document)
+        output = io.BytesIO()
+        written = self.codec.encode_to(document, output)
+        self.assertEqual(written, len(expected))
+        self.assertEqual(output.getvalue(), expected)
+
+    def test_streaming_encoder_supports_short_writes(self):
+        document = self.codec.decode(packed_fixture())
+        document.root.children[0].raw_data = b"changed"
+        expected = self.codec.encode(document)
+
+        class ShortWriter:
+            def __init__(self):
+                self.output = bytearray()
+
+            def write(self, data):
+                count = min(3, len(data))
+                self.output.extend(data[:count])
+                return count
+
+        writer = ShortWriter()
+        written = self.codec.encode_to(document, writer)
+        self.assertEqual(written, len(expected))
+        self.assertEqual(bytes(writer.output), expected)
+
+    def test_streaming_encoder_preserves_original_unknown_version(self):
+        data = MAGIC_BYTES + bytes((7,)) + b"name" + bytes((0, 0)) + _node()
+        document = self.codec.decode(data, allow_unknown_version=True)
+        output = io.BytesIO()
+        self.assertEqual(self.codec.encode_to(document, output), len(data))
+        self.assertEqual(output.getvalue(), data)
 
 
 class ResourceWorkerTests(unittest.TestCase):
