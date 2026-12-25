@@ -35,6 +35,7 @@ class VisualProcessedWorker:
                 "text": result["text"],
                 "original_text": result["text"],
                 "raw_base64": result["raw_base64"],
+                "had_utf8_bom": result.get("had_utf8_bom", False),
                 "source_size": len(raw),
                 "xml_valid": True,
             }
@@ -54,7 +55,10 @@ class VisualProcessedWorker:
                 raise ValueError("visual_processed XML text must be a string")
             import xml.etree.ElementTree as ET
             ET.fromstring(text)
-            return text.encode("utf-8")
+            payload = text.encode("utf-8")
+            if document.get("had_utf8_bom"):
+                payload = b"\\xef\\xbb\\xbf" + payload
+            return payload
         raise ValueError("Unsupported .visual_processed worker document")
 
     def validate(self, data):
