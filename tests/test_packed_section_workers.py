@@ -147,6 +147,18 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn("<name>Tank</name>", document["text"])
         self.assertEqual(worker.encode(document), data)
 
+    def test_bigworld_vector_and_blob_scalar_inference(self):
+        from include.resource_workspace import encode_packed_section_bytes
+        source = (
+            b"<root><vector>1.000000 2.000000 3.000000</vector>"
+            b"<text>1 2 3</text><blob>SGVsbG8=</blob></root>")
+        document = PackedSectionCodec().decode(
+            encode_packed_section_bytes(source))
+        vector, text_value, blob = document.root.children
+        self.assertEqual((vector.data_type, len(vector.raw_data)), (3, 12))
+        self.assertEqual((text_value.data_type, text_value.raw_data), (1, b"1 2 3"))
+        self.assertEqual((blob.data_type, blob.raw_data), (5, b"Hello"))
+
     def test_matrix34_uses_bigworld_float_blob_and_restores_rows(self):
         from include.resource_workspace import (
             encode_packed_section_bytes, decode_packed_section_bytes)
@@ -163,7 +175,8 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertEqual(len(matrix.raw_data), 48)
         restored = __import__("xml.etree.ElementTree", fromlist=["ElementTree"])
         root = restored.fromstring(decode_packed_section_bytes(packed))
-        self.assertEqual(root.find("transform/row3").text, "4 5 6")
+        self.assertEqual(
+            root.find("transform/row3").text, "4.000000 5.000000 6.000000")
 
     def test_bigworld_bool_false_uses_empty_payload(self):
         from include.resource_workspace import encode_packed_section_bytes
