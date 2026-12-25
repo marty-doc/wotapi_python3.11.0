@@ -371,7 +371,7 @@ def decode_packed_section_metadata(data):
     while True:
         if position >= len(data):
             raise ValueError("PackedSection string table terminator is missing")
-        end = data.find(b"\\x00", position)
+        end = data.find(b"\x00", position)
         if end < 0:
             raise ValueError("PackedSection string table is truncated")
         if end == position:
@@ -462,7 +462,7 @@ def encode_packed_section_metadata(metadata):
         raise ValueError("PackedSection string table exceeds uint16 indices")
     encoded_names = []
     for name in string_table:
-        if not isinstance(name, str) or "\\x00" in name:
+        if not isinstance(name, str) or "\x00" in name:
             raise ValueError("Invalid PackedSection string table entry")
         encoded_names.append(name.encode("utf-8"))
 
@@ -492,7 +492,7 @@ def encode_packed_section_metadata(metadata):
             name_index = child.get("name_index")
             if name_index is None:
                 name = child.get("name")
-                if not isinstance(name, str) or "\\x00" in name:
+                if not isinstance(name, str) or "\x00" in name:
                     raise ValueError("PackedSection child name is invalid")
                 try:
                     name_index = string_table.index(name)
@@ -524,7 +524,7 @@ def encode_packed_section_metadata(metadata):
         return header + b"".join(records) + b"".join(payloads)
 
     root_raw = write_node(metadata["root"])
-    table = b"".join(name + b"\\x00" for name in encoded_names) + b"\\x00"
+    table = b"".join(name + b"\x00" for name in encoded_names) + b"\x00"
     return struct.pack("<I", PACKED_SECTION_MAGIC) + bytes((version,)) + table + root_raw
 
 
@@ -551,9 +551,9 @@ def export_packed_metadata_resource(packed_path, destination_path=None,
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_metadata_", suffix=".tmp", dir=str(destination.parent))
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as stream:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
             json.dump(metadata, stream, ensure_ascii=False, indent=2)
-            stream.write("\\n")
+            stream.write("\n")
         os.replace(temporary_name, str(destination))
     except Exception:
         try:
