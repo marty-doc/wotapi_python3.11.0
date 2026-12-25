@@ -182,7 +182,7 @@ class PackedSectionCodec:
         if layout not in ("auto", "HI", "IH"):
             raise ValueError("layout must be auto, HI, or IH")
         names, position = self._read_string_table(raw)
-        errors = []
+        errors, candidates = [], []
         for selected in (("HI", "IH") if layout == "auto" else (layout,)):
             counter = [0]
             try:
@@ -195,10 +195,22 @@ class PackedSectionCodec:
                     metadata={"node_count": counter[0],
                               "source_sha256": hashlib.sha256(raw).hexdigest()})
                 doc.metadata["original_tree"] = self._fingerprint(doc)
-                return doc
+                candidates.append(doc)
             except (PackedSectionError, struct.error, IndexError) as exc:
                 errors.append("%s: %s" % (selected, exc))
-        raise PackedSectionFormatError("Unable to parse PackedSection: " + "; ".join(errors))
+        if len(candidates) == 2:
+            first, second = candidates
+            first_tree = (first.string_table, self._node_signature(first.root),
+                          first.trailing_data)
+            second_tree = (second.string_table, self._node_signature(second.root),
+                           second.trailing_data)
+            if first_tree != second_tree:
+                raise PackedSectionFormatError(
+                    "PackedSection record layout is ambiguous; specify layout='HI' or 'IH'")
+        if candidates:
+            return candidates[0]
+        raise PackedSectionFormatError(
+            "Unable to parse PackedSection: " + "; ".join(errors))
 
     def _read_string_table(self, data):
         pos, names, total = 5, [], 0
