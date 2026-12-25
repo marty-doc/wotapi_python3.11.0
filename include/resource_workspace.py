@@ -230,8 +230,8 @@ def _format_xml_four_spaces(data):
                 child.tail = None
             return
 
-        child_indent = "\\n" + "    " * (depth + 1)
-        closing_indent = "\\n" + "    " * depth
+        child_indent = "\n" + "    " * (depth + 1)
+        closing_indent = "\n" + "    " * depth
         element.text = child_indent
 
         for child in children:
