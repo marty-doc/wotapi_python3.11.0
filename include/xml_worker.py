@@ -49,7 +49,13 @@ def _packed_to_element(node, name, string_table):
     if node.data_type == TYPE_ENCRYPTED_BLOB and not node.raw_data:
         raise ValueError("invalid node value type 6: empty encrypted payload")
     element = ET.Element(name)
-    if node.data_type != 0 or node.raw_data:
+    if node.data_type == TYPE_FLOAT and len(node.raw_data) == 48:
+        values = struct.unpack("<12f", node.raw_data)
+        for row_index in range(4):
+            row = ET.SubElement(element, "row%d" % row_index)
+            row.text = " ".join(
+                "%.9g" % value for value in values[row_index * 3:row_index * 3 + 3])
+    elif node.data_type != 0 or node.raw_data:
         element.text = _scalar_text(node.data_type, node.raw_data)
     for child in node.children:
         child_name = string_table[child.name_index]
@@ -58,6 +64,14 @@ def _packed_to_element(node, name, string_table):
             continue
         if child.node_kind == "section":
             child_element = _packed_to_element(child, child_name, string_table)
+        elif child.data_type == TYPE_FLOAT and len(child.raw_data) == 48:
+            child_element = ET.Element(child_name)
+            values = struct.unpack("<12f", child.raw_data)
+            for row_index in range(4):
+                row = ET.SubElement(child_element, "row%d" % row_index)
+                row.text = " ".join(
+                    "%.9g" % value
+                    for value in values[row_index * 3:row_index * 3 + 3])
         else:
             child_element = ET.Element(child_name)
             child_element.text = _scalar_text(child.data_type, child.raw_data)
@@ -141,7 +155,7 @@ def _matrix_values(element):
     for child in children:
         if child.tag not in ("row0", "row1", "row2", "row3"):
             return None
-        if child.tag in by_name or list(child):
+        if child.attrib or child.tag in by_name or list(child):
             return None
         by_name[child.tag] = child
     if len(by_name) != 4:
