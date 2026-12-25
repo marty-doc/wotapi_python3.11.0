@@ -618,13 +618,10 @@ def decode_packed_section_typed(data, resource_extension):
         type_id = node["type"]
         raw = base64.b64decode(node.get("data_b64", "").encode("ascii"))
         result = {
-            "name": name, "node_kind": "section" if type_id == 0 else "value",
-            "type": "section" if type_id == 0 else "unknown",
-            "type_id": type_id, "children": []
+            "name": name, "node_kind": "section", "type": "section",
+            "type_id": 0, "children": []
         }
-        if type_id != 0:
-            result.update(_legacy_packed_value(type_id, raw))
-        elif raw:
+        if type_id != 0 or raw:
             result["self_value"] = _legacy_packed_value(type_id, raw)
         for child in node.get("children", []):
             child_name = strings[child["name_index"]]
@@ -738,7 +735,7 @@ def encode_packed_section_typed(document, resource_extension=None):
         own = node.get("self_value")
         own_type, own_raw = ((0, b"") if own is None else
                              _legacy_typed_value_bytes(own, warnings))
-        if own_type < 0 or own_type > 15 or own_type == 0 and own_raw:
+        if own_type < 0 or own_type > 15:
             raise ValueError("Invalid PackedSection own scalar type")
         records, payloads, total = [], [own_raw], len(own_raw)
         for child in children:
