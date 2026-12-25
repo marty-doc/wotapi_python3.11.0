@@ -873,6 +873,8 @@ def decode_packed_resource(path, res_root, overwrite=False):
 
         # Validate the staged bytes from disk before publishing any result.
         ET.parse(str(temporary))
+        decoded_size = int(temporary.stat().st_size)
+        decoded_digest = _sha256_file(temporary)
         shutil.copystat(str(path), str(temporary))
         if replace_in_place:
             os.replace(str(temporary), str(path))
@@ -906,8 +908,8 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "source_project_path": relative_source,
         "decoded_project_path": decoded_project_path,
         "source_sha256": hashlib.sha256(raw).hexdigest(),
-        "decoded_sha256": _sha256_file(final_path),
-        "size": int(final_path.stat().st_size),
+        "decoded_sha256": decoded_digest,
+        "size": decoded_size,
         "decoded_at": int(time.time()),
         "decoder": "PackedSection-v0",
         "in_place_replacement": bool(replace_in_place),
@@ -926,7 +928,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "decoded": True,
         "path": str(final_path),
         "source_path": str(path),
-        "size": int(final_path.stat().st_size),
+        "size": decoded_size,
         "replaced_exported_xml": bool(path.suffix.lower() == ".xml"),
         "replaced_source": bool(replace_in_place),
         "stale_decoded_sibling_removed": stale_sibling_removed,
