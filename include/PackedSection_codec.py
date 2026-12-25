@@ -392,6 +392,11 @@ class PackedSectionCodec:
             errors.append("Unsupported version %r" % document.version)
         if document.record_layout not in ("HI", "IH"):
             errors.append("Unsupported record layout")
+        if not isinstance(document.trailing_data, (bytes, bytearray, memoryview)):
+            errors.append("trailing_data must be a bytes-like object")
+        elif (isinstance(document.trailing_data, memoryview)
+                and not document.trailing_data.c_contiguous):
+            errors.append("trailing_data memoryview must be contiguous")
         if len(document.string_table) > MAX_STRING_TABLE_ENTRIES:
             errors.append("String table exceeds 16-bit table capacity")
         for name in document.string_table:
