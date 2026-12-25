@@ -250,7 +250,6 @@ def _format_xml_four_spaces(data):
 PACKED_SECTION_MAGIC = 0x62A14E45
 
 
-
 def decode_packed_section_bytes(data, root_name="root"):
     """Decode PackedSection bytes to formatted XML through the shared codec."""
     from .PackedSection_codec import PackedSectionCodec
@@ -272,6 +271,7 @@ def encode_packed_section_metadata(metadata):
     from .PackedSection_codec import PackedSectionCodec, PackedSectionDocument
     document = PackedSectionDocument.from_dict(metadata)
     return PackedSectionCodec().encode(document, mode="preserve")
+
 
 def _legacy_packed_value(type_id, raw):
     """Build the legacy typed-worker scalar while retaining exact source bytes."""
@@ -311,7 +311,6 @@ def _legacy_packed_value(type_id, raw):
         "value_display": value, "original_value": value,
         "raw_base64": encoded
     }
-
 
 
 def decode_packed_section_typed(data, resource_extension):
@@ -401,7 +400,8 @@ def encode_packed_section_typed(document, resource_extension=None):
         raise ValueError("JSON is not a BigWorldPackedSection document")
     extension = str(resource_extension or document.get("resource_extension") or "").lower()
     if extension not in (".model", ".visual_processed", ".visual"):
-        raise ValueError("Typed PackedSection encoding supports .model, .visual and .visual_processed")
+        raise ValueError(
+            "Typed PackedSection encoding supports .model, .visual and .visual_processed")
     declared = document.get("resource_extension")
     if declared not in (None, extension):
         raise ValueError("Typed JSON belongs to another resource type")
@@ -467,6 +467,7 @@ def encode_visual_text_document(document):
     """Encode .visual through its extension Worker."""
     from .visual_worker import VisualWorker
     return VisualWorker().encode(document)
+
 
 def export_packed_metadata_resource(packed_path, destination_path=None,
                                     overwrite=False):
