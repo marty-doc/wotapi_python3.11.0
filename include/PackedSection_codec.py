@@ -223,7 +223,7 @@ class PackedNode:
             if len(self.raw_data) == 4:
                 return struct.unpack("<f", self.raw_data)[0]
         if self.data_type == TYPE_INT:
-            return float(self.as_int64(default))
+            return float(self.as_int(default))
         try:
             return float(self.as_string().strip().split()[0])
         except (ValueError, IndexError):
@@ -590,7 +590,7 @@ def scalar_to_text(type_id, raw_data, *, blob_format="base64"):
         values = decode_scalar(TYPE_FLOAT, raw)
         if len(values) == 12:
             return ""
-        return " ".join("%.9g" % value for value in values)
+        return " ".join("%.6f" % value for value in values)
     if type_id == TYPE_BOOL:
         return "true" if raw else "false"
     if type_id == TYPE_BLOB:
