@@ -173,9 +173,37 @@ def _format_xml_four_spaces(data):
     nested sections. xml:space="preserve" disables formatting in that subtree.
     The XML declaration is deliberately omitted from the output.
     """
+    import io
     import xml.etree.ElementTree as ET
 
+    # ElementTree normally discards namespace declarations and may rename
+    # prefixes. Register the original prefixes and retain declarations that
+    # are present in the source but not referenced by expanded element/attr
+    # names, so BigWorld-specific declarations such as xmlref survive.
+    namespace_map = []
+    for unused_event, namespace in ET.iterparse(
+            io.BytesIO(data), events=("start-ns",)):
+        prefix, uri = namespace
+        namespace_map.append((prefix, uri))
+        if prefix not in ("xml", "xmlns"):
+            ET.register_namespace(prefix, uri)
+
     root = ET.fromstring(data)
+
+    def namespace_is_used(uri):
+        for node in root.iter():
+            if isinstance(node.tag, str) and node.tag.startswith("{%s}" % uri):
+                return True
+            for attribute_name in node.attrib:
+                if attribute_name.startswith("{%s}" % uri):
+                    return True
+        return False
+
+    for prefix, uri in namespace_map:
+        if prefix in ("xml", "xmlns") or namespace_is_used(uri):
+            continue
+        declaration = "xmlns" if not prefix else "xmlns:" + prefix
+        root.set(declaration, uri)
 
     def format_element(element, depth, inherited_preserve=False):
         space = element.attrib.get(
