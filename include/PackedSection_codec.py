@@ -568,8 +568,8 @@ class PackedSectionCodec:
             written += self._write_all(writer, bytes((0,)))
         written += self._write_all(writer, bytes((0,)))
         written += self._write_node_to(
-            writer, document.root, indexes, layout,
-            mode == "preserve", names)
+            writer, document.root, indexes, layout, depth=0,
+            preserve_indices=(mode == "preserve"), string_table=names)
         if document.trailing_data:
             written += self._write_all(writer, document.trailing_data)
         return written
