@@ -2,13 +2,12 @@
 from __future__ import annotations
 import base64
 import math
-import re
 import struct
 import xml.etree.ElementTree as ET
 from .PackedSection_codec import (
     PackedSectionCodec, PackedSectionDocument, PackedNode,
     TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL, TYPE_BLOB,
-    TYPE_ENCRYPTED_BLOB,
+    TYPE_ENCRYPTED_BLOB, infer_scalar_from_text,
 )
 
 
@@ -123,43 +122,19 @@ def format_xml_bytes(data):
     return (b"\xef\xbb\xbf" if bom else b"") + result
 
 
+def _xml_float_formatter(values):
+    rounded = tuple(
+        struct.unpack("<f", struct.pack("<f", value))[0]
+        for value in values)
+    if not all(math.isfinite(value) for value in rounded):
+        raise ValueError("Non-finite FLOAT values are not inferred")
+    return " ".join("%.6f" % value for value in rounded)
+
+
 def _infer_xml_scalar(value):
-    value = value if value is not None else ""
-    if value == "":
-        return TYPE_STRING, b""
-    if value == "true" or value == "false":
-        return TYPE_BOOL, b"\x01" if value == "true" else b""
-    if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
-        number = int(value, 10)
-        if -(1 << 63) <= number <= (1 << 63) - 1:
-            if number == 0:
-                return TYPE_INT, b""
-            for fmt, low, high in (
-                    ("<b", -128, 127), ("<h", -32768, 32767),
-                    ("<i", -2147483648, 2147483647),
-                    ("<q", -(1 << 63), (1 << 63) - 1)):
-                if low <= number <= high:
-                    return TYPE_INT, struct.pack(fmt, number)
-    if value == value.strip():
-        parts = value.split()
-        if 1 <= len(parts) <= 4:
-            try:
-                values = [struct.unpack(
-                    "<f", struct.pack("<f", float(part)))[0] for part in parts]
-            except (ValueError, OverflowError, struct.error):
-                values = []
-            if values and all(math.isfinite(item) for item in values):
-                canonical = " ".join("%.6f" % item for item in values)
-                if value == canonical:
-                    return TYPE_FLOAT, struct.pack(
-                        "<" + "f" * len(values), *values)
-    try:
-        blob = base64.b64decode(value.encode("ascii"), validate=True)
-    except (ValueError, UnicodeEncodeError):
-        blob = None
-    if blob is not None and base64.b64encode(blob).decode("ascii") == value:
-        return TYPE_BLOB, blob
-    return TYPE_STRING, value.encode("utf-8")
+    return infer_scalar_from_text(
+        value if value is not None else "",
+        float_formatter=_xml_float_formatter)
 
 
 def _matrix_values(element):
