@@ -410,10 +410,16 @@ def encode_packed_section_bytes(xml_data):
     else:
         xml_bytes = bytes(xml_data)
     import io
-    namespace_declarations = []
-    for unused_event, namespace in ET.iterparse(
-            io.BytesIO(xml_bytes), events=("start-ns",)):
-        namespace_declarations.append(namespace)
+    namespace_by_element = {}
+    pending_namespaces = []
+    for event, value in ET.iterparse(
+            io.BytesIO(xml_bytes), events=("start-ns", "start")):
+        if event == "start-ns":
+            pending_namespaces.append(value)
+        else:
+            if pending_namespaces:
+                namespace_by_element[id(value)] = list(pending_namespaces)
+                pending_namespaces = []
     root = ET.fromstring(xml_bytes)
 
     names = []
@@ -453,10 +459,9 @@ def encode_packed_section_bytes(xml_data):
         # Namespace declarations are encoded as scalar children before the
         # regular child sections, matching the established WoT convention.
         namespace_items = []
-        if element is root:
-            for prefix, uri in namespace_declarations:
-                attr_name = "xmlns" if not prefix else "xmlns:" + prefix
-                namespace_items.append((attr_name, uri))
+        for prefix, uri in namespace_by_element.get(id(element), []):
+            attr_name = "xmlns" if not prefix else "xmlns:" + prefix
+            namespace_items.append((attr_name, uri))
         for attr_name, attr_value in element.attrib.items():
             if attr_name == "xmlns" or attr_name.startswith("xmlns:"):
                 namespace_items.append((attr_name, attr_value))
@@ -509,9 +514,8 @@ def encode_packed_section_bytes(xml_data):
     # table must be built before the root payload is emitted. Build twice:
     # first pass reserves every child name, second pass creates descriptors.
     def collect(element):
-        if element is root:
-            for prefix, unused_uri in namespace_declarations:
-                add_name("xmlns" if not prefix else "xmlns:" + prefix)
+        for prefix, unused_uri in namespace_by_element.get(id(element), []):
+            add_name("xmlns" if not prefix else "xmlns:" + prefix)
         for key in element.attrib:
             if key == "xmlns" or key.startswith("xmlns:"):
                 add_name(key)
