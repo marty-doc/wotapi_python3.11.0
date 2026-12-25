@@ -8,6 +8,7 @@ from .PackedSection_codec import (
 
 
 def scalar_document_value(type_id, raw):
+    raw = bytes(raw)
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
