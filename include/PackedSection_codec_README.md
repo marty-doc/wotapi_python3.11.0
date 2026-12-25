@@ -89,14 +89,17 @@ encode operations.
 
 ## Scalar semantics
 
-- `TYPE_BLOB` is raw binary data. `scalar_to_text()` projects it to the
-  Base64 representation used by BigWorld's `DataSection::asString()`.
+- `TYPE_BLOB` is raw binary data. `scalar_to_text()` defaults to the
+  Base64 representation used by BigWorld's `DataSection::asString()`; pass
+  `blob_format="hex"` for a reversible `0x...` diagnostic representation.
+  `scalar_from_text()` reverses either representation.
 - `TYPE_BOOL` follows BigWorld `asBool()`: every non-empty payload is true.
 - `decode_integer_cast()` models signed compact INT decoding followed by a
   requested C++ signed/unsigned integer cast.
 - A 48-byte `TYPE_FLOAT` payload is a Matrix34 (four Vector3 rows).
-  `decode_matrix34()` and `encode_matrix34()` expose that structure without
-  changing the stored binary representation.
+  `decode_matrix34()` and `encode_matrix34()` expose that structure;
+  `PackedNode.is_matrix34` and `matrix34_rows()` expose its virtual rows
+  without inserting synthetic children into the binary tree.
 
 The codec currently decodes PackedSection version 0. It preserves raw payloads
 for all 4-bit type IDs, including types it does not semantically interpret.
