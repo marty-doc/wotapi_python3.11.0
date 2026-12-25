@@ -1,5 +1,6 @@
 import json
 import base64
+import io
 import struct
 import tempfile
 import types
@@ -609,6 +610,17 @@ class ResourceWorkspaceTests(unittest.TestCase):
             [item["name_index"] for item in metadata["root"]["children"]],
             [0, 1])
         self.assertEqual(encode_packed_section_metadata(metadata), packed)
+
+    def test_raw_metadata_codec_streams_to_binary_writer(self):
+        from include.resource_workspace import (
+            decode_packed_section_metadata, encode_packed_section_metadata_to)
+
+        packed = packed_section_fixture()
+        metadata = decode_packed_section_metadata(packed)
+        output = io.BytesIO()
+        written = encode_packed_section_metadata_to(metadata, output)
+        self.assertEqual(written, len(packed))
+        self.assertEqual(output.getvalue(), packed)
 
     def test_raw_metadata_codec_preserves_all_scalar_type_payload_bytes(self):
         from include.resource_workspace import (
