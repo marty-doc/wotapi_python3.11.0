@@ -22,8 +22,8 @@ class ToolsWindow:
         self.log_lines = []
         self.window = tk.Toplevel(parent)
         self.window.title("Tools — resource decoding and decompilation")
-        self.window.geometry("780x430")
-        self.window.minsize(640, 360)
+        self.window.geometry("800x560")
+        self.window.minsize(680, 480)
         self.window.transient(parent)
         self.window.protocol("WM_DELETE_WINDOW", self._close)
         self._build()
