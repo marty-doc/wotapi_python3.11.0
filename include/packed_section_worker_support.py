@@ -28,7 +28,7 @@ def scalar_document_value(type_id, raw):
         kind = "float"
         value = " ".join("%.9g" % item for item in struct.unpack(
             "<" + "f" * (len(raw) // 4), raw))
-    elif type_id == 4 and len(raw) in (0, 1):
+    elif type_id == 4:
         kind = "bool"
         value = "true" if raw else "false"
     elif type_id in (5, 6):
