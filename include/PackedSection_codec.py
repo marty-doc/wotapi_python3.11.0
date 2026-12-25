@@ -23,6 +23,7 @@ DEFAULT_MAX_STRING_TABLE_BYTES = 64 * 1024 * 1024
 MAX_CHILDREN = 32767
 MAX_KEY_INDEX = 32767
 MAX_STRING_TABLE_ENTRIES = 65536
+ZERO_COPY_MIN_BYTES = 256
 
 _HEADER = struct.Struct("<hI")
 _RECORD_HI = struct.Struct("<hI")
@@ -231,6 +232,13 @@ class PackedSectionCodec:
                 raise PackedSectionFormatError("String table exceeds 16-bit table capacity")
             pos = end + 1
 
+    @staticmethod
+    def _payload_slice(data, start, end):
+        length = end - start
+        if length >= ZERO_COPY_MIN_BYTES:
+            return data[start:end]
+        return bytes(data[start:end])
+
     def _parse_node(self, data, offset, limit, names, layout, depth, counter):
         if depth > self.max_depth:
             raise PackedSectionFormatError("Nesting depth exceeds configured limit")
@@ -248,7 +256,7 @@ class PackedSectionCodec:
         payload = records + child_count * 6
         if payload > limit or own_length > limit - payload:
             raise PackedSectionFormatError("Own payload exceeds node boundary")
-        own_raw = data[payload:payload + own_length]
+        own_raw = self._payload_slice(data, payload, payload + own_length)
         cursor = payload + own_length
         previous_end = own_length
         node = PackedNode(node_kind="section", data_type=own_type,
@@ -279,7 +287,7 @@ class PackedSectionCodec:
             else:
                 child = PackedNode(
                     node_kind="value", data_type=child_type,
-                    raw_data=data[cursor:child_end],
+                    raw_data=self._payload_slice(data, cursor, child_end),
                     source_offset=cursor, source_end=child_end)
             child.name = names[name_index]
             child.name_index = name_index
@@ -602,6 +610,7 @@ def is_packed_section(data):
 __all__ = [
     "MAGIC", "MAGIC_BYTES", "VERSION_0",
     "MAX_CHILDREN", "MAX_KEY_INDEX", "MAX_STRING_TABLE_ENTRIES",
+    "ZERO_COPY_MIN_BYTES",
     "TYPE_DATA_SECTION", "TYPE_STRING", "TYPE_INT", "TYPE_FLOAT",
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
