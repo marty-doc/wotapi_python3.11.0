@@ -250,327 +250,28 @@ def _format_xml_four_spaces(data):
 PACKED_SECTION_MAGIC = 0x62A14E45
 
 
+
 def decode_packed_section_bytes(data, root_name="root"):
-    """Decode the BigWorld PackedSection v0 representation to plain XML."""
-    import struct
-    import xml.etree.ElementTree as ET
-
-    def fail(message):
-        raise ValueError("PackedSection decode failed: " + message)
-
-    if len(data) < 5 or struct.unpack("<I", data[:4])[0] != PACKED_SECTION_MAGIC:
+    """Decode PackedSection bytes to formatted XML through the shared codec."""
+    from .PackedSection_codec import PackedSectionCodec
+    from .xml_worker import XMLWorker
+    if not PackedSectionCodec.detect(data):
         return None
-    version = data[4]
-    if version != 0:
-        fail("unsupported version %d" % version)
-
-    pos = 5
-    names = []
-    while True:
-        if pos >= len(data):
-            fail("string table terminator is missing")
-        end = data.find(b"\x00", pos)
-        if end < 0:
-            fail("truncated string table")
-        if end == pos:
-            pos += 1
-            break
-        try:
-            names.append(data[pos:end].decode("utf-8", "strict"))
-        except UnicodeDecodeError as exc:
-            fail("invalid UTF-8 in string table: %s" % exc)
-        pos = end + 1
-
-    def scalar(value_type, raw):
-        if value_type == 1:
-            return raw.decode("utf-8", "strict")
-        if value_type == 2:
-            formats = {0: None, 1: "<b", 2: "<h", 4: "<i", 8: "<q"}
-            if len(raw) not in formats:
-                fail("invalid integer size %d" % len(raw))
-            return "0" if not raw else str(struct.unpack(formats[len(raw)], raw)[0])
-        if value_type == 3:
-            if not raw or len(raw) % 4:
-                fail("invalid float payload")
-            values = struct.unpack("<" + "f" * (len(raw) // 4), raw)
-            return " ".join("%.9g" % value for value in values)
-        if value_type == 4:
-            if len(raw) not in (0, 1):
-                fail("invalid boolean payload")
-            return "true" if raw and raw[0] else "false"
-        if value_type == 5:
-            import base64
-            return base64.b64encode(raw).decode("ascii")
-        if value_type == 6:
-            fail("encrypted value is unsupported")
-        fail("unknown scalar type %d" % value_type)
-
-    def parse_node(offset, limit, tag, depth):
-        if depth > 256 or offset < 0 or offset + 6 > limit:
-            fail("invalid node boundary or excessive nesting")
-        child_count, descriptor = struct.unpack("<HI", data[offset:offset + 6])
-        own_length = descriptor & 0x0fffffff
-        own_type = descriptor >> 28
-        records_start = offset + 6
-        records_end = records_start + child_count * 6
-        if records_end > limit or own_length > limit - records_end:
-            fail("node payload exceeds boundary")
-        element = ET.Element(tag)
-        if own_length:
-            element.text = scalar(own_type, data[records_end:records_end + own_length])
-        elif own_type not in (0, 1, 2, 3, 4, 5):
-            fail("invalid node value type %d" % own_type)
-        cursor = records_end + own_length
-        payload_base = records_end
-        for index in range(child_count):
-            record = records_start + index * 6
-            name_index, child_descriptor = struct.unpack("<HI", data[record:record + 6])
-            child_end = payload_base + (child_descriptor & 0x0fffffff)
-            child_type = child_descriptor >> 28
-            if name_index >= len(names) or child_end < cursor or child_end > limit:
-                fail("invalid child name index or offset")
-            if child_type == 0:
-                child, consumed = parse_node(cursor, child_end, names[name_index], depth + 1)
-                if consumed != child_end:
-                    fail("nested section length mismatch")
-            else:
-                child_name = names[name_index]
-                child_value = scalar(child_type, data[cursor:child_end])
-                # PackedSection stores namespace declarations as scalar
-                # entries. They are XML namespace attributes, not DataSection
-                # child elements; emitting them as tags creates unbound-prefix
-                # parse errors for names such as xmlref.
-                if child_name == "xmlns" or child_name.startswith("xmlns:"):
-                    element.set(child_name, child_value)
-                    cursor = child_end
-                    continue
-                child = ET.Element(child_name)
-                child.text = child_value
-            element.append(child)
-            cursor = child_end
-        return element, cursor
-
-    root, consumed = parse_node(pos, len(data), root_name, 0)
-    if consumed != len(data):
-        fail("unexpected trailing bytes")
-    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    return XMLWorker(PackedSectionCodec()).decode(
+        data, root_name=root_name)["decoded_bytes"]
 
 
 def decode_packed_section_metadata(data):
-    """Decode PackedSection v0 to a lossless raw-byte metadata tree.
-
-    The parser is adapted from the legacy model/visual_processed workers:
-    it detects both child-record layouts (HI and IH), retains every scalar's
-    original type and bytes, and preserves bytes following the root node.
-    """
-    import base64
-    import struct
-
-    if len(data) < 11 or struct.unpack_from("<I", data, 0)[0] != PACKED_SECTION_MAGIC:
-        raise ValueError("Input is not a complete PackedSection file")
-    version = data[4]
-    if version != 0:
-        raise ValueError("Unsupported PackedSection version %d" % version)
-
-    position = 5
-    string_table = []
-    table_bytes = 0
-    while True:
-        if position >= len(data):
-            raise ValueError("PackedSection string table terminator is missing")
-        end = data.find(b"\x00", position)
-        if end < 0:
-            raise ValueError("PackedSection string table is truncated")
-        if end == position:
-            position += 1
-            break
-        table_bytes += end - position + 1
-        if table_bytes > 64 * 1024 * 1024:
-            raise ValueError("PackedSection string table exceeds 64 MiB")
-        string_table.append(data[position:end].decode("utf-8", "strict"))
-        if len(string_table) > 65536:
-            raise ValueError("PackedSection string table exceeds uint16 indices")
-        position = end + 1
-
-    def parse_node(offset, limit, layout, depth, counter):
-        if depth > 256:
-            raise ValueError("PackedSection nesting depth exceeds 256")
-        counter[0] += 1
-        if counter[0] > 1000000:
-            raise ValueError("PackedSection node count exceeds 1,000,000")
-        if offset < 0 or offset + 6 > limit or limit > len(data):
-            raise ValueError("Invalid PackedSection node boundary")
-
-        child_count, own_descriptor = struct.unpack_from("<HI", data, offset)
-        own_type = (own_descriptor >> 28) & 0x0F
-        own_length = own_descriptor & 0x0FFFFFFF
-        records_start = offset + 6
-        payload_start = records_start + child_count * 6
-        if payload_start > limit or own_length > limit - payload_start:
-            raise ValueError("PackedSection node payload exceeds its boundary")
-
-        own_raw = data[payload_start:payload_start + own_length]
-        cursor = payload_start + own_length
-        previous_end = own_length
-        node = {
-            "node_kind": "section",
-            "type": own_type,
-            "data_b64": base64.b64encode(own_raw).decode("ascii"),
-            "children": []
-        }
-
-        for index in range(child_count):
-            record = records_start + index * 6
-            if layout == "HI":
-                child_name_index, child_descriptor = struct.unpack_from(
-                    "<HI", data, record)
-            else:
-                child_descriptor, child_name_index = struct.unpack_from(
-                    "<IH", data, record)
-            child_type = (child_descriptor >> 28) & 0x0F
-            relative_end = child_descriptor & 0x0FFFFFFF
-            if child_name_index >= len(string_table):
-                raise ValueError("PackedSection child name index is out of range")
-            if relative_end < previous_end:
-                raise ValueError("PackedSection child offsets are not monotonic")
-            child_end = payload_start + relative_end
-            if child_end < cursor or child_end > limit:
-                raise ValueError("PackedSection child payload is outside parent")
-
-            if child_type == 0:
-                child, consumed = parse_node(
-                    cursor, child_end, layout, depth + 1, counter)
-                if consumed != child_end:
-                    raise ValueError("PackedSection nested section size mismatch")
-            else:
-                raw = data[cursor:child_end]
-                child = {
-                    "node_kind": "value",
-                    "type": child_type,
-                    "data_b64": base64.b64encode(raw).decode("ascii"),
-                    "children": []
-                }
-            child["name_index"] = child_name_index
-            node["children"].append(child)
-            cursor = child_end
-            previous_end = relative_end
-
-        return node, cursor
-
-    failures = []
-    for layout in ("HI", "IH"):
-        counter = [0]
-        try:
-            root, consumed = parse_node(position, len(data), layout, 0, counter)
-            trailing = data[consumed:]
-            return {
-                "format": "BigWorld PackedSection raw metadata",
-                "version": version,
-                "record_layout": layout,
-                "string_table": string_table,
-                "root": root,
-                "trailing_b64": base64.b64encode(trailing).decode("ascii"),
-                "source_size": len(data),
-                "node_count": counter[0]
-            }
-        except (ValueError, struct.error, IndexError) as exc:
-            failures.append("%s: %s" % (layout, exc))
-    raise ValueError("Unable to parse PackedSection using HI or IH layout: " +
-                     "; ".join(failures))
+    """Return lossless JSON metadata produced by the standalone codec."""
+    from .PackedSection_codec import PackedSectionCodec
+    return PackedSectionCodec().decode(data).to_dict()
 
 
 def encode_packed_section_metadata(metadata):
-    """Rebuild PackedSection from lossless raw metadata without type inference."""
-    import base64
-    import struct
-
-    if metadata.get("format") != "BigWorld PackedSection raw metadata":
-        raise ValueError("Unsupported PackedSection metadata format")
-    version = metadata.get("version", 0)
-    if not isinstance(version, int) or version != 0:
-        raise ValueError("Unsupported PackedSection version %r" % (version,))
-    layout = metadata.get("record_layout", "HI")
-    if layout not in ("HI", "IH"):
-        raise ValueError("Unsupported PackedSection child record layout")
-
-    string_table = list(metadata.get("string_table", []))
-    if len(string_table) > 65536:
-        raise ValueError("PackedSection string table exceeds uint16 indices")
-    encoded_names = []
-    for name in string_table:
-        if not isinstance(name, str) or "\x00" in name:
-            raise ValueError("Invalid PackedSection string table entry")
-        encoded_names.append(name.encode("utf-8"))
-
-    def raw_bytes(value):
-        try:
-            return base64.b64decode(value.encode("ascii"), validate=True)
-        except (AttributeError, UnicodeEncodeError, ValueError) as exc:
-            raise ValueError("Invalid base64 PackedSection payload: %s" % exc)
-
-    def write_node(node, depth=0):
-        if depth > 256:
-            raise ValueError("PackedSection nesting exceeds 256 levels")
-        children = list(node.get("children", []))
-        if len(children) > 65535:
-            raise ValueError("PackedSection node has more than 65535 children")
-        own_type = node.get("type")
-        if not isinstance(own_type, int) or not 0 <= own_type <= 15:
-            raise ValueError("Invalid PackedSection node type")
-        own_raw = raw_bytes(node.get("data_b64", ""))
-        if len(own_raw) > 0x0FFFFFFF:
-            raise ValueError("PackedSection scalar exceeds 28-bit descriptor limit")
-
-        records = []
-        payloads = [own_raw]
-        current_offset = len(own_raw)
-        for child in children:
-            name_index = child.get("name_index")
-            if name_index is None:
-                name = child.get("name")
-                if not isinstance(name, str) or "\x00" in name:
-                    raise ValueError("PackedSection child name is invalid")
-                try:
-                    name_index = string_table.index(name)
-                except ValueError:
-                    if len(string_table) >= 65536:
-                        raise ValueError("PackedSection string table is full")
-                    name_index = len(string_table)
-                    string_table.append(name)
-                    encoded_names.append(name.encode("utf-8"))
-            if not isinstance(name_index, int) or not 0 <= name_index < len(string_table):
-                raise ValueError("PackedSection child name index is invalid")
-
-            child_type = child.get("type")
-            if not isinstance(child_type, int) or not 0 <= child_type <= 15:
-                raise ValueError("Invalid PackedSection child type")
-            is_section = child.get("node_kind") == "section" or (
-                "node_kind" not in child and child_type == 0)
-            if is_section:
-                child_type = 0
-                child_raw = write_node(child, depth + 1)
-            else:
-                child_raw = raw_bytes(child.get("data_b64", ""))
-            current_offset += len(child_raw)
-            if current_offset > 0x0FFFFFFF:
-                raise ValueError("PackedSection node payload exceeds 28-bit limit")
-            descriptor = (child_type << 28) | current_offset
-            record = (struct.pack("<HI", name_index, descriptor)
-                      if layout == "HI" else
-                      struct.pack("<IH", descriptor, name_index))
-            records.append(record)
-            payloads.append(child_raw)
-
-        header = struct.pack(
-            "<HI", len(children), (own_type << 28) | len(own_raw))
-        return header + b"".join(records) + b"".join(payloads)
-
-    root_raw = write_node(metadata["root"])
-    table = b"".join(name + b"\x00" for name in encoded_names) + b"\x00"
-    trailing = raw_bytes(metadata.get("trailing_b64", ""))
-    return (struct.pack("<I", PACKED_SECTION_MAGIC) + bytes((version,)) +
-            table + root_raw + trailing)
-
+    """Rebuild lossless PackedSection metadata using the standalone codec."""
+    from .PackedSection_codec import PackedSectionCodec, PackedSectionDocument
+    document = PackedSectionDocument.from_dict(metadata)
+    return PackedSectionCodec().encode(document, mode="preserve")
 
 def _legacy_packed_value(type_id, raw):
     """Build the legacy typed-worker scalar while retaining exact source bytes."""
@@ -612,47 +313,14 @@ def _legacy_packed_value(type_id, raw):
     }
 
 
+
 def decode_packed_section_typed(data, resource_extension):
-    """Legacy typed-JSON decode path for .model and .visual_processed."""
-    import base64
-
+    """Extension adapter backed by the reusable PackedSection codec."""
+    from .packed_section_worker_support import to_legacy_typed_document
     extension = str(resource_extension).lower()
-    if extension not in (".model", ".visual_processed"):
-        raise ValueError("Typed PackedSection decoding supports .model and .visual_processed")
-    metadata = decode_packed_section_metadata(data)
-    strings = metadata["string_table"]
-
-    def convert(node, name="root"):
-        type_id = node["type"]
-        raw = base64.b64decode(node.get("data_b64", "").encode("ascii"))
-        if node.get("node_kind") == "value":
-            result = {"name": name, "node_kind": "value"}
-            result.update(_legacy_packed_value(type_id, raw))
-            return result
-        result = {
-            "name": name, "node_kind": "section", "type": "section",
-            "type_id": 0, "children": []
-        }
-        if type_id != 0 or raw:
-            result["self_value"] = _legacy_packed_value(type_id, raw)
-        for child in node.get("children", []):
-            child_name = strings[child["name_index"]]
-            result["children"].append(convert(child, child_name))
-        return result
-
-    typed_root = convert(metadata["root"])
-    if metadata.get("trailing_b64"):
-        typed_root["trailing_base64"] = metadata["trailing_b64"]
-    return {
-        "format": "BigWorldPackedSection",
-        "format_version": metadata["version"],
-        "magic": "0x62A14E45",
-        "record_layout": metadata["record_layout"],
-        "resource_extension": extension,
-        "source_size": len(data),
-        "root": typed_root
-    }
-
+    if extension not in (".model", ".visual_processed", ".visual"):
+        raise ValueError("Unsupported PackedSection resource extension")
+    return to_legacy_typed_document(data, extension)
 
 def _legacy_typed_value_bytes(item, warnings):
     import base64
@@ -718,7 +386,7 @@ def encode_packed_section_typed(document, resource_extension=None):
     import base64
     import struct
 
-    if document.get("format") != "BigWorldPackedSection":
+    if document.get("format") == "BigWorldPackedSection" and document.get("packed_section_metadata") is not None:\n        from .packed_section_worker_support import encode_legacy_typed_document\n        return encode_legacy_typed_document(document), []\n\n    if document.get("format") != "BigWorldPackedSection":
         raise ValueError("JSON is not a BigWorldPackedSection document")
     extension = str(resource_extension or document.get("resource_extension") or "").lower()
     if extension not in (".model", ".visual_processed"):
