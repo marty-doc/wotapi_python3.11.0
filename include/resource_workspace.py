@@ -316,6 +316,8 @@ def decode_packed_section_bytes(data, root_name="root"):
         element = ET.Element(tag)
         if own_length:
             element.text = scalar(own_type, data[records_end:records_end + own_length])
+        elif own_type not in (0, 1, 2, 3, 4, 5):
+            fail("invalid node value type %d" % own_type)
         cursor = records_end + own_length
         payload_base = records_end
         for index in range(child_count):
