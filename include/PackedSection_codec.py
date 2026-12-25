@@ -330,7 +330,9 @@ class PackedSectionCodec:
         errors = self.validate(document)
         if errors:
             raise PackedSectionFormatError("; ".join(errors))
-        if (mode == "preserve" and document.original_bytes is not None and
+        if (mode == "preserve" and
+                target_layout in (None, document.record_layout) and
+                document.original_bytes is not None and
                 document.metadata.get("original_tree") == self._fingerprint(document)):
             return document.original_bytes
         layout = target_layout or ("HI" if mode == "canonical" else document.record_layout)
