@@ -315,12 +315,18 @@ def _legacy_packed_value(type_id, raw):
 
 
 def decode_packed_section_typed(data, resource_extension):
-    """Extension adapter backed by the reusable PackedSection codec."""
-    from .packed_section_worker_support import to_legacy_typed_document
+    """Dispatch to the extension Worker; the shared codec owns binary parsing."""
     extension = str(resource_extension).lower()
-    if extension not in (".model", ".visual_processed", ".visual"):
-        raise ValueError("Unsupported PackedSection resource extension")
-    return to_legacy_typed_document(data, extension)
+    if extension == ".model":
+        from .model_worker import ModelWorker
+        return ModelWorker().decode(data)
+    if extension == ".visual_processed":
+        from .visual_processed_worker import VisualProcessedWorker
+        return VisualProcessedWorker().decode(data)
+    if extension == ".visual":
+        from .visual_worker import VisualWorker
+        return VisualWorker().decode(data)
+    raise ValueError("Unsupported PackedSection resource extension")
 
 def _legacy_typed_value_bytes(item, warnings):
     import base64
@@ -447,9 +453,9 @@ def encode_packed_section_typed(document, resource_extension=None):
 
 
 def decode_visual_text_bytes(data):
-    """Decode legacy .visual text/XML while retaining its exact source bytes."""
-    import base64
-    import xml.etree.ElementTree as ET
+    """Decode .visual through its extension Worker while retaining source bytes."""
+    from .visual_worker import VisualWorker
+    return VisualWorker().decode(data)
 
     if len(data) > 16 * 1024 * 1024:
         raise ValueError("Visual text resource exceeds the 16 MiB inspection limit")
@@ -484,7 +490,11 @@ def decode_visual_text_bytes(data):
 
 
 def encode_visual_text_document(document):
-    """Re-encode .visual text; untouched documents reproduce source bytes exactly."""
+    """Encode .visual through its extension Worker."""
+    from .visual_worker import VisualWorker
+    return VisualWorker().encode(document)
+
+def _legacy_encode_visual_text_document(document):
     import base64
 
     if document.get("format") != "BigWorldVisualText":
@@ -572,6 +582,14 @@ def encode_packed_metadata_resource(metadata_path, destination_path=None,
         packed, warnings = encode_packed_section_typed(metadata, extension)
     elif document_format == "BigWorldVisualText":
         packed = encode_visual_text_document(metadata)
+        warnings = []
+    elif document_format == "BigWorldModelXML":
+        from .model_worker import ModelWorker
+        packed = ModelWorker().encode(metadata)
+        warnings = []
+    elif document_format == "BigWorldVisualProcessedXML":
+        from .visual_processed_worker import VisualProcessedWorker
+        packed = VisualProcessedWorker().encode(metadata)
         warnings = []
     else:
         raise ValueError("Unsupported decoded resource JSON format")
