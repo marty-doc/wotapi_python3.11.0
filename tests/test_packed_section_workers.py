@@ -1,6 +1,8 @@
 import base64
 import io
+import os
 import struct
+import tempfile
 import unittest
 
 from include.PackedSection_codec import (
@@ -274,6 +276,58 @@ class PackedSectionCodecTests(unittest.TestCase):
         value = scalar_document_value(TYPE_FLOAT, b"")
         self.assertEqual(value["type"], "float")
         self.assertEqual(value["value"], "")
+
+    def test_memory_mapped_file_decode_materializes_and_closes(self):
+        payload = b"large-resource-payload-" * 40
+        root = _node(0, b"", [(0, TYPE_STRING, payload)])
+        raw = MAGIC_BYTES + b"\x00" + b"large\x00\x00" + root
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "large.model")
+            with open(path, "wb") as stream:
+                stream.write(raw)
+
+            document = self.codec.decode_file(
+                path, profile=WOT_CLIENT_PROFILE)
+            self.assertTrue(document.is_memory_mapped)
+            self.assertIsInstance(document.original_bytes, memoryview)
+            self.assertIsInstance(
+                document.root.children[0].raw_data, memoryview)
+            self.assertEqual(self.codec.encode(document), raw)
+
+            self.assertTrue(document.close())
+            self.assertFalse(document.is_memory_mapped)
+            self.assertIsInstance(document.original_bytes, bytes)
+            self.assertIsInstance(document.root.children[0].raw_data, bytes)
+            self.assertEqual(self.codec.encode(document), raw)
+
+    def test_memory_mapped_file_close_waits_for_external_views(self):
+        payload = b"x" * 400
+        root = _node(0, b"", [(0, TYPE_STRING, payload)])
+        raw = MAGIC_BYTES + b"\x00" + b"large\x00\x00" + root
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "large.model")
+            with open(path, "wb") as stream:
+                stream.write(raw)
+            document = self.codec.decode_file(
+                path, profile=WOT_CLIENT_PROFILE)
+            external_view = document.root.children[0].raw_data
+            self.assertFalse(document.close())
+            self.assertTrue(document.is_memory_mapped)
+            external_view.release()
+            self.assertTrue(document.close())
+            self.assertFalse(document.is_memory_mapped)
+
+    def test_non_mapped_file_decode_owns_bytes(self):
+        raw = packed_fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "resource.bin")
+            with open(path, "wb") as stream:
+                stream.write(raw)
+            document = self.codec.decode_file(
+                path, use_mmap=False, profile=WOT_CLIENT_PROFILE)
+            self.assertFalse(document.is_memory_mapped)
+            self.assertIsInstance(document.original_bytes, bytes)
+            self.assertEqual(self.codec.encode(document), raw)
 
     def test_explicit_wot_profile_decodes_real_repository_model(self):
         raw = base64.b64decode(WOT_CYLINDER_MODEL_B64)
