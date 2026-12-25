@@ -169,19 +169,24 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertIn(
                 '<root>\n    <child>abc</child>\n</root>', content)
 
-    def test_xml_formatter_preserves_mixed_content_and_xml_space(self):
+    def test_xml_formatter_rejects_unsupported_mixed_text_and_preserves_xml_space(self):
         from include.resource_workspace import _format_xml_four_spaces
 
         mixed = b'<root>before <b>bold</b> after</root>'
-        formatted_mixed = _format_xml_four_spaces(mixed)
-        self.assertEqual(
-            formatted_mixed,
-            b'<root>before <b>bold</b> after</root>')
+        with self.assertRaisesRegex(ValueError, "Text after a child section"):
+            _format_xml_four_spaces(mixed)
 
         preserved = (b'<root xml:space="preserve"><a><b>text</b></a>'
                      b'</root>')
         formatted_preserved = _format_xml_four_spaces(preserved)
-        self.assertNotIn(b'\n', formatted_preserved)
+        self.assertNotIn(b'\\n', formatted_preserved)
+
+    def test_xml_formatter_rejects_text_between_structural_children(self):
+        from include.resource_workspace import _format_xml_four_spaces
+
+        with self.assertRaisesRegex(ValueError, "Text between child sections"):
+            _format_xml_four_spaces(
+                b'<root><first />meaningful text<second /></root>')
 
     def test_existing_decoded_sibling_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -406,6 +411,28 @@ class ResourceWorkspaceTests(unittest.TestCase):
         self.assertEqual(_format_xml_four_spaces(b"<root></root>"), b"<root />")
         self.assertEqual(_format_xml_four_spaces(b"<root />"), b"<root />")
 
+
+    def test_encode_packed_resource_writes_sibling_and_keeps_xml_source(self):
+        from include.resource_workspace import (
+            encode_packed_resource, decode_packed_section_bytes)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "sample.xml"
+            destination = root / "sample.xml.packed"
+            original = b'<root><item>1531<count>2</count></item></root>'
+            source.write_bytes(original)
+
+            result = encode_packed_resource(source, destination)
+
+            self.assertTrue(result["encoded"])
+            self.assertTrue(result["roundtrip_validated"])
+            self.assertEqual(source.read_bytes(), original)
+            packed = destination.read_bytes()
+            self.assertEqual(struct.unpack("<I", packed[:4])[0], 0x62A14E45)
+            decoded = ET.fromstring(decode_packed_section_bytes(packed, "root"))
+            self.assertEqual(decoded.find("item").text, "1531")
+            self.assertEqual(decoded.find("item/count").text, "2")
 
     def test_packed_encoder_supports_scalar_plus_children_and_repeated_tags(self):
         from include.resource_workspace import (
