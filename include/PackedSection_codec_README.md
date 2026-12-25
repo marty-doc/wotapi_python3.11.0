@@ -157,11 +157,15 @@ XML text when the result must be encoded back to PackedSection.
   and unknown scalar types remain non-editable unless their raw payload is
   explicitly preserved.
 - New child nodes may use `name_index=None`; the Worker appends the name to
-  the existing string table. Existing indices and duplicate string-table
-  entries are retained.
+  the existing string table. Renaming an existing node appends or reuses a
+  matching name without changing the old table entry used by other nodes.
+  Existing indices and duplicate string-table entries are retained.
 - Removing or reordering list entries is supported and does not collapse
-  duplicate tags. Matrix34 values retain their packed 48-byte representation
-  unless explicitly replaced with another node representation.
+  duplicate tags.
+- A 48-byte FLOAT Matrix34 exposes editable `matrix34_rows` (four rows of
+  three floats). Unchanged rows reuse the original 48 bytes; edited rows are
+  repacked as the same FLOAT type. The shared typed adapter provides this
+  behavior to XML, MODEL, and VISUAL_PROCESSED Workers.
 - The original binary stream is returned unchanged when the typed sidecar has
   not been edited. Text-only edits to the rendered XML are intentionally not
   treated as a safe PackedSection edit path.
