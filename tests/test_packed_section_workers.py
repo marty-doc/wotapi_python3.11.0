@@ -761,13 +761,15 @@ class ResourceWorkerTests(unittest.TestCase):
         children = document["typed_document"]["root"]["children"]
         duplicates = [item for item in children if item["name"] == "duplicate"]
         original_index = duplicates[0]["name_index"]
+        expected_new_index = len(
+            document["typed_document"]["packed_section_metadata"]["string_table"])
         duplicates[0]["name"] = "renamed_duplicate"
 
         rebuilt = worker.encode(document)
         decoded = worker.decode(rebuilt)
         rebuilt_children = decoded["typed_document"]["root"]["children"]
         self.assertEqual(rebuilt_children[0]["name"], "renamed_duplicate")
-        self.assertEqual(rebuilt_children[0]["name_index"], original_index + 1)
+        self.assertEqual(rebuilt_children[0]["name_index"], expected_new_index)
         self.assertEqual(rebuilt_children[1]["name"], "duplicate")
         self.assertEqual(rebuilt_children[1]["name_index"], original_index + 1)
 
