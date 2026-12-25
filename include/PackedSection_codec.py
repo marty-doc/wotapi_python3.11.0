@@ -51,16 +51,29 @@ class PackedSectionProfile:
         return MAX_KEY_INDEX if self.key_index_signed else MAX_KEY_INDEX_U16
 
 
+# C++ stores each ChildRecord as DataPos+KeyPos, but the on-disk
+# stream is logically HI because DataPos is shifted one record forward.
 BIGWORLD_2_0_1_PROFILE = PackedSectionProfile(
-    "bigworld_2_0_1", "IH", True, True, 0x9C)
+    "bigworld_2_0_1", "HI", True, True, 0x9C)
+BIGWORLD_2_0_1_SHIPPED_PROFILE = PackedSectionProfile(
+    "bigworld_2_0_1_shipped", "HI", True, True, 0xC9)
 WOT_CLIENT_PROFILE = PackedSectionProfile(
-    "wot_client", "HI", False, False)
+    "wot_client", "HI", True, True)
 WOT_14_4_1_PROFILE = PackedSectionProfile(
-    "wot_14_4_1", "HI", False, False, 0xC9)
+    "wot_14_4_1", "HI", True, True, 0xC9)
+WOT_U16_COMPAT_PROFILE = PackedSectionProfile(
+    "wot_u16_compat", "HI", False, False)
+LEGACY_IH_COMPAT_PROFILE = PackedSectionProfile(
+    "legacy_ih_compat", "IH", True, True)
 PACKED_SECTION_PROFILES = {
-    BIGWORLD_2_0_1_PROFILE.name: BIGWORLD_2_0_1_PROFILE,
-    WOT_CLIENT_PROFILE.name: WOT_CLIENT_PROFILE,
-    WOT_14_4_1_PROFILE.name: WOT_14_4_1_PROFILE,
+    profile.name: profile for profile in (
+        BIGWORLD_2_0_1_PROFILE,
+        BIGWORLD_2_0_1_SHIPPED_PROFILE,
+        WOT_CLIENT_PROFILE,
+        WOT_14_4_1_PROFILE,
+        WOT_U16_COMPAT_PROFILE,
+        LEGACY_IH_COMPAT_PROFILE,
+    )
 }
 
 
@@ -905,8 +918,9 @@ __all__ = [
     "MAX_CHILDREN", "MAX_KEY_INDEX", "MAX_CHILDREN_U16",
     "MAX_KEY_INDEX_U16", "MAX_STRING_TABLE_ENTRIES", "ZERO_COPY_MIN_BYTES",
     "PackedSectionProfile", "BIGWORLD_2_0_1_PROFILE",
-    "WOT_CLIENT_PROFILE", "WOT_14_4_1_PROFILE",
-    "PACKED_SECTION_PROFILES", "get_profile",
+    "BIGWORLD_2_0_1_SHIPPED_PROFILE", "WOT_CLIENT_PROFILE",
+    "WOT_14_4_1_PROFILE", "WOT_U16_COMPAT_PROFILE",
+    "LEGACY_IH_COMPAT_PROFILE", "PACKED_SECTION_PROFILES", "get_profile",
     "decode_integer_cast", "decode_matrix34", "encode_matrix34",
     "decrypt_encrypted_blob", "encrypt_encrypted_blob", "scalar_to_text",
     "TYPE_DATA_SECTION", "TYPE_STRING", "TYPE_INT", "TYPE_FLOAT",
