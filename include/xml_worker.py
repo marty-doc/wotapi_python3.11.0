@@ -261,7 +261,7 @@ class XMLWorker:
             raise ValueError("XML text must be a string")
         payload = text.encode("utf-8")
         if document.get("had_utf8_bom"):
-            payload = b"\\xef\\xbb\\xbf" + payload
+            payload = b"\xef\xbb\xbf" + payload
         return payload
 
     def encode_packed_section(self, xml_data):
