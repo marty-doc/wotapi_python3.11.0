@@ -521,6 +521,49 @@ class ResourceWorkspaceTests(unittest.TestCase):
             __import__("base64").b64decode(metadata["trailing_b64"]), trailing)
         self.assertEqual(encode_packed_section_metadata(metadata), packed)
 
+    def test_legacy_typed_model_and_visual_processed_codecs_roundtrip(self):
+        from include.resource_workspace import (
+            decode_packed_section_typed, encode_packed_section_typed)
+
+        original = packed_section_fixture()
+        for extension in (".model", ".visual_processed"):
+            with self.subTest(extension=extension):
+                document = decode_packed_section_typed(original, extension)
+                self.assertEqual(document["resource_extension"], extension)
+                encoded, warnings = encode_packed_section_typed(document, extension)
+                self.assertEqual(encoded, original)
+                self.assertEqual(warnings, [])
+
+    def test_legacy_typed_codec_preserves_ih_layout_and_trailing_bytes(self):
+        from include.resource_workspace import (
+            decode_packed_section_typed, encode_packed_section_typed)
+
+        magic = struct.pack("<I", 0x62A14E45)
+        string_table = b"child\\x00\\x00"
+        root_header = struct.pack("<HI", 1, 0)
+        child_record = struct.pack("<IH", 0x10000003, 0)
+        trailing = b"\\x91\\x00\\xfe"
+        original = (magic + b"\\x00" + string_table + root_header +
+                    child_record + b"abc" + trailing)
+        document = decode_packed_section_typed(original, ".model")
+        self.assertEqual(document["record_layout"], "IH")
+        encoded, _ = encode_packed_section_typed(document, ".model")
+        self.assertEqual(encoded, original)
+
+    def test_visual_text_codec_is_byte_exact_and_preserves_encoding(self):
+        from include.resource_workspace import (
+            decode_visual_text_bytes, encode_visual_text_document)
+
+        original = b"\\xef\\xbb\\xbf<visual>\\r\\n  <name>Tank</name>\\r\\n</visual>"
+        document = decode_visual_text_bytes(original)
+        self.assertTrue(document["xml_valid"])
+        self.assertTrue(document["had_utf8_bom"])
+        self.assertEqual(encode_visual_text_document(document), original)
+        document["text"] = document["text"].replace("Tank", "Vehicle")
+        self.assertEqual(
+            encode_visual_text_document(document),
+            b"\\xef\\xbb\\xbf<visual>\\r\\n  <name>Vehicle</name>\\r\\n</visual>")
+
     def test_raw_metadata_codec_is_bit_exact_and_preserves_duplicate_names(self):
         from include.resource_workspace import (
             decode_packed_section_metadata, encode_packed_section_metadata)
