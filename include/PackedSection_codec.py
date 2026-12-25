@@ -146,6 +146,21 @@ class PackedNode:
     def is_section(self):
         return self.node_kind == "section"
 
+    @property
+    def is_matrix34(self):
+        return self.data_type == TYPE_FLOAT and len(self.raw_data) == 48
+
+    def matrix34_rows(self):
+        if not self.is_matrix34:
+            raise PackedSectionFormatError("Node is not a Matrix34 value")
+        return decode_matrix34(self.raw_data)
+
+    def as_string(self, *, blob_format="base64"):
+        if self.data_type == TYPE_DATA_SECTION:
+            return ""
+        return scalar_to_text(
+            self.data_type, self.raw_data, blob_format=blob_format)
+
     def add_child(self, child):
         if not isinstance(child, PackedNode):
             raise TypeError("child must be PackedNode")
@@ -368,14 +383,20 @@ def encrypt_encrypted_blob(raw_data, *, profile=None, key=None):
     return b"\x01" + bytes(value ^ key for value in raw)
 
 
-def scalar_to_text(type_id, raw_data):
-    """Project a typed scalar to BigWorld DataSection::asString-style text."""
+def scalar_to_text(type_id, raw_data, *, blob_format="base64"):
+    """Project a scalar to text without changing its underlying payload.
+
+    TYPE_BLOB defaults to the engine's Base64 asString() form. Hex is useful
+    for lossless diagnostic XML where binary values should remain visibly raw.
+    """
     raw = bytes(raw_data)
     if type_id == TYPE_STRING:
         return raw.decode("utf-8", "surrogateescape")
     if type_id == TYPE_INT:
         return str(decode_scalar(TYPE_INT, raw))
     if type_id == TYPE_FLOAT:
+        if not raw:
+            return ""
         values = decode_scalar(TYPE_FLOAT, raw)
         if len(values) == 12:
             return ""
@@ -383,10 +404,54 @@ def scalar_to_text(type_id, raw_data):
     if type_id == TYPE_BOOL:
         return "true" if raw else "false"
     if type_id == TYPE_BLOB:
-        return base64.b64encode(raw).decode("ascii")
+        if blob_format == "base64":
+            return base64.b64encode(raw).decode("ascii")
+        if blob_format == "hex":
+            return "0x" + raw.hex()
+        raise ValueError("blob_format must be 'base64' or 'hex'")
     if type_id in (TYPE_ENCRYPTED_BLOB, TYPE_ERROR) or type_id > TYPE_ERROR:
         return base64.b64encode(raw).decode("ascii")
     raise PackedSectionFormatError("DATA_SECTION has no scalar text value")
+
+
+def scalar_from_text(type_id, text, *, blob_format="base64"):
+    """Encode an edited scalar text value using an explicit presentation."""
+    if not isinstance(text, str):
+        raise TypeError("Scalar text must be str")
+    if type_id == TYPE_STRING:
+        return encode_scalar(TYPE_STRING, text)
+    if type_id == TYPE_INT:
+        try:
+            return encode_scalar(TYPE_INT, int(text, 10))
+        except ValueError as exc:
+            raise PackedSectionFormatError("Invalid INT text") from exc
+    if type_id == TYPE_FLOAT:
+        if not text.strip():
+            return b""
+        try:
+            values = tuple(float(part) for part in text.split())
+        except ValueError as exc:
+            raise PackedSectionFormatError("Invalid FLOAT text") from exc
+        return encode_scalar(TYPE_FLOAT, values)
+    if type_id == TYPE_BOOL:
+        value = text.strip().lower()
+        if value not in ("true", "false", "1", "0"):
+            raise PackedSectionFormatError("Invalid BOOL text")
+        return encode_scalar(TYPE_BOOL, value in ("true", "1"))
+    if type_id == TYPE_BLOB:
+        try:
+            if blob_format == "base64":
+                return base64.b64decode(text.encode("ascii"), validate=True)
+            if blob_format == "hex":
+                value = text[2:] if text.lower().startswith("0x") else text
+                return bytes.fromhex(value)
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise PackedSectionFormatError("Invalid BLOB text") from exc
+        raise ValueError("blob_format must be 'base64' or 'hex'")
+    if type_id == TYPE_ENCRYPTED_BLOB:
+        raise PackedSectionFormatError(
+            "Encrypted blobs require the explicit encrypt_encrypted_blob helper")
+    raise PackedSectionFormatError("Unsupported scalar type for text encoding")
 
 
 class PackedSectionCodec:
@@ -921,7 +986,8 @@ __all__ = [
     "WOT_14_4_1_PROFILE", "WOT_U16_COMPAT_PROFILE",
     "LEGACY_IH_COMPAT_PROFILE", "PACKED_SECTION_PROFILES", "get_profile",
     "decode_integer_cast", "decode_matrix34", "encode_matrix34",
-    "decrypt_encrypted_blob", "encrypt_encrypted_blob", "scalar_to_text",
+    "decrypt_encrypted_blob", "encrypt_encrypted_blob",
+    "scalar_to_text", "scalar_from_text",
     "TYPE_DATA_SECTION", "TYPE_STRING", "TYPE_INT", "TYPE_FLOAT",
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
