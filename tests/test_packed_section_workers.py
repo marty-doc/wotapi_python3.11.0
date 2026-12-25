@@ -663,6 +663,19 @@ class ResourceWorkerTests(unittest.TestCase):
         parsed = PackedSectionCodec().decode(rebuilt)
         self.assertEqual(parsed.root.children[0].raw_data, b"changed")
 
+    def test_model_and_visual_processed_sidecars_edit_matrix34(self):
+        packed = XMLWorker().encode_packed_section(
+            b"<root><transform><row0>1 0 0</row0><row1>0 1 0</row1>"
+            b"<row2>0 0 1</row2><row3>4 5 6</row3></transform></root>")
+        for worker in (ModelWorker(), VisualProcessedWorker()):
+            with self.subTest(extension=worker.extension):
+                document = worker.decode(packed)
+                matrix = document["root"]["children"][0]
+                matrix["matrix34_rows"][0] = [2.0, 0.0, 0.0]
+                rebuilt = worker.encode(document)
+                node = PackedSectionCodec().decode(rebuilt).root.children[0]
+                self.assertEqual(node.as_matrix34()[0], (2.0, 0.0, 0.0))
+
     def test_model_detects_xml_by_content(self):
         data = b"<model>\n    <name>Tank</name>\n</model>"
         worker = ModelWorker()
