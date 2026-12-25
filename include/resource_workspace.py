@@ -457,6 +457,12 @@ def encode_packed_section_typed(document, resource_extension=None):
     return packed, warnings
 
 
+def decode_visual_text_bytes(data):
+    """Decode .visual content through its extension-specific Worker."""
+    from .visual_worker import VisualWorker
+    return VisualWorker().decode(data)
+
+
 def encode_visual_text_document(document):
     """Encode .visual through its extension Worker."""
     from .visual_worker import VisualWorker
