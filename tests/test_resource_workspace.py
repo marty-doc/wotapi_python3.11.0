@@ -310,6 +310,14 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertFalse((root / "plain_dec.xml").exists())
 
 
+    def test_packed_section_rejects_encrypted_empty_node_value_type(self):
+        packed = (
+            struct.pack("<I", 0x62A14E45) + b"\\x00" + b"\\x00" +
+            struct.pack("<HI", 0, 0x60000000)
+        )
+        with self.assertRaisesRegex(ValueError, "invalid node value type"):
+            decode_packed_section_bytes(packed)
+
     def test_packed_section_namespace_declaration_is_emitted_as_attribute(self):
         magic = struct.pack("<I", 0x62A14E45)
         string_table = b"xmlns:xmlref\x00child\x00\x00"
