@@ -4,36 +4,35 @@ import base64
 import struct
 from .PackedSection_codec import (
     PackedSectionCodec, PackedSectionDocument, PackedNode,
+    WOT_CLIENT_PROFILE, scalar_to_text,
 )
 
 
 def scalar_document_value(type_id, raw):
     raw = bytes(raw)
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        text = raw.decode("latin-1")
-    value = (
-        text.replace("\\", "\\\\").replace("\r", "\\r")
-        .replace("\n", "\\n").replace("\t", "\\t")
-    )
     kind = "unknown"
+    value = None
     if type_id == 1:
         kind = "string"
     elif type_id == 2 and len(raw) in (0, 1, 2, 4, 8):
         kind = "int"
-        fmt = {1: "<b", 2: "<h", 4: "<i", 8: "<q"}.get(len(raw))
-        value = "0" if not raw else str(struct.unpack(fmt, raw)[0])
-    elif type_id == 3 and len(raw) in (4, 8, 12, 16, 48):
+    elif type_id == 3 and len(raw) in (0, 4, 8, 12, 16, 48):
         kind = "float"
-        value = " ".join("%.9g" % item for item in struct.unpack(
-            "<" + "f" * (len(raw) // 4), raw))
     elif type_id == 4:
         kind = "bool"
-        value = "true" if raw else "false"
     elif type_id in (5, 6):
         kind = "blob" if type_id == 5 else "encrypted_blob"
-        value = base64.b64encode(raw).decode("ascii")
+    if kind != "unknown":
+        value = scalar_to_text(type_id, raw)
+    else:
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("latin-1")
+        value = (
+            text.replace("\\\\", "\\\\\\\\").replace("\\r", "\\\\r")
+            .replace("\\n", "\\\\n").replace("\\t", "\\\\t")
+        )
     return {
         "type": kind, "type_id": int(type_id), "value": value,
         "value_display": value, "original_value": value,
@@ -43,7 +42,7 @@ def scalar_document_value(type_id, raw):
 
 def to_legacy_typed_document(data, extension, codec=None):
     codec = codec or PackedSectionCodec()
-    packed = codec.decode(data)
+    packed = codec.decode(data, profile=WOT_CLIENT_PROFILE)
     names = packed.string_table
 
     def convert(node, name="root", name_index=None):
@@ -170,5 +169,6 @@ def encode_legacy_typed_document(document, codec=None):
     root = build(document.get("root", {}), True)
     packed = PackedSectionDocument(
         version=version, string_table=names, root=root,
-        record_layout=layout, trailing_data=trailing)
+        record_layout=layout, trailing_data=trailing,
+        profile_name=metadata.get("profile"))
     return (codec or PackedSectionCodec()).encode(packed, mode="preserve")
