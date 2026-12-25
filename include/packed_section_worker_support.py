@@ -151,10 +151,33 @@ def encode_legacy_typed_document(document, codec=None):
     except (ValueError, UnicodeEncodeError) as exc:
         raise ValueError("Invalid trailing bytes metadata: %s" % exc)
 
+    def resolve_name_index(item, root=False):
+        name = item.get("name")
+        name_index = item.get("name_index")
+        if root:
+            return None
+        if not isinstance(name, str) or not name or "\\x00" in name:
+            raise ValueError("Every non-root typed node needs a valid name")
+        if name_index is None:
+            try:
+                name_index = names.index(name)
+            except ValueError:
+                name_index = len(names)
+                if name_index > 65535:
+                    raise ValueError("PackedSection string table exceeds uint16 indices")
+                names.append(name)
+            item["name_index"] = name_index
+        if (not isinstance(name_index, int) or isinstance(name_index, bool)
+                or name_index < 0 or name_index > 65535):
+            raise ValueError("Invalid typed node name index")
+        if name_index >= len(names) or names[name_index] != name:
+            raise ValueError("Typed node name and string-table index disagree")
+        return name_index
+
     def build(item, root=False):
         kind = item.get("node_kind", "section")
         name = item.get("name")
-        name_index = item.get("name_index")
+        name_index = resolve_name_index(item, root=root)
         if kind == "value":
             data_type, raw = _typed_scalar_bytes(item)
             if data_type == 0:
