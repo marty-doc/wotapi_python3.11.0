@@ -186,7 +186,7 @@ def analyze_visual_processed_document(document):
                         "kind": "section",
                         "child_count": len(_children(child)),
                     }
-            destination.append(summary)
+            result[destination].append(summary)
             result["recognized_fields"].append(name)
 
     # These fields also occur outside a geometry section in some client builds.
