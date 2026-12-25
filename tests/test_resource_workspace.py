@@ -308,8 +308,10 @@ class ResourceWorkspaceTests(unittest.TestCase):
         self.assertEqual(_portable_package_source(r"E:\\temp\sample.pkg"),
                          "external-package:sample.pkg")
 
-    def test_packed_section_replaces_model_and_visual_resources_in_place(self):
-        for extension in (".model", ".visual", ".visual_processed"):
+    def test_model_and_visual_processed_use_lossless_typed_json_sidecars(self):
+        from include.resource_workspace import encode_packed_metadata_resource
+
+        for extension in (".model", ".visual_processed"):
             with self.subTest(extension=extension):
                 with tempfile.TemporaryDirectory() as temporary:
                     root = Path(temporary) / "res"
@@ -319,38 +321,62 @@ class ResourceWorkspaceTests(unittest.TestCase):
                     source.write_bytes(original)
 
                     result = decode_packed_resource(source, root)
+                    sidecar = root / (source.name + ".packed.json")
 
                     self.assertTrue(result["decoded"])
-                    self.assertTrue(result["replaced_source"])
-                    self.assertEqual(result["path"], str(source.resolve()))
-                    self.assertNotEqual(source.read_bytes(), original)
-                    self.assertTrue(source.read_bytes().startswith(b"<?xml"))
-                    self.assertFalse(
-                        (root / ("sample_dec" + extension)).exists())
-                    self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
+                    self.assertFalse(result["replaced_source"])
+                    self.assertEqual(source.read_bytes(), original)
+                    self.assertTrue(sidecar.is_file())
+                    repacked = encode_packed_metadata_resource(
+                        sidecar, overwrite=True)
+                    self.assertTrue(repacked["encoded"])
+                    self.assertEqual(source.read_bytes(), original)
+                    self.assertFalse(list(root.glob(".wot_resource_json_*.tmp")))
 
-    def test_failed_model_or_visual_decode_preserves_original_bytes(self):
+    def test_visual_uses_lossless_text_json_sidecar(self):
+        from include.resource_workspace import encode_packed_metadata_resource
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            root.mkdir()
+            source = root / "sample.visual"
+            original = b"\\xef\\xbb\\xbf<visual>\\r\\n  <name>Tank</name>\\r\\n</visual>"
+            source.write_bytes(original)
+
+            result = decode_packed_resource(source, root)
+            sidecar = root / "sample.visual.packed.json"
+
+            self.assertTrue(result["decoded"])
+            self.assertTrue(result["visual_text_json"])
+            self.assertFalse(result["replaced_source"])
+            self.assertEqual(source.read_bytes(), original)
+            self.assertTrue(sidecar.is_file())
+            repacked = encode_packed_metadata_resource(sidecar, overwrite=True)
+            self.assertTrue(repacked["encoded"])
+            self.assertEqual(source.read_bytes(), original)
+
+    def test_failed_model_decode_preserves_original_bytes(self):
         from unittest.mock import patch
 
-        for extension in (".model", ".visual", ".visual_processed"):
+        for extension in (".model", ".visual_processed"):
             with self.subTest(extension=extension):
                 with tempfile.TemporaryDirectory() as temporary:
                     root = Path(temporary) / "res"
                     root.mkdir()
                     source = root / ("broken" + extension)
-                    original = packed_section_fixture()
+                    original = b"not a PackedSection"
                     source.write_bytes(original)
 
                     with patch(
-                            "include.resource_workspace.decode_packed_section_bytes",
-                            return_value=b"<root>"):
-                        with self.assertRaises(Exception):
+                            "include.resource_workspace.decode_packed_section_typed",
+                            side_effect=ValueError("invalid PackedSection")):
+                        with self.assertRaisesRegex(ValueError, "invalid PackedSection"):
                             decode_packed_resource(source, root, overwrite=True)
 
                     self.assertEqual(source.read_bytes(), original)
                     self.assertFalse(
-                        (root / ("broken_dec" + extension)).exists())
-                    self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
+                        (root / (source.name + ".packed.json")).exists())
+                    self.assertFalse(list(root.glob(".wot_resource_json_*.tmp")))
 
     def test_atomic_replace_failure_preserves_original_resource(self):
         from unittest.mock import patch
@@ -359,7 +385,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             root = Path(temporary) / "res"
             root.mkdir()
             source = root / "sample.visual"
-            original = packed_section_fixture()
+            original = b"<visual><name>Tank</name></visual>"
             source.write_bytes(original)
 
             with patch(
@@ -369,7 +395,8 @@ class ResourceWorkspaceTests(unittest.TestCase):
                     decode_packed_resource(source, root, overwrite=True)
 
             self.assertEqual(source.read_bytes(), original)
-            self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
+            self.assertFalse(list(root.glob(".wot_resource_json_*.tmp")))
+            self.assertFalse((root / "sample.visual.packed.json").exists())
             self.assertFalse((root / "_source_manifest.jsonl").exists())
 
     def test_non_packed_file_is_left_unchanged(self):
