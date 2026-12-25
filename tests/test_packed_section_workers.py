@@ -719,6 +719,42 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertEqual(enabled.data_type, 4)
         self.assertEqual(enabled.raw_data, b"")
 
+    def test_xml_worker_typed_sidecar_edits_preserve_duplicate_tags(self):
+        worker = XMLWorker()
+        original = worker.decode(packed_fixture())
+        typed = original["typed_document"]
+        children = typed["root"]["children"]
+        duplicates = [item for item in children if item["name"] == "duplicate"]
+        self.assertGreaterEqual(len(duplicates), 2)
+        second_original = dict(duplicates[1])
+
+        duplicates[0]["value"] = "edited-first"
+        typed["root"]["children"].append({
+            "name": "added_by_typed_editor",
+            "name_index": None,
+            "node_kind": "value",
+            "type": "string",
+            "type_id": 1,
+            "value": "new value",
+            "value_display": "new value",
+            "original_value": None,
+            "raw_base64": "",
+        })
+        rebuilt = worker.encode(original)
+        decoded = worker.decode(rebuilt)
+        rebuilt_children = decoded["typed_document"]["root"]["children"]
+        rebuilt_duplicates = [
+            item for item in rebuilt_children if item["name"] == "duplicate"]
+        self.assertEqual(len(rebuilt_duplicates), len(duplicates))
+        self.assertEqual(rebuilt_duplicates[0]["value"], "edited-first")
+        self.assertEqual(
+            rebuilt_duplicates[1]["raw_base64"], second_original["raw_base64"])
+        added = [
+            item for item in rebuilt_children
+            if item["name"] == "added_by_typed_editor"]
+        self.assertEqual(len(added), 1)
+        self.assertEqual(added[0]["value"], "new value")
+
     def test_xml_worker_decodes_packed_section(self):
         worker = XMLWorker()
         document = worker.decode(packed_fixture())
