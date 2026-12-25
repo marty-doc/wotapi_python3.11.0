@@ -731,6 +731,7 @@ def encode_packed_section_typed(document, resource_extension=None):
         raise ValueError("Unsupported PackedSection child record layout")
 
     names, indexes, warnings = [], {}, []
+
     def name_index(name):
         if name not in indexes:
             if "\x00" in name:
