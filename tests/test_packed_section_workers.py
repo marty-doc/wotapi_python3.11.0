@@ -695,6 +695,47 @@ class PackedSectionCodecTests(unittest.TestCase):
 
 
 class ResourceWorkerTests(unittest.TestCase):
+    def test_model_worker_adds_conservative_semantic_view(self):
+        source = (
+            b"<model><nodelessVisual>objects/misc/bbox/sphere1.visual</nodelessVisual>"
+            b"<visibilityBox><min>-1 -1 -11</min>"
+            b"<max>1 1 11</max></visibilityBox></model>")
+        packed = XMLWorker().encode_packed_section(source)
+        document = ModelWorker().decode(packed)
+        semantic = document["semantic"]
+        self.assertEqual(semantic["schema"], "bigworld_model")
+        self.assertEqual(
+            semantic["visual_reference"],
+            "objects/misc/bbox/sphere1.visual")
+        self.assertEqual(
+            semantic["visibility_box"]["min"], [-1.0, -1.0, -11.0])
+        self.assertEqual(
+            semantic["visibility_box"]["max"], [1.0, 1.0, 11.0])
+        self.assertEqual(ModelWorker().encode(document), packed)
+
+    def test_visual_processed_worker_indexes_geometry_and_transform(self):
+        source = (
+            b"<visual_processed><boundingBox><min>-1 -2 -3</min>"
+            b"<max>1 2 3</max></boundingBox><transform>"
+            b"<row0>1 0 0</row0><row1>0 1 0</row1>"
+            b"<row2>0 0 1</row2><row3>4 5 6</row3></transform>"
+            b"<geometry><geometrySize>128</geometrySize>"
+            b"<groupOrigin>1 2 3</groupOrigin></geometry>"
+            b"</visual_processed>")
+        packed = XMLWorker().encode_packed_section(source)
+        worker = VisualProcessedWorker()
+        document = worker.decode(packed)
+        semantic = document["semantic"]
+        self.assertEqual(
+            semantic["schema"], "bigworld_visual_processed")
+        self.assertEqual(
+            semantic["bounding_box"]["min"], [-1.0, -2.0, -3.0])
+        self.assertEqual(
+            semantic["transform"][3], [4.0, 5.0, 6.0])
+        self.assertEqual(len(semantic["geometry"]), 1)
+        self.assertIn("geometrySize", semantic["geometry"][0])
+        self.assertEqual(worker.encode(document), packed)
+
     def test_model_and_visual_processed_use_shared_codec_and_roundtrip(self):
         data = packed_fixture()
         for worker in (ModelWorker(), VisualProcessedWorker()):
