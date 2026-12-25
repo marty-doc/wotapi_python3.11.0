@@ -4,7 +4,7 @@ import base64
 import struct
 from .PackedSection_codec import (
     PackedSectionCodec, PackedSectionDocument, PackedNode,
-    WOT_CLIENT_PROFILE, scalar_to_text,
+    WOT_CLIENT_PROFILE, BIGWORLD_2_0_1_PROFILE, scalar_to_text,
 )
 
 
@@ -35,7 +35,13 @@ def scalar_document_value(type_id, raw):
 
 def to_legacy_typed_document(data, extension, codec=None):
     codec = codec or PackedSectionCodec()
-    packed = codec.decode(data, profile=WOT_CLIENT_PROFILE)
+    try:
+        packed = codec.decode(data, profile=WOT_CLIENT_PROFILE)
+    except ValueError as wot_error:
+        try:
+            packed = codec.decode(data, profile=BIGWORLD_2_0_1_PROFILE)
+        except ValueError:
+            raise wot_error
     names = packed.string_table
 
     def convert(node, name="root", name_index=None):
