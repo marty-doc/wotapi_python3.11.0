@@ -278,6 +278,7 @@ def _legacy_packed_value(type_id, raw):
     import base64
     import struct
 
+    raw = bytes(raw)
     try:
         text_value = raw.decode("utf-8")
     except UnicodeDecodeError:
