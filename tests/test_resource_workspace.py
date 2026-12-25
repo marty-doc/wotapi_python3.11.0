@@ -435,7 +435,6 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertEqual(decoded.find("item").text, "1531")
             self.assertEqual(decoded.find("item/count").text, "2")
 
-
     def test_raw_metadata_codec_is_bit_exact_and_preserves_duplicate_names(self):
         from include.resource_workspace import (
             decode_packed_section_metadata, encode_packed_section_metadata)
