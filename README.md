@@ -161,8 +161,9 @@ PackedSection, поэтому типы выводятся только для к
 ## PackedSection Codec
 
 `include/PackedSection_codec.py` — независимое бинарное ядро PackedSection v0.
-Оно не зависит от WoT, GUI и файловой системы; `.xml`, `.model`,
-`.visual` и `.visual_processed` используют его через Workers.
+Оно не зависит от WoT runtime и GUI; `.xml`, `.model`, `.visual` и
+`.visual_processed` используют его через Workers. Для крупных ресурсов
+доступно чтение через read-only mmap без копирования всего файла.
 
 Пример прямой работы:
 
@@ -171,6 +172,10 @@ from include.PackedSection_codec import PackedSectionCodec
 
 codec = PackedSectionCodec()
 document = codec.decode(packed_bytes)
+
+# Прочитать крупный ресурс напрямую из файла через mmap.
+with codec.decode_file("resource.packed", profile=WOT_CLIENT_PROFILE) as mapped:
+    stats = codec.analyze(mapped)
 
 # Вернуть результат в памяти.
 rebuilt = codec.encode(document)
