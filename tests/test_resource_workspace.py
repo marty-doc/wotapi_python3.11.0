@@ -340,7 +340,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             root = Path(temporary) / "res"
             root.mkdir()
             source = root / "sample.visual"
-            original = b"\\xef\\xbb\\xbf<visual>\\r\\n  <name>Tank</name>\\r\\n</visual>"
+            original = b"\xef\xbb\xbf<visual>\r\n  <name>Tank</name>\r\n</visual>"
             source.write_bytes(original)
 
             result = decode_packed_resource(source, root)
