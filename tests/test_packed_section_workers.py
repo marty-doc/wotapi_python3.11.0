@@ -12,7 +12,7 @@ from include.PackedSection_codec import (
     LEGACY_IH_COMPAT_PROFILE,
     decode_scalar, encode_scalar, decode_integer_cast, decode_matrix34,
     encode_matrix34, decrypt_encrypted_blob, encrypt_encrypted_blob,
-    scalar_to_text,
+    scalar_to_text, scalar_from_text,
 )
 from include.model_worker import ModelWorker
 from include.visual_worker import VisualWorker
@@ -363,11 +363,34 @@ class PackedSectionCodecTests(unittest.TestCase):
     def test_scalar_text_projection_matches_blob_and_bool_semantics(self):
         self.assertEqual(scalar_to_text(TYPE_BOOL, b"\x00"), "true")
         self.assertEqual(scalar_to_text(TYPE_BOOL, b""), "false")
+        blob = b"\xad\xeb(\xba\xb7\x1e\xb3\xf9"
+        encoded = base64.b64encode(blob).decode("ascii")
+        self.assertEqual(scalar_to_text(TYPE_BLOB, blob), encoded)
+        self.assertEqual(scalar_from_text(TYPE_BLOB, encoded), blob)
+        hex_text = "0x" + blob.hex()
         self.assertEqual(
-            scalar_to_text(TYPE_BLOB, b"hello"),
-            base64.b64encode(b"hello").decode("ascii"))
+            scalar_to_text(TYPE_BLOB, blob, blob_format="hex"), hex_text)
+        self.assertEqual(
+            scalar_from_text(TYPE_BLOB, hex_text, blob_format="hex"), blob)
         self.assertEqual(
             scalar_to_text(TYPE_FLOAT, struct.pack("<12f", *range(12))), "")
+        self.assertEqual(scalar_to_text(TYPE_FLOAT, b""), "")
+
+    def test_matrix34_node_exposes_virtual_rows_without_mutating_tree(self):
+        rows = (
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            (2.0, 3.0, 4.0),
+        )
+        node = PackedNode(
+            node_kind="value", data_type=TYPE_FLOAT,
+            raw_data=encode_matrix34(rows))
+        self.assertTrue(node.is_matrix34)
+        self.assertEqual(node.matrix34_rows(), rows)
+        self.assertEqual(node.children, [])
+        self.assertEqual(node.as_string(), "")
+
 
 
 class ResourceWorkerTests(unittest.TestCase):
