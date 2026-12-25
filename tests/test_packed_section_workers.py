@@ -361,6 +361,13 @@ class ResourceWorkerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be rebuilt losslessly"):
             worker.encode(document)
 
+    def test_worker_bool_projection_uses_nonempty_payload_semantics(self):
+        from include.packed_section_worker_support import scalar_document_value
+        self.assertEqual(scalar_document_value(TYPE_BOOL, b"\x00")["value"], "true")
+        self.assertEqual(
+            scalar_document_value(TYPE_BOOL, b"\x00\x00")["value"], "true")
+        self.assertEqual(scalar_document_value(TYPE_BOOL, b"")["value"], "false")
+
     def test_worker_scalar_bool_and_zero_integer_use_canonical_payloads(self):
         from include.packed_section_worker_support import _typed_scalar_bytes
         true_value = {
