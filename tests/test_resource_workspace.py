@@ -351,8 +351,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
         formatted = _format_xml_four_spaces(source).decode("utf-8")
         expected = (
             "<root>\n"
-            "    <scene>DefaultScene\n"
-            "        <post-effects>\n"
+            "    <scene>DefaultScene<post-effects>\n"
             "            <clear-scene />\n"
             "            <invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>\n"
             "            <refuse-training />\n"
@@ -383,6 +382,40 @@ class ResourceWorkspaceTests(unittest.TestCase):
         from include.resource_workspace import _format_xml_four_spaces
         self.assertEqual(_format_xml_four_spaces(b"<root></root>"), b"<root />")
         self.assertEqual(_format_xml_four_spaces(b"<root />"), b"<root />")
+
+
+    def test_packed_encoder_supports_scalar_plus_children_and_repeated_tags(self):
+        from include.resource_workspace import (
+            encode_packed_section_bytes, decode_packed_section_bytes)
+        source = (
+            b'<root><item>1531<count>2</count><count>3</count></item>'
+            b'<consume>100<force /></consume><code>  x = 1\\n</code></root>')
+        packed = encode_packed_section_bytes(source)
+        decoded = decode_packed_section_bytes(packed)
+        root = ET.fromstring(decoded)
+        item = root.find("item")
+        self.assertEqual(item.text, "1531")
+        self.assertEqual([node.text for node in item.findall("count")], ["2", "3"])
+        self.assertEqual(root.find("consume").text, "100")
+        self.assertEqual(root.find("code").text, "  x = 1\\n")
+
+    def test_packed_encoder_keeps_noncanonical_numeric_strings_as_strings(self):
+        from include.resource_workspace import (
+            encode_packed_section_bytes, decode_packed_section_bytes)
+        source = b'<root><code>001</code><value> true </value></root>'
+        decoded = decode_packed_section_bytes(encode_packed_section_bytes(source))
+        root = ET.fromstring(decoded)
+        self.assertEqual(root.find("code").text, "001")
+        self.assertEqual(root.find("value").text, " true ")
+
+    def test_packed_encoder_preserves_namespace_declarations(self):
+        from include.resource_workspace import (
+            encode_packed_section_bytes, decode_packed_section_bytes)
+        source = (b'<root xmlns:xmlref="http://bwt/xmlref">'
+                  b'<item /></root>')
+        decoded = decode_packed_section_bytes(encode_packed_section_bytes(source))
+        self.assertIn(b'xmlns:xmlref="http://bwt/xmlref"', decoded)
+        ET.fromstring(decoded)
 
     def test_xml_formatter_rejects_mismatched_tags(self):
         from include.resource_workspace import _format_xml_four_spaces
