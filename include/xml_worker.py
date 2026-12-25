@@ -46,7 +46,7 @@ def _scalar_text(type_id, raw):
 
 def _packed_to_element(node, name, string_table):
     element = ET.Element(name)
-    if node.raw_data:
+    if node.data_type != 0 or node.raw_data:
         element.text = _scalar_text(node.data_type, node.raw_data)
     for child in node.children:
         child_name = string_table[child.name_index]
@@ -135,14 +135,21 @@ class XMLWorker:
         if kind != "xml":
             raise ValueError("Input is neither XML nor BigWorld PackedSection")
         text, encoding, bom = _decode_text(raw)
+        import io
+        for event, namespace in ET.iterparse(
+                io.BytesIO(text.encode(encoding)), events=("start-ns",)):
+            prefix, uri = namespace
+            if prefix not in ("xml", "xmlns"):
+                ET.register_namespace(prefix, uri)
         root = ET.fromstring(text)
         _format_element_tree(root)
         rendered = ET.tostring(root, encoding="utf-8", xml_declaration=False)
+        rendered_text = rendered.decode("utf-8")
         return {
             "format": "BigWorldXML", "kind": "xml",
-            "text": rendered.decode("utf-8"),
+            "text": rendered_text,
             "decoded_bytes": rendered,
-            "original_text": text, "encoding": encoding,
+            "original_text": rendered_text, "source_text": text, "encoding": encoding,
             "had_utf8_bom": bom,
             "raw_base64": base64.b64encode(raw).decode("ascii"),
             "source_size": len(raw),
