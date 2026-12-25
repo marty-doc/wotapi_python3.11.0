@@ -896,7 +896,17 @@ def encode_packed_metadata_resource(metadata_path, destination_path=None,
         raise FileExistsError(str(destination))
     with source.open("r", encoding="utf-8") as stream:
         metadata = json.load(stream)
-    packed = encode_packed_section_metadata(metadata)
+    document_format = metadata.get("format")
+    if document_format == "BigWorld PackedSection raw metadata":
+        packed = encode_packed_section_metadata(metadata)
+    elif document_format == "BigWorldPackedSection":
+        extension = metadata.get("resource_extension")
+        packed, warnings = encode_packed_section_typed(metadata, extension)
+    elif document_format == "BigWorldVisualText":
+        packed = encode_visual_text_document(metadata)
+        warnings = []
+    else:
+        raise ValueError("Unsupported decoded resource JSON format")
     destination.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary_name = tempfile.mkstemp(
         prefix=".wot_repack_", suffix=".tmp", dir=str(destination.parent))
@@ -1146,6 +1156,43 @@ def decode_packed_resource(path, res_root, overwrite=False):
     if not _inside(root, path) or not path.is_file():
         raise ValueError("Decode input must be an existing file inside project res/")
     raw = path.read_bytes()
+    extension = path.suffix.lower()
+    if extension in (".model", ".visual_processed", ".visual"):
+        if extension == ".visual":
+            document = decode_visual_text_bytes(raw)
+        else:
+            document = decode_packed_section_typed(raw, extension)
+        decoded_path = path.with_name(path.name + ".packed.json")
+        if decoded_path.exists() and not overwrite:
+            raise FileExistsError(
+                "Decoded destination already exists: %s" % decoded_path)
+        payload = json.dumps(
+            document, ensure_ascii=True, indent=2).encode("utf-8")
+        fd, temporary_name = tempfile.mkstemp(
+            prefix=".wot_resource_json_", suffix=".tmp",
+            dir=str(path.parent))
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary_name, str(decoded_path))
+        except Exception:
+            try:
+                os.unlink(temporary_name)
+            except OSError:
+                pass
+            raise
+        return {
+            "decoded": True,
+            "path": str(decoded_path),
+            "source_path": str(path),
+            "size": len(payload),
+            "replaced_source": False,
+            "typed_json": extension in (".model", ".visual_processed"),
+            "visual_text_json": extension == ".visual",
+            "manifest_warning": None
+        }
     decoded = decode_packed_section_bytes(raw)
     if decoded is None:
         return {
