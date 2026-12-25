@@ -667,6 +667,7 @@ def _legacy_typed_value_bytes(item, warnings):
                 item.get("raw_base64", "").encode("ascii"), validate=True)
         except (ValueError, UnicodeEncodeError) as exc:
             raise ValueError("Invalid original scalar bytes: %s" % exc)
+
     def unescape(text):
         output, index = [], 0
         escapes = {"r": "\r", "n": "\n", "t": "\t", "\\": "\\"}
