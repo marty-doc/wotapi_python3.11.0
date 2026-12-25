@@ -240,6 +240,10 @@ class XMLWorker:
                     document["raw_base64"].encode("ascii"), validate=True)
             typed = document.get("typed_document")
             if typed is not None:
+                if typed == document.get("typed_original"):
+                    raise ValueError(
+                        "Edited PackedSection XML cannot be rebuilt losslessly "
+                        "from text alone; edit the typed_document sidecar")
                 return encode_legacy_typed_document(typed, self.codec)
             raise ValueError(
                 "Edited PackedSection XML needs its typed_document sidecar; "
