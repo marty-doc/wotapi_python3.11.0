@@ -234,6 +234,9 @@ class ToolsWindow:
                             description = (
                                 "decoded" if success else
                                 result.get("reason", "not_packed_section"))
+                            if result.get("manifest_warning"):
+                                description += "; manifest warning: %s" % (
+                                    result["manifest_warning"])
                         if success:
                             succeeded += 1
                         else:
