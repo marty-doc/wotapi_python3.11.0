@@ -296,7 +296,6 @@ def encode_scalar(type_id, value):
     raise PackedSectionFormatError("DATA_SECTION is not a scalar type")
 
 
-
 def decode_integer_cast(raw_data, *, bits=32, signed=False):
     """Interpret TYPE_INT as a requested C++ integer return type.
 
