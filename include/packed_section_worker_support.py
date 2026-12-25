@@ -84,9 +84,9 @@ def _typed_scalar_bytes(item):
             raise ValueError("Invalid original scalar bytes: %s" % exc)
     if kind == "string" or type_id == 1:
         output, index = [], 0
-        escapes = {"r": "\\r", "n": "\\n", "t": "\\t", "\\\\": "\\\\"}
+        escapes = {"r": "\r", "n": "\n", "t": "\t", "\\": "\\"}
         while index < len(value):
-            if value[index] == "\\\\" and index + 1 < len(value) and value[index + 1] in escapes:
+            if value[index] == "\\" and index + 1 < len(value) and value[index + 1] in escapes:
                 output.append(escapes[value[index + 1]])
                 index += 2
             else:
