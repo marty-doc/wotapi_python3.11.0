@@ -16,6 +16,8 @@ class ToolsWindow:
         self.folder = Path(initial_folder).resolve()
         self.queue = queue.Queue()
         self.worker = None
+        # Keep the log in this window and in memory until explicitly saved.
+        self.log_lines = []
         self.window = tk.Toplevel(parent)
         self.window.title("Tools — resource decoding and decompilation")
         self.window.geometry("780x430")
@@ -63,6 +65,11 @@ class ToolsWindow:
         self.log.configure(yscrollcommand=scroll.set)
         self.log.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
+        log_actions = ttk.Frame(outer)
+        log_actions.pack(fill="x", pady=(6, 0))
+        self.save_log_button = ttk.Button(
+            log_actions, text="Save log.txt", command=self._save_log)
+        self.save_log_button.pack(side="right")
 
     def _close(self):
         # A running worker only communicates through its queue; it never touches
@@ -81,6 +88,32 @@ class ToolsWindow:
         self.log.insert("end", str(message) + "\n")
         self.log.see("end")
         self.log.configure(state="disabled")
+
+    def _save_log(self):
+        """Save the in-memory GUI log only when explicitly requested."""
+        if not self.log_lines:
+            messagebox.showinfo(
+                "Save log.txt", "The log is empty.", parent=self.window)
+            return
+        destination = filedialog.asksaveasfilename(
+            parent=self.window,
+            title="Save Tools log",
+            defaultextension=".txt",
+            initialfile="log.txt",
+            filetypes=(("Text files", "*.txt"), ("All files", "*.*")))
+        if not destination:
+            return
+        try:
+            with open(destination, "w", encoding="utf-8", newline="") as stream:
+                stream.write("\\n".join(self.log_lines) + "\\n")
+        except (IOError, OSError) as exc:
+            messagebox.showerror(
+                "Save log.txt", "Could not save log: %s" % exc,
+                parent=self.window)
+            return
+        messagebox.showinfo(
+            "Save log.txt", "Log saved to:\\n%s" % destination,
+            parent=self.window)
 
     def _set_busy(self, busy):
         state = "disabled" if busy else "normal"
