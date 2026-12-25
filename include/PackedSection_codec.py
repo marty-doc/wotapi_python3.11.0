@@ -58,7 +58,7 @@ class PackedNode:
     name_index: Optional[int] = None
     node_kind: str = "section"
     data_type: int = TYPE_DATA_SECTION
-    raw_data: bytes = b""
+    raw_data: bytes | memoryview = b""
     children: list["PackedNode"] = field(default_factory=list)
     source_offset: Optional[int] = None
     source_end: Optional[int] = None
@@ -83,7 +83,7 @@ class PackedSectionDocument:
     string_table: list[str]
     root: PackedNode
     record_layout: str = "HI"
-    trailing_data: bytes = b""
+    trailing_data: bytes | memoryview = b""
     original_bytes: Optional[bytes] = None
     source_size: int = 0
     warnings: list[str] = field(default_factory=list)
@@ -499,6 +499,11 @@ class PackedSectionCodec:
         if depth > self.max_depth:
             raise PackedSectionFormatError("Nesting depth exceeds configured limit")
         own_length = len(node.raw_data)
+        if own_length > DESCRIPTOR_LENGTH_MASK:
+            raise PackedSectionFormatError(
+                "Own data exceeds 28-bit descriptor")
+        if len(node.children) > MAX_CHILDREN:
+            raise PackedSectionFormatError("Child count exceeds signed int16")
         child_sizes = []
         payload_end = own_length
         for child in node.children:
