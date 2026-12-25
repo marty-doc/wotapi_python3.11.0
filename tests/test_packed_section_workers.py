@@ -434,6 +434,12 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertTrue(node.is_matrix34)
         self.assertEqual(node.matrix34_rows(), rows)
         self.assertEqual(node.children, [])
+        self.assertEqual(node.count_children(), 4)
+        self.assertEqual(node.open_child(3).name, "row3")
+        self.assertEqual(node.open_child(3).as_vector3(), rows[3])
+        self.assertEqual(node.find_child("row2").as_vector3(), rows[2])
+        with self.assertRaises(ValueError):
+            node.add_child(PackedNode(name="bad"))
         self.assertEqual(node.as_string(), "")
 
 
