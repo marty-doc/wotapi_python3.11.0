@@ -12,8 +12,6 @@ from include.package_inventory import (
 )
 from include.resource_workspace import decode_packed_resource
 
-
-
 class PackageInventoryTests(unittest.TestCase):
     def _client(self, root):
         package_dir = root / "res" / "packages"
