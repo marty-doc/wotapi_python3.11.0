@@ -148,6 +148,8 @@ class PackedSectionCodec:
         self.max_depth = int(max_depth)
         self.max_nodes = int(max_nodes)
         self.max_string_table_bytes = int(max_string_table_bytes)
+        if self.max_depth < 0 or self.max_nodes < 1 or self.max_string_table_bytes < 1:
+            raise ValueError("Codec limits must be positive (max_depth may be zero)")
 
     @staticmethod
     def detect(data):
@@ -224,7 +226,7 @@ class PackedSectionCodec:
             raise PackedSectionFormatError("Node count exceeds configured limit")
         if offset < 0 or limit > len(data) or offset + 6 > limit:
             raise PackedSectionFormatError("Invalid node boundary")
-        child_count, own_descriptor = struct.unpack_from("<hI", data, offset)
+        child_count, own_descriptor = _HEADER.unpack_from(data, offset)
         if child_count < 0:
             raise PackedSectionFormatError("Negative child count")
         own_type = (own_descriptor >> 28) & 15
@@ -287,6 +289,9 @@ class PackedSectionCodec:
         if not isinstance(document, PackedSectionDocument):
             raise TypeError("document must be PackedSectionDocument")
         errors, counter = [], [0]
+        if (not isinstance(document.version, int) or isinstance(document.version, bool)
+                or not 0 <= document.version <= 255):
+            errors.append("Version must be an unsigned byte")
         if document.version != VERSION_0:
             errors.append("Unsupported version %r" % document.version)
         if document.record_layout not in ("HI", "IH"):
@@ -330,6 +335,45 @@ class PackedSectionCodec:
                 visit(child, depth + 1)
         visit(document.root, 0)
         return errors
+
+    def analyze(self, document):
+        """Return structural statistics without decoding or changing scalar data."""
+        if not isinstance(document, PackedSectionDocument):
+            raise TypeError("document must be PackedSectionDocument")
+        stats = {
+            "node_count": 0, "section_count": 0, "value_count": 0,
+            "max_depth": 0, "max_children": 0, "raw_payload_bytes": 0,
+            "trailing_bytes": len(document.trailing_data),
+            "duplicate_sibling_names": 0, "type_counts": {},
+            "unknown_type_counts": {},
+        }
+
+        def visit(node, depth):
+            stats["node_count"] += 1
+            stats["max_depth"] = max(stats["max_depth"], depth)
+            stats["raw_payload_bytes"] += len(node.raw_data)
+            stats["type_counts"][str(node.data_type)] = (
+                stats["type_counts"].get(str(node.data_type), 0) + 1)
+            if node.data_type > TYPE_ERROR:
+                stats["unknown_type_counts"][str(node.data_type)] = (
+                    stats["unknown_type_counts"].get(str(node.data_type), 0) + 1)
+            if node.node_kind == "section":
+                stats["section_count"] += 1
+                stats["max_children"] = max(stats["max_children"], len(node.children))
+                names = [child.name for child in node.children]
+                stats["duplicate_sibling_names"] += len(names) - len(set(names))
+                for child in node.children:
+                    visit(child, depth + 1)
+            else:
+                stats["value_count"] += 1
+
+        visit(document.root, 0)
+        stats["string_table_entries"] = len(document.string_table)
+        stats["string_table_bytes"] = sum(
+            len(_encode_table_name(name)) + 1 for name in document.string_table)
+        stats["record_layout"] = document.record_layout
+        stats["version"] = document.version
+        return stats
 
     @staticmethod
     def _collect_names(root):
