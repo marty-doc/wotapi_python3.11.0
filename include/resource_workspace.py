@@ -412,15 +412,17 @@ def encode_packed_section_bytes(xml_data):
     import io
     namespace_by_element = {}
     pending_namespaces = []
+    root = None
     for event, value in ET.iterparse(
             io.BytesIO(xml_bytes), events=("start-ns", "start")):
         if event == "start-ns":
             pending_namespaces.append(value)
         else:
+            if root is None:
+                root = value
             if pending_namespaces:
                 namespace_by_element[id(value)] = list(pending_namespaces)
                 pending_namespaces = []
-    root = ET.fromstring(xml_bytes)
 
     names = []
     name_indices = {}
