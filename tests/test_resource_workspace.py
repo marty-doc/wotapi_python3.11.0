@@ -6,6 +6,7 @@ import sys
 import unittest
 import zipfile
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from include.resource_workspace import (
     decode_packed_resource,
