@@ -14,9 +14,12 @@ PACKED_EXTENSIONS = (".xml", ".model", ".visual", ".visual_processed")
 class ToolsWindow:
     """Run folder-wide or single-file resource transformations."""
 
-    def __init__(self, parent, initial_folder):
+    def __init__(self, parent, initial_folder, config=None):
         self.parent = parent
         self.folder = Path(initial_folder).resolve()
+        tools_config = (config or {}).get("tools", {})
+        configured = tools_config.get("packed_section_extensions", DEFAULT_PACKED_EXTENSIONS)
+        self.packed_extensions = tuple(sorted({str(ext).lower() if str(ext).startswith(".") else "." + str(ext).lower() for ext in configured}))
         self.queue = queue.Queue()
         self.worker = None
         self.log_lines = []
@@ -136,9 +139,8 @@ class ToolsWindow:
             filetypes = (("Python bytecode", "*.pyc"), ("All files", "*.*"))
             title = "Select one .pyc file to decompile"
         else:
-            filetypes = (
-                ("PackedSection resources", "*.xml *.model *.visual *.visual_processed"),
-                ("All files", "*.*"))
+            patterns = " ".join("*" + ext for ext in self.packed_extensions)
+            filetypes = (("Configured PackedSection extensions", patterns), ("All files", "*.*"))
             title = "Select one PackedSection resource to decode"
         selected = filedialog.askopenfilename(
             parent=self.window, title=title,
@@ -159,24 +161,14 @@ class ToolsWindow:
                 messagebox.showerror(
                     "Tools", "Select an existing folder.", parent=self.window)
                 return
-            extensions = ((".pyc",) if operation == "decompile"
-                          else PACKED_EXTENSIONS)
             files = sorted(
-                (path for path in selected_path.rglob("*")
-                 if path.is_file() and path.suffix.lower() in extensions),
+                (path for path in selected_path.rglob("*") if path.is_file(),
                 key=lambda path: str(path).lower())
             root = selected_path
         else:
             if not selected_path.is_file():
                 messagebox.showerror(
                     "Tools", "Select an existing file.", parent=self.window)
-                return
-            allowed = ((".pyc",) if operation == "decompile"
-                       else PACKED_EXTENSIONS)
-            if selected_path.suffix.lower() not in allowed:
-                messagebox.showerror(
-                    "Tools", "Unsupported file extension: %s" %
-                    selected_path.suffix, parent=self.window)
                 return
             files = [selected_path]
             root = selected_path.parent
@@ -196,6 +188,7 @@ class ToolsWindow:
         self._append(
             "Started %s %s: %d file(s) under %s" %
             (operation, mode, len(files), root))
+        self._append("PackedSection extension allowlist: %s" % (", ".join(self.packed_extensions) or "(empty)"))
 
         def run():
             succeeded = 0
@@ -205,26 +198,35 @@ class ToolsWindow:
                 for index, path in enumerate(files, 1):
                     try:
                         if operation == "decompile":
-                            result = decompile_pyc_resource(
+                            if path.suffix.lower() != ".pyc":
+                                skipped += 1
+                                description = "skipped: unsupported extension"
+                            else:
+                                result = decompile_pyc_resource(
                                 path, root, overwrite=True)
-                            success = bool(result.get("decompiled"))
-                            description = (
-                                "decompiled -> %s" % result.get("path")
-                                if success else result.get("reason", "skipped"))
+                                success = bool(result.get("decompiled"))
+                                if success:
+                                    succeeded += 1
+                                    description = "decompiled -> %s" % result.get("path")
+                                else:
+                                    skipped += 1
+                                    description = result.get("reason", "skipped")
+                        elif path.suffix.lower() not in self.packed_extensions:
+                            skipped += 1
+                            description = "skipped: extension not in settings"
                         else:
                             result = decode_packed_resource(
                                 path, root, overwrite=True)
                             success = bool(result.get("decoded"))
-                            description = (
-                                "decoded -> %s" % result.get("path")
-                                if success else result.get("reason", "not_packed_section"))
+                            if success:
+                                succeeded += 1
+                                description = "decoded -> %s" % result.get("path")
+                            else:
+                                skipped += 1
+                                description = result.get("reason", "not_packed_section")
                             if result.get("manifest_warning"):
                                 description += "; manifest warning: %s" % (
                                     result["manifest_warning"])
-                        if success:
-                            succeeded += 1
-                        else:
-                            skipped += 1
                         message = "%s: %s" % (
                             path.relative_to(root), description)
                     except Exception as exc:
