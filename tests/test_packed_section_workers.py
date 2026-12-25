@@ -7,7 +7,9 @@ from include.PackedSection_codec import (
     MAGIC_BYTES, PackedNode, PackedSectionCodec, PackedSectionDocument,
     PackedSectionFormatError, TYPE_DATA_SECTION, TYPE_STRING,
     TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_ENCRYPTED_BLOB, TYPE_BLOB,
-    BIGWORLD_2_0_1_PROFILE, WOT_CLIENT_PROFILE, WOT_14_4_1_PROFILE,
+    BIGWORLD_2_0_1_PROFILE, BIGWORLD_2_0_1_SHIPPED_PROFILE,
+    WOT_CLIENT_PROFILE, WOT_14_4_1_PROFILE, WOT_U16_COMPAT_PROFILE,
+    LEGACY_IH_COMPAT_PROFILE,
     decode_scalar, encode_scalar, decode_integer_cast, decode_matrix34,
     encode_matrix34, decrypt_encrypted_blob, encrypt_encrypted_blob,
     scalar_to_text,
@@ -283,23 +285,30 @@ class PackedSectionCodecTests(unittest.TestCase):
             ["nodelessVisual", "visibilityBox"])
         self.assertEqual(self.codec.encode(document), raw)
 
-    def test_wot_profile_supports_unsigned_key_indices(self):
+    def test_u16_compat_profile_supports_unsigned_key_indices(self):
         table = b"tag\x00" * 32769 + b"\x00"
         descriptor = (TYPE_STRING << 28) | 1
         root = (
             struct.pack("<HI", 1, 0) +
             struct.pack("<HI", 32768, descriptor) + b"x")
         raw = MAGIC_BYTES + b"\x00" + table + root
-        document = self.codec.decode(raw, profile=WOT_CLIENT_PROFILE)
+        document = self.codec.decode(raw, profile=WOT_U16_COMPAT_PROFILE)
         child = document.root.children[0]
         self.assertEqual(child.name_index, 32768)
         self.assertEqual(child.name, "tag")
         self.assertEqual(self.codec.encode(document), raw)
 
-    def test_bigworld_201_profile_uses_ih_signed_wire_layout(self):
-        raw = packed_fixture(layout="IH")
+    def test_bigworld_201_profile_uses_logical_hi_wire_layout(self):
+        raw = packed_fixture(layout="HI")
         document = self.codec.decode(raw, profile=BIGWORLD_2_0_1_PROFILE)
         self.assertEqual(document.profile_name, "bigworld_2_0_1")
+        self.assertEqual(document.record_layout, "HI")
+        self.assertEqual(self.codec.encode(document), raw)
+
+    def test_legacy_ih_layout_is_explicitly_separated_from_engine_profiles(self):
+        raw = packed_fixture(layout="IH")
+        document = self.codec.decode(raw, profile=LEGACY_IH_COMPAT_PROFILE)
+        self.assertEqual(document.profile_name, "legacy_ih_compat")
         self.assertEqual(document.record_layout, "IH")
         self.assertEqual(self.codec.encode(document), raw)
 
@@ -314,13 +323,20 @@ class PackedSectionCodecTests(unittest.TestCase):
         payload = b"\x00binary\xffpayload"
         encrypted_bw = encrypt_encrypted_blob(
             payload, profile=BIGWORLD_2_0_1_PROFILE)
+        encrypted_shipped = encrypt_encrypted_blob(
+            payload, profile=BIGWORLD_2_0_1_SHIPPED_PROFILE)
         encrypted_wot = encrypt_encrypted_blob(
             payload, profile=WOT_14_4_1_PROFILE)
         self.assertEqual(encrypted_bw[0], 1)
+        self.assertEqual(encrypted_shipped[0], 1)
         self.assertEqual(encrypted_wot[0], 1)
         self.assertEqual(
             decrypt_encrypted_blob(
                 encrypted_bw, profile=BIGWORLD_2_0_1_PROFILE), payload)
+        self.assertEqual(
+            decrypt_encrypted_blob(
+                encrypted_shipped, profile=BIGWORLD_2_0_1_SHIPPED_PROFILE),
+            payload)
         self.assertEqual(
             decrypt_encrypted_blob(
                 encrypted_wot, profile=WOT_14_4_1_PROFILE), payload)
