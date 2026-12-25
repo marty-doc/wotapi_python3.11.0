@@ -789,7 +789,10 @@ class PackedSectionCodec:
         try:
             document = self.decode(mapped, **options)
         except Exception:
-            mapped.close()
+            try:
+                mapped.close()
+            except BufferError:
+                pass
             raise
         document.source_owner = mapped
         return document
