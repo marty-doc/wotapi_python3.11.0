@@ -139,6 +139,15 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertIn("<name>Tank</name>", document["text"])
         self.assertEqual(worker.encode(document), data)
 
+    def test_bigworld_bool_false_uses_empty_payload(self):
+        from include.resource_workspace import encode_packed_section_bytes
+        packed = encode_packed_section_bytes(
+            b"<root><enabled>false</enabled></root>")
+        document = PackedSectionCodec().decode(packed)
+        enabled = document.root.find_children("enabled")[0]
+        self.assertEqual(enabled.data_type, 4)
+        self.assertEqual(enabled.raw_data, b"")
+
     def test_xml_worker_decodes_packed_section(self):
         document = XMLWorker().decode(packed_fixture())
         self.assertEqual(document["kind"], "packed_section")
