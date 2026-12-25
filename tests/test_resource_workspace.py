@@ -339,16 +339,16 @@ class ResourceWorkspaceTests(unittest.TestCase):
         )
         formatted = _format_xml_four_spaces(source).decode("utf-8")
         expected = (
-            "<root>\\n"
-            "    <scene>DefaultScene\\n"
-            "        <post-effects>\\n"
-            "            <clear-scene />\\n"
-            "            <invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>\\n"
-            "            <refuse-training />\\n"
-            "        </post-effects>\\n"
-            "        <runtime-effects />\\n"
-            "        <gui-items />\\n"
-            "    </scene>\\n"
+            "<root>\n"
+            "    <scene>DefaultScene\n"
+            "        <post-effects>\n"
+            "            <clear-scene />\n"
+            "            <invoke-gui-cmd>ShowMarathonPage</invoke-gui-cmd>\n"
+            "            <refuse-training />\n"
+            "        </post-effects>\n"
+            "        <runtime-effects />\n"
+            "        <gui-items />\n"
+            "    </scene>\n"
             "</root>"
         )
         self.assertEqual(formatted, expected)
