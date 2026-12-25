@@ -32,6 +32,7 @@ def scalar_document_value(type_id, raw):
         "raw_base64": base64.b64encode(raw).decode("ascii"),
     }
 
+
 def decode_packed_section(data, codec=None):
     """Decode WoT wire data first, then the explicit legacy IH variant."""
     codec = codec or PackedSectionCodec()
