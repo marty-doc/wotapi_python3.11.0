@@ -193,7 +193,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
             _format_xml_four_spaces(
                 b'<root><first />meaningful text<second /></root>')
 
-    def test_existing_decoded_sibling_is_never_overwritten(self):
+    def test_existing_decoded_sibling_is_not_touched_during_in_place_decode(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "res"
             source = root / "scripts" / "entities.xml"
@@ -202,10 +202,11 @@ class ResourceWorkspaceTests(unittest.TestCase):
             source.write_bytes(packed_section_fixture())
             decoded.write_bytes(b"previous-result")
 
-            with self.assertRaises(FileExistsError):
-                decode_packed_resource(source, root)
+            result = decode_packed_resource(source, root)
 
+            self.assertTrue(result["decoded"])
             self.assertEqual(decoded.read_bytes(), b"previous-result")
+            self.assertTrue(result["replaced_source"])
 
     def test_invalid_decoded_xml_keeps_exported_file_unchanged(self):
         from unittest.mock import patch
@@ -305,6 +306,50 @@ class ResourceWorkspaceTests(unittest.TestCase):
             "client:res/packages/scripts.pkg")
         self.assertEqual(_portable_package_source(r"E:\\temp\sample.pkg"),
                          "external-package:sample.pkg")
+
+    def test_packed_section_replaces_model_and_visual_resources_in_place(self):
+        for extension in (".model", ".visual", ".visual_processed"):
+            with self.subTest(extension=extension):
+                with tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary) / "res"
+                    root.mkdir()
+                    source = root / ("sample" + extension)
+                    original = packed_section_fixture()
+                    source.write_bytes(original)
+
+                    result = decode_packed_resource(source, root)
+
+                    self.assertTrue(result["decoded"])
+                    self.assertTrue(result["replaced_source"])
+                    self.assertEqual(result["path"], str(source.resolve()))
+                    self.assertNotEqual(source.read_bytes(), original)
+                    self.assertTrue(source.read_bytes().startswith(b"<?xml"))
+                    self.assertFalse(
+                        (root / ("sample_dec" + extension)).exists())
+                    self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
+
+    def test_failed_model_or_visual_decode_preserves_original_bytes(self):
+        from unittest.mock import patch
+
+        for extension in (".model", ".visual", ".visual_processed"):
+            with self.subTest(extension=extension):
+                with tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary) / "res"
+                    root.mkdir()
+                    source = root / ("broken" + extension)
+                    original = packed_section_fixture()
+                    source.write_bytes(original)
+
+                    with patch(
+                            "include.resource_workspace.decode_packed_section_bytes",
+                            return_value=b"<root>"):
+                        with self.assertRaises(Exception):
+                            decode_packed_resource(source, root, overwrite=True)
+
+                    self.assertEqual(source.read_bytes(), original)
+                    self.assertFalse(
+                        (root / ("broken_dec" + extension)).exists())
+                    self.assertFalse(list(root.glob(".wot_decoded_*.tmp")))
 
     def test_non_packed_file_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as temporary:
