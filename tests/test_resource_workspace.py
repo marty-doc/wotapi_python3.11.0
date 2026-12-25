@@ -1,4 +1,5 @@
 import json
+import base64
 import struct
 import tempfile
 import types
@@ -11,6 +12,10 @@ import xml.etree.ElementTree as ET
 from include.resource_workspace import (
     decode_packed_resource,
     decode_packed_section_bytes,
+    decode_packed_section_metadata,
+    encode_packed_section_metadata,
+    export_packed_metadata_resource,
+    encode_packed_metadata_resource,
     decompile_pyc_resource,
     extract_zip_members,
     list_zip_members,
@@ -430,6 +435,52 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertEqual(decoded.find("item").text, "1531")
             self.assertEqual(decoded.find("item/count").text, "2")
 
+
+    def test_raw_metadata_codec_is_bit_exact_and_preserves_duplicate_names(self):
+        from include.resource_workspace import (
+            decode_packed_section_metadata, encode_packed_section_metadata)
+
+        # Two entries deliberately share the same name; the second child also
+        # uses a different original table index.
+        names = b"same\\x00same\\x00\\x00"
+        root_header = struct.pack("<HI", 2, 0)
+        records = (
+            struct.pack("<IH", 0x10000001, 0) +
+            struct.pack("<IH", 0x10000002, 1)
+        )
+        packed = (struct.pack("<I", 0x62A14E45) + b"\\x00" +
+                  names + root_header + records + b"ab")
+        metadata = decode_packed_section_metadata(packed)
+        self.assertEqual(metadata["string_table"], ["same", "same"])
+        self.assertEqual(
+            [item["name_index"] for item in metadata["root"]["children"]],
+            [0, 1])
+        self.assertEqual(encode_packed_section_metadata(metadata), packed)
+
+    def test_raw_metadata_codec_preserves_all_scalar_type_payload_bytes(self):
+        from include.resource_workspace import (
+            decode_packed_section_metadata, encode_packed_section_metadata)
+
+        # Includes a zero-length INT, an INT8, BOOL false, and opaque type 6.
+        names = b"zero\\x00small\\x00flag\\x00encrypted\\x00\\x00"
+        records = b"".join((
+            struct.pack("<IH", 0x20000000, 0),
+            struct.pack("<IH", 0x20000001, 1),
+            struct.pack("<IH", 0x40000001, 2),
+            struct.pack("<IH", 0x60000003, 3),
+        ))
+        packed = (struct.pack("<I", 0x62A14E45) + b"\\x00" + names +
+                  struct.pack("<HI", 4, 0) + records + b"\\x07\\x00abc")
+        metadata = decode_packed_section_metadata(packed)
+        self.assertEqual(encode_packed_section_metadata(metadata), packed)
+
+    def test_raw_metadata_rejects_truncated_and_invalid_offsets(self):
+        from include.resource_workspace import decode_packed_section_metadata
+
+        with self.assertRaisesRegex(ValueError, "boundary"):
+            decode_packed_section_metadata(
+                struct.pack("<I", 0x62A14E45) + b"\\x00\\x00" +
+                struct.pack("<HI", 0, 0x10000020))
     def test_packed_encoder_supports_scalar_plus_children_and_repeated_tags(self):
         from include.resource_workspace import (
             encode_packed_section_bytes, decode_packed_section_bytes)
