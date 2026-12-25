@@ -430,7 +430,7 @@ class PackedSectionCodec:
         table_size = 1
         indexes = {}
         for index, name in enumerate(names):
-            if not isinstance(name, str) or "\\x00" in name:
+            if not isinstance(name, str) or "\x00" in name:
                 raise PackedSectionFormatError("Invalid string-table entry")
             encoded = _encode_table_name(name)
             table_size += len(encoded) + 1
@@ -565,8 +565,8 @@ class PackedSectionCodec:
         written += self._write_all(writer, bytes((document.version,)))
         for name in names:
             written += self._write_all(writer, _encode_table_name(name))
-            written += self._write_all(writer, b"\\x00")
-        written += self._write_all(writer, b"\\x00")
+            written += self._write_all(writer, bytes((0,)))
+        written += self._write_all(writer, bytes((0,)))
         written += self._write_node_to(
             writer, document.root, indexes, layout,
             mode == "preserve", names)
