@@ -22,12 +22,75 @@ DEFAULT_MAX_NODES = 1_000_000
 DEFAULT_MAX_STRING_TABLE_BYTES = 64 * 1024 * 1024
 MAX_CHILDREN = 32767
 MAX_KEY_INDEX = 32767
+MAX_CHILDREN_U16 = 65535
+MAX_KEY_INDEX_U16 = 65535
 MAX_STRING_TABLE_ENTRIES = 65536
 ZERO_COPY_MIN_BYTES = 256
 
 _HEADER = struct.Struct("<hI")
 _RECORD_HI = struct.Struct("<hI")
 _RECORD_IH = struct.Struct("<Ih")
+
+
+@dataclass(frozen=True)
+class PackedSectionProfile:
+    """Versioned wire conventions for a known PackedSection engine family."""
+
+    name: str
+    record_layout: str
+    child_count_signed: bool
+    key_index_signed: bool
+    encryption_key: Optional[int] = None
+
+    @property
+    def max_children(self):
+        return MAX_CHILDREN if self.child_count_signed else MAX_CHILDREN_U16
+
+    @property
+    def max_key_index(self):
+        return MAX_KEY_INDEX if self.key_index_signed else MAX_KEY_INDEX_U16
+
+
+BIGWORLD_2_0_1_PROFILE = PackedSectionProfile(
+    "bigworld_2_0_1", "IH", True, True, 0x9C)
+WOT_14_4_1_PROFILE = PackedSectionProfile(
+    "wot_14_4_1", "HI", False, False, 0xC9)
+PACKED_SECTION_PROFILES = {
+    BIGWORLD_2_0_1_PROFILE.name: BIGWORLD_2_0_1_PROFILE,
+    WOT_14_4_1_PROFILE.name: WOT_14_4_1_PROFILE,
+}
+
+
+def get_profile(profile):
+    """Resolve a built-in profile name or return a supplied profile object."""
+    if profile is None:
+        return None
+    if isinstance(profile, PackedSectionProfile):
+        return profile
+    try:
+        return PACKED_SECTION_PROFILES[profile]
+    except (KeyError, TypeError):
+        raise ValueError("Unknown PackedSection profile: %r" % (profile,))
+
+
+def _header_struct(profile):
+    if profile is None or profile.child_count_signed:
+        return _HEADER
+    return struct.Struct("<HI")
+
+
+def _record_struct(layout, profile):
+    signed = profile is None or profile.key_index_signed
+    key_code = "h" if signed else "H"
+    if layout == "HI":
+        return struct.Struct("<" + key_code + "I")
+    return struct.Struct("<I" + key_code)
+
+
+def _profile_limits(profile):
+    if profile is None:
+        return MAX_CHILDREN, MAX_KEY_INDEX
+    return profile.max_children, profile.max_key_index
 
 
 def _decode_table_name(raw):
@@ -88,6 +151,7 @@ class PackedSectionDocument:
     source_size: int = 0
     warnings: list[str] = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
+    profile_name: Optional[str] = None
 
     def find(self, path: Iterable[str]):
         current = [self.root]
@@ -111,6 +175,7 @@ class PackedSectionDocument:
             "trailing_b64": base64.b64encode(self.trailing_data).decode("ascii"),
             "source_size": self.source_size,
             "node_count": self.metadata.get("node_count"),
+            "profile": self.profile_name,
         }
 
     @classmethod
@@ -139,7 +204,8 @@ class PackedSectionDocument:
             root=build(value.get("root", {})),
             record_layout=value.get("record_layout", "HI"),
             trailing_data=raw(value.get("trailing_b64", "")),
-            source_size=int(value.get("source_size", 0) or 0))
+            source_size=int(value.get("source_size", 0) or 0),
+            profile_name=value.get("profile"))
 
 
 def decode_scalar(type_id, raw_data):
@@ -243,7 +309,8 @@ class PackedSectionCodec:
             "size": len(raw), "supported_version": raw[4] == VERSION_0,
         }
 
-    def decode(self, data, *, layout="auto", allow_unknown_version=False):
+    def decode(self, data, *, layout="auto", allow_unknown_version=False,
+               profile=None):
         raw = bytes(data)
         if len(raw) < 5 or raw[:4] != MAGIC_BYTES:
             raise PackedSectionFormatError("Input does not contain PackedSection magic")
@@ -252,18 +319,29 @@ class PackedSectionCodec:
             raise PackedSectionVersionError("Unsupported version %d" % version)
         if layout not in ("auto", "HI", "IH"):
             raise ValueError("layout must be auto, HI, or IH")
+        selected_profile = get_profile(profile)
+        if selected_profile is not None:
+            if layout == "auto":
+                layouts = (selected_profile.record_layout,)
+            else:
+                layouts = (layout,)
+        else:
+            layouts = ("HI", "IH") if layout == "auto" else (layout,)
         names, position = self._read_string_table(raw)
         view = memoryview(raw)
         errors, candidates = [], []
-        for selected in (("HI", "IH") if layout == "auto" else (layout,)):
+        for selected in layouts:
             counter = [0]
             try:
                 root, consumed = self._parse_node(
-                    view, position, len(view), names, selected, 0, counter)
+                    view, position, len(view), names, selected, 0, counter,
+                    selected_profile)
                 doc = PackedSectionDocument(
                     version=version, string_table=names, root=root,
                     record_layout=selected, trailing_data=view[consumed:],
                     original_bytes=raw, source_size=len(raw),
+                    profile_name=(selected_profile.name
+                                  if selected_profile is not None else None),
                     metadata={"node_count": counter[0],
                               "source_sha256": hashlib.sha256(raw).hexdigest()})
                 doc.metadata["original_tree"] = self._fingerprint(doc)
@@ -309,7 +387,8 @@ class PackedSectionCodec:
             return data[start:end]
         return bytes(data[start:end])
 
-    def _parse_node(self, data, offset, limit, names, layout, depth, counter):
+    def _parse_node(self, data, offset, limit, names, layout, depth, counter,
+                    profile=None):
         if depth > self.max_depth:
             raise PackedSectionFormatError("Nesting depth exceeds configured limit")
         counter[0] += 1
@@ -317,9 +396,11 @@ class PackedSectionCodec:
             raise PackedSectionFormatError("Node count exceeds configured limit")
         if offset < 0 or limit > len(data) or offset + 6 > limit:
             raise PackedSectionFormatError("Invalid node boundary")
-        child_count, own_descriptor = _HEADER.unpack_from(data, offset)
-        if child_count < 0:
-            raise PackedSectionFormatError("Negative child count")
+        child_count, own_descriptor = _header_struct(profile).unpack_from(
+            data, offset)
+        max_children, max_key_index = _profile_limits(profile)
+        if child_count < 0 or child_count > max_children:
+            raise PackedSectionFormatError("Child count is outside profile limits")
         own_type = (own_descriptor >> 28) & 15
         own_length = own_descriptor & DESCRIPTOR_LENGTH_MASK
         records = offset + 6
@@ -333,13 +414,14 @@ class PackedSectionCodec:
                           raw_data=own_raw, source_offset=offset)
         for index in range(child_count):
             record = records + index * 6
+            record_struct = _record_struct(layout, profile)
             if layout == "HI":
-                name_index, descriptor = _RECORD_HI.unpack_from(data, record)
+                name_index, descriptor = record_struct.unpack_from(data, record)
             else:
-                descriptor, name_index = _RECORD_IH.unpack_from(data, record)
-            if name_index < 0 or name_index > MAX_KEY_INDEX:
+                descriptor, name_index = record_struct.unpack_from(data, record)
+            if name_index < 0 or name_index > max_key_index:
                 raise PackedSectionFormatError(
-                    "Child string-table index is outside signed int16 range")
+                    "Child string-table index is outside profile limits")
             if name_index >= len(names):
                 raise PackedSectionFormatError("Child string-table index out of range")
             child_type = (descriptor >> 28) & 15
@@ -351,7 +433,8 @@ class PackedSectionCodec:
                 raise PackedSectionFormatError("Child payload exceeds parent boundary")
             if child_type == TYPE_DATA_SECTION:
                 child, consumed = self._parse_node(
-                    data, cursor, child_end, names, layout, depth + 1, counter)
+                    data, cursor, child_end, names, layout, depth + 1, counter,
+                    profile)
                 if consumed != child_end:
                     raise PackedSectionFormatError("Nested section size mismatch")
             else:
@@ -375,7 +458,8 @@ class PackedSectionCodec:
 
     def _fingerprint(self, doc):
         return (tuple(doc.string_table), self._node_signature(doc.root),
-                doc.record_layout, doc.version, doc.trailing_data)
+                doc.record_layout, doc.version, doc.trailing_data,
+                doc.profile_name)
 
     def validate(self, document):
         if not isinstance(document, PackedSectionDocument):
@@ -392,6 +476,12 @@ class PackedSectionCodec:
             errors.append("Unsupported version %r" % document.version)
         if document.record_layout not in ("HI", "IH"):
             errors.append("Unsupported record layout")
+        try:
+            profile = get_profile(document.profile_name)
+        except ValueError as exc:
+            errors.append(str(exc))
+            profile = None
+        max_children, max_key_index = _profile_limits(profile)
         if not isinstance(document.trailing_data, (bytes, bytearray, memoryview)):
             errors.append("trailing_data must be a bytes-like object")
         elif (isinstance(document.trailing_data, memoryview)
@@ -422,15 +512,16 @@ class PackedSectionCodec:
                 errors.append("raw_data memoryview must be contiguous")
             if node.node_kind == "value" and node.children:
                 errors.append("Scalar nodes cannot have children")
-            if node.node_kind == "section" and len(node.children) > MAX_CHILDREN:
-                errors.append("Child count exceeds signed int16")
+            if (node.node_kind == "section"
+                    and len(node.children) > max_children):
+                errors.append("Child count exceeds profile limit")
             for child in node.children:
                 if not isinstance(child.name, str) or "\x00" in child.name:
                     errors.append("Child name is invalid")
                 invalid_index = (
                     not isinstance(child.name_index, int)
                     or isinstance(child.name_index, bool)
-                    or not 0 <= child.name_index <= MAX_KEY_INDEX
+                    or not 0 <= child.name_index <= max_key_index
                     or child.name_index >= len(document.string_table)
                 )
                 if child.name_index is not None and invalid_index:
@@ -477,6 +568,7 @@ class PackedSectionCodec:
         stats["string_table_bytes"] = sum(
             len(_encode_table_name(name)) + 1 for name in document.string_table)
         stats["record_layout"] = document.record_layout
+        stats["profile"] = document.profile_name
         stats["version"] = document.version
         return stats
 
@@ -501,8 +593,10 @@ class PackedSectionCodec:
         errors = self.validate(document)
         if errors:
             raise PackedSectionFormatError("; ".join(errors))
+        profile = get_profile(document.profile_name)
         layout = target_layout or (
-            "HI" if mode == "canonical" else document.record_layout)
+            (profile.record_layout if profile is not None else "HI")
+            if mode == "canonical" else document.record_layout)
         if mode == "canonical":
             names = sorted(set(
                 document.string_table + self._collect_names(document.root)))
@@ -527,14 +621,15 @@ class PackedSectionCodec:
         if table_size > self.max_string_table_bytes:
             raise PackedSectionFormatError(
                 "String table exceeds configured limit")
+        max_children, max_key_index = _profile_limits(profile)
         for name in self._collect_names(document.root):
-            if indexes[name] > MAX_KEY_INDEX:
+            if indexes[name] > max_key_index:
                 raise PackedSectionFormatError(
-                    "Child string-table index exceeds signed int16 range")
+                    "Child string-table index exceeds profile limit")
         # Complete a size/bounds pass before the first writer call so malformed
         # documents never leave a partially emitted PackedSection stream.
-        self._node_encoded_size(document.root)
-        return layout, names, indexes
+        self._node_encoded_size(document.root, max_children=max_children)
+        return layout, names, indexes, profile
 
     @staticmethod
     def _write_all(writer, data):
@@ -551,11 +646,11 @@ class PackedSectionCodec:
             written += count
         return written
 
-    def _node_encoded_size(self, node, depth=0):
+    def _node_encoded_size(self, node, depth=0, max_children=MAX_CHILDREN):
         if depth > self.max_depth or node.node_kind != "section":
             raise PackedSectionFormatError("Invalid nested section")
-        if len(node.children) > MAX_CHILDREN:
-            raise PackedSectionFormatError("Child count exceeds signed int16")
+        if len(node.children) > max_children:
+            raise PackedSectionFormatError("Child count exceeds profile limit")
         own_length = len(node.raw_data)
         if own_length > DESCRIPTOR_LENGTH_MASK:
             raise PackedSectionFormatError(
@@ -564,7 +659,8 @@ class PackedSectionCodec:
         payload_end = own_length
         for child in node.children:
             if child.node_kind == "section":
-                child_size = self._node_encoded_size(child, depth + 1)
+                child_size = self._node_encoded_size(
+                    child, depth + 1, max_children)
             elif child.node_kind == "value" and child.data_type != TYPE_DATA_SECTION:
                 child_size = len(child.raw_data)
             else:
@@ -579,20 +675,23 @@ class PackedSectionCodec:
         return total
 
     def _write_node_to(self, writer, node, indexes, layout, depth=0,
-                       preserve_indices=False, string_table=None):
+                       preserve_indices=False, string_table=None,
+                       profile=None):
         if depth > self.max_depth:
             raise PackedSectionFormatError("Nesting depth exceeds configured limit")
         own_length = len(node.raw_data)
         if own_length > DESCRIPTOR_LENGTH_MASK:
             raise PackedSectionFormatError(
                 "Own data exceeds 28-bit descriptor")
-        if len(node.children) > MAX_CHILDREN:
-            raise PackedSectionFormatError("Child count exceeds signed int16")
+        max_children, max_key_index = _profile_limits(profile)
+        if len(node.children) > max_children:
+            raise PackedSectionFormatError("Child count exceeds profile limit")
         child_sizes = []
         payload_end = own_length
         for child in node.children:
             if child.node_kind == "section":
-                child_size = self._node_encoded_size(child, depth + 1)
+                child_size = self._node_encoded_size(
+                    child, depth + 1, max_children)
             elif child.node_kind == "value" and child.data_type != TYPE_DATA_SECTION:
                 child_size = len(child.raw_data)
             else:
@@ -605,7 +704,8 @@ class PackedSectionCodec:
 
         own_descriptor = (node.data_type << 28) | own_length
         written = self._write_all(
-            writer, _HEADER.pack(len(node.children), own_descriptor))
+            writer, _header_struct(profile).pack(
+                len(node.children), own_descriptor))
         relative_end = own_length
         for child, child_size in zip(node.children, child_sizes):
             child_type = (
@@ -616,16 +716,17 @@ class PackedSectionCodec:
             idx = indexes.get(child.name)
             if (preserve_indices and string_table is not None
                     and child.name_index is not None
-                    and 0 <= child.name_index <= MAX_KEY_INDEX
+                    and 0 <= child.name_index <= max_key_index
                     and child.name_index < len(string_table)
                     and string_table[child.name_index] == child.name):
                 idx = child.name_index
-            if idx is None or not 0 <= idx <= MAX_KEY_INDEX:
+            if idx is None or not 0 <= idx <= max_key_index:
                 raise PackedSectionFormatError(
-                    "Child string-table index exceeds signed int16 range")
+                    "Child string-table index exceeds profile limit")
+            record_struct = _record_struct(layout, profile)
             record = (
-                _RECORD_HI.pack(idx, descriptor) if layout == "HI"
-                else _RECORD_IH.pack(descriptor, idx))
+                record_struct.pack(idx, descriptor) if layout == "HI"
+                else record_struct.pack(descriptor, idx))
             written += self._write_all(writer, record)
 
         written += self._write_all(writer, node.raw_data)
@@ -633,7 +734,7 @@ class PackedSectionCodec:
             if child.node_kind == "section":
                 written += self._write_node_to(
                     writer, child, indexes, layout, depth + 1,
-                    preserve_indices, string_table)
+                    preserve_indices, string_table, profile)
             else:
                 written += self._write_all(writer, child.raw_data)
         return written
@@ -658,7 +759,7 @@ class PackedSectionCodec:
         if unchanged:
             return self._write_all(writer, document.original_bytes)
 
-        layout, names, indexes = self._prepare_encoding(
+        layout, names, indexes, profile = self._prepare_encoding(
             document, mode, target_layout)
         written = 0
         written += self._write_all(writer, MAGIC_BYTES)
@@ -669,7 +770,8 @@ class PackedSectionCodec:
         written += self._write_all(writer, bytes((0,)))
         written += self._write_node_to(
             writer, document.root, indexes, layout, depth=0,
-            preserve_indices=(mode == "preserve"), string_table=names)
+            preserve_indices=(mode == "preserve"), string_table=names,
+            profile=profile)
         if document.trailing_data:
             written += self._write_all(writer, document.trailing_data)
         return written
@@ -701,8 +803,10 @@ def is_packed_section(data):
 
 __all__ = [
     "MAGIC", "MAGIC_BYTES", "VERSION_0",
-    "MAX_CHILDREN", "MAX_KEY_INDEX", "MAX_STRING_TABLE_ENTRIES",
-    "ZERO_COPY_MIN_BYTES",
+    "MAX_CHILDREN", "MAX_KEY_INDEX", "MAX_CHILDREN_U16",
+    "MAX_KEY_INDEX_U16", "MAX_STRING_TABLE_ENTRIES", "ZERO_COPY_MIN_BYTES",
+    "PackedSectionProfile", "BIGWORLD_2_0_1_PROFILE",
+    "WOT_14_4_1_PROFILE", "PACKED_SECTION_PROFILES", "get_profile",
     "TYPE_DATA_SECTION", "TYPE_STRING", "TYPE_INT", "TYPE_FLOAT",
     "TYPE_BOOL", "TYPE_BLOB", "TYPE_ENCRYPTED_BLOB", "TYPE_ERROR",
     "PackedSectionError", "PackedSectionFormatError", "PackedSectionVersionError",
