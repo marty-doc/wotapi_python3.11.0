@@ -764,6 +764,68 @@ def encode_packed_section_typed(document, resource_extension=None):
     return packed, warnings
 
 
+def decode_visual_text_bytes(data):
+    """Decode legacy .visual text/XML while retaining its exact source bytes."""
+    import base64
+    import xml.etree.ElementTree as ET
+
+    if len(data) > 16 * 1024 * 1024:
+        raise ValueError("Visual text resource exceeds the 16 MiB inspection limit")
+    encoding = "utf-8"
+    had_utf8_bom = data.startswith(b"\xef\xbb\xbf")
+    try:
+        value = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            value = data.decode("cp1252")
+            encoding = "cp1252"
+        except UnicodeDecodeError:
+            value = data.decode("latin-1")
+            encoding = "latin-1"
+    result = {
+        "format": "BigWorldVisualText",
+        "encoding": encoding,
+        "had_utf8_bom": had_utf8_bom,
+        "text": value,
+        "original_text": value,
+        "raw_base64": base64.b64encode(data).decode("ascii"),
+        "source_size": len(data)
+    }
+    try:
+        root = ET.fromstring(value.encode("utf-8"))
+        result["xml_valid"] = True
+        result["root_tag"] = root.tag
+    except ET.ParseError as exc:
+        result["xml_valid"] = False
+        result["xml_error"] = str(exc)
+    return result
+
+
+def encode_visual_text_document(document):
+    """Re-encode .visual text; untouched documents reproduce source bytes exactly."""
+    import base64
+
+    if document.get("format") != "BigWorldVisualText":
+        raise ValueError("JSON is not a BigWorldVisualText document")
+    value = document.get("text")
+    if not isinstance(value, str):
+        raise ValueError(".visual text value must be a string")
+    if value == document.get("original_text"):
+        try:
+            return base64.b64decode(
+                document.get("raw_base64", "").encode("ascii"), validate=True)
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid original .visual bytes: %s" % exc)
+    encoding = document.get("encoding", "utf-8")
+    if encoding == "utf-8":
+        raw = value.encode("utf-8")
+        return (b"\xef\xbb\xbf" + raw
+                if document.get("had_utf8_bom") else raw)
+    if encoding not in ("cp1252", "latin-1"):
+        raise ValueError("Unsupported .visual text encoding")
+    return value.encode(encoding, "strict")
+
+
 def export_packed_metadata_resource(packed_path, destination_path=None,
                                     overwrite=False):
     """Write a raw metadata JSON sidecar beside a PackedSection resource."""
