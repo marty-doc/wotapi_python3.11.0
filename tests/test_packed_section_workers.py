@@ -384,12 +384,19 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(
             scalar_to_text(TYPE_FLOAT, struct.pack("<12f", *range(12))), "")
         self.assertEqual(scalar_to_text(TYPE_FLOAT, b""), "")
+        self.assertEqual(
+            scalar_to_text(TYPE_FLOAT, struct.pack("<f", 1.25)), "1.250000")
 
     def test_packed_node_exposes_bigworld_typed_accessors(self):
         integer = PackedNode(
             node_kind="value", data_type=TYPE_INT, raw_data=b"\xff")
         self.assertEqual(integer.as_int(), -1)
         self.assertEqual(integer.as_uint(), 0xFFFFFFFF)
+        wide_integer = PackedNode(
+            node_kind="value", data_type=TYPE_INT,
+            raw_data=struct.pack("<q", 1 << 40))
+        self.assertEqual(
+            wide_integer.as_float(), float(wide_integer.as_int()))
 
         boolean = PackedNode(
             node_kind="value", data_type=TYPE_BOOL, raw_data=b"\x00")
