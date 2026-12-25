@@ -362,6 +362,22 @@ class ResourceWorkspaceTests(unittest.TestCase):
         self.assertEqual(formatted, expected)
         self.assertFalse(formatted.startswith("<?xml"))
 
+    def test_bigworld_mixed_scalar_and_repeated_children_stay_compact(self):
+        from include.resource_workspace import _format_xml_four_spaces
+
+        source = (
+            b'<item>1531<count>2</count><count>3</count></item>'
+        )
+        formatted = _format_xml_four_spaces(source)
+        self.assertEqual(
+            formatted,
+            b'<item>1531<count>2</count><count>3</count></item>')
+        import xml.etree.ElementTree as ET
+        item = ET.fromstring(formatted)
+        self.assertEqual(item.text, "1531")
+        self.assertEqual([child.tag for child in item], ["count", "count"])
+        self.assertEqual([child.text for child in item], ["2", "3"])
+
     def test_xml_formatter_preserves_namespace_prefixes(self):
         from include.resource_workspace import _format_xml_four_spaces
         source = (
