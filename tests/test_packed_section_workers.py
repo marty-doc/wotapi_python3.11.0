@@ -731,7 +731,7 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertEqual(
             semantic["bounding_box"]["min"], [-1.0, -2.0, -3.0])
         self.assertEqual(
-            semantic["transform"][3], [4.0, 5.0, 6.0])
+            semantic["transform"][0]["matrix34"][3], [4.0, 5.0, 6.0])
         self.assertEqual(len(semantic["geometry"]), 1)
         self.assertIn("geometrySize", semantic["geometry"][0])
         self.assertEqual(worker.encode(document), packed)
