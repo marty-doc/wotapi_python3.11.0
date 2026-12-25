@@ -165,43 +165,56 @@ def install_package_member(res_root, package_source, member_path, source,
 
 
 def _format_xml_four_spaces(data):
-    """Pretty-print element-only XML with four spaces without altering text.
+    """Format BigWorld DataSection XML using four-space nesting.
 
-    Mixed-content subtrees and xml:space="preserve" regions are left untouched
-    so formatting never changes meaningful character data.
+    Leaf elements stay on one line. Elements containing child sections become
+    blocks. A parent's scalar text, when present together with child sections,
+    stays immediately after its opening tag; a line break then separates the
+    nested sections. xml:space="preserve" disables formatting in that subtree.
+    The XML declaration is deliberately omitted from the output.
     """
     import xml.etree.ElementTree as ET
 
     root = ET.fromstring(data)
 
-    def format_element(element, depth, preserve=False):
-        space = element.attrib.get("{http://www.w3.org/XML/1998/namespace}space")
+    def format_element(element, depth, inherited_preserve=False):
+        space = element.attrib.get(
+            "{http://www.w3.org/XML/1998/namespace}space")
+        preserve = inherited_preserve
         if space == "preserve":
             preserve = True
         elif space == "default":
             preserve = False
-        if preserve:
-            return
+
         children = list(element)
-        if not children:
+        if not children or preserve:
             return
-        # Do not inject indentation into mixed content: whitespace there may
-        # be part of the document's actual text value.
-        if ((element.text is not None and element.text.strip()) or
-                any(child.tail is not None and child.tail.strip()
-                    for child in children)):
-            return
+
         child_indent = "\n" + "    " * (depth + 1)
         closing_indent = "\n" + "    " * depth
-        element.text = child_indent
+
+        # Format descendants first, then assemble the parent block.
         for child in children:
             format_element(child, depth + 1, preserve)
+
+        # BigWorld DataSection can contain scalar text and child sections in
+        # the same element. Keep the scalar immediately after the opening tag.
+        if element.text is not None and element.text.strip():
+            element.text = element.text + child_indent
+        else:
+            element.text = child_indent
+
+        for child in children:
+            tail = child.tail
+            if tail is not None and tail.strip():
+                # Meaningful inter-section text is not indentation.
+                continue
             child.tail = child_indent
-        children[-1].tail = closing_indent
+        if children[-1].tail is None or not children[-1].tail.strip():
+            children[-1].tail = closing_indent
 
     format_element(root, 0)
-    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
-
+    return ET.tostring(root, encoding="utf-8", xml_declaration=False)
 
 PACKED_SECTION_MAGIC = 0x62A14E45
 
@@ -288,8 +301,18 @@ def decode_packed_section_bytes(data, root_name="root"):
                 if consumed != child_end:
                     fail("nested section length mismatch")
             else:
-                child = ET.Element(names[name_index])
-                child.text = scalar(child_type, data[cursor:child_end])
+                child_name = names[name_index]
+                child_value = scalar(child_type, data[cursor:child_end])
+                # PackedSection stores namespace declarations as scalar
+                # entries. They are XML namespace attributes, not DataSection
+                # child elements; emitting them as tags creates unbound-prefix
+                # parse errors for names such as xmlref.
+                if child_name == "xmlns" or child_name.startswith("xmlns:"):
+                    element.set(child_name, child_value)
+                    cursor = child_end
+                    continue
+                child = ET.Element(child_name)
+                child.text = child_value
             element.append(child)
             cursor = child_end
         return element, cursor
