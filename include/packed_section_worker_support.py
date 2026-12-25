@@ -27,11 +27,22 @@ def scalar_document_value(type_id, raw):
         value = scalar_to_text(type_id, raw)
     else:
         value = base64.b64encode(raw).decode("ascii")
-    return {
+    result = {
         "type": kind, "type_id": int(type_id), "value": value,
         "value_display": value, "original_value": value,
         "raw_base64": base64.b64encode(raw).decode("ascii"),
     }
+    if type_id == 3 and len(raw) == 48:
+        values = struct.unpack("<12f", raw)
+        rows = [
+            list(values[index * 3:index * 3 + 3])
+            for index in range(4)
+        ]
+        result["matrix34_rows"] = rows
+        result["original_matrix34_rows"] = [
+            list(row) for row in rows
+        ]
+    return result
 
 
 def decode_packed_section(data, codec=None):
@@ -87,12 +98,30 @@ def _typed_scalar_bytes(item):
     kind = item.get("type", "unknown")
     type_id = int(item.get("type_id", -1))
     value = str(item.get("value", ""))
-    if item.get("original_value") is not None and value == item.get("original_value"):
+    matrix_rows = item.get("matrix34_rows")
+    original_matrix_rows = item.get("original_matrix34_rows")
+    matrix_edited = (
+        matrix_rows is not None and matrix_rows != original_matrix_rows)
+    if (item.get("original_value") is not None
+            and value == item.get("original_value")
+            and not matrix_edited):
         try:
             return type_id, base64.b64decode(
                 item.get("raw_base64", "").encode("ascii"), validate=True)
         except (ValueError, UnicodeEncodeError) as exc:
             raise ValueError("Invalid original scalar bytes: %s" % exc)
+    if matrix_edited:
+        if type_id != 3 or not isinstance(matrix_rows, (list, tuple)):
+            raise ValueError("Matrix34 rows are valid only for FLOAT type 3")
+        if len(matrix_rows) != 4 or any(
+                not isinstance(row, (list, tuple)) or len(row) != 3
+                for row in matrix_rows):
+            raise ValueError("Matrix34 must contain exactly four rows of three floats")
+        try:
+            values = [float(value) for row in matrix_rows for value in row]
+            return 3, struct.pack("<12f", *values)
+        except (TypeError, ValueError, OverflowError, struct.error) as exc:
+            raise ValueError("Invalid Matrix34 values: %s" % exc)
     if kind == "string" or type_id == 1:
         output, index = [], 0
         escapes = {"r": "\r", "n": "\n", "t": "\t", "\\": "\\"}
@@ -156,9 +185,12 @@ def encode_legacy_typed_document(document, codec=None):
         name_index = item.get("name_index")
         if root:
             return None
-        if not isinstance(name, str) or not name or "\\x00" in name:
+        if not isinstance(name, str) or not name or "\x00" in name:
             raise ValueError("Every non-root typed node needs a valid name")
-        if name_index is None:
+        if (not isinstance(name_index, int) or isinstance(name_index, bool)
+                or name_index < 0 or name_index > 65535):
+            name_index = None
+        if name_index is None or name_index >= len(names) or names[name_index] != name:
             try:
                 name_index = names.index(name)
             except ValueError:
@@ -167,11 +199,6 @@ def encode_legacy_typed_document(document, codec=None):
                     raise ValueError("PackedSection string table exceeds uint16 indices")
                 names.append(name)
             item["name_index"] = name_index
-        if (not isinstance(name_index, int) or isinstance(name_index, bool)
-                or name_index < 0 or name_index > 65535):
-            raise ValueError("Invalid typed node name index")
-        if name_index >= len(names) or names[name_index] != name:
-            raise ValueError("Typed node name and string-table index disagree")
         return name_index
 
     def build(item, root=False):
