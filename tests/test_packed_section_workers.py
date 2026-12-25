@@ -428,7 +428,8 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(
             infer_scalar_from_text("42"), (TYPE_INT, b"\x2a"))
         self.assertEqual(
-            infer_scalar_from_text("0042"), (TYPE_STRING, b"0042"))
+            infer_scalar_from_text("0042"),
+            (TYPE_BLOB, base64.b64decode("0042")))
         self.assertEqual(
             infer_scalar_from_text("9223372036854775808"),
             (TYPE_STRING, b"9223372036854775808"))
