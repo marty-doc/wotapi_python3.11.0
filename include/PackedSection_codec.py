@@ -344,7 +344,8 @@ class PackedSectionCodec:
             if not isinstance(name, str) or "\x00" in name:
                 raise PackedSectionFormatError("Invalid string-table entry")
             indexes.setdefault(name, index)
-        payload = self._write_node(document.root, indexes, layout, 0)
+        payload = self._write_node(
+            document.root, indexes, layout, 0, mode == "preserve", names)
         table = b"".join(name.encode("utf-8") + b"\x00" for name in names) + b"\x00"
         return MAGIC_BYTES + bytes((document.version,)) + table + payload + document.trailing_data
 
