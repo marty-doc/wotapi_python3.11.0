@@ -361,7 +361,7 @@ class ResourceWorkerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be rebuilt losslessly"):
             worker.encode(document)
 
-    def test_worker_scalar_bool_and_zero_integer_use_canonical_empty_or_one_byte(self):
+    def test_worker_scalar_bool_and_zero_integer_use_canonical_payloads(self):
         from include.packed_section_worker_support import _typed_scalar_bytes
         true_value = {
             "type": "bool", "type_id": 4, "value": "true",
@@ -413,7 +413,6 @@ class ResourceWorkerTests(unittest.TestCase):
         rebuilt = worker.encode(document)
         self.assertTrue(rebuilt.startswith(b"\xef\xbb\xbf"))
         self.assertIn(b"<name>Edited</name>", rebuilt)
-
 
 
 if __name__ == "__main__":
