@@ -225,21 +225,25 @@ def _format_xml_four_spaces(data):
         for child in children:
             format_element(child, depth + 1, preserve)
 
-        # BigWorld DataSection can contain scalar text and child sections in
-        # the same element. Keep the scalar immediately after the opening tag.
-        if element.text is not None and element.text.strip():
-            element.text = element.text + child_indent
-        else:
-            element.text = child_indent
+        # DataSection stores one scalar value per section. When a scalar and
+        # child sections coexist, do not inject whitespace between them:
+        # that whitespace would become part of the scalar XML text.
+        has_scalar = element.text is not None and element.text != ""
+        if has_scalar:
+            # Preserve the scalar byte-for-byte and keep child sections adjacent.
+            for child in children:
+                if child.tail is None or not child.tail.strip():
+                    child.tail = None
+            return
 
+        element.text = child_indent
         for child in children:
             tail = child.tail
             if tail is not None and tail.strip():
-                # Meaningful inter-section text is not indentation.
-                continue
+                # BigWorld DataSection cannot represent text between children.
+                raise ValueError("Mixed text between child sections is not supported")
             child.tail = child_indent
-        if children[-1].tail is None or not children[-1].tail.strip():
-            children[-1].tail = closing_indent
+        children[-1].tail = closing_indent
 
     format_element(root, 0)
     return ET.tostring(root, encoding="utf-8", xml_declaration=False)
@@ -349,6 +353,201 @@ def decode_packed_section_bytes(data, root_name="root"):
     if consumed != len(data):
         fail("unexpected trailing bytes")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+
+# PackedSection scalar type identifiers (BigWorld PackedSection v0).
+PACKED_TYPE_DATA_SECTION = 0
+PACKED_TYPE_STRING = 1
+PACKED_TYPE_INT = 2
+PACKED_TYPE_FLOAT = 3
+PACKED_TYPE_BOOL = 4
+PACKED_TYPE_BLOB = 5
+
+
+def _infer_packed_xml_scalar(text):
+    """Infer only canonical scalar spellings; otherwise preserve as STRING.
+
+    XML does not carry BigWorld scalar type metadata. This conservative policy
+    avoids converting values such as '001', '+01', or whitespace-padded text
+    into a different value. Callers that need exact original types should keep
+    the original PackedSection or supply a future explicit type sidecar.
+    """
+    import base64
+    import math
+    import re
+    value = text if text is not None else ""
+    if value == "true" or value == "false":
+        return PACKED_TYPE_BOOL, b"\\x01" if value == "true" else b"\\x00"
+    if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
+        number = int(value, 10)
+        if -2147483648 <= number <= 2147483647:
+            return PACKED_TYPE_INT, struct.pack("<i", number)
+    # Float inference is intentionally limited to canonical decimal/exponent
+    # forms. Non-canonical numeric-looking strings remain strings.
+    if (value and value == value.strip() and
+            re.match(r"^-?(?:(?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)$", value)):
+        number = float(value)
+        if math.isfinite(number):
+            return PACKED_TYPE_FLOAT, struct.pack("<f", number)
+    return PACKED_TYPE_STRING, value.encode("utf-8")
+
+
+def encode_packed_section_bytes(xml_data):
+    """Encode XML into BigWorld PackedSection v0.
+
+    Supports ordered/repeated children, scalar-plus-children DataSections,
+    empty sections, and xmlns declarations. Ordinary XML attributes and
+    meaningful text between sibling sections are rejected because they have
+    no equivalent in the DataSection model.
+    """
+    import base64
+    import struct
+    import xml.etree.ElementTree as ET
+
+    if isinstance(xml_data, str):
+        root = ET.fromstring(xml_data)
+    else:
+        root = ET.fromstring(xml_data.decode("utf-8-sig"))
+
+    names = []
+    name_indices = {}
+
+    def add_name(name):
+        if name not in name_indices:
+            encoded = name.encode("utf-8")
+            if b"\\x00" in encoded:
+                raise ValueError("PackedSection tag name contains a null byte")
+            if len(names) >= 65535:
+                raise ValueError("PackedSection has more than 65535 unique names")
+            name_indices[name] = len(names)
+            names.append(name)
+        return name_indices[name]
+
+    def scalar_for_element(element):
+        # Namespace declarations are represented by PackedSection as scalar
+        # child records, not as DataSection child elements.
+        for attr_name in element.attrib:
+            if attr_name != "xmlns" and not attr_name.startswith("xmlns:"):
+                raise ValueError("PackedSection cannot preserve XML attribute %r" % attr_name)
+        return _infer_packed_xml_scalar(element.text or "")
+
+    def build_node(element):
+        if not isinstance(element.tag, str):
+            raise ValueError("Comments and processing instructions are not DataSections")
+        tag = element.tag
+        if tag.startswith("{"):
+            raise ValueError("Namespaced element names are not supported by DataSection XML")
+        children = list(element)
+        own_type, own_data = scalar_for_element(element)
+        child_records = []
+        child_payloads = []
+        payload_offset = len(own_data)
+
+        # Namespace declarations are encoded as scalar children before the
+        # regular child sections, matching the established WoT convention.
+        namespace_items = []
+        for attr_name, attr_value in element.attrib.items():
+            if attr_name == "xmlns" or attr_name.startswith("xmlns:"):
+                namespace_items.append((attr_name, attr_value))
+
+        entries = [(name, value, None) for name, value in namespace_items]
+        for child in children:
+            if child.tail and child.tail.strip():
+                raise ValueError("Text between child sections cannot be represented by DataSection")
+            entries.append((child.tag, None, child))
+
+        if len(entries) > 65535:
+            raise ValueError("PackedSection node has more than 65535 children")
+
+        for child_name, child_value, child_element in entries:
+            name_index = add_name(child_name)
+            if child_element is None:
+                child_type, payload = _infer_packed_xml_scalar(child_value)
+            else:
+                nested_children = list(child_element)
+                nested_has_namespace = any(
+                    key == "xmlns" or key.startswith("xmlns:")
+                    for key in child_element.attrib)
+                if nested_children or nested_has_namespace:
+                    child_type = PACKED_TYPE_DATA_SECTION
+                    payload = build_node(child_element)
+                else:
+                    if child_element.attrib:
+                        # A leaf may still carry namespace declarations.
+                        if all(k == "xmlns" or k.startswith("xmlns:")
+                               for k in child_element.attrib):
+                            child_type = PACKED_TYPE_DATA_SECTION
+                            payload = build_node(child_element)
+                        else:
+                            raise ValueError("PackedSection cannot preserve ordinary XML attributes")
+                    else:
+                        child_type, payload = _infer_packed_xml_scalar(child_element.text or "")
+            payload_offset += len(payload)
+            if payload_offset > 0x0FFFFFFF:
+                raise ValueError("PackedSection node payload exceeds 28-bit descriptor limit")
+            child_records.append(struct.pack("<HI", name_index,
+                                             payload_offset | (child_type << 28)))
+            child_payloads.append(payload)
+
+        if len(own_data) > 0x0FFFFFFF:
+            raise ValueError("PackedSection scalar exceeds 28-bit descriptor limit")
+        header = struct.pack("<HI", len(entries), len(own_data) | (own_type << 28))
+        return header + b"".join(child_records) + own_data + b"".join(child_payloads)
+
+    # Collecting names occurs during recursive serialization, so the string
+    # table must be built before the root payload is emitted. Build twice:
+    # first pass reserves every child name, second pass creates descriptors.
+    def collect(element):
+        for key in element.attrib:
+            if key == "xmlns" or key.startswith("xmlns:"):
+                add_name(key)
+        for child in list(element):
+            add_name(child.tag)
+            collect(child)
+
+    collect(root)
+    payload = build_node(root)
+    table = b"".join(name.encode("utf-8") + b"\\x00" for name in names) + b"\\x00"
+    return struct.pack("<I", PACKED_SECTION_MAGIC) + b"\\x00" + table + payload
+
+
+def encode_packed_resource(xml_path, destination_path, overwrite=False):
+    """Encode one XML file and atomically publish a PackedSection v0 file."""
+    from pathlib import Path
+    source = Path(xml_path).resolve()
+    destination = Path(destination_path).resolve()
+    if not source.is_file():
+        raise ValueError("XML source does not exist: %s" % source)
+    if destination.exists() and not overwrite:
+        raise FileExistsError("Destination already exists: %s" % destination)
+    packed = encode_packed_section_bytes(source.read_bytes())
+    # Validate the produced stream through the production decoder before write.
+    decoded = decode_packed_section_bytes(packed, root_name=ET.parse(str(source)).getroot().tag)
+    ET.fromstring(decoded)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(prefix=".wot_packed_", suffix=".tmp",
+                                           dir=str(destination.parent))
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(packed)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if destination.exists() and not overwrite:
+            raise FileExistsError("Destination already exists: %s" % destination)
+        os.replace(str(temporary), str(destination))
+    except Exception:
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        raise
+    return {"encoded": True, "path": str(destination),
+            "size": int(destination.stat().st_size),
+            "format": "PackedSection-v0",
+            "roundtrip_validated": True}
+
 
 
 def decode_packed_resource(path, res_root, overwrite=False):
