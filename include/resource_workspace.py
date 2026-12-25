@@ -165,21 +165,17 @@ def install_package_member(res_root, package_source, member_path, source,
 
 
 def _format_xml_four_spaces(data):
-    """Format BigWorld DataSection XML using four-space nesting.
+    """Format XML without changing BigWorld DataSection scalar semantics.
 
-    Leaf elements stay on one line. Elements containing child sections become
-    blocks. A parent's scalar text, when present together with child sections,
-    stays immediately after its opening tag; a line break then separates the
-    nested sections. xml:space="preserve" disables formatting in that subtree.
-    The XML declaration is deliberately omitted from the output.
+    Structural sections (children but no scalar value) receive four-space
+    indentation. Mixed sections keep their scalar immediately after the
+    opening tag and keep child sections adjacent: adding whitespace there
+    would become part of the DataSection scalar or create a second text run.
+    Leaf values and xml:space="preserve" subtrees are left untouched.
     """
     import io
     import xml.etree.ElementTree as ET
 
-    # ElementTree normally discards namespace declarations and may rename
-    # prefixes. Register the original prefixes and retain declarations that
-    # are present in the source but not referenced by expanded element/attr
-    # names, so BigWorld-specific declarations such as xmlref survive.
     namespace_map = []
     for unused_event, namespace in ET.iterparse(
             io.BytesIO(data), events=("start-ns",)):
@@ -218,32 +214,32 @@ def _format_xml_four_spaces(data):
         if not children or preserve:
             return
 
-        child_indent = "\n" + "    " * (depth + 1)
-        closing_indent = "\n" + "    " * depth
+        # DataSection trims edge whitespace when reading scalar values.
+        # Whitespace-only text is structural indentation, not a scalar.
+        has_scalar = bool(element.text and element.text.strip())
 
-        # Format descendants first, then assemble the parent block.
         for child in children:
             format_element(child, depth + 1, preserve)
 
-        # DataSection stores one scalar value per section. When a scalar and
-        # child sections coexist, do not inject whitespace between them:
-        # that whitespace would become part of the scalar XML text.
-        has_scalar = element.text is not None and element.text != ""
         if has_scalar:
-            # Preserve the scalar byte-for-byte and keep child sections adjacent.
+            # Do not add a newline after own scalar or between child sections.
             for child in children:
                 if child.tail is None or not child.tail.strip():
                     child.tail = None
             return
 
+        child_indent = "\\n" + "    " * (depth + 1)
+        closing_indent = "\\n" + "    " * depth
         element.text = child_indent
+
         for child in children:
             tail = child.tail
             if tail is not None and tail.strip():
-                # BigWorld DataSection cannot represent text between children.
-                raise ValueError("Mixed text between child sections is not supported")
+                # Preserve actual mixed XML text; never rewrite it as layout.
+                continue
             child.tail = child_indent
-        children[-1].tail = closing_indent
+        if children[-1].tail is None or not children[-1].tail.strip():
+            children[-1].tail = closing_indent
 
     format_element(root, 0)
     return ET.tostring(root, encoding="utf-8", xml_declaration=False)
