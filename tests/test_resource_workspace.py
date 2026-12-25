@@ -312,7 +312,7 @@ class ResourceWorkspaceTests(unittest.TestCase):
 
     def test_packed_section_rejects_encrypted_empty_node_value_type(self):
         packed = (
-            struct.pack("<I", 0x62A14E45) + b"\\x00" + b"\\x00" +
+            struct.pack("<I", 0x62A14E45) + bytes((0,)) + bytes((0,)) +
             struct.pack("<HI", 0, 0x60000000)
         )
         with self.assertRaisesRegex(ValueError, "invalid node value type"):
