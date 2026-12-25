@@ -348,7 +348,8 @@ class PackedSectionCodec:
         table = b"".join(name.encode("utf-8") + b"\x00" for name in names) + b"\x00"
         return MAGIC_BYTES + bytes((document.version,)) + table + payload + document.trailing_data
 
-    def _write_node(self, node, indexes, layout, depth):
+    def _write_node(self, node, indexes, layout, depth,
+                    preserve_indices=False, string_table=None):
         if depth > self.max_depth or node.node_kind != "section":
             raise PackedSectionFormatError("Invalid nested section")
         if len(node.children) > 32767:
@@ -364,7 +365,9 @@ class PackedSectionCodec:
                 raise PackedSectionFormatError("Missing child name")
             if child.node_kind == "section":
                 child_type = TYPE_DATA_SECTION
-                raw = self._write_node(child, indexes, layout, depth + 1)
+                raw = self._write_node(
+                    child, indexes, layout, depth + 1,
+                    preserve_indices, string_table)
             elif child.node_kind == "value" and child.data_type != TYPE_DATA_SECTION:
                 child_type, raw = child.data_type, bytes(child.raw_data)
             else:
@@ -374,6 +377,11 @@ class PackedSectionCodec:
                 raise PackedSectionFormatError("Child data exceeds 28-bit descriptor")
             descriptor = (child_type << 28) | end
             idx = indexes[child.name]
+            if (preserve_indices and string_table is not None and
+                    child.name_index is not None and
+                    0 <= child.name_index < len(string_table) and
+                    string_table[child.name_index] == child.name):
+                idx = child.name_index
             records.append(struct.pack("<HI", idx, descriptor) if layout == "HI"
                            else struct.pack("<IH", descriptor, idx))
             payloads.append(raw)
