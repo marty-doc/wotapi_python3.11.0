@@ -406,8 +406,8 @@ def decode_packed_section_metadata(data):
 
         for index in range(child_count):
             record = records_start + index * 6
-            child_descriptor, child_name_index = struct.unpack_from(
-                "<IH", data, record)
+            child_name_index, child_descriptor = struct.unpack_from(
+                "<HI", data, record)
             child_type = child_descriptor >> 28
             child_end = payload_start + (child_descriptor & 0x0FFFFFFF)
             if child_name_index >= len(string_table):
@@ -516,7 +516,7 @@ def encode_packed_section_metadata(metadata):
             if current_offset > 0x0FFFFFFF:
                 raise ValueError("PackedSection node payload exceeds 28-bit limit")
             records.append(struct.pack(
-                "<IH", (child_type << 28) | current_offset, name_index))
+                "<HI", name_index, (child_type << 28) | current_offset))
             payloads.append(child_raw)
 
         header = struct.pack(
