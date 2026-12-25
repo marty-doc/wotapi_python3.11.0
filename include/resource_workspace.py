@@ -888,6 +888,15 @@ def decode_packed_resource(path, res_root, overwrite=False):
             pass
         raise
 
+    stale_sibling_removed = False
+    stale_sibling_warning = None
+    if replace_in_place and decoded_path.exists():
+        try:
+            decoded_path.unlink()
+            stale_sibling_removed = True
+        except OSError as exc:
+            stale_sibling_warning = "%s: %s" % (type(exc).__name__, exc)
+
     decoded_project_path = final_path.relative_to(root).as_posix()
 
     relative_source = path.relative_to(root).as_posix()
@@ -904,7 +913,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "in_place_replacement": bool(replace_in_place),
         "temporary_dec_file_removed": bool(replace_in_place)
     }
-    manifest_warning = None
+    manifest_warning = stale_sibling_warning
     try:
         with manifest.open("a", encoding="utf-8", newline="") as stream:
             stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
@@ -920,6 +929,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
         "size": int(final_path.stat().st_size),
         "replaced_exported_xml": bool(path.suffix.lower() == ".xml"),
         "replaced_source": bool(replace_in_place),
+        "stale_decoded_sibling_removed": stale_sibling_removed,
         "temporary_dec_path": None if replace_in_place else str(decoded_path),
         "manifest_warning": manifest_warning
     }
