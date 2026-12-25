@@ -456,6 +456,9 @@ class PackedSectionCodec:
             if indexes[name] > MAX_KEY_INDEX:
                 raise PackedSectionFormatError(
                     "Child string-table index exceeds signed int16 range")
+        # Complete a size/bounds pass before the first writer call so malformed
+        # documents never leave a partially emitted PackedSection stream.
+        self._node_encoded_size(document.root)
         return layout, names, indexes
 
     @staticmethod
