@@ -5,7 +5,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from .resource_workspace import (decode_packed_resource, decompile_pyc_resource,\n                                  encode_packed_resource)
+from .resource_workspace import (decode_packed_resource, decompile_pyc_resource,
+                                  encode_packed_resource)
 
 
 class ToolsWindow:
