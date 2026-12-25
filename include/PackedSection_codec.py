@@ -799,17 +799,22 @@ class PackedSectionCodec:
 
     def decode(self, data, *, layout="auto", allow_unknown_version=False,
                profile=None):
-        try:
-            source_view = memoryview(data)
-        except TypeError as exc:
-            raise TypeError("data must be bytes-like") from exc
-        if not source_view.c_contiguous:
-            raise PackedSectionFormatError("Input memoryview must be contiguous")
-        try:
-            source_view = source_view.cast("B")
-        except TypeError:
-            raise PackedSectionFormatError("Input must expose byte-sized data")
-        raw = source_view if source_view.readonly else bytes(source_view)
+        if isinstance(data, bytes):
+            raw = data
+        else:
+            try:
+                source_view = memoryview(data)
+            except TypeError as exc:
+                raise TypeError("data must be bytes-like") from exc
+            if not source_view.c_contiguous:
+                raise PackedSectionFormatError(
+                    "Input memoryview must be contiguous")
+            try:
+                source_view = source_view.cast("B")
+            except TypeError:
+                raise PackedSectionFormatError(
+                    "Input must expose byte-sized data")
+            raw = source_view if source_view.readonly else bytes(source_view)
         if len(raw) < 5 or bytes(raw[:4]) != MAGIC_BYTES:
             raise PackedSectionFormatError("Input does not contain PackedSection magic")
         version = raw[4]
