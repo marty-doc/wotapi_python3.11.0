@@ -385,8 +385,10 @@ def _infer_packed_xml_scalar(text):
             return PACKED_TYPE_INT, struct.pack("<i", number)
     # Float inference is intentionally limited to canonical decimal/exponent
     # forms. Non-canonical numeric-looking strings remain strings.
-    if (value and value == value.strip() and
-            re.match(r"^-?(?:(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)$", value)):
+    float_pattern = (
+        r"^-?(?:(?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+        r"|[0-9]+[eE][+-]?[0-9]+)$")
+    if value and value == value.strip() and re.match(float_pattern, value):
         number = float(value)
         if math.isfinite(number):
             return PACKED_TYPE_FLOAT, struct.pack("<f", number)
