@@ -1,11 +1,14 @@
 """XML/DataSection worker. Formatting is intentionally separate from the codec."""
 from __future__ import annotations
 import base64
+import math
+import re
 import struct
 import xml.etree.ElementTree as ET
 from .PackedSection_codec import (
-    PackedSectionCodec, PackedSectionDocument, TYPE_STRING, TYPE_INT,
-    TYPE_FLOAT, TYPE_BOOL, TYPE_BLOB, TYPE_ENCRYPTED_BLOB,
+    PackedSectionCodec, PackedSectionDocument, PackedNode,
+    TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL, TYPE_BLOB,
+    TYPE_ENCRYPTED_BLOB,
 )
 
 
@@ -105,6 +108,24 @@ def format_xml_bytes(data):
     return (b"\xef\xbb\xbf" if bom else b"") + result
 
 
+def _infer_xml_scalar(value):
+    value = value if value is not None else ""
+    if value == "true" or value == "false":
+        return TYPE_BOOL, b"\x01" if value == "true" else b""
+    if re.match(r"^(?:0|-?[1-9][0-9]*)$", value):
+        number = int(value, 10)
+        if -2147483648 <= number <= 2147483647:
+            return TYPE_INT, struct.pack("<i", number)
+    float_pattern = (
+        r"^-?(?:(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+        r"|[0-9]+[eE][+-]?[0-9]+)$")
+    if value and value == value.strip() and re.match(float_pattern, value):
+        number = float(value)
+        if math.isfinite(number):
+            return TYPE_FLOAT, struct.pack("<f", number)
+    return TYPE_STRING, value.encode("utf-8")
+
+
 class XMLWorker:
     extension = ".xml"
 
@@ -173,6 +194,103 @@ class XMLWorker:
         if document.get("had_utf8_bom"):
             payload = b"\\xef\\xbb\\xbf" + payload
         return payload
+
+    def encode_packed_section(self, xml_data):
+        """Convert XML DataSections to PackedSection through the shared codec."""
+        import io
+
+        raw = xml_data.encode("utf-8") if isinstance(xml_data, str) else bytes(xml_data)
+        namespace_by_element = {}
+        pending_namespaces = []
+        root = None
+        for event, value in ET.iterparse(
+                io.BytesIO(raw),
+                events=("start-ns", "start", "comment", "pi")):
+            if event == "start-ns":
+                pending_namespaces.append(value)
+            elif event in ("comment", "pi"):
+                raise ValueError("Comments and processing instructions are not DataSections")
+            else:
+                if root is None:
+                    root = value
+                if pending_namespaces:
+                    namespace_by_element[id(value)] = list(pending_namespaces)
+                    pending_namespaces = []
+        if root is None:
+            raise ValueError("XML document has no root DataSection")
+
+        names = []
+        indexes = {}
+
+        def add_name(name):
+            if not isinstance(name, str) or "\x00" in name:
+                raise ValueError("DataSection names must be strings without NUL")
+            if name not in indexes:
+                if len(names) >= 65536:
+                    raise ValueError("PackedSection string table exceeds uint16 indices")
+                indexes[name] = len(names)
+                names.append(name)
+            return indexes[name]
+
+        def collect(element):
+            if not isinstance(element.tag, str) or element.tag.startswith("{"):
+                raise ValueError("Namespaced XML element names are not DataSection tags")
+            for prefix, unused_uri in namespace_by_element.get(id(element), []):
+                add_name("xmlns" if not prefix else "xmlns:" + prefix)
+            for key in element.attrib:
+                if key != "xmlns" and not key.startswith("xmlns:"):
+                    raise ValueError("PackedSection cannot preserve XML attribute %r" % key)
+                add_name(key)
+            for child in list(element):
+                add_name(child.tag)
+                collect(child)
+
+        collect(root)
+
+        def build_section(element, is_root=False):
+            own_type, own_raw = _infer_xml_scalar(element.text or "")
+            children = []
+            namespace_items = []
+            for prefix, uri in namespace_by_element.get(id(element), []):
+                namespace_items.append(("xmlns" if not prefix else "xmlns:" + prefix, uri))
+            for key, value in element.attrib.items():
+                if key != "xmlns" and not key.startswith("xmlns:"):
+                    raise ValueError("PackedSection cannot preserve XML attribute %r" % key)
+                namespace_items.append((key, value))
+            for name, value in namespace_items:
+                value_type, value_raw = _infer_xml_scalar(value)
+                children.append(PackedNode(
+                    name=name, name_index=indexes[name], node_kind="value",
+                    data_type=value_type, raw_data=value_raw))
+            for child in list(element):
+                if child.tail and child.tail.strip():
+                    raise ValueError(
+                        "Text between child sections cannot be represented by DataSection")
+                if not isinstance(child.tag, str) or child.tag.startswith("{"):
+                    raise ValueError("Namespaced XML element names are not DataSection tags")
+                has_namespaces = bool(namespace_by_element.get(id(child))) or any(
+                    key == "xmlns" or key.startswith("xmlns:")
+                    for key in child.attrib)
+                if list(child) or has_namespaces:
+                    child_node = build_section(child)
+                    child_node.name = child.tag
+                    child_node.name_index = indexes[child.tag]
+                else:
+                    if child.attrib:
+                        raise ValueError("PackedSection cannot preserve ordinary XML attributes")
+                    value_type, value_raw = _infer_xml_scalar(child.text or "")
+                    child_node = PackedNode(
+                        name=child.tag, name_index=indexes[child.tag],
+                        node_kind="value", data_type=value_type,
+                        raw_data=value_raw)
+                children.append(child_node)
+            return PackedNode(
+                node_kind="section", data_type=own_type, raw_data=own_raw,
+                children=children)
+
+        document = PackedSectionDocument(
+            version=0, string_table=names, root=build_section(root))
+        return self.codec.encode(document, mode="canonical")
 
     def format(self, data):
         if self.codec.detect(data):
