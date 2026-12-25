@@ -34,7 +34,7 @@ def _scalar_text(type_id, raw):
             return "base64:" + base64.b64encode(raw).decode("ascii")
         return "0" if not raw else str(struct.unpack(formats[len(raw)], raw)[0])
     if type_id == TYPE_FLOAT:
-        if not raw or len(raw) % 4:
+        if len(raw) not in (4, 8, 12, 16, 48):
             return "base64:" + base64.b64encode(raw).decode("ascii")
         values = struct.unpack("<" + "f" * (len(raw) // 4), raw)
         return " ".join("%.6f" % value for value in values)
@@ -214,6 +214,7 @@ class XMLWorker:
                 "text": rendered.decode("utf-8"),
                 "decoded_bytes": rendered,
                 "raw_base64": base64.b64encode(raw).decode("ascii"),
+                "original_text": rendered.decode("utf-8"),
                 "packed_metadata": document.to_dict(),
                 "source_size": len(raw),
             }
@@ -244,8 +245,13 @@ class XMLWorker:
         if document.get("format") != "BigWorldXML":
             raise ValueError("Not a BigWorldXML worker document")
         if document.get("packed_metadata"):
-            packed_doc = PackedSectionDocument.from_dict(document["packed_metadata"])
-            return self.codec.encode(packed_doc, mode="preserve")
+            if (document.get("text") == document.get("original_text")
+                    and document.get("raw_base64")):
+                return base64.b64decode(
+                    document["raw_base64"].encode("ascii"), validate=True)
+            raise ValueError(
+                "Edited PackedSection XML cannot be rebuilt losslessly from text; "
+                "use the typed PackedSection sidecar or raw metadata workflow")
         original = document.get("raw_base64")
         text = document.get("text")
         if text == document.get("original_text") and original:
