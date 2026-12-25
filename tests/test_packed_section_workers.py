@@ -570,10 +570,17 @@ class ResourceWorkerTests(unittest.TestCase):
         self.assertEqual(enabled.raw_data, b"")
 
     def test_xml_worker_decodes_packed_section(self):
-        document = XMLWorker().decode(packed_fixture())
+        worker = XMLWorker()
+        document = worker.decode(packed_fixture())
         self.assertEqual(document["kind"], "packed_section")
+        self.assertEqual(document["packed_metadata"]["profile"], "wot_client")
         self.assertIn("<duplicate>first</duplicate>", document["text"])
         self.assertIn("base64:/wB1bmtub3du", document["text"])
+
+    def test_xml_worker_falls_back_to_explicit_legacy_ih_profile(self):
+        document = XMLWorker().decode(packed_fixture(layout="IH"))
+        self.assertEqual(
+            document["packed_metadata"]["profile"], "legacy_ih_compat")
 
     def test_edited_xml_workers_restore_real_utf8_bom_bytes(self):
         source = b"\xef\xbb\xbf<model><name>Tank</name></model>"
