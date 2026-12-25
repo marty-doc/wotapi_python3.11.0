@@ -357,6 +357,248 @@ def decode_packed_section_bytes(data, root_name="root"):
 
 
 
+def decode_packed_section_metadata(data):
+    """Decode PackedSection into a lossless, JSON-compatible raw-byte tree."""
+    import base64
+    import struct
+
+    if len(data) < 5 or struct.unpack("<I", data[:4])[0] != PACKED_SECTION_MAGIC:
+        raise ValueError("Input is not a PackedSection file")
+    version = data[4]
+    if version != 0:
+        raise ValueError("Unsupported PackedSection version %d" % version)
+
+    position = 5
+    string_table = []
+    while True:
+        if position >= len(data):
+            raise ValueError("PackedSection string table terminator is missing")
+        end = data.find(b"\\x00", position)
+        if end < 0:
+            raise ValueError("PackedSection string table is truncated")
+        if end == position:
+            position += 1
+            break
+        string_table.append(data[position:end].decode("utf-8", "strict"))
+        position = end + 1
+        if len(string_table) > 65536:
+            raise ValueError("PackedSection string table exceeds uint16 indices")
+
+    def parse_node(offset, limit, name_index=None, depth=0):
+        if depth > 256 or offset < 0 or offset + 6 > limit:
+            raise ValueError("Invalid PackedSection node boundary")
+        child_count, own_descriptor = struct.unpack_from("<HI", data, offset)
+        own_type = own_descriptor >> 28
+        own_length = own_descriptor & 0x0FFFFFFF
+        records_start = offset + 6
+        records_end = records_start + child_count * 6
+        payload_start = records_end
+        if records_end > limit or own_length > limit - payload_start:
+            raise ValueError("PackedSection node payload exceeds its boundary")
+
+        own_raw = data[payload_start:payload_start + own_length]
+        cursor = payload_start + own_length
+        node = {
+            "type": own_type,
+            "data_b64": base64.b64encode(own_raw).decode("ascii"),
+            "children": []
+        }
+        if name_index is not None:
+            node["name_index"] = name_index
+
+        for index in range(child_count):
+            record = records_start + index * 6
+            child_descriptor, child_name_index = struct.unpack_from(
+                "<IH", data, record)
+            child_type = child_descriptor >> 28
+            child_end = payload_start + (child_descriptor & 0x0FFFFFFF)
+            if child_name_index >= len(string_table):
+                raise ValueError("PackedSection child name index is out of range")
+            if child_end < cursor or child_end > limit:
+                raise ValueError("PackedSection child offset is invalid")
+
+            if child_type == 0:
+                child, consumed = parse_node(
+                    cursor, child_end, child_name_index, depth + 1)
+                if consumed != child_end:
+                    raise ValueError("PackedSection nested section size mismatch")
+            else:
+                raw = data[cursor:child_end]
+                child = {
+                    "name_index": child_name_index,
+                    "type": child_type,
+                    "data_b64": base64.b64encode(raw).decode("ascii"),
+                    "children": []
+                }
+            node["children"].append(child)
+            cursor = child_end
+
+        return node, cursor
+
+    root, consumed = parse_node(position, len(data))
+    if consumed != len(data):
+        raise ValueError("Unexpected trailing bytes after PackedSection root")
+    return {
+        "format": "BigWorld PackedSection raw metadata",
+        "version": version,
+        "string_table": string_table,
+        "root": root
+    }
+
+
+def encode_packed_section_metadata(metadata):
+    """Rebuild PackedSection from raw metadata without scalar type inference."""
+    import base64
+    import struct
+
+    if metadata.get("format") != "BigWorld PackedSection raw metadata":
+        raise ValueError("Unsupported PackedSection metadata format")
+    version = metadata.get("version", 0)
+    if not isinstance(version, int) or not 0 <= version <= 255:
+        raise ValueError("PackedSection version must be a byte")
+    if version != 0:
+        raise ValueError("Unsupported PackedSection version %d" % version)
+
+    string_table = list(metadata.get("string_table", []))
+    if len(string_table) > 65536:
+        raise ValueError("PackedSection string table exceeds uint16 indices")
+    encoded_names = []
+    for name in string_table:
+        if not isinstance(name, str) or "\\x00" in name:
+            raise ValueError("Invalid PackedSection string table entry")
+        encoded_names.append(name.encode("utf-8"))
+
+    def raw_bytes(value):
+        try:
+            return base64.b64decode(value.encode("ascii"), validate=True)
+        except (AttributeError, UnicodeEncodeError, ValueError) as exc:
+            raise ValueError("Invalid base64 PackedSection payload: %s" % exc)
+
+    def write_node(node, depth=0):
+        if depth > 256:
+            raise ValueError("PackedSection nesting exceeds 256 levels")
+        children = list(node.get("children", []))
+        if len(children) > 65535:
+            raise ValueError("PackedSection node has more than 65535 children")
+        own_type = node.get("type")
+        if not isinstance(own_type, int) or not 0 <= own_type <= 15:
+            raise ValueError("Invalid PackedSection node type")
+        own_raw = raw_bytes(node.get("data_b64", ""))
+        if len(own_raw) > 0x0FFFFFFF:
+            raise ValueError("PackedSection scalar exceeds 28-bit descriptor limit")
+
+        records = []
+        payloads = [own_raw]
+        current_offset = len(own_raw)
+        for child in children:
+            name_index = child.get("name_index")
+            if name_index is None:
+                name = child.get("name")
+                if not isinstance(name, str) or "\\x00" in name:
+                    raise ValueError("PackedSection child name is invalid")
+                try:
+                    name_index = string_table.index(name)
+                except ValueError:
+                    if len(string_table) >= 65536:
+                        raise ValueError("PackedSection string table is full")
+                    name_index = len(string_table)
+                    string_table.append(name)
+                    encoded_names.append(name.encode("utf-8"))
+            if not isinstance(name_index, int) or not 0 <= name_index < len(string_table):
+                raise ValueError("PackedSection child name index is invalid")
+
+            child_type = child.get("type")
+            if not isinstance(child_type, int) or not 0 <= child_type <= 15:
+                raise ValueError("Invalid PackedSection child type")
+            if child_type == 0:
+                child_raw = write_node(child, depth + 1)
+            else:
+                child_raw = raw_bytes(child.get("data_b64", ""))
+            current_offset += len(child_raw)
+            if current_offset > 0x0FFFFFFF:
+                raise ValueError("PackedSection node payload exceeds 28-bit limit")
+            records.append(struct.pack(
+                "<IH", (child_type << 28) | current_offset, name_index))
+            payloads.append(child_raw)
+
+        header = struct.pack(
+            "<HI", len(children), (own_type << 28) | len(own_raw))
+        return header + b"".join(records) + b"".join(payloads)
+
+    root_raw = write_node(metadata["root"])
+    table = b"".join(name + b"\\x00" for name in encoded_names) + b"\\x00"
+    return struct.pack("<I", PACKED_SECTION_MAGIC) + bytes((version,)) + table + root_raw
+
+
+def export_packed_metadata_resource(packed_path, destination_path=None,
+                                    overwrite=False):
+    """Write a raw metadata JSON sidecar beside a PackedSection resource."""
+    import json
+    import os
+    import tempfile
+    from pathlib import Path
+
+    source = Path(packed_path)
+    destination = (Path(destination_path) if destination_path is not None else
+                   source.with_name(source.name + ".packed.json"))
+    if destination.exists() and not overwrite:
+        raise FileExistsError(str(destination))
+    metadata = decode_packed_section_metadata(source.read_bytes())
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=".wot_metadata_", suffix=".tmp", dir=str(destination.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as stream:
+            json.dump(metadata, stream, ensure_ascii=False, indent=2)
+            stream.write("\\n")
+        os.replace(temporary_name, str(destination))
+    except Exception:
+        try:
+            os.unlink(temporary_name)
+        except OSError:
+            pass
+        raise
+    return {"exported": True, "path": str(destination.resolve())}
+
+
+def encode_packed_metadata_resource(metadata_path, destination_path=None,
+                                    overwrite=False):
+    """Repack a .packed.json sidecar to its original PackedSection filename."""
+    import json
+    import os
+    import tempfile
+    from pathlib import Path
+
+    source = Path(metadata_path)
+    if destination_path is None:
+        suffix = ".packed.json"
+        if not source.name.lower().endswith(suffix):
+            raise ValueError("Metadata filename must end with .packed.json")
+        destination = source.with_name(source.name[:-len(suffix)])
+    else:
+        destination = Path(destination_path)
+    if destination.exists() and not overwrite:
+        raise FileExistsError(str(destination))
+    with source.open("r", encoding="utf-8") as stream:
+        metadata = json.load(stream)
+    packed = encode_packed_section_metadata(metadata)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=".wot_repack_", suffix=".tmp", dir=str(destination.parent))
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(packed)
+        os.replace(temporary_name, str(destination))
+    except Exception:
+        try:
+            os.unlink(temporary_name)
+        except OSError:
+            pass
+        raise
+    return {"encoded": True, "path": str(destination.resolve()),
+            "bytes": len(packed)}
+
+
 # PackedSection scalar type identifiers (BigWorld PackedSection v0).
 PACKED_TYPE_DATA_SECTION = 0
 PACKED_TYPE_STRING = 1
