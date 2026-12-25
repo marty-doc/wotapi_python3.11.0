@@ -223,7 +223,8 @@ class PackageInventoryTests(unittest.TestCase):
 
             exported = export_package_inventory_entries(client, res_root, selected)
 
-            nested = res_root / "scripts" / "advent_calendar" / "scripts" / "client" / "__init__.py"
+            nested = (res_root / "scripts" / "advent_calendar" / "scripts" /
+                      "client" / "__init__.py")
             wrapped = (res_root / "advent_calendar" / "scripts" /
                        "client" / "wrapped.py")
             self.assertEqual(len(exported), 2)
@@ -287,7 +288,6 @@ class PackageInventoryTests(unittest.TestCase):
             self.assertEqual(len(results), 2)
             self.assertEqual(observed, [
                 ("a.xml", b"first"), ("b.xml", b"second")])
-
 
     def test_reexport_replaces_source_and_decoded_sibling_before_next_file(self):
         # Minimal PackedSection v0: one child named "child" with text "new".
