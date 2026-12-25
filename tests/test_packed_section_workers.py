@@ -408,6 +408,8 @@ class PackedSectionCodecTests(unittest.TestCase):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         fixtures = (
             ("res/objects/misc/bbox/Original/cylinder1.model", ModelWorker()),
+            ("res/objects/misc/bbox/Original/cylinder1_proxy.model",
+             ModelWorker()),
             ("res/objects/misc/bbox/Original/sphere1.model", ModelWorker()),
             ("res/objects/misc/bbox/Original/cylinder1.visual_processed",
              VisualProcessedWorker()),
