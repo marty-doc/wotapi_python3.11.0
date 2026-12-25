@@ -376,6 +376,51 @@ class PackedSectionCodecTests(unittest.TestCase):
             scalar_to_text(TYPE_FLOAT, struct.pack("<12f", *range(12))), "")
         self.assertEqual(scalar_to_text(TYPE_FLOAT, b""), "")
 
+    def test_packed_node_exposes_bigworld_typed_accessors(self):
+        integer = PackedNode(
+            node_kind="value", data_type=TYPE_INT, raw_data=b"\xff")
+        self.assertEqual(integer.as_int(), -1)
+        self.assertEqual(integer.as_uint(), 0xFFFFFFFF)
+
+        boolean = PackedNode(
+            node_kind="value", data_type=TYPE_BOOL, raw_data=b"\x00")
+        self.assertTrue(boolean.as_bool())
+
+        vector = PackedNode(
+            node_kind="value", data_type=TYPE_FLOAT,
+            raw_data=struct.pack("<3f", 1.0, 2.0, 3.0))
+        self.assertEqual(vector.as_vector3(), (1.0, 2.0, 3.0))
+
+        text = PackedNode(
+            node_kind="value", data_type=TYPE_STRING, raw_data=b"4 5 6")
+        self.assertEqual(text.as_vector3(), (4.0, 5.0, 6.0))
+        self.assertEqual(text.as_float(), 4.0)
+
+        blob = PackedNode(
+            node_kind="value", data_type=TYPE_BLOB, raw_data=b"raw")
+        self.assertEqual(blob.as_blob(), b"raw")
+        self.assertEqual(blob.as_string(blob_format="hex"), "0x726177")
+
+    def test_matrix34_accessor_supports_packed_value_and_row_sections(self):
+        rows = (
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            (5.0, 10.0, 15.0),
+        )
+        packed = PackedNode(
+            node_kind="value", data_type=TYPE_FLOAT,
+            raw_data=encode_matrix34(rows))
+        matrix = packed.as_matrix34()
+        self.assertEqual(matrix[3], (5.0, 10.0, 15.0, 1.0))
+
+        section = PackedNode(node_kind="section", data_type=0)
+        for index, row in enumerate(rows):
+            section.add_child(PackedNode(
+                name="row%d" % index, node_kind="value",
+                data_type=TYPE_FLOAT, raw_data=struct.pack("<3f", *row)))
+        self.assertEqual(section.as_matrix34(), matrix)
+
     def test_matrix34_node_exposes_virtual_rows_without_mutating_tree(self):
         rows = (
             (1.0, 0.0, 0.0),
