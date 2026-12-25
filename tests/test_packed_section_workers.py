@@ -437,7 +437,6 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(node.as_string(), "")
 
 
-
 class ResourceWorkerTests(unittest.TestCase):
     def test_model_and_visual_processed_use_shared_codec_and_roundtrip(self):
         data = packed_fixture()
