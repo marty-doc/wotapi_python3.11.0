@@ -148,7 +148,6 @@ class PackedSectionCodecTests(unittest.TestCase):
         with self.assertRaises(PackedSectionFormatError):
             self.codec.encode(document)
 
-
     def test_analyze_reports_structure_without_mutating_document(self):
         document = self.codec.decode(packed_fixture())
         before = self.codec.encode(document)
