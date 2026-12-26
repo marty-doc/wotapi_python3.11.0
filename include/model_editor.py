@@ -1377,6 +1377,10 @@ def _obj_name(value):
 
 def _validated_vertex_position(values):
     """Parse three finite coordinates before mutating editable geometry."""
+    try:
+        values = tuple(values)
+    except TypeError as exc:
+        raise ValueError("A vertex position must contain three values.") from exc
     if len(values) != 3:
         raise ValueError("A vertex position must contain exactly three values.")
     try:
