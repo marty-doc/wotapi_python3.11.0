@@ -1,9 +1,9 @@
-"""Join .model, .visual_processed and .primitives_processed into one editable scene.
+"""Standalone WoT model editor for linked .model, .visual_processed and
+.primitives_processed resources.
 
-The three source files remain independent typed documents. This module also
-supports a standalone GUI process launched directly by the main application.
+The three source files remain independent typed documents. The module also
+supports a dedicated GUI process launched directly by the main application.
 """
-"""Standalone WoT model editor and linked-resource viewer."""
 from __future__ import annotations
 
 # Support both package imports (from main application/tests) and direct launch:
