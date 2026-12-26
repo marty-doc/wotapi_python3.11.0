@@ -267,6 +267,8 @@ class ModelViewerWindow:
             "Triangles: %d" % (len(mesh["indices"]) // 3),
             "Primitive groups: %d" % len(mesh["primitive_groups"]),
             "Materials: %d" % len(mesh["materials"]),
+            "UV2: %s" % ("yes" if mesh["uv1"] is not None else "no"),
+            "Vertex colours: %s" % ("yes" if mesh["colours"] is not None else "no"),
             "Visual: %s" % Path(mesh["visual_path"]).name,
             "Primitives: %s" % Path(mesh["primitives_path"]).name,
         ]
@@ -388,14 +390,15 @@ class ModelViewerWindow:
         draw_items = []
         preview_total = 0
 
+        mesh_budget = max(
+            1, self.MAX_PREVIEW_TRIANGLES // max(1, len(self.model.meshes)))
         for mesh_index, mesh in enumerate(self.model.meshes):
             records = mesh["records"]
             world = [self._transform_point(mesh, record["position"])
                      for record in records]
             indices = mesh["indices"]
             triangle_count = len(indices) // 3
-            step = max(1, math.ceil(
-                triangle_count / float(self.MAX_PREVIEW_TRIANGLES)))
+            step = max(1, math.ceil(triangle_count / float(mesh_budget)))
             preview_total += math.ceil(triangle_count / float(step))
             for triangle_index in range(0, triangle_count, step):
                 offset = triangle_index * 3
