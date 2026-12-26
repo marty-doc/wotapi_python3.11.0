@@ -403,7 +403,7 @@ def encode_packed_section_typed(document, resource_extension=None):
 
     if (document.get("format") == "BigWorldPackedSection" and
             document.get("packed_section_metadata") is not None):
-        from .packed_section_worker_support import encode_legacy_typed_document
+        from .PackedSection_codec import encode_legacy_typed_document
         return encode_legacy_typed_document(document), []
 
     if document.get("format") != "BigWorldPackedSection":
