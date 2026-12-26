@@ -310,7 +310,7 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(worker.encode(document), raw)
 
     def test_empty_float_payload_has_a_typed_worker_projection(self):
-        from include.packed_section_worker_support import scalar_document_value
+        from include.PackedSection_codec import scalar_document_value
         value = scalar_document_value(TYPE_FLOAT, b"")
         self.assertEqual(value["type"], "float")
         self.assertEqual(value["value"], "")
@@ -481,7 +481,7 @@ class PackedSectionCodecTests(unittest.TestCase):
         self.assertEqual(child.name_index, 32768)
         self.assertEqual(child.name, "tag")
         self.assertEqual(self.codec.encode(document), raw)
-        from include.packed_section_worker_support import decode_packed_section
+        from include.PackedSection_codec import decode_packed_section
         detected = decode_packed_section(raw)
         self.assertEqual(detected.profile_name, "wot_u16_compat")
 
@@ -951,14 +951,14 @@ class ResourceWorkerTests(unittest.TestCase):
             worker.encode(document)
 
     def test_worker_bool_projection_uses_nonempty_payload_semantics(self):
-        from include.packed_section_worker_support import scalar_document_value
+        from include.PackedSection_codec import scalar_document_value
         self.assertEqual(scalar_document_value(TYPE_BOOL, b"\x00")["value"], "true")
         self.assertEqual(
             scalar_document_value(TYPE_BOOL, b"\x00\x00")["value"], "true")
         self.assertEqual(scalar_document_value(TYPE_BOOL, b"")["value"], "false")
 
     def test_worker_scalar_bool_and_zero_integer_use_canonical_payloads(self):
-        from include.packed_section_worker_support import _typed_scalar_bytes
+        from include.PackedSection_codec import _typed_scalar_bytes
         true_value = {
             "type": "bool", "type_id": 4, "value": "true",
             "original_value": "false", "raw_base64": "",
