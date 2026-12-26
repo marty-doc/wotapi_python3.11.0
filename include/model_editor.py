@@ -1,10 +1,22 @@
 """Join .model, .visual_processed and .primitives_processed into one editable scene.
 
-The three source files remain independent typed documents.  This module only
-resolves their explicit resource references and exposes a linked scene view;
-it does not flatten the original BigWorld data model.
+The three source files remain independent typed documents. This module also
+supports a standalone GUI process launched directly by the main application.
 """
+"""Standalone WoT model editor and linked-resource viewer."""
 from __future__ import annotations
+
+# Support both package imports (from main application/tests) and direct launch:
+# python include/model_editor.py --res-root <project-res-directory>
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _BootstrapPath
+
+    _project_root = _BootstrapPath(__file__).resolve().parent.parent
+    if str(_project_root) not in _sys.path:
+        _sys.path.insert(0, str(_project_root))
+    __package__ = "include"
+
 
 import hashlib
 import json
@@ -1946,5 +1958,51 @@ def open_model_editor(parent, res_root, model_path=None):
 
 __all__ = [
     "ModelEditor", "ModelResourceSet", "ModelViewerWindow", "OrbitCamera",
-    "open_model_editor", "_node_transforms",
+    "open_model_editor", "_node_transforms", "main",
 ]
+
+
+
+def main(argv=None):
+    """Run the model editor in its own Tk application process."""
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="WoT model viewer and editor"
+    )
+    default_res = Path(__file__).resolve().parent.parent / "res"
+    parser.add_argument(
+        "--res-root",
+        default=str(default_res),
+        help="Project resource workspace (original game resources stay read-only)",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Optional .model file inside the resource workspace",
+    )
+    args = parser.parse_args(argv)
+
+    res_root = Path(args.res_root).expanduser().resolve()
+    res_root.mkdir(parents=True, exist_ok=True)
+
+    root = tk.Tk()
+    root.withdraw()
+    editor = ModelEditor(root, res_root)
+    try:
+        viewer = editor.open(args.model)
+        if viewer is None:
+            root.destroy()
+            return 0
+        root.mainloop()
+        return 0
+    except Exception as exc:
+        try:
+            messagebox.showerror("Model editor", str(exc), parent=root)
+        finally:
+            root.destroy()
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
