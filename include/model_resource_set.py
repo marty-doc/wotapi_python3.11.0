@@ -248,17 +248,76 @@ def _model_parent_reference(document):
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
-def _node_transforms(root):
-    result = {}
-    for _, node in _walk(root):
-        if _name(node) != "node":
-            continue
-        identifier = _value(_one(node, "identifier"))
-        transform = _one(node, "transform")
-        matrix = _matrix34(transform) if transform is not None else None
-        if isinstance(identifier, str) and identifier:
-            result[identifier] = matrix
+def _identity_matrix34():
+    return [
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, 0.0],
+    ]
+
+
+def _compose_matrix34(local, parent):
+    # BigWorld Matrix34 stores translation in row 3 and uses row vectors.
+    result = [[0.0, 0.0, 0.0] for _ in range(4)]
+    for row in range(3):
+        for column in range(3):
+            result[row][column] = sum(
+                local[row][axis] * parent[axis][column]
+                for axis in range(3))
+    for column in range(3):
+        result[3][column] = (
+            sum(local[3][axis] * parent[axis][column]
+                for axis in range(3)) + parent[3][column])
     return result
+
+
+def _node_transforms(root):
+    nodes = {}
+
+    def visit(node, inherited_parent=None):
+        current_parent = inherited_parent
+        if _name(node) == "node":
+            identifier = _value(_one(node, "identifier"))
+            transform = _one(node, "transform")
+            local_matrix = _matrix34(transform) if transform is not None else None
+            parent_reference = _value(_one(node, "parent"))
+            parent = (parent_reference.strip()
+                      if isinstance(parent_reference, str) and parent_reference.strip()
+                      else inherited_parent)
+            if isinstance(identifier, str) and identifier:
+                nodes[identifier] = {
+                    "parent": parent,
+                    "local": local_matrix or _identity_matrix34(),
+                }
+                current_parent = identifier
+        for child in _children(node):
+            visit(child, current_parent)
+
+    visit(root)
+    resolved = {}
+    resolving = set()
+
+    def resolve(identifier):
+        if identifier in resolved:
+            return resolved[identifier]
+        if identifier in resolving:
+            return nodes[identifier]["local"]
+        resolving.add(identifier)
+        item = nodes[identifier]
+        parent = item["parent"]
+        local = item["local"]
+        if parent in nodes:
+            world = _compose_matrix34(local, resolve(parent))
+        else:
+            world = local
+        resolving.remove(identifier)
+        resolved[identifier] = world
+        return world
+
+    for identifier in nodes:
+        resolve(identifier)
+    return resolved
 
 
 def _material_data(primitive_group_node):
