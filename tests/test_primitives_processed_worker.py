@@ -13,18 +13,18 @@ def make_bin_section(sections):
     table = bytearray()
     for name, payload in sections:
         output.extend(payload)
-        output.extend(b"\\x00" * ((-len(payload)) & 3))
+        output.extend(b"\x00" * ((-len(payload)) & 3))
         encoded_name = name.encode("ascii")
         table.extend(struct.pack("<I16xI", len(payload), len(encoded_name)))
         table.extend(encoded_name)
-        table.extend(b"\\x00" * ((-len(encoded_name)) & 3))
+        table.extend(b"\x00" * ((-len(encoded_name)) & 3))
     output.extend(table)
     output.extend(struct.pack("<I", len(table)))
     return bytes(output)
 
 
 def make_set3_fixture():
-    vertex_header = b"set3/xyznuvtb".ljust(64, b"\\x00")
+    vertex_header = b"set3/xyznuvtb".ljust(64, b"\x00")
     vertices = bytearray(vertex_header + struct.pack("<I", 3))
     pack_vertex = struct.Struct("<3h2xI2h2I")
     normal = 511 << 20
@@ -32,7 +32,7 @@ def make_set3_fixture():
     vertices.extend(pack_vertex.pack(32767, 0, 0, normal, 32767, 0, normal, normal))
     vertices.extend(pack_vertex.pack(0, 32767, 0, normal, 0, 32767, normal, normal))
 
-    index_header = b"list".ljust(64, b"\\x00")
+    index_header = b"list".ljust(64, b"\x00")
     indices = bytearray(index_header + struct.pack("<2I", 3, 1))
     indices.extend(struct.pack("<3H", 0, 1, 2))
     indices.extend(struct.pack("<4I", 0, 1, 0, 3))
