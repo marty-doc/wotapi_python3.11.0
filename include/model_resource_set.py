@@ -17,6 +17,7 @@ from pathlib import Path, PurePosixPath
 
 from .model_worker import ModelWorker
 from .visual_processed_worker import VisualProcessedWorker
+from .havok_worker import HavokWorker
 from .primitives_processed_worker import (
     decode_file as decode_primitives_file,
     encode_document as encode_primitives_document,
@@ -536,6 +537,8 @@ class ModelResourceSet:
             raise ValueError("Model file must be inside the project-local res workspace")
         self.model_worker = ModelWorker()
         self.visual_worker = VisualProcessedWorker()
+        self.havok_worker = HavokWorker()
+        self.havok_resources = []
         self.model_document = None
         self.model_resources = []
         self.visual_resources = []
@@ -551,6 +554,7 @@ class ModelResourceSet:
         self.model_resources = []
         self.visual_resources = []
         self.primitive_resources = []
+        self.havok_resources = []
         self.meshes = []
         self.node_transforms = {}
         self.diagnostics = []
@@ -788,6 +792,46 @@ class ModelResourceSet:
                     }
                     self.meshes.append(mesh)
 
+        # Havok companions are discovered by the same-basename convention.
+        # This is a useful association hint, not proof of an explicit engine
+        # reference. The worker currently validates and preserves TAG0 bytes;
+        # it does not rewrite collision data after visual geometry edits.
+        seen_havok = set()
+        for model in self.model_resources:
+            havok_path = model["path"].with_suffix(".havok").resolve()
+            if havok_path in seen_havok or not _inside(self.res_root, havok_path):
+                continue
+            seen_havok.add(havok_path)
+            if not havok_path.is_file():
+                continue
+            try:
+                havok_document = self.havok_worker.decode(
+                    havok_path.read_bytes())
+                self.havok_resources.append({
+                    "path": havok_path,
+                    "model_path": model["path"],
+                    "document": havok_document,
+                    "association": {
+                        "method": "same_basename_companion",
+                        "confidence": "inferred",
+                    },
+                    "error": None,
+                })
+            except Exception as exc:
+                self.havok_resources.append({
+                    "path": havok_path,
+                    "model_path": model["path"],
+                    "document": None,
+                    "association": {
+                        "method": "same_basename_companion",
+                        "confidence": "inferred",
+                    },
+                    "error": "%s: %s" % (type(exc).__name__, exc),
+                })
+                self.diagnostics.append(
+                    "Could not inspect optional Havok companion %s: %s" %
+                    (havok_path.name, exc))
+
         if not self.model_resources:
             raise FileNotFoundError("No readable .model resource was loaded")
         if not self.visual_resources:
@@ -828,6 +872,13 @@ class ModelResourceSet:
                           for message in validation["errors"])
             warnings.extend("%s: %s" % (item["path"].name, message)
                             for message in validation["warnings"])
+        for item in self.havok_resources:
+            if item.get("error"):
+                warnings.append("%s: %s" % (item["path"].name, item["error"]))
+            else:
+                warnings.append(
+                    "%s: TAG0 header inspected; collision objects are preserved "
+                    "but not yet decoded or regenerated." % item["path"].name)
         for mesh in self.meshes:
             if mesh["materials"] and len(mesh["materials"]) != len(mesh["primitive_groups"]):
                 warnings.append(
@@ -1191,6 +1242,7 @@ class ModelResourceSet:
             "model_resources": [],
             "visual_resources": [],
             "primitive_resources": [],
+            "havok_resources": [],
             "meshes": [],
             "diagnostics": list(self.diagnostics),
         }
@@ -1221,6 +1273,17 @@ class ModelResourceSet:
                 "document": _json_safe(primitive["document"]),
                 "sha256": hashlib.sha256(
                     primitive["path"].read_bytes()).hexdigest(),
+            })
+        for havok in self.havok_resources:
+            payload["havok_resources"].append({
+                "path": havok["path"].relative_to(self.res_root).as_posix(),
+                "model_path": havok["model_path"].relative_to(
+                    self.res_root).as_posix(),
+                "association": _json_safe(havok["association"]),
+                "document": _json_safe(havok["document"]),
+                "error": havok["error"],
+                "sha256": hashlib.sha256(
+                    havok["path"].read_bytes()).hexdigest(),
             })
         for mesh in self.meshes:
             payload["meshes"].append({
