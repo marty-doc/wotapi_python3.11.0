@@ -152,6 +152,11 @@ class ToolsWindow:
             command=lambda: self._choose_file("decode"))
         self.decode_file_button.pack(fill="x", pady=4)
 
+        self.model_viewer_button = ttk.Button(
+            actions, text="Open Model Viewer / Editor",
+            command=self._open_model_viewer)
+        self.model_viewer_button.pack(fill="x", pady=(10, 4))
+
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100)
         self.progress.pack(fill="x", pady=(12, 5))
         self.status_var = tk.StringVar(
@@ -172,6 +177,34 @@ class ToolsWindow:
         self.save_log_button = ttk.Button(
             log_actions, text="Save log.txt", command=self._save_log)
         self.save_log_button.pack(side="right")
+
+    def _open_model_viewer(self):
+        current = getattr(self, "model_viewer", None)
+        if current is not None:
+            try:
+                if current.window.winfo_exists():
+                    current.window.deiconify()
+                    current.window.lift()
+                    current.window.focus_force()
+                    return
+            except Exception:
+                pass
+        selected = filedialog.askopenfilename(
+            parent=self.window, title="Open local WoT .model resource",
+            initialdir=str(self.folder),
+            filetypes=(("WoT model resources", "*.model"),
+                       ("All files", "*.*")))
+        if not selected:
+            return
+        try:
+            from .model_viewer_window import ModelViewerWindow
+            self.model_viewer = ModelViewerWindow(
+                self.window, selected, self.folder)
+        except Exception as exc:
+            messagebox.showerror(
+                "Model Viewer / Editor",
+                "Could not open the model resource set:\n%s" % exc,
+                parent=self.window)
 
     def _close(self):
         self.window.destroy()
@@ -211,7 +244,8 @@ class ToolsWindow:
         state = "disabled" if busy else "normal"
         for button in (
             self.pyc_folder_button, self.pyc_file_button,
-            self.decode_folder_button, self.decode_file_button
+            self.decode_folder_button, self.decode_file_button,
+            self.model_viewer_button
         ):
             button.configure(state=state)
 
