@@ -240,9 +240,12 @@ def _material_data(primitive_group_node):
             result[name] = value
     properties = []
     for prop in _named(material, "property"):
-        item = {"name": _value(prop)}
+        self_value = prop.get("self_value", {}) if isinstance(prop, dict) else {}
+        property_name = self_value.get("value_display", self_value.get("value"))
+        item = {"name": property_name}
         for child in _children(prop):
-            item[_name(child)] = _value(child)
+            item["type"] = _name(child)
+            item["value"] = _value(child)
         properties.append(item)
     if properties:
         result["properties"] = properties
@@ -433,6 +436,7 @@ class ModelResourceSet:
             positions = [position for mesh in self.meshes
                          for position in mesh["positions"]]
             self.bounds = _bounds_from_positions(positions)
+        self._loaded_geometry_fingerprint = self._geometry_fingerprint()
         return self
 
     def validate(self):
@@ -457,13 +461,40 @@ class ModelResourceSet:
             "primitive_file_count": len(self.primitive_resources),
         }
 
+    def _geometry_fingerprint(self):
+        import json
+        payload = []
+        for mesh in self.meshes:
+            payload.append({
+                "id": mesh["id"],
+                "records": mesh["records"],
+                "indices": mesh["indices"],
+                "groups": mesh["primitive_groups"],
+            })
+        encoded = json.dumps(
+            payload, ensure_ascii=True, sort_keys=True,
+            separators=(",", ":"), allow_nan=True).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
     def _refresh_bounds(self):
-        positions = [record["position"] for mesh in self.meshes
-                     for record in mesh["records"]]
-        bounds = _bounds_from_positions(positions)
+        # Do not rewrite valid original bounds on an untouched load/save cycle.
+        if self._geometry_fingerprint() == getattr(
+                self, "_loaded_geometry_fingerprint", None):
+            return self.bounds
+        bounds = _bounds_from_positions([
+            record["position"] for mesh in self.meshes
+            for record in mesh["records"]
+        ])
         if bounds:
             for visual in self.visual_resources:
-                _update_bounds(visual["root"], "boundingBox", bounds)
+                visual_positions = [
+                    record["position"] for mesh in self.meshes
+                    if mesh["visual_path"] == visual["path"]
+                    for record in mesh["records"]
+                ]
+                _update_bounds(
+                    visual["root"], "boundingBox",
+                    _bounds_from_positions(visual_positions))
             model_root = _typed_root(self.model_document, "BigWorldModelXML")
             _update_bounds(model_root, "visibilityBox", bounds)
             self.bounds = bounds
