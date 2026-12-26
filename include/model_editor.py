@@ -24,6 +24,7 @@ import math
 import os
 import shutil
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 import tkinter as tk
@@ -1459,6 +1460,7 @@ class ModelViewerWindow:
         self.drag_mode = None
         self.last_pointer = None
         self.wireframe = tk.BooleanVar(value=False)
+        self.is_dirty = False
 
         self.window = tk.Toplevel(parent)
         self.window.title("Model Viewer / Editor — %s" % self.model_path.name)
@@ -1467,23 +1469,27 @@ class ModelViewerWindow:
         self.window.transient(parent)
         self.window.protocol("WM_DELETE_WINDOW", self._close)
         self._build()
+        self._log("Loaded model resource set: %s" % self.model_path)
         self._populate_meshes()
         self._select_mesh(0)
         self._render()
 
     def _build(self):
+        self._build_menu()
         outer = ttk.Frame(self.window, padding=8)
         outer.pack(fill="both", expand=True)
 
         toolbar = ttk.Frame(outer)
         toolbar.pack(fill="x", pady=(0, 6))
-        ttk.Button(toolbar, text="Fit model", command=self._fit).pack(
+        ttk.Button(toolbar, text="Open", command=self._open_model).pack(
             side="left", padx=(0, 4))
+        ttk.Button(toolbar, text="Save", command=self._save).pack(
+            side="left", padx=4)
+        ttk.Button(toolbar, text="Fit model", command=self._fit).pack(
+            side="left", padx=4)
         ttk.Checkbutton(
             toolbar, text="Wireframe", variable=self.wireframe,
             command=self._render).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Save 3 editable files",
-                   command=self._save).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export OBJ",
                    command=self._export_obj).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export decoded JSON",
@@ -1565,9 +1571,110 @@ class ModelViewerWindow:
                   "middle-click fit. R = fit, W = wireframe."),
             wraplength=220, justify="left").pack(anchor="w", pady=(12, 0))
 
+        log_frame = ttk.LabelFrame(outer, text="Operation log", padding=4)
+        log_frame.pack(fill="x", pady=(6, 0))
+        log_body = ttk.Frame(log_frame)
+        log_body.pack(fill="x", expand=False)
+        self.log_text = tk.Text(
+            log_body, height=5, wrap="word", state="disabled",
+            font=("Courier New", 8))
+        log_scroll = ttk.Scrollbar(
+            log_body, orient="vertical", command=self.log_text.yview)
+        self.log_text.configure(yscrollcommand=log_scroll.set)
+        self.log_text.pack(side="left", fill="both", expand=True)
+        log_scroll.pack(side="right", fill="y")
+
         self.status_var = tk.StringVar(value="")
         ttk.Label(outer, textvariable=self.status_var, anchor="w").pack(
             fill="x", pady=(6, 0))
+
+    def _build_menu(self):
+        menu = tk.Menu(self.window)
+        file_menu = tk.Menu(menu, tearoff=False)
+        file_menu.add_command(label="Open model...", accelerator="Ctrl+O",
+                              command=self._open_model)
+        file_menu.add_command(label="Save resources", accelerator="Ctrl+S",
+                              command=self._save)
+        file_menu.add_separator()
+        file_menu.add_command(label="Import OBJ...", command=self._import_obj)
+        file_menu.add_command(label="Export OBJ...", command=self._export_obj)
+        file_menu.add_command(label="Export decoded JSON...", command=self._export_json)
+        file_menu.add_separator()
+        file_menu.add_command(label="Reload model", command=self._reload)
+        file_menu.add_separator()
+        file_menu.add_command(label="Exit", command=self._close)
+        menu.add_cascade(label="File", menu=file_menu)
+
+        view_menu = tk.Menu(menu, tearoff=False)
+        view_menu.add_command(label="Fit model", command=self._fit)
+        view_menu.add_checkbutton(label="Wireframe", variable=self.wireframe,
+                                  command=self._render)
+        menu.add_cascade(label="View", menu=view_menu)
+        self.window.configure(menu=menu)
+        self.window.bind_all("<Control-o>", lambda _event: self._open_model())
+        self.window.bind_all("<Control-s>", lambda _event: self._save())
+
+    def _log(self, message, level="INFO"):
+        if not hasattr(self, "log_text") or not self.log_text.winfo_exists():
+            return
+        stamp = time.strftime("%H:%M:%S")
+        self.log_text.configure(state="normal")
+        self.log_text.insert("end", "[%s] %-5s %s\\n" % (stamp, level, message))
+        self.log_text.see("end")
+        self.log_text.configure(state="disabled")
+
+    def _set_dirty(self, dirty=True):
+        self.is_dirty = bool(dirty)
+        marker = "*" if self.is_dirty else ""
+        self.window.title("Model Viewer / Editor%s — %s" %
+                          (marker, self.model_path.name))
+
+    def _confirm_pending_changes(self, action):
+        if not self.is_dirty:
+            return True
+        answer = messagebox.askyesnocancel(
+            "Unsaved changes",
+            "There are unsaved model edits. Save the three linked resources before %s?" % action,
+            parent=self.window)
+        if answer is None:
+            return False
+        if answer:
+            self._save()
+            return not self.is_dirty
+        return True
+
+    def _open_model(self):
+        if not self._confirm_pending_changes("opening another model"):
+            return
+        source = filedialog.askopenfilename(
+            parent=self.window, title="Open WoT model resource",
+            initialdir=str(self.res_root),
+            filetypes=(( "WoT model files", "*.model"), ("All files", "*.*")))
+        if not source:
+            return
+        selected = Path(source).resolve()
+        if selected.suffix.lower() != ".model":
+            messagebox.showerror("Open model", "Select a .model file.", parent=self.window)
+            return
+        if not _inside(self.res_root, selected):
+            messagebox.showerror(
+                "Open model", "Only files inside the project res workspace can be edited.",
+                parent=self.window)
+            return
+        try:
+            replacement = ModelResourceSet(selected, self.res_root)
+            self.model = replacement
+            self.model_path = selected
+            self.selected_mesh_index = 0
+            self.camera.fit(self.model.bounds)
+            self._set_dirty(False)
+            self._populate_meshes()
+            self._select_mesh(0)
+            self._render()
+            self._log("Opened model resource set: %s" % selected)
+        except Exception as exc:
+            self._log("Open failed: %s" % exc, "ERROR")
+            messagebox.showerror("Open model", str(exc), parent=self.window)
 
     def _populate_meshes(self):
         for item in self.mesh_tree.get_children(""):
@@ -1670,6 +1777,8 @@ class ModelViewerWindow:
             return
         record = mesh["records"][index]
         record["position"][:] = position
+        self._set_dirty(True)
+        self._log("Edited vertex %d in mesh %s" % (index, mesh["name"]))
         self.status_var.set(
             "Edited vertex %d in %s. Save to write the three game resources." %
             (index, mesh["name"]))
@@ -1829,10 +1938,13 @@ class ModelViewerWindow:
             havok_note = (
                 " Havok collision data was preserved unchanged."
                 if self.model.havok_resources else "")
+            self._set_dirty(False)
             self.status_var.set(
                 "Saved and reloaded %d editable resource files.%s" %
                 (saved, havok_note))
+            self._log("Saved %d linked resource files; post-save validation passed." % saved)
         except Exception as exc:
+            self._log("Save failed: %s" % exc, "ERROR")
             messagebox.showerror("Save model", str(exc), parent=self.window)
 
     def _export_json(self):
@@ -1851,6 +1963,7 @@ class ModelViewerWindow:
                 "%d primitive file(s), %d mesh(es)." %
                 (result["model_count"], result["visual_count"],
                  result["primitive_file_count"], result["mesh_count"]))
+            self._log("Exported decoded JSON to %s" % destination)
         except Exception as exc:
             messagebox.showerror(
                 "Export decoded JSON", str(exc), parent=self.window)
@@ -1869,9 +1982,12 @@ class ModelViewerWindow:
             self.camera.fit(self.model.bounds)
             self._populate_meshes()
             self._select_mesh(self.selected_mesh_index)
+            self._set_dirty(True)
             self.status_var.set(
                 "Imported %d vertices / %d triangles into %s. Save to write WoT files." %
                 (result["vertices"], result["triangles"], result["mesh"]))
+            self._log("Imported OBJ: %d vertices, %d triangles into %s" %
+                      (result["vertices"], result["triangles"], result["mesh"]))
             self._render()
         except Exception as exc:
             messagebox.showerror("Import OBJ", str(exc), parent=self.window)
@@ -1890,16 +2006,17 @@ class ModelViewerWindow:
             self.status_var.set(
                 "Exported %d mesh(es), %d vertices to %s" %
                 (result["mesh_count"], result["vertex_count"], destination))
+            self._log("Exported OBJ to %s" % destination)
         except Exception as exc:
             messagebox.showerror("Export OBJ", str(exc), parent=self.window)
 
     def _reload(self):
-        if not messagebox.askyesno(
-                "Reload model", "Discard unsaved edits and reload the linked source resources?",
-                parent=self.window):
+        if not self._confirm_pending_changes("reloading this model"):
             return
         try:
             self.model = ModelResourceSet(self.model_path, self.res_root)
+            self._set_dirty(False)
+            self._log("Reloaded source resources from disk.")
             self.camera.fit(self.model.bounds)
             self._populate_meshes()
             self._select_mesh(0)
@@ -1908,6 +2025,9 @@ class ModelViewerWindow:
             messagebox.showerror("Reload model", str(exc), parent=self.window)
 
     def _close(self):
+        if not self._confirm_pending_changes("closing the editor"):
+            return
+        self._log("Closing model editor.")
         self.window.destroy()
 
 
