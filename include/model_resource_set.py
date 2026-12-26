@@ -518,6 +518,13 @@ class ModelResourceSet:
                             self.diagnostics.append(
                                 "%s: colour stream count does not match vertices" %
                                 primitive_path.name)
+                submeshes = [
+                    {
+                        "group": group_data,
+                        "material": materials[index] if index < len(materials) else None,
+                    }
+                    for index, group_data in enumerate(indices.get("groups", []))
+                ]
                 mesh = {
                     "id": "%s:%d:%s" % (visual_path.as_posix(), render_index,
                                         group.get("name", "")),
@@ -542,6 +549,7 @@ class ModelResourceSet:
                     "triangles": indices.get("triangles", []),
                     "primitive_groups": indices.get("groups", []),
                     "materials": materials,
+                    "submeshes": submeshes,
                     "streams": [_value(item) for item in _named(geometry, "stream")],
                     "source_group": group,
                     "vertex_section": vertex_section,
@@ -577,6 +585,12 @@ class ModelResourceSet:
                           for message in validation["errors"])
             warnings.extend("%s: %s" % (item["path"].name, message)
                             for message in validation["warnings"])
+        for mesh in self.meshes:
+            if mesh["materials"] and len(mesh["materials"]) != len(mesh["primitive_groups"]):
+                warnings.append(
+                    "%s: %d material slots for %d primitive groups" %
+                    (mesh["name"], len(mesh["materials"]),
+                     len(mesh["primitive_groups"])))
         return {
             "valid": not errors, "errors": errors, "warnings": warnings,
             "mesh_count": len(self.meshes),
