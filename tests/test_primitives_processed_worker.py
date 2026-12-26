@@ -197,6 +197,21 @@ class PrimitivesProcessedWorkerTests(unittest.TestCase):
         self.assertEqual(colour_decoded["values"][0], [1, 2, 3, 255])
         self.assertEqual(encode_document(document), raw)
 
+    def test_bpvs_sidecar_values_can_be_edited_and_rebuilt(self):
+        uv2 = bytearray(b"BPVSuv2".ljust(64, b"\x00"))
+        uv2.extend(b"set3/uv2pc".ljust(64, b"\x00"))
+        uv2.extend(struct.pack("<I", 1))
+        uv2.extend(struct.pack("<2e", 0.0, 1.0))
+        raw = make_bin_section([("uv2", bytes(uv2))])
+        document = decode_bytes(raw)
+        stream = self.find_section(document, "uv2")["decoded"]
+        stream["values"][0] = [0.25, 0.75]
+        rebuilt = encode_document(document)
+        decoded_again = decode_bytes(rebuilt)
+        value = self.find_section(decoded_again, "uv2")["decoded"]["values"][0]
+        self.assertAlmostEqual(value[0], 0.25, places=3)
+        self.assertAlmostEqual(value[1], 0.75, places=3)
+
     def test_invalid_magic_is_rejected(self):
         with self.assertRaises(ValueError):
             decode_bytes(b"not a primitives file")
