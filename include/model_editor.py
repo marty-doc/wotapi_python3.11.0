@@ -1461,6 +1461,7 @@ class ModelViewerWindow:
         self.last_pointer = None
         self.wireframe = tk.BooleanVar(value=False)
         self.is_dirty = False
+        self.exit_callback = None
 
         self.window = tk.Toplevel(parent)
         self.window.title("Model Viewer / Editor — %s" % self.model_path.name)
@@ -1602,7 +1603,7 @@ class ModelViewerWindow:
         file_menu.add_separator()
         file_menu.add_command(label="Reload model", command=self._reload)
         file_menu.add_separator()
-        file_menu.add_command(label="Exit", command=self._close)
+        file_menu.add_command(label="Exit", command=self._request_exit)
         menu.add_cascade(label="File", menu=file_menu)
 
         view_menu = tk.Menu(menu, tearoff=False)
@@ -2024,6 +2025,12 @@ class ModelViewerWindow:
         except Exception as exc:
             messagebox.showerror("Reload model", str(exc), parent=self.window)
 
+    def _request_exit(self):
+        if callable(self.exit_callback):
+            self.exit_callback()
+        else:
+            self._close()
+
     def _close(self):
         if not self._confirm_pending_changes("closing the editor"):
             return False
@@ -2120,6 +2127,7 @@ def main(argv=None):
             if viewer._close() and root.winfo_exists():
                 root.destroy()
 
+        viewer.exit_callback = close_editor
         viewer.window.protocol("WM_DELETE_WINDOW", close_editor)
         root.mainloop()
         return 0
