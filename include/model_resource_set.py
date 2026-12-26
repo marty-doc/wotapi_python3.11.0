@@ -220,6 +220,14 @@ def _model_visual_references(document):
 
 
 def _matrix34(node):
+    if isinstance(node, ET.Element):
+        try:
+            values = [float(part) for part in (node.text or "").split()]
+        except ValueError:
+            return None
+        if len(values) == 12:
+            return [values[index:index + 3] for index in range(0, 12, 3)]
+        return None
     if not isinstance(node, dict):
         return None
     matrix = node.get("matrix34_rows")
