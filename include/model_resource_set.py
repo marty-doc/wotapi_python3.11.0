@@ -7,6 +7,7 @@ it does not flatten the original BigWorld data model.
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import shutil
 import tempfile
@@ -20,6 +21,29 @@ from .primitives_processed_worker import (
     encode_document as encode_primitives_document,
     validate_document as validate_primitives_document,
 )
+
+
+def _sub(a, b):
+    return [a[index] - b[index] for index in range(3)]
+
+
+def _dot(a, b):
+    return sum(a[index] * b[index] for index in range(3))
+
+
+def _cross(a, b):
+    return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+
+
+def _normalise(value):
+    length = math.sqrt(_dot(value, value))
+    if length <= 1e-12:
+        return [0.0, 0.0, 1.0]
+    return [component / length for component in value]
 
 
 def _children(node):
