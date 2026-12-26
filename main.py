@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import sys
+import subprocess
 import queue
 import threading
 import tkinter as tk
@@ -20,7 +21,6 @@ from include.resource_workspace import (
     workspace_root, list_zip_members, extract_zip_members,
 )
 from include.tools_window import ToolsWindow
-from include.model_editor import open_model_editor
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -396,18 +396,35 @@ class App:
             messagebox.showerror("Tools", str(exc), parent=self.root)
 
     def open_model(self):
-        """Open the independent 3D model editor window."""
+        """Launch the model editor as an independent Python process."""
         try:
-            current = getattr(self, "model_editor_viewer", None)
-            if current is not None and current.window.winfo_exists():
-                current.window.deiconify()
-                current.window.lift()
-                current.window.focus_force()
+            process = getattr(self, "model_editor_process", None)
+            if process is not None and process.poll() is None:
                 return
-            self.model_editor_viewer = open_model_editor(
-                self.root, self.resource_workspace)
+
+            editor_script = BASE / "include" / "model_editor.py"
+            if not editor_script.is_file():
+                raise FileNotFoundError(
+                    "Model editor script was not found: %s" % editor_script
+                )
+
+            self.resource_workspace.mkdir(parents=True, exist_ok=True)
+            self.model_editor_process = subprocess.Popen(
+                [
+                    sys.executable,
+                    str(editor_script),
+                    "--res-root",
+                    str(self.resource_workspace),
+                ],
+                cwd=str(BASE),
+                close_fds=(os.name != "nt"),
+            )
+            self.logger.info(
+                "Started independent Model editor process (pid=%s)",
+                self.model_editor_process.pid,
+            )
         except Exception as exc:
-            self.logger.exception("Could not open Model editor")
+            self.logger.exception("Could not start independent Model editor")
             messagebox.showerror("Model", str(exc), parent=self.root)
 
     def open_resource_workspace(self):
