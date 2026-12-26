@@ -83,6 +83,11 @@ def _set_scalar(node, value):
     raise ValueError("Unsupported scalar node")
 
 
+def _sync_xml_document(document, root):
+    if isinstance(root, ET.Element):
+        document["text"] = ET.tostring(root, encoding="unicode")
+
+
 def _format_vector(values):
     return " ".join("%.9g" % float(value) for value in values)
 
@@ -615,6 +620,7 @@ class ModelResourceSet:
                 if visual_bounds:
                     visual_bounds_by_path[visual["path"]] = visual_bounds
                     _update_bounds(visual["root"], "boundingBox", visual_bounds)
+                    _sync_xml_document(visual["document"], visual["root"])
             for primitive in self.primitive_resources:
                 visual_bounds = visual_bounds_by_path.get(primitive.get("visual_path"))
                 if visual_bounds:
@@ -630,6 +636,7 @@ class ModelResourceSet:
                             decoded["position_scale"] = list(scale)
             model_root = _typed_root(self.model_document, "BigWorldModelXML")
             _update_bounds(model_root, "visibilityBox", bounds)
+            _sync_xml_document(self.model_document, model_root)
             self.bounds = bounds
         return bounds
 
