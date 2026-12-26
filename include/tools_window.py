@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox, ttk
 from .resource_workspace import decode_packed_resource, decompile_pyc_resource
 
 
-DEFAULT_PACKED_EXTENSIONS = (".xml", ".model", ".visual", ".visual_processed")
+DEFAULT_PACKED_EXTENSIONS = (".xml", ".def", ".model", ".visual", ".visual_processed")
 
 
 def normalize_packed_extensions(configured=None):
