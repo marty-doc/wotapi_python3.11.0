@@ -491,6 +491,28 @@ class ModelResourceSet:
                 node_name = _value(_one(render_set, "node"))
                 material_nodes = _named(geometry, "primitiveGroup")
                 materials = [_material_data(node) for node in material_nodes]
+                uv2_values = None
+                colour_values = None
+                uv2_name = mapping.get("uv2")
+                colour_name = mapping.get("colour")
+                if uv2_name:
+                    uv2_document = section_map[uv2_name].get("decoded", {})
+                    if uv2_document.get("status") == "decoded":
+                        if uv2_document.get("count") == vertices.get("count"):
+                            uv2_values = uv2_document.get("values", [])
+                        else:
+                            self.diagnostics.append(
+                                "%s: UV2 stream count does not match vertices" %
+                                primitive_path.name)
+                if colour_name:
+                    colour_document = section_map[colour_name].get("decoded", {})
+                    if colour_document.get("status") == "decoded":
+                        if colour_document.get("count") == vertices.get("count"):
+                            colour_values = colour_document.get("values", [])
+                        else:
+                            self.diagnostics.append(
+                                "%s: colour stream count does not match vertices" %
+                                primitive_path.name)
                 mesh = {
                     "id": "%s:%d:%s" % (visual_path.as_posix(), render_index,
                                         group.get("name", "")),
@@ -509,6 +531,8 @@ class ModelResourceSet:
                     "positions": [record["position"] for record in vertices.get("records", [])],
                     "normals": [record.get("normal") for record in vertices.get("records", [])],
                     "uv0": [record.get("uv0") for record in vertices.get("records", [])],
+                    "uv1": uv2_values,
+                    "colours": colour_values,
                     "indices": indices.get("indices", []),
                     "triangles": indices.get("triangles", []),
                     "primitive_groups": indices.get("groups", []),
@@ -709,6 +733,9 @@ class ModelResourceSet:
         if layout.get("uv_sets") != 1:
             raise ValueError(
                 "OBJ import needs a single-UV vertex layout; UV1 must not be discarded.")
+        if mesh["source_group"].get("sections", {}).get("uv2") or                 mesh["source_group"].get("sections", {}).get("colour"):
+            raise ValueError(
+                "OBJ import cannot replace meshes with separate UV2/colour streams.")
         if len(index_document.get("groups", [])) != 1:
             raise ValueError(
                 "OBJ import currently requires exactly one primitive group.")
