@@ -1186,6 +1186,7 @@ class ModelResourceSet:
                 "parent": model.get("parent"),
                 "extent": model.get("extent"),
                 "document_root": _json_safe(model["root"]),
+                "document": _json_safe(model["document"]),
                 "sha256": hashlib.sha256(model["path"].read_bytes()).hexdigest(),
             })
         for visual in self.visual_resources:
@@ -1197,6 +1198,7 @@ class ModelResourceSet:
                 ],
                 "reference": _json_safe(visual["reference"]),
                 "document_root": _json_safe(visual["root"]),
+                "document": _json_safe(visual["document"]),
                 "sha256": hashlib.sha256(visual["path"].read_bytes()).hexdigest(),
             })
         for primitive in self.primitive_resources:
@@ -1227,6 +1229,7 @@ class ModelResourceSet:
                 "primitive_groups": _json_safe(mesh["primitive_groups"]),
                 "materials": _json_safe(mesh["materials"]),
                 "submeshes": _json_safe(mesh["submeshes"]),
+                "section_refs": _json_safe(mesh["source_group"]["sections"]),
                 "uv1_present": mesh["uv1"] is not None,
                 "colours_present": mesh["colours"] is not None,
             })
