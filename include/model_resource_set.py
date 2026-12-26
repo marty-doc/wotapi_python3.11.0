@@ -242,6 +242,12 @@ def _matrix34(node):
     return rows if len(rows) == 4 else None
 
 
+def _model_parent_reference(document):
+    root = _typed_root(document, "BigWorldModelXML")
+    value = _value(_one(root, "parent"))
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
 def _node_transforms(root):
     result = {}
     for _, node in _walk(root):
@@ -431,6 +437,7 @@ class ModelResourceSet:
         self.model_worker = ModelWorker()
         self.visual_worker = VisualProcessedWorker()
         self.model_document = None
+        self.model_resources = []
         self.visual_resources = []
         self.primitive_resources = []
         self.meshes = []
@@ -440,163 +447,268 @@ class ModelResourceSet:
         self.load()
 
     def load(self):
-        self.model_document = self.model_worker.decode(self.model_path.read_bytes())
-        model_root = _typed_root(self.model_document, "BigWorldModelXML")
-        references = _model_visual_references(self.model_document)
-        if not references:
-            raise ValueError(".model has no nodefullVisual/nodelessVisual reference")
+        self.model_document = None
+        self.model_resources = []
         self.visual_resources = []
         self.primitive_resources = []
         self.meshes = []
         self.node_transforms = {}
         self.diagnostics = []
 
-        for reference in references:
-            visual_path = _resolve_file(
-                self.res_root, reference["path"],
-                (".visual_processed", ".visual"))
-            if visual_path.suffix.lower() != ".visual_processed":
+        pending_models = [self.model_path]
+        seen_models = set()
+        seen_visuals = set()
+        seen_primitives = set()
+
+        while pending_models:
+            current_model_path = pending_models.pop(0).resolve()
+            if current_model_path in seen_models:
                 self.diagnostics.append(
-                    ("Legacy .visual reference is not handled by this loader: %s" %
-                     visual_path))
+                    "Repeated or cyclic .model parent reference: %s" %
+                    current_model_path)
                 continue
-            visual_document = self.visual_worker.decode(visual_path.read_bytes())
-            primitive_path = visual_path.with_suffix(".primitives_processed")
-            if not _inside(self.res_root, primitive_path) or not primitive_path.is_file():
-                raise FileNotFoundError(
-                    "Companion .primitives_processed not found for %s" % visual_path)
-            primitive_document = decode_primitives_file(primitive_path)
-            visual_root = _typed_root(
-                visual_document, "BigWorldVisualProcessedXML")
-            visual_bounds = _extract_bounds(visual_root, "boundingBox")
-            _apply_quantized_position_scale(primitive_document, visual_bounds)
-            section_map = _primitive_section_map(primitive_document)
-            transforms = _node_transforms(visual_root)
-            self.node_transforms.update(transforms)
-            visual_record = {
-                "reference": reference, "path": visual_path,
-                "document": visual_document, "root": visual_root,
-            }
-            primitive_record = {
-                "path": primitive_path, "visual_path": visual_path,
-                "document": primitive_document, "section_map": section_map,
-            }
-            self.visual_resources.append(visual_record)
-            self.primitive_resources.append(primitive_record)
+            if not _inside(self.res_root, current_model_path):
+                raise ValueError("Model parent escaped project res workspace")
+            seen_models.add(current_model_path)
+            if not current_model_path.is_file():
+                self.diagnostics.append(
+                    "Referenced parent .model is missing: %s" % current_model_path)
+                continue
 
-            for render_index, render_set in enumerate(
-                    [node for _, node in _walk(visual_root)
-                     if _name(node) == "renderSet"]):
-                geometry = _one(render_set, "geometry")
-                if geometry is None:
+            model_document = self.model_worker.decode(
+                current_model_path.read_bytes())
+            model_root = _typed_root(model_document, "BigWorldModelXML")
+            model_record = {
+                "path": current_model_path,
+                "document": model_document,
+                "root": model_root,
+                "parent": _model_parent_reference(model_document),
+                "extent": _value(_one(model_root, "extent")),
+            }
+            self.model_resources.append(model_record)
+            if self.model_document is None:
+                self.model_document = model_document
+
+            parent_reference = model_record["parent"]
+            if parent_reference:
+                try:
+                    parent_path = _resolve_file(
+                        self.res_root, parent_reference, (".model",))
+                    pending_models.append(parent_path)
+                except (FileNotFoundError, ValueError) as exc:
                     self.diagnostics.append(
-                        "%s renderSet[%d] has no geometry section" %
-                        (visual_path.name, render_index))
-                    continue
-                vertices_ref = _value(_one(geometry, "vertices"))
-                primitive_ref = _value(_one(geometry, "primitive"))
-                if not vertices_ref or not primitive_ref:
+                        "Could not resolve parent model %r: %s" %
+                        (parent_reference, exc))
+
+            references = _model_visual_references(model_document)
+            if not references:
+                self.diagnostics.append(
+                    "%s has no nodefullVisual/nodelessVisual reference" %
+                    current_model_path.name)
+
+            for reference in references:
+                visual_path = _resolve_file(
+                    self.res_root, reference["path"],
+                    (".visual_processed", ".visual"))
+                if visual_path.suffix.lower() != ".visual_processed":
                     self.diagnostics.append(
-                        "%s renderSet[%d] has incomplete geometry references" %
-                        (visual_path.name, render_index))
+                        ("Legacy .visual reference is not handled by this loader: %s" %
+                         visual_path))
                     continue
-                group = _match_primitive_group(
-                    primitive_document, vertices_ref, primitive_ref)
-                if group is None:
-                    self.diagnostics.append(
-                        ("%s renderSet[%d] geometry refs %r / %r did not match a primitive "
-                         "section pair" %
-                         (visual_path.name, render_index, vertices_ref, primitive_ref)))
+
+                if visual_path in seen_visuals:
+                    for visual in self.visual_resources:
+                        if visual["path"] == visual_path:
+                            visual.setdefault("model_paths", []).append(
+                                current_model_path)
                     continue
-                mapping = group["sections"]
-                vertex_section = section_map[mapping["vertices"]]
-                index_section = section_map[mapping["indices"]]
-                vertices = vertex_section.get("decoded", {})
-                indices = index_section.get("decoded", {})
-                if vertices.get("status") != "decoded" or indices.get("status") != "decoded":
-                    self.diagnostics.append(
-                        "%s renderSet[%d] uses an unknown vertex/index layout" %
-                        (visual_path.name, render_index))
-                    continue
-                node_name = _value(_one(render_set, "node"))
-                material_nodes = _named(geometry, "primitiveGroup")
-                materials = [_material_data(node) for node in material_nodes]
-                uv2_values = None
-                colour_values = None
-                uv2_name = mapping.get("uv2")
-                colour_name = mapping.get("colour")
-                if uv2_name:
-                    uv2_document = section_map[uv2_name].get("decoded", {})
-                    if uv2_document.get("status") == "decoded":
-                        if uv2_document.get("count") == vertices.get("count"):
-                            uv2_values = uv2_document.get("values", [])
-                        else:
-                            self.diagnostics.append(
-                                "%s: UV2 stream count does not match vertices" %
-                                primitive_path.name)
-                if colour_name:
-                    colour_document = section_map[colour_name].get("decoded", {})
-                    if colour_document.get("status") == "decoded":
-                        if colour_document.get("count") == vertices.get("count"):
-                            colour_values = colour_document.get("values", [])
-                        else:
-                            self.diagnostics.append(
-                                "%s: colour stream count does not match vertices" %
-                                primitive_path.name)
-                submeshes = [
-                    {
-                        "group": group_data,
-                        "material": materials[index] if index < len(materials) else None,
-                    }
-                    for index, group_data in enumerate(indices.get("groups", []))
-                ]
-                mesh = {
-                    "id": "%s:%d:%s" % (visual_path.as_posix(), render_index,
-                                        group.get("name", "")),
-                    "name": group.get("name") or visual_path.stem,
-                    "model_path": self.model_path,
-                    "visual_path": visual_path,
-                    "primitives_path": primitive_path,
-                    "render_set_index": render_index,
-                    "node": node_name,
-                    "matrix34": transforms.get(node_name),
-                    "vertices_ref": vertices_ref,
-                    "primitive_ref": primitive_ref,
-                    "vertex_format": vertices.get("format"),
-                    "vertex_count": vertices.get("count", 0),
-                    "records": vertices.get("records", []),
-                    "positions": [record["position"] for record in vertices.get("records", [])],
-                    "normals": [record.get("normal") for record in vertices.get("records", [])],
-                    "uv0": [record.get("uv0") for record in vertices.get("records", [])],
-                    "uv1": (uv2_values if uv2_values is not None else
-                            [record.get("uv1") for record in vertices.get("records", [])]
-                            if vertices.get("layout", {}).get("uv_sets") == 2 else None),
-                    "colours": colour_values,
-                    "indices": indices.get("indices", []),
-                    "triangles": indices.get("triangles", []),
-                    "primitive_groups": indices.get("groups", []),
-                    "materials": materials,
-                    "submeshes": submeshes,
-                    "streams": [_value(item) for item in _named(geometry, "stream")],
-                    "source_group": group,
-                    "vertex_section": vertex_section,
-                    "index_section": index_section,
-                    "visual_document": visual_document,
-                    "primitive_document": primitive_document,
+                seen_visuals.add(visual_path)
+
+                visual_document = self.visual_worker.decode(
+                    visual_path.read_bytes())
+                primitive_path = visual_path.with_suffix(
+                    ".primitives_processed")
+                if (not _inside(self.res_root, primitive_path) or
+                        not primitive_path.is_file()):
+                    raise FileNotFoundError(
+                        "Companion .primitives_processed not found for %s" %
+                        visual_path)
+                visual_root = _typed_root(
+                    visual_document, "BigWorldVisualProcessedXML")
+                primitive_document = decode_primitives_file(primitive_path)
+                visual_bounds = _extract_bounds(visual_root, "boundingBox")
+                _apply_quantized_position_scale(
+                    primitive_document, visual_bounds)
+                section_map = _primitive_section_map(primitive_document)
+                transforms = _node_transforms(visual_root)
+                self.node_transforms.update(transforms)
+
+                visual_record = {
+                    "reference": reference, "path": visual_path,
+                    "document": visual_document, "root": visual_root,
+                    "model_paths": [current_model_path],
                 }
-                self.meshes.append(mesh)
+                self.visual_resources.append(visual_record)
+                if primitive_path not in seen_primitives:
+                    seen_primitives.add(primitive_path)
+                    primitive_record = {
+                        "path": primitive_path, "visual_path": visual_path,
+                        "document": primitive_document,
+                        "section_map": section_map,
+                    }
+                    self.primitive_resources.append(primitive_record)
+                else:
+                    primitive_record = next(
+                        item for item in self.primitive_resources
+                        if item["path"] == primitive_path)
+                    primitive_document = primitive_record["document"]
+                    section_map = primitive_record["section_map"]
 
-        self.bounds = _extract_bounds(model_root, "visibilityBox")
+                render_sets = [
+                    node for _, node in _walk(visual_root)
+                    if _name(node) == "renderSet"
+                ]
+                for render_index, render_set in enumerate(render_sets):
+                    geometry = _one(render_set, "geometry")
+                    if geometry is None:
+                        self.diagnostics.append(
+                            "%s renderSet[%d] has no geometry section" %
+                            (visual_path.name, render_index))
+                        continue
+                    vertices_ref = _value(_one(geometry, "vertices"))
+                    primitive_ref = _value(_one(geometry, "primitive"))
+                    if not vertices_ref or not primitive_ref:
+                        self.diagnostics.append(
+                            "%s renderSet[%d] has incomplete geometry references" %
+                            (visual_path.name, render_index))
+                        continue
+                    group = _match_primitive_group(
+                        primitive_document, vertices_ref, primitive_ref)
+                    if group is None:
+                        self.diagnostics.append(
+                            ("%s renderSet[%d] geometry refs %r / %r did not match a "
+                             "primitive section pair" %
+                             (visual_path.name, render_index,
+                              vertices_ref, primitive_ref)))
+                        continue
+                    mapping = group["sections"]
+                    vertex_section = section_map[mapping["vertices"]]
+                    index_section = section_map[mapping["indices"]]
+                    vertices = vertex_section.get("decoded", {})
+                    indices = index_section.get("decoded", {})
+                    if (vertices.get("status") != "decoded" or
+                            indices.get("status") != "decoded"):
+                        self.diagnostics.append(
+                            "%s renderSet[%d] uses an unknown vertex/index layout" %
+                            (visual_path.name, render_index))
+                        continue
+                    node_name = _value(_one(render_set, "node"))
+                    material_nodes = _named(geometry, "primitiveGroup")
+                    materials = [_material_data(node) for node in material_nodes]
+                    uv2_values = None
+                    colour_values = None
+                    uv2_name = mapping.get("uv2")
+                    colour_name = mapping.get("colour")
+                    if uv2_name:
+                        uv2_document = section_map[uv2_name].get("decoded", {})
+                        if uv2_document.get("status") == "decoded":
+                            if uv2_document.get("count") == vertices.get("count"):
+                                uv2_values = uv2_document.get("values", [])
+                            else:
+                                self.diagnostics.append(
+                                    "%s: UV2 stream count does not match vertices" %
+                                    primitive_path.name)
+                    if colour_name:
+                        colour_document = section_map[colour_name].get("decoded", {})
+                        if colour_document.get("status") == "decoded":
+                            if colour_document.get("count") == vertices.get("count"):
+                                colour_values = colour_document.get("values", [])
+                            else:
+                                self.diagnostics.append(
+                                    "%s: colour stream count does not match vertices" %
+                                    primitive_path.name)
+                    submeshes = [
+                        {
+                            "group": group_data,
+                            "material": materials[index] if index < len(materials) else None,
+                        }
+                        for index, group_data in enumerate(indices.get("groups", []))
+                    ]
+                    mesh = {
+                        "id": "%s:%d:%s" % (
+                            visual_path.as_posix(), render_index,
+                            group.get("name", "")),
+                        "name": group.get("name") or visual_path.stem,
+                        "model_path": current_model_path,
+                        "visual_path": visual_path,
+                        "primitives_path": primitive_path,
+                        "render_set_index": render_index,
+                        "node": node_name,
+                        "matrix34": transforms.get(node_name),
+                        "vertices_ref": vertices_ref,
+                        "primitive_ref": primitive_ref,
+                        "vertex_format": vertices.get("format"),
+                        "vertex_count": vertices.get("count", 0),
+                        "records": vertices.get("records", []),
+                        "positions": [
+                            record["position"]
+                            for record in vertices.get("records", [])
+                        ],
+                        "normals": [
+                            record.get("normal")
+                            for record in vertices.get("records", [])
+                        ],
+                        "uv0": [
+                            record.get("uv0")
+                            for record in vertices.get("records", [])
+                        ],
+                        "uv1": (
+                            uv2_values if uv2_values is not None else
+                            [record.get("uv1")
+                             for record in vertices.get("records", [])]
+                            if vertices.get("layout", {}).get("uv_sets") == 2
+                            else None
+                        ),
+                        "colours": colour_values,
+                        "indices": indices.get("indices", []),
+                        "triangles": indices.get("triangles", []),
+                        "primitive_groups": indices.get("groups", []),
+                        "materials": materials,
+                        "submeshes": submeshes,
+                        "streams": [
+                            _value(item) for item in _named(geometry, "stream")
+                        ],
+                        "source_group": group,
+                        "vertex_section": vertex_section,
+                        "index_section": index_section,
+                        "visual_document": visual_document,
+                        "primitive_document": primitive_document,
+                    }
+                    self.meshes.append(mesh)
+
+        if not self.model_resources:
+            raise FileNotFoundError("No readable .model resource was loaded")
+        if not self.visual_resources:
+            raise ValueError(
+                "No .visual_processed resource could be resolved in the .model parent chain")
+
+        self.bounds = None
+        for model in self.model_resources:
+            model_bounds = _extract_bounds(model["root"], "visibilityBox")
+            if model_bounds:
+                self.bounds = model_bounds
+                break
         if not self.bounds and self.visual_resources:
             self.bounds = _extract_bounds(
                 self.visual_resources[0]["root"], "boundingBox")
         if not self.bounds:
-            positions = [position for mesh in self.meshes
-                         for position in mesh["positions"]]
+            positions = [
+                position for mesh in self.meshes
+                for position in mesh["positions"]
+            ]
             self.bounds = _bounds_from_positions(positions)
         self._loaded_geometry_fingerprint = self._geometry_fingerprint()
         return self
-
     def validate(self):
         errors = []
         warnings = list(self.diagnostics)
