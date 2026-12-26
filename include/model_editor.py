@@ -1375,6 +1375,19 @@ def _obj_name(value):
     return "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in str(value)) or "mesh"
 
 
+def _validated_vertex_position(values):
+    """Parse three finite coordinates before mutating editable geometry."""
+    if len(values) != 3:
+        raise ValueError("A vertex position must contain exactly three values.")
+    try:
+        position = [float(value) for value in values]
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Vertex coordinates must be valid numbers.") from exc
+    if not all(math.isfinite(value) for value in position):
+        raise ValueError("Vertex coordinates must be finite numbers.")
+    return position
+
+
 class OrbitCamera:
     """Orbit/pan/zoom camera with a perspective projection."""
 
@@ -1448,6 +1461,7 @@ class ModelViewerWindow:
     """Open a local model set in an interactive 3D preview/editor."""
 
     MAX_PREVIEW_TRIANGLES = 3500
+    MAX_LOG_LINES = 2000
 
     def __init__(self, parent, model_path, res_root):
         self.parent = parent
@@ -1621,6 +1635,10 @@ class ModelViewerWindow:
         stamp = time.strftime("%H:%M:%S")
         self.log_text.configure(state="normal")
         self.log_text.insert("end", "[%s] %-5s %s\n" % (stamp, level, message))
+        line_count = int(self.log_text.index("end-1c").split(".")[0])
+        excess = line_count - self.MAX_LOG_LINES
+        if excess > 0:
+            self.log_text.delete("1.0", "%d.0" % (excess + 1))
         self.log_text.see("end")
         self.log_text.configure(state="disabled")
 
@@ -1767,10 +1785,9 @@ class ModelViewerWindow:
             return
         try:
             index = int(self.vertex_index.get())
-            position = [
-                float(self.vertex_x.get()), float(self.vertex_y.get()),
-                float(self.vertex_z.get()),
-            ]
+            position = _validated_vertex_position((
+                self.vertex_x.get(), self.vertex_y.get(), self.vertex_z.get()
+            ))
             if index < 0 or index >= len(mesh["records"]):
                 raise ValueError("Vertex index is outside the selected mesh")
         except (TypeError, ValueError) as exc:
@@ -1966,6 +1983,7 @@ class ModelViewerWindow:
                  result["primitive_file_count"], result["mesh_count"]))
             self._log("Exported decoded JSON to %s" % destination)
         except Exception as exc:
+            self._log("JSON export failed: %s" % exc, "ERROR")
             messagebox.showerror(
                 "Export decoded JSON", str(exc), parent=self.window)
 
@@ -1991,6 +2009,7 @@ class ModelViewerWindow:
                       (result["vertices"], result["triangles"], result["mesh"]))
             self._render()
         except Exception as exc:
+            self._log("OBJ import failed: %s" % exc, "ERROR")
             messagebox.showerror("Import OBJ", str(exc), parent=self.window)
 
     def _export_obj(self):
@@ -2009,6 +2028,7 @@ class ModelViewerWindow:
                 (result["mesh_count"], result["vertex_count"], destination))
             self._log("Exported OBJ to %s" % destination)
         except Exception as exc:
+            self._log("OBJ export failed: %s" % exc, "ERROR")
             messagebox.showerror("Export OBJ", str(exc), parent=self.window)
 
     def _reload(self):
@@ -2023,6 +2043,7 @@ class ModelViewerWindow:
             self._select_mesh(0)
             self._render()
         except Exception as exc:
+            self._log("Reload failed: %s" % exc, "ERROR")
             messagebox.showerror("Reload model", str(exc), parent=self.window)
 
     def _request_exit(self):
