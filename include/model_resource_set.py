@@ -457,7 +457,7 @@ class ModelResourceSet:
                 (".visual_processed", ".visual"))
             if visual_path.suffix.lower() != ".visual_processed":
                 self.diagnostics.append(
-                    ("Legacy .visual reference is not decoded by this processed-resource loader: %s" %
+                    ("Legacy .visual reference is not handled by this loader: %s" %
                      visual_path))
                 continue
             visual_document = self.visual_worker.decode(visual_path.read_bytes())
