@@ -1,11 +1,9 @@
 """BigWorld .visual_processed resource Worker."""
 from __future__ import annotations
 from .PackedSection_codec import PackedSectionCodec
-from .packed_section_worker_support import (
-    to_legacy_typed_document, encode_legacy_typed_document,
-)
+from .PackedSection_codec import to_legacy_typed_document, encode_legacy_typed_document
 from .xml_worker import XMLWorker
-from .model_semantics import analyze_visual_processed_document
+from .model_worker import analyze_visual_processed_document
 
 
 class VisualProcessedWorker:
