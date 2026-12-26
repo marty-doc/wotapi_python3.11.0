@@ -1650,7 +1650,7 @@ class ModelViewerWindow:
         source = filedialog.askopenfilename(
             parent=self.window, title="Open WoT model resource",
             initialdir=str(self.res_root),
-            filetypes=(( "WoT model files", "*.model"), ("All files", "*.*")))
+            filetypes=(("WoT model files", "*.model"), ("All files", "*.*")))
         if not source:
             return
         selected = Path(source).resolve()
@@ -2088,7 +2088,6 @@ __all__ = [
     "ModelEditor", "ModelResourceSet", "ModelViewerWindow", "OrbitCamera",
     "open_model_editor", "_node_transforms", "main",
 ]
-
 
 
 def main(argv=None):
