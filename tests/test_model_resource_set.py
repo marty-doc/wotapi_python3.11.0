@@ -1,4 +1,5 @@
 import shutil
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,35 @@ from include.model_resource_set import ModelResourceSet
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "res" / "objects" / "misc" / "bbox"
+
+
+def make_quantized_set3_fixture():
+    magic = b"\x65\x4e\xa1\x42"
+    vertex_header = b"set3/xyznuvtb".ljust(64, b"\x00")
+    vertices = bytearray(vertex_header + struct.pack("<I", 3))
+    pack_vertex = struct.Struct("<3h2xI2h2I")
+    normal = 511 << 20
+    vertices.extend(pack_vertex.pack(0, 0, 0, normal, 0, 0, normal, normal))
+    vertices.extend(pack_vertex.pack(32767, 0, 0, normal, 32767, 0, normal, normal))
+    vertices.extend(pack_vertex.pack(0, 32767, 0, normal, 0, 32767, normal, normal))
+
+    index_header = b"list".ljust(64, b"\x00")
+    indices = bytearray(index_header + struct.pack("<2I", 3, 1))
+    indices.extend(struct.pack("<3H", 0, 1, 2))
+    indices.extend(struct.pack("<4I", 0, 1, 0, 3))
+
+    output = bytearray(magic)
+    table = bytearray()
+    for name, payload in (("vertices", bytes(vertices)), ("indices", bytes(indices))):
+        output.extend(payload)
+        output.extend(b"\x00" * ((-len(payload)) & 3))
+        encoded_name = name.encode("ascii")
+        table.extend(struct.pack("<I16xI", len(payload), len(encoded_name)))
+        table.extend(encoded_name)
+        table.extend(b"\x00" * ((-len(encoded_name)) & 3))
+    output.extend(table)
+    output.extend(struct.pack("<I", len(table)))
+    return bytes(output)
 
 
 class ModelResourceSetTests(unittest.TestCase):
@@ -32,6 +62,20 @@ class ModelResourceSetTests(unittest.TestCase):
         for extension in (".model", ".visual_processed", ".primitives_processed"):
             shutil.copy2(FIXTURES / (stem + extension), target / (stem + extension))
         return target / (stem + ".model"), target
+
+    def test_set3_positions_are_dequantized_using_visual_bounding_box(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            model_path, res_root = self.copy_fixture_set(
+                Path(temporary), "cylinder_10m")
+            primitive_path = res_root / "cylinder_10m.primitives_processed"
+            primitive_path.write_bytes(make_quantized_set3_fixture())
+
+            model = ModelResourceSet(model_path, res_root=res_root)
+            positions = model.meshes[0]["positions"]
+            self.assertAlmostEqual(positions[1][0], 5.0, places=4)
+            self.assertAlmostEqual(positions[2][1], 5.0, places=4)
+            self.assertEqual(model.meshes[0]["vertex_count"], 3)
+            self.assertTrue(model.validate()["valid"])
 
     def test_save_without_edits_preserves_all_three_files_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as temporary:
