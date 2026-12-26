@@ -7,6 +7,7 @@ it does not flatten the original BigWorld data model.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import os
 import shutil
@@ -44,6 +45,27 @@ def _normalise(value):
     if length <= 1e-12:
         return [0.0, 0.0, 1.0]
     return [component / length for component in value]
+
+
+def _json_safe(value):
+    if isinstance(value, ET.Element):
+        return {
+            "tag": value.tag,
+            "attributes": dict(value.attrib),
+            "text": value.text,
+            "children": [_json_safe(child) for child in list(value)],
+        }
+    if isinstance(value, Path):
+        return value.as_posix()
+    if isinstance(value, bytes):
+        return {"bytes_hex": value.hex()}
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, float) and not math.isfinite(value):
+        return repr(value)
+    return value
 
 
 def _children(node):
@@ -1143,6 +1165,83 @@ class ModelResourceSet:
             "mesh": mesh["name"], "vertices": len(encoded_records),
             "triangles": len(indices) // 3,
             "material": next(iter(material_names), None),
+        }
+
+    def export_readable_json(self, output_path):
+        """Export the linked documents and decoded geometry as readable JSON."""
+        output_path = Path(output_path).resolve()
+        payload = {
+            "schema": "wot-model-resource-set/v1",
+            "root_model": self.model_path.relative_to(self.res_root).as_posix(),
+            "bounds": self.bounds,
+            "model_resources": [],
+            "visual_resources": [],
+            "primitive_resources": [],
+            "meshes": [],
+            "diagnostics": list(self.diagnostics),
+        }
+        for model in self.model_resources:
+            payload["model_resources"].append({
+                "path": model["path"].relative_to(self.res_root).as_posix(),
+                "parent": model.get("parent"),
+                "extent": model.get("extent"),
+                "document_root": _json_safe(model["root"]),
+                "sha256": hashlib.sha256(model["path"].read_bytes()).hexdigest(),
+            })
+        for visual in self.visual_resources:
+            payload["visual_resources"].append({
+                "path": visual["path"].relative_to(self.res_root).as_posix(),
+                "model_paths": [
+                    path.relative_to(self.res_root).as_posix()
+                    for path in visual.get("model_paths", [])
+                ],
+                "reference": _json_safe(visual["reference"]),
+                "document_root": _json_safe(visual["root"]),
+                "sha256": hashlib.sha256(visual["path"].read_bytes()).hexdigest(),
+            })
+        for primitive in self.primitive_resources:
+            payload["primitive_resources"].append({
+                "path": primitive["path"].relative_to(self.res_root).as_posix(),
+                "document": _json_safe(primitive["document"]),
+                "sha256": hashlib.sha256(
+                    primitive["path"].read_bytes()).hexdigest(),
+            })
+        for mesh in self.meshes:
+            payload["meshes"].append({
+                "id": mesh["id"],
+                "name": mesh["name"],
+                "model": mesh["model_path"].relative_to(
+                    self.res_root).as_posix(),
+                "visual": mesh["visual_path"].relative_to(
+                    self.res_root).as_posix(),
+                "primitives": mesh["primitives_path"].relative_to(
+                    self.res_root).as_posix(),
+                "render_set_index": mesh["render_set_index"],
+                "node": mesh["node"],
+                "matrix34": _json_safe(mesh["matrix34"]),
+                "vertices_ref": mesh["vertices_ref"],
+                "primitive_ref": mesh["primitive_ref"],
+                "vertex_format": mesh["vertex_format"],
+                "vertex_count": mesh["vertex_count"],
+                "triangle_count": len(mesh["indices"]) // 3,
+                "primitive_groups": _json_safe(mesh["primitive_groups"]),
+                "materials": _json_safe(mesh["materials"]),
+                "submeshes": _json_safe(mesh["submeshes"]),
+                "uv1_present": mesh["uv1"] is not None,
+                "colours_present": mesh["colours"] is not None,
+            })
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("w", encoding="utf-8", newline="\n") as stream:
+            json.dump(
+                _json_safe(payload), stream, ensure_ascii=False,
+                indent=2, allow_nan=False)
+            stream.write("\n")
+        return {
+            "path": str(output_path),
+            "model_count": len(self.model_resources),
+            "visual_count": len(self.visual_resources),
+            "primitive_file_count": len(self.primitive_resources),
+            "mesh_count": len(self.meshes),
         }
 
     def export_obj(self, output_path, mesh_indices=None):
