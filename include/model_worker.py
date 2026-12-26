@@ -294,4 +294,8 @@ def analyze_visual_processed_document(document):
         result["recognized_fields"]))
     return result
 
-__all__ = ["ModelWorker", "analyze_model_document", "analyze_visual_processed_document"]
+
+__all__ = [
+    "ModelWorker", "analyze_model_document",
+    "analyze_visual_processed_document",
+]
