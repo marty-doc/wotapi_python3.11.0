@@ -163,6 +163,54 @@ class ResourceWorkspaceTests(unittest.TestCase):
             self.assertTrue(rows[-1]["in_place_replacement"])
             self.assertTrue(rows[-1]["temporary_dec_file_removed"])
 
+    def test_packed_section_def_replaces_export_in_place(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            source = root / "scripts" / "Account.def"
+            source.parent.mkdir(parents=True)
+            original = packed_section_fixture()
+            source.write_bytes(original)
+
+            decoded = decode_packed_section_bytes(original)
+            self.assertIsNotNone(decoded)
+
+            result = decode_packed_resource(source, root)
+            output = root / "scripts" / "Account_dec.def"
+            self.assertTrue(result["decoded"])
+            self.assertTrue(result["replaced_source"])
+            self.assertFalse(result["replaced_exported_xml"])
+            self.assertEqual(source.read_bytes(), decoded)
+            self.assertFalse(output.exists())
+            self.assertIsNone(result["temporary_dec_path"])
+            self.assertEqual(result["path"], str(source.resolve()))
+
+            rows = [json.loads(line) for line in (
+                root / "_source_manifest.jsonl").read_text(
+                    encoding="utf-8").splitlines()]
+            self.assertEqual(rows[-1]["source_project_path"],
+                             "scripts/Account.def")
+            self.assertEqual(rows[-1]["decoded_project_path"],
+                             "scripts/Account.def")
+            self.assertTrue(rows[-1]["in_place_replacement"])
+            self.assertTrue(rows[-1]["temporary_dec_file_removed"])
+
+    def test_invalid_def_is_not_modified(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "res"
+            root.mkdir()
+            source = root / "invalid.def"
+            original = b"not a PackedSection definition"
+            source.write_bytes(original)
+
+            result = decode_packed_resource(source, root)
+
+            self.assertFalse(result["decoded"])
+            self.assertEqual(result["reason"], "not_packed_section")
+            self.assertEqual(source.read_bytes(), original)
+            self.assertEqual(
+                sorted(item.name for item in root.iterdir()),
+                ["invalid.def"])
+
     def test_packed_xml_is_formatted_with_four_space_indentation(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "res"
