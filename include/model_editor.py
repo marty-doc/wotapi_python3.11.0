@@ -1994,6 +1994,13 @@ def main(argv=None):
         if viewer is None:
             root.destroy()
             return 0
+
+        def close_editor():
+            viewer._close()
+            if root.winfo_exists():
+                root.destroy()
+
+        viewer.window.protocol("WM_DELETE_WINDOW", close_editor)
         root.mainloop()
         return 0
     except Exception as exc:
