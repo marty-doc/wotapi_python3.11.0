@@ -17,6 +17,11 @@ class ToolsBatchTests(unittest.TestCase):
             (".visual",))
         self.assertEqual(tools_window.normalize_packed_extensions([]), ())
 
+    def test_default_extensions_include_def(self):
+        self.assertIn(".def", tools_window.DEFAULT_PACKED_EXTENSIONS)
+        self.assertIn(
+            ".def", tools_window.normalize_packed_extensions())
+
     def test_folder_collection_is_recursive_and_stably_sorted(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
