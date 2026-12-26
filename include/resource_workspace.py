@@ -731,7 +731,7 @@ def decode_packed_resource(path, res_root, overwrite=False):
     # file, then performs one atomic replacement. A failed decode therefore
     # leaves the original bytes untouched.
     replace_in_place = path.suffix.lower() in (
-        ".xml", ".model", ".visual", ".visual_processed")
+        ".xml", ".def", ".model", ".visual", ".visual_processed")
     if path.suffix.lower() == ".xml":
         decoded = _format_xml_four_spaces(decoded)
         ET.fromstring(decoded)
