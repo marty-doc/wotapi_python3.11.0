@@ -20,6 +20,7 @@ from include.resource_workspace import (
     workspace_root, list_zip_members, extract_zip_members,
 )
 from include.tools_window import ToolsWindow
+from include.model_editor import open_model_editor
 
 BASE = Path(__file__).resolve().parent
 MAX_WOTDATA_FILE_BYTES = 99 * 1000 * 1000
@@ -281,6 +282,9 @@ class App:
         self.tool_button = ttk.Button(
             tree_header, text="Tools", width=7, command=self.open_tools)
         self.tool_button.grid(row=0, column=0, sticky="w")
+        self.model_button = ttk.Button(
+            tree_header, text="Model", width=7, command=self.open_model)
+        self.model_button.grid(row=0, column=2, sticky="e")
         ttk.Label(tree_header, text="Wot data",
                   font=self.ui_font, anchor="center").grid(
                       row=0, column=1, sticky="nsew")
@@ -390,6 +394,21 @@ class App:
         except Exception as exc:
             self.logger.exception("Could not open Tools window")
             messagebox.showerror("Tools", str(exc), parent=self.root)
+
+    def open_model(self):
+        """Open the independent 3D model editor window."""
+        try:
+            current = getattr(self, "model_editor_viewer", None)
+            if current is not None and current.window.winfo_exists():
+                current.window.deiconify()
+                current.window.lift()
+                current.window.focus_force()
+                return
+            self.model_editor_viewer = open_model_editor(
+                self.root, self.resource_workspace)
+        except Exception as exc:
+            self.logger.exception("Could not open Model editor")
+            messagebox.showerror("Model", str(exc), parent=self.root)
 
     def open_resource_workspace(self):
         """Open the project-local resource workspace, never the game folder."""
