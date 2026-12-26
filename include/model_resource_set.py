@@ -457,8 +457,8 @@ class ModelResourceSet:
                 (".visual_processed", ".visual"))
             if visual_path.suffix.lower() != ".visual_processed":
                 self.diagnostics.append(
-                    "Legacy .visual reference is not decoded by this processed-resource loader: %s" %
-                    visual_path)
+                    ("Legacy .visual reference is not decoded by this processed-resource loader: %s" %
+                     visual_path))
                 continue
             visual_document = self.visual_worker.decode(visual_path.read_bytes())
             primitive_path = visual_path.with_suffix(".primitives_processed")
@@ -504,8 +504,9 @@ class ModelResourceSet:
                     primitive_document, vertices_ref, primitive_ref)
                 if group is None:
                     self.diagnostics.append(
-                        "%s renderSet[%d] geometry refs %r / %r did not match a primitive section pair" %
-                        (visual_path.name, render_index, vertices_ref, primitive_ref))
+                        ("%s renderSet[%d] geometry refs %r / %r did not match a primitive "
+                         "section pair" %
+                         (visual_path.name, render_index, vertices_ref, primitive_ref)))
                     continue
                 mapping = group["sections"]
                 vertex_section = section_map[mapping["vertices"]]
@@ -788,7 +789,8 @@ class ModelResourceSet:
         if layout.get("uv_sets") != 1:
             raise ValueError(
                 "OBJ import needs a single-UV vertex layout; UV1 must not be discarded.")
-        if mesh["source_group"].get("sections", {}).get("uv2") or                 mesh["source_group"].get("sections", {}).get("colour"):
+        if (mesh["source_group"].get("sections", {}).get("uv2") or
+                mesh["source_group"].get("sections", {}).get("colour")):
             raise ValueError(
                 "OBJ import cannot replace meshes with separate UV2/colour streams.")
         if len(index_document.get("groups", [])) != 1:
