@@ -998,6 +998,20 @@ def validate_document(document: dict) -> dict:
         idoc = indices.get("decoded", {})
         if group.get("complete") and vdoc.get("status") == "decoded" and idoc.get("status") == "decoded":
             count = int(vdoc.get("count", 0))
+            for stream_kind in ("uv2", "colour"):
+                stream_name = group.get("sections", {}).get(stream_kind)
+                if stream_name:
+                    stream_section = section_map.get(stream_name, {})
+                    stream_document = stream_section.get("decoded", {})
+                    if stream_document.get("status") == "decoded":
+                        if int(stream_document.get("count", -1)) != count:
+                            errors.append(
+                                "%s: %s stream count does not match vertex count" %
+                                (group.get("name") or "(default)", stream_kind))
+                    else:
+                        warnings.append(
+                            "%s: %s stream has an unknown layout; raw data is preserved" %
+                            (group.get("name") or "(default)", stream_kind))
             for value in idoc.get("indices", []):
                 if value >= count:
                     errors.append(
