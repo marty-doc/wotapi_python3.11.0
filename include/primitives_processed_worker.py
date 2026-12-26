@@ -595,7 +595,11 @@ def encode_document(document: dict) -> bytes:
         if not name or "\x00" in name:
             raise ValueError("Section name must be non-empty and contain no NUL")
         raw_name = _unb64(section.get("raw_name_base64", "")) or name.encode("utf-8")
-        if raw_name.decode("utf-8", "replace") != name:
+        try:
+            decoded_raw_name = raw_name.decode("utf-8")
+        except UnicodeDecodeError:
+            decoded_raw_name = raw_name.decode("latin-1")
+        if decoded_raw_name != name:
             raw_name = name.encode("utf-8")
         metadata = bytes.fromhex(section.get("metadata_hex", ""))
         if len(metadata) != 16:
