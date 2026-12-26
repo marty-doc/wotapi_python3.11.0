@@ -47,6 +47,33 @@ class ModelResourceSetTests(unittest.TestCase):
             for name, original in originals.items():
                 self.assertEqual((res_root / name).read_bytes(), original)
 
+    def test_obj_import_rebuilds_a_static_mesh_and_saves_game_resources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            model_path, res_root = self.copy_fixture_set(
+                Path(temporary), "cylinder_10m")
+            obj_path = Path(temporary) / "replacement.obj"
+            obj_path.write_text(
+                "v 0 0 0\n"
+                "v 1 0 0\n"
+                "v 0 1 0\n"
+                "vt 0 0\n"
+                "vt 1 0\n"
+                "vt 0 1\n"
+                "vn 0 0 1\n"
+                "f 1/1/1 2/2/1 3/3/1\n",
+                encoding="utf-8",
+            )
+            model = ModelResourceSet(model_path, res_root=res_root)
+            result = model.import_obj(obj_path)
+            self.assertEqual(result["vertices"], 3)
+            self.assertEqual(result["triangles"], 1)
+            model.save()
+
+            reopened = ModelResourceSet(model_path, res_root=res_root)
+            self.assertEqual(reopened.meshes[0]["vertex_count"], 3)
+            self.assertEqual(len(reopened.meshes[0]["indices"]), 3)
+            self.assertTrue(reopened.validate()["valid"])
+
     def test_vertex_edit_is_saved_and_reloaded_through_the_resource_set(self):
         with tempfile.TemporaryDirectory() as temporary:
             model_path, res_root = self.copy_fixture_set(
