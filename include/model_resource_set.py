@@ -618,8 +618,16 @@ class ModelResourceSet:
             for primitive in self.primitive_resources:
                 visual_bounds = visual_bounds_by_path.get(primitive.get("visual_path"))
                 if visual_bounds:
-                    _apply_quantized_position_scale(
-                        primitive["document"], visual_bounds)
+                    scale = [
+                        max(abs(float(visual_bounds["min"][axis])),
+                            abs(float(visual_bounds["max"][axis]))) or 1.0
+                        for axis in range(3)
+                    ]
+                    for section in primitive["document"].get("sections", []):
+                        decoded = section.get("decoded", {})
+                        if decoded.get("layout", {}).get(
+                                "position_encoding") == "visual_bbox_snorm16":
+                            decoded["position_scale"] = list(scale)
             model_root = _typed_root(self.model_document, "BigWorldModelXML")
             _update_bounds(model_root, "visibilityBox", bounds)
             self.bounds = bounds
