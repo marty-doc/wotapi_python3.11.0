@@ -937,7 +937,10 @@ def encode_document(document: dict) -> bytes:
             raise ValueError("Section metadata must contain exactly 16 bytes")
         padding_length = _align4(len(raw)) - len(raw)
         old_padding = bytes.fromhex(section.get("data_padding_hex", ""))
-        data_padding = old_padding if len(old_padding) == padding_length else b"\x00" * padding_length
+        data_padding = (
+            old_padding if len(old_padding) == padding_length
+            else b"\x00" * padding_length
+        )
         name_padding_length = _align4(len(raw_name)) - len(raw_name)
         old_name_padding = bytes.fromhex(section.get("name_padding_hex", ""))
         name_padding = (old_name_padding if len(old_name_padding) == name_padding_length
@@ -996,7 +999,8 @@ def validate_document(document: dict) -> dict:
         indices = section_map.get(mapping.get("indices"), {})
         vdoc = vertices.get("decoded", {})
         idoc = indices.get("decoded", {})
-        if group.get("complete") and vdoc.get("status") == "decoded" and idoc.get("status") == "decoded":
+        if (group.get("complete") and vdoc.get("status") == "decoded" and
+                idoc.get("status") == "decoded"):
             count = int(vdoc.get("count", 0))
             for stream_kind in ("uv2", "colour"):
                 stream_name = group.get("sections", {}).get(stream_kind)
