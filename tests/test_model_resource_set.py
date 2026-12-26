@@ -63,6 +63,27 @@ class ModelResourceSetTests(unittest.TestCase):
             shutil.copy2(FIXTURES / (stem + extension), target / (stem + extension))
         return target / (stem + ".model"), root / "res"
 
+    def test_model_parent_lod_chain_is_loaded_and_saved(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            parent_model, res_root = self.copy_fixture_set(
+                Path(temporary), "cylinder_10m")
+            child_path = parent_model.parent / "child.model"
+            child_path.write_text(
+                "<model>\n"
+                "  <nodelessVisual>objects/misc/bbox/cylinder_10m</nodelessVisual>\n"
+                "  <parent>objects/misc/bbox/cylinder_10m</parent>\n"
+                "</model>\n",
+                encoding="utf-8",
+            )
+            model = ModelResourceSet(child_path, res_root=res_root)
+            self.assertEqual(len(model.model_resources), 2)
+            self.assertEqual(len(model.visual_resources), 1)
+            self.assertEqual(len(model.meshes), 1)
+            result = model.save()
+            saved_paths = {Path(item["path"]).name for item in result["saved_files"]}
+            self.assertIn("child.model", saved_paths)
+            self.assertIn("cylinder_10m.model", saved_paths)
+
     def test_set3_positions_are_dequantized_using_visual_bounding_box(self):
         with tempfile.TemporaryDirectory() as temporary:
             model_path, res_root = self.copy_fixture_set(
