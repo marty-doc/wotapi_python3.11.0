@@ -77,6 +77,21 @@ class ModelResourceSetTests(unittest.TestCase):
             self.assertEqual(model.meshes[0]["vertex_count"], 3)
             self.assertTrue(model.validate()["valid"])
 
+    def test_set3_untouched_save_is_byte_identical(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            model_path, res_root = self.copy_fixture_set(
+                Path(temporary), "cylinder_10m")
+            primitive_path = res_root / "cylinder_10m.primitives_processed"
+            primitive_path.write_bytes(make_quantized_set3_fixture())
+            originals = {
+                path.name: path.read_bytes()
+                for path in res_root.iterdir()
+            }
+            model = ModelResourceSet(model_path, res_root=res_root)
+            model.save()
+            for name, original in originals.items():
+                self.assertEqual((res_root / name).read_bytes(), original)
+
     def test_save_without_edits_preserves_all_three_files_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as temporary:
             model_path, res_root = self.copy_fixture_set(
