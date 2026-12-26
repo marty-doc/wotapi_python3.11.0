@@ -278,16 +278,16 @@ class App:
 
         tree_header = ttk.Frame(tree_panel)
         tree_header.grid(row=0, column=0, sticky="nsew", pady=(0, 5))
-        tree_header.grid_columnconfigure(1, weight=1)
+        tree_header.grid_columnconfigure(2, weight=1)
         self.tool_button = ttk.Button(
             tree_header, text="Tools", width=7, command=self.open_tools)
         self.tool_button.grid(row=0, column=0, sticky="w")
         self.model_button = ttk.Button(
             tree_header, text="Model", width=7, command=self.open_model)
-        self.model_button.grid(row=0, column=2, sticky="e")
+        self.model_button.grid(row=0, column=1, sticky="w", padx=(4, 0))
         ttk.Label(tree_header, text="Wot data",
                   font=self.ui_font, anchor="center").grid(
-                      row=0, column=1, sticky="nsew")
+                      row=0, column=2, sticky="nsew")
         tree_wrap = ttk.Frame(tree_panel)
         tree_wrap.grid(row=1, column=0, rowspan=2, sticky="nsew")
         tree_wrap.grid_rowconfigure(0, weight=1)
