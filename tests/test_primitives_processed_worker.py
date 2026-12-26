@@ -1,10 +1,45 @@
 import copy
+import struct
 import unittest
 from pathlib import Path
 
 from include.primitives_processed_worker import (
-    decode_bytes, encode_document, stats, validate_document,
+    MAGIC, decode_bytes, encode_document, stats, validate_document,
 )
+
+
+def make_bin_section(sections):
+    output = bytearray(MAGIC)
+    table = bytearray()
+    for name, payload in sections:
+        output.extend(payload)
+        output.extend(b"\\x00" * ((-len(payload)) & 3))
+        encoded_name = name.encode("ascii")
+        table.extend(struct.pack("<I16xI", len(payload), len(encoded_name)))
+        table.extend(encoded_name)
+        table.extend(b"\\x00" * ((-len(encoded_name)) & 3))
+    output.extend(table)
+    output.extend(struct.pack("<I", len(table)))
+    return bytes(output)
+
+
+def make_set3_fixture():
+    vertex_header = b"set3/xyznuvtb".ljust(64, b"\\x00")
+    vertices = bytearray(vertex_header + struct.pack("<I", 3))
+    pack_vertex = struct.Struct("<3h2xI2h2I")
+    normal = 511 << 20
+    vertices.extend(pack_vertex.pack(0, 0, 0, normal, 0, 0, normal, normal))
+    vertices.extend(pack_vertex.pack(32767, 0, 0, normal, 32767, 0, normal, normal))
+    vertices.extend(pack_vertex.pack(0, 32767, 0, normal, 0, 32767, normal, normal))
+
+    index_header = b"list".ljust(64, b"\\x00")
+    indices = bytearray(index_header + struct.pack("<2I", 3, 1))
+    indices.extend(struct.pack("<3H", 0, 1, 2))
+    indices.extend(struct.pack("<4I", 0, 1, 0, 3))
+    return make_bin_section([
+        ("vertices", bytes(vertices)),
+        ("indices", bytes(indices)),
+    ])
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +125,33 @@ class PrimitivesProcessedWorkerTests(unittest.TestCase):
         before = copy.deepcopy(document)
         encode_document(document)
         self.assertEqual(document, before)
+
+    def test_quantized_set3_layout_decodes_and_roundtrips(self):
+        raw = make_set3_fixture()
+        document = decode_bytes(raw)
+        vertices = self.find_section(document, "vertices")["decoded"]
+        self.assertEqual(vertices["status"], "decoded")
+        self.assertEqual(vertices["format"], "set3/xyznuvtb")
+        self.assertEqual(vertices["stride"], 24)
+        self.assertEqual(vertices["count"], 3)
+        self.assertEqual(vertices["records"][1]["position"], [1.0, 0.0, 0.0])
+        self.assertEqual(encode_document(document), raw)
+
+    def test_quantized_set3_position_edit_uses_visual_bbox_scale(self):
+        raw = make_set3_fixture()
+        document = decode_bytes(raw)
+        vertices = self.find_section(document, "vertices")["decoded"]
+        vertices["position_scale"] = [10.0, 10.0, 10.0]
+        for record in vertices["records"]:
+            q = record["position_quantized"]
+            record["position"] = [q[i] / 32767.0 * 10.0 for i in range(3)]
+        vertices["records"][1]["position"][0] = 5.0
+
+        rebuilt = encode_document(document)
+        decoded_again = decode_bytes(rebuilt)
+        quantized = self.find_section(decoded_again, "vertices")["decoded"]
+        self.assertEqual(quantized["records"][1]["position_quantized"][0], 16384)
+        self.assertEqual(quantized["count"], 3)
 
     def test_invalid_magic_is_rejected(self):
         with self.assertRaises(ValueError):
