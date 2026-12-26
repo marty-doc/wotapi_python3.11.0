@@ -292,6 +292,61 @@ def _match_primitive_group(primitive_document, vertices_ref, primitive_ref):
     return None
 
 
+def _obj_index(value, count):
+    index = int(value)
+    if index == 0:
+        raise ValueError("OBJ indices are one-based; zero is invalid")
+    resolved = index - 1 if index > 0 else count + index
+    if resolved < 0 or resolved >= count:
+        raise ValueError("OBJ index is outside its source array")
+    return resolved
+
+
+def _compute_tangent_space(positions, normals, uvs, indices):
+    tangent_acc = [[0.0, 0.0, 0.0] for _ in positions]
+    bitangent_acc = [[0.0, 0.0, 0.0] for _ in positions]
+    for offset in range(0, len(indices), 3):
+        i0, i1, i2 = indices[offset:offset + 3]
+        p0, p1, p2 = positions[i0], positions[i1], positions[i2]
+        uv0, uv1, uv2 = uvs[i0], uvs[i1], uvs[i2]
+        edge1, edge2 = _sub(p1, p0), _sub(p2, p0)
+        du1, dv1 = uv1[0] - uv0[0], uv1[1] - uv0[1]
+        du2, dv2 = uv2[0] - uv0[0], uv2[1] - uv0[1]
+        determinant = du1 * dv2 - du2 * dv1
+        if abs(determinant) <= 1e-10:
+            continue
+        inverse = 1.0 / determinant
+        tangent = [
+            (edge1[i] * dv2 - edge2[i] * dv1) * inverse
+            for i in range(3)
+        ]
+        bitangent = [
+            (edge2[i] * du1 - edge1[i] * du2) * inverse
+            for i in range(3)
+        ]
+        for index in (i0, i1, i2):
+            for axis in range(3):
+                tangent_acc[index][axis] += tangent[axis]
+                bitangent_acc[index][axis] += bitangent[axis]
+
+    tangents, binormals = [], []
+    for index, normal in enumerate(normals):
+        normal = _normalise(normal)
+        tangent = tangent_acc[index]
+        projection = _dot(normal, tangent)
+        tangent = [tangent[i] - normal[i] * projection for i in range(3)]
+        if _dot(tangent, tangent) <= 1e-12:
+            fallback = [1.0, 0.0, 0.0] if abs(normal[0]) < 0.9 else [0.0, 1.0, 0.0]
+            tangent = _cross(fallback, normal)
+        tangent = _normalise(tangent)
+        bitangent = _normalise(_cross(normal, tangent))
+        if _dot(bitangent, bitangent_acc[index]) < 0.0:
+            bitangent = [-component for component in bitangent]
+        tangents.append(tangent)
+        binormals.append(bitangent)
+    return tangents, binormals
+
+
 class ModelResourceSet:
     """Load, link, validate and save one local WoT three-resource model set."""
 
@@ -587,6 +642,163 @@ class ModelResourceSet:
                 for path, payload in resources
             ],
             "validation": self.validate(),
+        }
+
+    def import_obj(self, obj_path, mesh_index=0):
+        """Replace one static, single-group mesh from a Wavefront OBJ file.
+
+        Skinned meshes, dual-UV layouts and multi-primitive-group meshes are
+        rejected rather than silently losing rigging, UV1 or material ranges.
+        """
+        mesh_index = int(mesh_index)
+        if mesh_index < 0 or mesh_index >= len(self.meshes):
+            raise IndexError("Selected mesh index is outside this model")
+        mesh = self.meshes[mesh_index]
+        vertex_document = mesh["vertex_section"]["decoded"]
+        index_document = mesh["index_section"]["decoded"]
+        layout = vertex_document.get("layout", {})
+        if layout.get("bones"):
+            raise ValueError(
+                "OBJ import is disabled for skinned meshes; bone weights must be preserved.")
+        if layout.get("uv_sets") != 1:
+            raise ValueError(
+                "OBJ import needs a single-UV vertex layout; UV1 must not be discarded.")
+        if len(index_document.get("groups", [])) != 1:
+            raise ValueError(
+                "OBJ import currently requires exactly one primitive group.")
+
+        positions_source, uvs_source, normals_source = [], [], []
+        records = []
+        indices = []
+        vertex_lookup = {}
+        material_names = set()
+
+        def add_obj_vertex(token):
+            fields = token.split("/")
+            if not fields or not fields[0]:
+                raise ValueError("OBJ face has no position index")
+            position_index = _obj_index(fields[0], len(positions_source))
+            uv_index = (_obj_index(fields[1], len(uvs_source))
+                        if len(fields) > 1 and fields[1] else None)
+            normal_index = (_obj_index(fields[2], len(normals_source))
+                            if len(fields) > 2 and fields[2] else None)
+            key = (position_index, uv_index, normal_index)
+            if key in vertex_lookup:
+                return vertex_lookup[key]
+            position = list(positions_source[position_index])
+            uv = list(uvs_source[uv_index]) if uv_index is not None else [0.0, 0.0]
+            normal = (list(normals_source[normal_index])
+                      if normal_index is not None else None)
+            vertex_index = len(records)
+            vertex_lookup[key] = vertex_index
+            records.append({
+                "position": position, "uv0": uv, "normal": normal,
+            })
+            return vertex_index
+
+        for line_number, line in enumerate(
+                Path(obj_path).read_text(encoding="utf-8-sig").splitlines(), 1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            parts = stripped.split()
+            kind = parts[0]
+            try:
+                if kind == "v" and len(parts) >= 4:
+                    positions_source.append([float(x) for x in parts[1:4]])
+                elif kind == "vt" and len(parts) >= 3:
+                    uvs_source.append([float(parts[1]), float(parts[2])])
+                elif kind == "vn" and len(parts) >= 4:
+                    normals_source.append(_normalise([float(x) for x in parts[1:4]]))
+                elif kind == "usemtl" and len(parts) > 1:
+                    material_names.add(" ".join(parts[1:]))
+                elif kind == "f" and len(parts) >= 4:
+                    face = [add_obj_vertex(token) for token in parts[1:]]
+                    for index in range(1, len(face) - 1):
+                        indices.extend((face[0], face[index], face[index + 1]))
+            except (ValueError, IndexError) as exc:
+                raise ValueError("OBJ line %d: %s" % (line_number, exc)) from exc
+
+        if len(material_names) > 1:
+            raise ValueError(
+                "OBJ contains multiple usemtl groups; split the import by material first.")
+        if not records or not indices:
+            raise ValueError("OBJ contains no triangle geometry")
+
+        normal_acc = [[0.0, 0.0, 0.0] for _ in records]
+        for offset in range(0, len(indices), 3):
+            i0, i1, i2 = indices[offset:offset + 3]
+            face_normal = _cross(
+                _sub(records[i1]["position"], records[i0]["position"]),
+                _sub(records[i2]["position"], records[i0]["position"]))
+            for vertex_index in (i0, i1, i2):
+                for axis in range(3):
+                    normal_acc[vertex_index][axis] += face_normal[axis]
+        for index, record in enumerate(records):
+            if record["normal"] is None:
+                record["normal"] = _normalise(normal_acc[index])
+            else:
+                record["normal"] = _normalise(record["normal"])
+
+        tangents = binormals = None
+        if layout.get("tangents"):
+            tangents, binormals = _compute_tangent_space(
+                [record["position"] for record in records],
+                [record["normal"] for record in records],
+                [record["uv0"] for record in records], indices)
+
+        encoded_records = []
+        for index, record in enumerate(records):
+            item = {
+                "index": index,
+                "position": record["position"],
+                "normal": record["normal"],
+                "normal_packed_u32": None,
+                "uv0": record["uv0"],
+            }
+            if layout.get("tangents"):
+                item.update({
+                    "tangent": tangents[index],
+                    "binormal": binormals[index],
+                    "tangent_packed_u32": None,
+                    "binormal_packed_u32": None,
+                })
+            encoded_records.append(item)
+
+        vertex_document["records"][:] = encoded_records
+        vertex_document["count"] = len(encoded_records)
+
+        if len(encoded_records) > 65535:
+            index_document["format"] = "list32"
+        index_document["index_width"] = (
+            4 if index_document["format"] == "list32" else 2)
+        index_document["indices"][:] = indices
+        index_document["triangles"][:] = [
+            indices[offset:offset + 3]
+            for offset in range(0, len(indices), 3)
+        ]
+        index_document["index_count"] = len(indices)
+        index_document["triangle_count"] = len(indices) // 3
+        index_document["group_count"] = 1
+        index_document["groups"][:] = [{
+            "index": 0, "start_index": 0,
+            "primitive_count": len(indices) // 3,
+            "start_vertex": 0, "vertex_count": len(encoded_records),
+        }]
+
+        mesh["records"] = vertex_document["records"]
+        mesh["positions"] = [record["position"] for record in encoded_records]
+        mesh["normals"] = [record["normal"] for record in encoded_records]
+        mesh["uv0"] = [record["uv0"] for record in encoded_records]
+        mesh["indices"] = index_document["indices"]
+        mesh["triangles"] = index_document["triangles"]
+        mesh["primitive_groups"] = index_document["groups"]
+        mesh["vertex_count"] = len(encoded_records)
+        self._refresh_bounds()
+        return {
+            "mesh": mesh["name"], "vertices": len(encoded_records),
+            "triangles": len(indices) // 3,
+            "material": next(iter(material_names), None),
         }
 
     def export_obj(self, output_path, mesh_indices=None):
