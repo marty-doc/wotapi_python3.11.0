@@ -5,13 +5,16 @@ on:
     branches:
       - main
     paths:
-      - "include/model_resource_set.py"
-      - "include/primitives_processed_worker.py"
+      - "include/model_editor.py"
       - "include/model_worker.py"
       - "include/visual_processed_worker.py"
-      - "include/packed_section_worker_support.py"
+      - "include/primitives_processed_worker.py"
+      - "include/havok_worker.py"
+      - "include/PackedSection_codec.py"
       - "tests/test_model_resource_set.py"
       - "tests/test_primitives_processed_worker.py"
+      - "tests/test_packed_section_workers.py"
+      - "tests/test_havok_worker.py"
       - ".github/workflows/model-codec-tests.yml"
   workflow_dispatch:
 
@@ -29,3 +32,5 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_primitives_processed_worker.py" -v
           python -m unittest discover -s tests -p "test_model_resource_set.py" -v
+          python -m unittest discover -s tests -p "test_packed_section_workers.py" -v
+          python -m unittest discover -s tests -p "test_havok_worker.py" -v
