@@ -64,13 +64,18 @@ def _cstr(data: bytes, offset: int, size: int) -> str:
 
 
 def _unpack_normal_101010(packed: int) -> list[float]:
-    values = []
-    for shift in (0, 11, 22):
-        bits = 0x3ff if shift != 22 else 0x3ff
-        value = (packed >> shift) & bits
-        if value & 0x200:
-            value -= 0x400
-        values.append(value / 511.0)
+    # The legacy stream uses signed 11:11:10 components, not three equal
+    # 10-bit fields.  Bit 21 is unused.
+    x = packed & 0x7ff
+    y = (packed >> 11) & 0x7ff
+    z = (packed >> 22) & 0x3ff
+    if x & 0x400:
+        x -= 0x800
+    if y & 0x400:
+        y -= 0x800
+    if z & 0x200:
+        z -= 0x400
+    values = [x / 1023.0, y / 1023.0, z / 511.0]
     length = math.sqrt(sum(v * v for v in values))
     return [v / length for v in values] if length > 1e-8 else [0.0, 0.0, 1.0]
 
@@ -84,10 +89,13 @@ def _unpack_normal_bpvt(packed: int) -> list[float]:
 
 def _pack_normal_101010(values) -> int:
     packed = 0
-    for shift, component in zip((0, 11, 22), values):
-        value = max(-1.0, min(1.0, float(component)))
-        signed = max(-512, min(511, int(round(value * 511.0))))
-        packed |= ((signed + 1024) & 0x3ff if signed < 0 else signed & 0x3ff) << shift
+    for shift, component, bits, scale in (
+            (0, values[0], 11, 1023.0),
+            (11, values[1], 11, 1023.0),
+            (22, values[2], 10, 511.0)):
+        signed = int(round(max(-1.0, min(1.0, float(component))) * scale))
+        signed = max(-(1 << (bits - 1)), min((1 << (bits - 1)) - 1, signed))
+        packed |= (signed & ((1 << bits) - 1)) << shift
     return packed & 0xffffffff
 
 
@@ -183,8 +191,8 @@ def parse_directory(data: bytes) -> tuple[list[dict], int, int]:
     # plausible and the ranges do not overlap.
     explicit_offsets = [int.from_bytes(bytes.fromhex(x["metadata_hex"])[:4],
                                        "little") for x in entries]
-    use_explicit = bool(entries) and all(
-        4 <= offset <= table_start and
+    use_explicit = bool(entries) and explicit_offsets[0] == 4 and all(
+        4 <= offset <= table_start and offset % 4 == 0 and
         offset + entry["length"] <= table_start
         for offset, entry in zip(explicit_offsets, entries)
     )
@@ -215,9 +223,9 @@ def parse_directory(data: bytes) -> tuple[list[dict], int, int]:
             sequential_offset += length + padding_length
     if not use_explicit and sequential_offset != table_start:
         raise ValueError("Section data and directory do not meet exactly")
-    entries_meta = {
-        "directory_mode": "explicit_offsets" if use_explicit else "sequential",
-    }
+    directory_mode = "explicit_offsets" if use_explicit else "sequential"
+    for entry in entries:
+        entry["directory_mode"] = directory_mode
     return entries, table_start, table_length
 
 
@@ -423,6 +431,10 @@ def decode_bytes(data: bytes) -> dict:
         "section_table": {
             "offset": table_start, "length": table_length,
             "trailer_u32": table_length,
+            "directory_mode": (
+                entries[0].get("directory_mode", "sequential")
+                if entries else "sequential"
+            ),
         },
         "section_count": len(sections),
         "sections": sections,
@@ -487,12 +499,14 @@ def _encode_vertices(decoded: dict, original: bytes) -> bytes:
                 raise ValueError("Vertex %d needs four bone indices" % index)
             output.extend(struct.pack("<4B", *(int(x) for x in bone_indices)))
             weights = record.get("bone_weights_u8")
+            floats = record.get("bone_weights")
+            if isinstance(floats, (list, tuple)) and len(floats) == 4:
+                encoded_floats = [max(0, min(255, int(round(float(x) * 255.0))))
+                                  for x in floats]
+                if weights is None or encoded_floats != [int(x) for x in weights]:
+                    weights = encoded_floats
             if weights is None:
-                floats = record.get("bone_weights")
-                if not isinstance(floats, (list, tuple)) or len(floats) != 4:
-                    raise ValueError("Vertex %d needs four bone weights" % index)
-                weights = [max(0, min(255, int(round(float(x) * 255.0))))
-                           for x in floats]
+                raise ValueError("Vertex %d needs four bone weights" % index)
             if len(weights) != 4:
                 raise ValueError("Vertex %d needs four byte bone weights" % index)
             output.extend(struct.pack("<4B", *(int(x) for x in weights)))
