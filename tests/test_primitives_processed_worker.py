@@ -153,6 +153,50 @@ class PrimitivesProcessedWorkerTests(unittest.TestCase):
         self.assertEqual(quantized["records"][1]["position_quantized"][0], 16384)
         self.assertEqual(quantized["count"], 3)
 
+    def test_classic_bpvt_header_and_half_uv_are_decoded(self):
+        primary = b"BPVT".ljust(64, b"\x00")
+        secondary = b"set3/xyznuvtbpc".ljust(64, b"\x00")
+        vertices = bytearray(primary + secondary + struct.pack("<I", 1))
+        normal = (1023 << 22) | (1023 << 11)
+        vertices.extend(struct.pack(
+            "<3fI2e2I4x", 1.0, 2.0, 3.0, normal,
+            0.5, 0.25, normal, normal))
+        index_header = b"list".ljust(64, b"\x00")
+        indices = bytearray(index_header + struct.pack("<2I", 3, 1))
+        indices.extend(struct.pack("<3H", 0, 0, 0))
+        indices.extend(struct.pack("<4I", 0, 1, 0, 1))
+        raw = make_bin_section([
+            ("vertices", bytes(vertices)), ("indices", bytes(indices))
+        ])
+        document = decode_bytes(raw)
+        decoded = self.find_section(document, "vertices")["decoded"]
+        self.assertEqual(decoded["status"], "decoded")
+        self.assertEqual(decoded["secondary_format"], "set3/xyznuvtbpc")
+        self.assertEqual(decoded["stride"], 32)
+        self.assertEqual(decoded["records"][0]["position"], [1.0, 2.0, 3.0])
+        self.assertEqual(decoded["records"][0]["uv0"], [0.5, 0.25])
+        self.assertEqual(encode_document(document), raw)
+
+    def test_bpvs_uv2_and_colour_streams_are_decoded_and_preserved(self):
+        uv2 = bytearray(b"BPVSuv2".ljust(64, b"\x00"))
+        uv2.extend(b"set3/uv2pc".ljust(64, b"\x00"))
+        uv2.extend(struct.pack("<I", 2))
+        uv2.extend(struct.pack("<4e", 0.0, 1.0, 0.5, 0.25))
+        colour = bytearray(b"BPVScolour".ljust(64, b"\x00"))
+        colour.extend(b"set3/colourpc".ljust(64, b"\x00"))
+        colour.extend(struct.pack("<I", 2))
+        colour.extend(struct.pack("<4B", 3, 2, 1, 255))
+        colour.extend(struct.pack("<4B", 30, 20, 10, 128))
+        raw = make_bin_section([("uv2", bytes(uv2)), ("colour", bytes(colour))])
+        document = decode_bytes(raw)
+        uv2_decoded = self.find_section(document, "uv2")["decoded"]
+        colour_decoded = self.find_section(document, "colour")["decoded"]
+        self.assertEqual(uv2_decoded["status"], "decoded")
+        self.assertEqual(uv2_decoded["values"][0], [0.0, 1.0])
+        self.assertEqual(colour_decoded["status"], "decoded")
+        self.assertEqual(colour_decoded["values"][0], [1, 2, 3, 255])
+        self.assertEqual(encode_document(document), raw)
+
     def test_invalid_magic_is_rejected(self):
         with self.assertRaises(ValueError):
             decode_bytes(b"not a primitives file")
