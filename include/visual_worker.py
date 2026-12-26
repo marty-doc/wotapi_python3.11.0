@@ -6,9 +6,7 @@ a PackedSection stream is handled by the shared codec if encountered.
 from __future__ import annotations
 import base64
 from .PackedSection_codec import PackedSectionCodec
-from .packed_section_worker_support import (
-    to_legacy_typed_document, encode_legacy_typed_document,
-)
+from .PackedSection_codec import to_legacy_typed_document, encode_legacy_typed_document
 from .xml_worker import XMLWorker, _decode_text
 
 
