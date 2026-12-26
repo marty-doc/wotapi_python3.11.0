@@ -484,6 +484,7 @@ class ModelResourceSet:
                 "root": model_root,
                 "parent": _model_parent_reference(model_document),
                 "extent": _value(_one(model_root, "extent")),
+                "visual_paths": [],
             }
             self.model_resources.append(model_record)
             if self.model_document is None:
@@ -516,6 +517,7 @@ class ModelResourceSet:
                          visual_path))
                     continue
 
+                model_record["visual_paths"].append(visual_path)
                 if visual_path in seen_visuals:
                     for visual in self.visual_resources:
                         if visual["path"] == visual_path:
@@ -787,17 +789,28 @@ class ModelResourceSet:
                         if decoded.get("layout", {}).get(
                                 "position_encoding") == "visual_bbox_snorm16":
                             decoded["position_scale"] = list(scale)
-            model_root = _typed_root(self.model_document, "BigWorldModelXML")
-            _update_bounds(model_root, "visibilityBox", bounds)
-            _sync_xml_document(self.model_document, model_root)
+            for model in self.model_resources:
+                model_positions = [
+                    record["position"] for mesh in self.meshes
+                    if mesh["visual_path"] in model["visual_paths"]
+                    for record in mesh["records"]
+                ]
+                model_bounds = _bounds_from_positions(model_positions)
+                if model_bounds:
+                    _update_bounds(model["root"], "visibilityBox", model_bounds)
+                    _sync_xml_document(model["document"], model["root"])
             self.bounds = bounds
         return bounds
 
     def _encoded_resources(self):
         self._refresh_bounds()
-        output = [(self.model_path,
-                   self.model_worker.encode(self.model_document))]
-        seen = {self.model_path}
+        output = []
+        seen = set()
+        for model in self.model_resources:
+            path = model["path"]
+            if path not in seen:
+                output.append((path, self.model_worker.encode(model["document"])))
+                seen.add(path)
         for visual in self.visual_resources:
             path = visual["path"]
             if path not in seen:
