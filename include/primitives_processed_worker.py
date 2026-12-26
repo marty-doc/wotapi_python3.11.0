@@ -108,6 +108,32 @@ def _pack_normal_bpvt(values) -> int:
     return packed & 0xffffffff
 
 
+def _unpack_normal_1010102(packed: int) -> list[float]:
+    values = []
+    for shift in (0, 10, 20):
+        value = (packed >> shift) & 0x3ff
+        if value & 0x200:
+            value -= 0x400
+        values.append(value / 511.0)
+    length = math.sqrt(sum(v * v for v in values))
+    return [v / length for v in values] if length > 1e-8 else [0.0, 0.0, 1.0]
+
+
+def _pack_normal_1010102(values) -> int:
+    packed = 0
+    for shift, component in zip((0, 10, 20), values):
+        signed = int(round(max(-1.0, min(1.0, float(component))) * 511.0))
+        signed = max(-511, min(511, signed))
+        packed |= (signed & 0x3ff) << shift
+    return packed & 0xffffffff
+
+
+def _sequence_close(left, right, tolerance=1e-7) -> bool:
+    return (isinstance(left, (list, tuple)) and len(left) == len(right) and
+            all(abs(float(a) - float(b)) <= tolerance
+                for a, b in zip(left, right)))
+
+
 def _normal_close(left, right, tolerance=1e-6) -> bool:
     return (isinstance(left, (list, tuple)) and len(left) == 3 and
             all(abs(float(a) - float(b)) <= tolerance
@@ -116,7 +142,18 @@ def _normal_close(left, right, tolerance=1e-6) -> bool:
 
 def _vertex_layout(format_name: str):
     """Return verified vertex layout facts or None for an unknown format."""
-    name = format_name.replace("set3/", "")
+    if format_name in ("set3/xyznuv", "set3/xyznuvtb"):
+        return {
+            "stride": 16 if format_name.endswith("xyznuv") else 24,
+            "real_normals": False, "uv_sets": 1, "bones": False,
+            "tangents": format_name.endswith("tb"),
+            "bpvt": False, "quantized": "set3_snorm16",
+            "normal_encoding": "snorm_10_10_10_2",
+            "position_encoding": "visual_bbox_snorm16",
+            "uv_encoding": "snorm16_x16",
+        }
+
+    name = format_name
     if name in VERTEX_FORMATS:
         stride, real_normals, uv_sets, bones, tangents = VERTEX_FORMATS[name]
         return {
@@ -126,6 +163,7 @@ def _vertex_layout(format_name: str):
         }
 
     # Conservative dynamic layout for recognizable token combinations.
+    name = format_name.replace("set3/", "")
     bpvt = name.startswith("BPVT")
     body = name[4:] if bpvt else name
     if not body.startswith("xyznuv"):
