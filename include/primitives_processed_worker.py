@@ -492,10 +492,108 @@ def _section_kind(name: str):
         return "", "vertices"
     if lowered in ("indices", "index"):
         return "", "indices"
+    if lowered in ("uv2", "uvs2"):
+        return "", "uv2"
+    if lowered in ("colour", "color", "colours", "colors"):
+        return "", "colour"
     for suffix, kind in suffixes:
         if lowered.endswith(suffix):
             return name[:-len(suffix)], kind
     return None, None
+
+
+def _decode_stream(raw: bytes, kind: str) -> dict:
+    if len(raw) < 68:
+        raise ValueError("Vertex sidecar stream header is truncated")
+    primary = _cstr(raw, 0, 64)
+    if primary.startswith("BPVS"):
+        secondary = _cstr(raw, 64, 64)
+        count_offset, body_offset = 128, 132
+        if kind == "uv2":
+            if secondary == "set3/uv2pc":
+                stride, encoding = 4, "float16"
+            elif secondary in ("uv2", "set3/uv2"):
+                stride, encoding = 8, "float32"
+            else:
+                return {
+                    "kind": kind, "status": "UNKNOWN",
+                    "format": primary, "secondary_format": secondary,
+                    "reason": "Unknown BPVS UV2 subformat",
+                }
+        else:
+            if secondary not in ("set3/colourpc", "colour", "set3/colour"):
+                return {
+                    "kind": kind, "status": "UNKNOWN",
+                    "format": primary, "secondary_format": secondary,
+                    "reason": "Unknown BPVS colour subformat",
+                }
+            stride, encoding = 4, "bgra8"
+    else:
+        secondary = ""
+        count_offset, body_offset = 64, 68
+        count = struct.unpack_from("<I", raw, count_offset)[0]
+        payload_length = len(raw) - body_offset
+        stride = payload_length // count if count else 0
+        if kind == "uv2" and stride in (4, 8):
+            encoding = "float16" if stride == 4 else "float32"
+        elif kind == "colour" and stride == 4:
+            encoding = "bgra8"
+        else:
+            return {
+                "kind": kind, "status": "UNKNOWN", "format": primary,
+                "reason": "Unknown legacy stream layout",
+                "count": count, "payload_bytes": payload_length,
+            }
+
+    count = struct.unpack_from("<I", raw, count_offset)[0]
+    if count > MAX_ITEMS or body_offset + count * stride != len(raw):
+        raise ValueError("Sidecar stream count does not match payload length")
+    values = []
+    if kind == "uv2":
+        for index in range(count):
+            offset = body_offset + index * stride
+            if encoding == "float16":
+                value = struct.unpack_from("<2e", raw, offset)
+            else:
+                value = struct.unpack_from("<2f", raw, offset)
+            values.append([float(value[0]), float(value[1])])
+    else:
+        for index in range(count):
+            b, g, r, a = struct.unpack_from("<4B", raw, body_offset + index * 4)
+            values.append([r, g, b, a])
+    return {
+        "kind": kind, "status": "decoded", "format": primary,
+        "secondary_format": secondary, "count": count,
+        "header_length": body_offset, "count_offset": count_offset,
+        "stride": stride, "encoding": encoding, "values": values,
+    }
+
+
+def _encode_stream(decoded: dict, original: bytes) -> bytes:
+    if decoded.get("status") != "decoded":
+        raise ValueError("Cannot edit an unknown vertex sidecar stream")
+    values = decoded.get("values")
+    if not isinstance(values, list) or len(values) > MAX_ITEMS:
+        raise ValueError("Sidecar values must be a bounded list")
+    output = bytearray(original[:int(decoded["header_length"])])
+    struct.pack_into("<I", output, int(decoded["count_offset"]), len(values))
+    kind, encoding = decoded["kind"], decoded["encoding"]
+    for index, value in enumerate(values):
+        if kind == "uv2":
+            if not isinstance(value, (list, tuple)) or len(value) != 2:
+                raise ValueError("UV2 value %d must have two components" % index)
+            code = "<2e" if encoding == "float16" else "<2f"
+            output.extend(struct.pack(code, float(value[0]), float(value[1])))
+        elif kind == "colour":
+            if not isinstance(value, (list, tuple)) or len(value) != 4:
+                raise ValueError("Colour value %d must have RGBA components" % index)
+            r, g, b, a = [max(0, min(255, int(x))) for x in value]
+            output.extend(struct.pack("<4B", b, g, r, a))
+        else:
+            raise ValueError("Unsupported sidecar stream kind: %s" % kind)
+    if len(output) != int(decoded["header_length"]) + len(values) * int(decoded["stride"]):
+        raise ValueError("Rebuilt sidecar stream does not match its declared stride")
+    return bytes(output)
 
 
 def _decode_section(raw: bytes, name: str) -> dict:
@@ -505,10 +603,7 @@ def _decode_section(raw: bytes, name: str) -> dict:
     elif kind == "indices":
         result = _decode_indices(raw)
     elif kind in ("uv2", "colour"):
-        result = {
-            "kind": kind, "status": "UNKNOWN",
-            "reason": "Sidecar stream retained raw; decoder awaits verified layout",
-        }
+        result = _decode_stream(raw, kind)
     else:
         result = {"kind": "unknown", "status": "UNKNOWN"}
     result["section_base"] = base
@@ -821,6 +916,8 @@ def encode_document(document: dict) -> bytes:
                     raw = _encode_vertices(decoded, raw)
                 elif kind == "indices":
                     raw = _encode_indices(decoded, raw)
+                elif kind in ("uv2", "colour"):
+                    raw = _encode_stream(decoded, raw)
                 else:
                     raise ValueError(
                         "Edited section %s has no verified encoder" %
