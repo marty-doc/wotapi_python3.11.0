@@ -149,6 +149,8 @@ class ModelViewerWindow:
                    command=self._save).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export OBJ",
                    command=self._export_obj).pack(side="left", padx=4)
+        ttk.Button(toolbar, text="Export decoded JSON",
+                   command=self._export_json).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Import OBJ into selected mesh",
                    command=self._import_obj).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Reload",
@@ -481,6 +483,26 @@ class ModelViewerWindow:
             self.status_var.set("Saved and reloaded %d game resource files." % saved)
         except Exception as exc:
             messagebox.showerror("Save model", str(exc), parent=self.window)
+
+    def _export_json(self):
+        destination = filedialog.asksaveasfilename(
+            parent=self.window, title="Export decoded model resource set",
+            initialdir=str(self.model_path.parent),
+            initialfile=self.model_path.stem + "_decoded.json",
+            defaultextension=".json",
+            filetypes=(("JSON document", "*.json"), ("All files", "*.*")))
+        if not destination:
+            return
+        try:
+            result = self.model.export_readable_json(destination)
+            self.status_var.set(
+                "Exported readable JSON: %d model(s), %d visual(s), "
+                "%d primitive file(s), %d mesh(es)." %
+                (result["model_count"], result["visual_count"],
+                 result["primitive_file_count"], result["mesh_count"]))
+        except Exception as exc:
+            messagebox.showerror(
+                "Export decoded JSON", str(exc), parent=self.window)
 
     def _import_obj(self):
         if self.selected_mesh_index < 0:
