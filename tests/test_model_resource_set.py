@@ -1,3 +1,4 @@
+import json
 import shutil
 import struct
 import tempfile
@@ -77,6 +78,27 @@ class ModelResourceSetTests(unittest.TestCase):
         for extension in (".model", ".visual_processed", ".primitives_processed"):
             shutil.copy2(FIXTURES / (stem + extension), target / (stem + extension))
         return target / (stem + ".model"), root / "res"
+
+    def test_readable_json_export_keeps_separate_resource_documents(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            model_path, res_root = self.copy_fixture_set(
+                Path(temporary), "cylinder_10m")
+            model = ModelResourceSet(model_path, res_root=res_root)
+            output = Path(temporary) / "decoded-model.json"
+            result = model.export_readable_json(output)
+            document = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["mesh_count"], 1)
+            self.assertEqual(document["schema"], "wot-model-resource-set/v1")
+            self.assertEqual(len(document["model_resources"]), 1)
+            self.assertEqual(len(document["visual_resources"]), 1)
+            self.assertEqual(len(document["primitive_resources"]), 1)
+            names = {
+                section["name"]
+                for section in document["primitive_resources"][0]["document"]["sections"]
+            }
+            self.assertIn("vertices", names)
+            self.assertIn("indices", names)
+            self.assertEqual(document["meshes"][0]["vertex_count"], 74)
 
     def test_model_parent_lod_chain_is_loaded_and_saved(self):
         with tempfile.TemporaryDirectory() as temporary:
