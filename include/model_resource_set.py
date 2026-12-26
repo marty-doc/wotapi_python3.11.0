@@ -711,6 +711,7 @@ class ModelResourceSet:
             self.bounds = _bounds_from_positions(positions)
         self._loaded_geometry_fingerprint = self._geometry_fingerprint()
         return self
+
     def validate(self):
         errors = []
         warnings = list(self.diagnostics)
@@ -890,7 +891,8 @@ class ModelResourceSet:
                 rollback_ok = False
             if not rollback_ok:
                 raise RuntimeError(
-                    "Save failed and rollback was incomplete; backup files were retained.") from save_error
+                    "Save failed and rollback was incomplete; "
+                    "backup files were retained.") from save_error
             raise
         finally:
             for _, temp_path, _ in staged:
