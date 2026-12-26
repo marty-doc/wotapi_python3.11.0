@@ -610,7 +610,7 @@ def _encode_vertices(decoded: dict, original: bytes) -> bytes:
             output.extend(struct.pack("<3h", *qpos))
             position_padding = bytes.fromhex(
                 record.get("position_padding_hex", "0000"))
-            output.extend(position_padding if len(position_padding) == 2 else b"\\x00\\x00")
+            output.extend(position_padding if len(position_padding) == 2 else b"\x00\x00")
 
             normal_packed = record.get("normal_packed_u32")
             normal = record.get("normal")
