@@ -547,7 +547,7 @@ def _encode_indices(decoded: dict, original: bytes) -> bytes:
     encoded_format = format_name.encode("ascii")
     if len(encoded_format) > 64:
         raise ValueError("Index format name exceeds 64 bytes")
-    output[:64] = encoded_format.ljust(64, b"\\x00")
+    output[:64] = encoded_format.ljust(64, b"\x00")
     struct.pack_into("<I", output, 64, len(indices))
     struct.pack_into("<H", output, 68, len(groups))
     code = "I" if width == 4 else "H"
