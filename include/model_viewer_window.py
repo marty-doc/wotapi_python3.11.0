@@ -240,15 +240,24 @@ class ModelViewerWindow:
                 "", "end", iid=str(index),
                 text=mesh["name"],
                 values=(mesh["vertex_count"], len(mesh["indices"]) // 3))
+        summary = "%d mesh(es), %d vertices, %d triangles" % (
+            len(self.model.meshes),
+            sum(mesh["vertex_count"] for mesh in self.model.meshes),
+            sum(len(mesh["indices"]) // 3 for mesh in self.model.meshes))
+        havok_items = self.model.havok_resources
+        if havok_items:
+            havok_versions = [
+                item["document"]["sdk_version"]
+                for item in havok_items if item.get("document")
+                and item["document"].get("sdk_version")
+            ]
+            version_text = ", ".join(sorted(set(havok_versions))) or "unknown SDK"
+            summary += " | Havok TAG0: %s (preserved, not edited)" % version_text
         if self.model.diagnostics:
-            self.status_var.set("Loaded with warnings: %s" %
-                                " | ".join(self.model.diagnostics[:2]))
+            self.status_var.set("Loaded with warnings: %s | %s" % (
+                " | ".join(self.model.diagnostics[:2]), summary))
         else:
-            self.status_var.set(
-                "%d mesh(es), %d vertices, %d triangles" % (
-                    len(self.model.meshes),
-                    sum(mesh["vertex_count"] for mesh in self.model.meshes),
-                    sum(len(mesh["indices"]) // 3 for mesh in self.model.meshes)))
+            self.status_var.set(summary)
 
     def _select_mesh(self, index):
         if not self.model.meshes:
