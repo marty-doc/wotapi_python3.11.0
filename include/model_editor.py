@@ -1944,4 +1944,7 @@ def open_model_editor(parent, res_root, model_path=None):
     return editor.open(model_path)
 
 
-__all__ = ["ModelEditor", "ModelResourceSet", "ModelViewerWindow", "OrbitCamera", "open_model_editor", "_node_transforms"]
+__all__ = [
+    "ModelEditor", "ModelResourceSet", "ModelViewerWindow", "OrbitCamera",
+    "open_model_editor", "_node_transforms",
+]
