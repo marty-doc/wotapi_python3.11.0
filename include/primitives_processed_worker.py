@@ -152,6 +152,14 @@ def _vertex_layout(format_name: str):
             "position_encoding": "visual_bbox_snorm16",
             "uv_encoding": "snorm16_x16",
         }
+    if format_name in ("set3/xyznuvpc", "set3/xyznuvtbpc"):
+        return {
+            "stride": 24 if format_name.endswith("uvpc") else 32,
+            "real_normals": False, "uv_sets": 1, "bones": False,
+            "tangents": format_name.endswith("tbpc"),
+            "bpvt": True, "classic_bpvt": True,
+            "uv_encoding": "float16", "trailing_padding": 4,
+        }
 
     name = format_name
     if name in VERTEX_FORMATS:
@@ -271,20 +279,38 @@ def _decode_vertices(raw: bytes) -> dict:
     if len(raw) < 68:
         raise ValueError("Vertex section header is truncated")
     primary = _cstr(raw, 0, 64)
-    bpvt = "BPVT" in primary
-    if bpvt:
+    bpvt = False
+    classic_bpvt = False
+    if primary.startswith("set3/"):
+        secondary = ""
+        layout_name = primary
+        count_offset, body_offset = 64, 68
+    elif primary == "BPVT":
+        if len(raw) < 132:
+            raise ValueError("BPVT vertex header is truncated")
+        secondary = _cstr(raw, 64, 64)
+        layout_name = secondary
+        count_offset, body_offset = 128, 132
+        bpvt = True
+        classic_bpvt = True
+    elif primary.startswith("BPVT"):
         if len(raw) < 136:
             raise ValueError("BPVT vertex header is truncated")
         secondary = _cstr(raw, 68, 64)
+        layout_name = primary
         count_offset, body_offset = 132, 136
+        bpvt = True
     else:
         secondary = ""
+        layout_name = primary
         count_offset, body_offset = 64, 68
+
     count = struct.unpack_from("<I", raw, count_offset)[0]
-    layout = _vertex_layout(primary)
+    layout = _vertex_layout(layout_name)
     result = {
         "kind": "vertices", "status": "UNKNOWN",
-        "format": primary, "secondary_format": secondary,
+        "format": primary, "layout_format": layout_name,
+        "secondary_format": secondary,
         "count": count, "header_length": body_offset,
         "count_offset": count_offset,
     }
@@ -301,6 +327,58 @@ def _decode_vertices(raw: bytes) -> dict:
     records = []
     for index in range(count):
         offset = body_offset + index * stride
+        if layout.get("quantized") == "set3_snorm16":
+            qx, qy, qz = struct.unpack_from("<3h", raw, offset)
+            normal_packed = struct.unpack_from("<I", raw, offset + 8)[0]
+            qu, qv = struct.unpack_from("<2h", raw, offset + 12)
+            record = {
+                "index": index,
+                "position": [qx / 32767.0, qy / 32767.0, qz / 32767.0],
+                "position_quantized": [qx, qy, qz],
+                "normal_packed_u32": normal_packed,
+                "normal": _unpack_normal_1010102(normal_packed),
+                "uv0": [qu / 32767.0 * 16.0, qv / 32767.0 * 16.0],
+                "uv0_quantized": [qu, qv],
+            }
+            if layout["tangents"]:
+                tangent_packed = struct.unpack_from("<I", raw, offset + 16)[0]
+                binormal_packed = struct.unpack_from("<I", raw, offset + 20)[0]
+                record.update({
+                    "tangent_packed_u32": tangent_packed,
+                    "binormal_packed_u32": binormal_packed,
+                    "tangent": _unpack_normal_1010102(tangent_packed),
+                    "binormal": _unpack_normal_1010102(binormal_packed),
+                })
+            records.append(record)
+            continue
+
+        if layout.get("classic_bpvt"):
+            x, y, z = struct.unpack_from("<3f", raw, offset)
+            normal_packed = struct.unpack_from("<I", raw, offset + 12)[0]
+            u_half, v_half = struct.unpack_from("<2e", raw, offset + 16)
+            record = {
+                "index": index, "position": [x, y, z],
+                "normal": _unpack_normal_101010(normal_packed),
+                "normal_packed_u32": normal_packed,
+                "uv0": [u_half, v_half],
+                "uv0_half": [u_half, v_half],
+                "trailing_hex": raw[
+                    offset + (28 if layout["tangents"] else 20):
+                    offset + stride
+                ].hex(),
+            }
+            if layout["tangents"]:
+                tangent_packed = struct.unpack_from("<I", raw, offset + 20)[0]
+                binormal_packed = struct.unpack_from("<I", raw, offset + 24)[0]
+                record.update({
+                    "tangent_packed_u32": tangent_packed,
+                    "binormal_packed_u32": binormal_packed,
+                    "tangent": _unpack_normal_101010(tangent_packed),
+                    "binormal": _unpack_normal_101010(binormal_packed),
+                })
+            records.append(record)
+            continue
+
         x, y, z = struct.unpack_from("<3f", raw, offset)
         cursor = offset + 12
         if layout["real_normals"]:
@@ -347,6 +425,8 @@ def _decode_vertices(raw: bytes) -> dict:
         "status": "decoded", "stride": stride, "layout": layout,
         "records": records,
     })
+    if layout.get("quantized"):
+        result["position_scale"] = None
     return result
 
 
