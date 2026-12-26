@@ -543,7 +543,9 @@ class ModelResourceSet:
                     "positions": [record["position"] for record in vertices.get("records", [])],
                     "normals": [record.get("normal") for record in vertices.get("records", [])],
                     "uv0": [record.get("uv0") for record in vertices.get("records", [])],
-                    "uv1": uv2_values,
+                    "uv1": (uv2_values if uv2_values is not None else
+                            [record.get("uv1") for record in vertices.get("records", [])]
+                            if vertices.get("layout", {}).get("uv_sets") == 2 else None),
                     "colours": colour_values,
                     "indices": indices.get("indices", []),
                     "triangles": indices.get("triangles", []),
