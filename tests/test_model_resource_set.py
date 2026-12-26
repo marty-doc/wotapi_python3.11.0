@@ -61,13 +61,13 @@ class ModelResourceSetTests(unittest.TestCase):
         target.mkdir(parents=True)
         for extension in (".model", ".visual_processed", ".primitives_processed"):
             shutil.copy2(FIXTURES / (stem + extension), target / (stem + extension))
-        return target / (stem + ".model"), target
+        return target / (stem + ".model"), root / "res"
 
     def test_set3_positions_are_dequantized_using_visual_bounding_box(self):
         with tempfile.TemporaryDirectory() as temporary:
             model_path, res_root = self.copy_fixture_set(
                 Path(temporary), "cylinder_10m")
-            primitive_path = res_root / "cylinder_10m.primitives_processed"
+            primitive_path = model_path.parent / "cylinder_10m.primitives_processed"
             primitive_path.write_bytes(make_quantized_set3_fixture())
 
             model = ModelResourceSet(model_path, res_root=res_root)
@@ -81,16 +81,16 @@ class ModelResourceSetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             model_path, res_root = self.copy_fixture_set(
                 Path(temporary), "cylinder_10m")
-            primitive_path = res_root / "cylinder_10m.primitives_processed"
+            primitive_path = model_path.parent / "cylinder_10m.primitives_processed"
             primitive_path.write_bytes(make_quantized_set3_fixture())
             originals = {
                 path.name: path.read_bytes()
-                for path in res_root.iterdir()
+                for path in model_path.parent.iterdir()
             }
             model = ModelResourceSet(model_path, res_root=res_root)
             model.save()
             for name, original in originals.items():
-                self.assertEqual((res_root / name).read_bytes(), original)
+                self.assertEqual((model_path.parent / name).read_bytes(), original)
 
     def test_save_without_edits_preserves_all_three_files_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -98,13 +98,13 @@ class ModelResourceSetTests(unittest.TestCase):
                 Path(temporary), "cylinder_10m")
             originals = {
                 path.name: path.read_bytes()
-                for path in res_root.iterdir()
+                for path in model_path.parent.iterdir()
             }
             model = ModelResourceSet(model_path, res_root=res_root)
             result = model.save()
             self.assertEqual(result["status"], "success")
             for name, original in originals.items():
-                self.assertEqual((res_root / name).read_bytes(), original)
+                self.assertEqual((model_path.parent / name).read_bytes(), original)
 
     def test_obj_import_rebuilds_a_static_mesh_and_saves_game_resources(self):
         with tempfile.TemporaryDirectory() as temporary:
