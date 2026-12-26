@@ -1619,7 +1619,7 @@ class ModelViewerWindow:
             return
         stamp = time.strftime("%H:%M:%S")
         self.log_text.configure(state="normal")
-        self.log_text.insert("end", "[%s] %-5s %s\\n" % (stamp, level, message))
+        self.log_text.insert("end", "[%s] %-5s %s\n" % (stamp, level, message))
         self.log_text.see("end")
         self.log_text.configure(state="disabled")
 
@@ -2026,9 +2026,10 @@ class ModelViewerWindow:
 
     def _close(self):
         if not self._confirm_pending_changes("closing the editor"):
-            return
+            return False
         self._log("Closing model editor.")
         self.window.destroy()
+        return True
 
 
 class ModelEditor:
@@ -2116,8 +2117,7 @@ def main(argv=None):
             return 0
 
         def close_editor():
-            viewer._close()
-            if root.winfo_exists():
+            if viewer._close() and root.winfo_exists():
                 root.destroy()
 
         viewer.window.protocol("WM_DELETE_WINDOW", close_editor)
