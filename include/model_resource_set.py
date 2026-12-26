@@ -302,6 +302,17 @@ def _compose_matrix34(local, parent):
     return result
 
 
+def _transform_position(matrix, position):
+    if not matrix:
+        return [float(value) for value in position]
+    x, y, z = [float(value) for value in position]
+    return [
+        x * matrix[0][0] + y * matrix[1][0] + z * matrix[2][0] + matrix[3][0],
+        x * matrix[0][1] + y * matrix[1][1] + z * matrix[2][1] + matrix[3][1],
+        x * matrix[0][2] + y * matrix[1][2] + z * matrix[2][2] + matrix[3][2],
+    ]
+
+
 def _node_transforms(root):
     nodes = {}
 
@@ -794,7 +805,8 @@ class ModelResourceSet:
                 self.visual_resources[0]["root"], "boundingBox")
         if not self.bounds:
             positions = [
-                position for mesh in self.meshes
+                _transform_position(mesh.get("matrix34"), position)
+                for mesh in self.meshes
                 for position in mesh["positions"]
             ]
             self.bounds = _bounds_from_positions(positions)
@@ -850,7 +862,8 @@ class ModelResourceSet:
                 self, "_loaded_geometry_fingerprint", None):
             return self.bounds
         bounds = _bounds_from_positions([
-            record["position"] for mesh in self.meshes
+            _transform_position(mesh.get("matrix34"), record["position"])
+            for mesh in self.meshes
             for record in mesh["records"]
         ])
         if bounds:
@@ -882,7 +895,8 @@ class ModelResourceSet:
                             decoded["position_scale"] = list(scale)
             for model in self.model_resources:
                 model_positions = [
-                    record["position"] for mesh in self.meshes
+                    _transform_position(mesh.get("matrix34"), record["position"])
+                    for mesh in self.meshes
                     if mesh["visual_path"] in model["visual_paths"]
                     for record in mesh["records"]
                 ]
