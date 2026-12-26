@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from include.havok_worker import HavokFormatError, HavokWorker
-from include.model_resource_set import ModelResourceSet
+from include.model_editor import ModelResourceSet
 
 
 ROOT = Path(__file__).resolve().parents[1]
