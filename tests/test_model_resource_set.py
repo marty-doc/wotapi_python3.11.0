@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from include.model_resource_set import ModelResourceSet, _node_transforms
+from include.model_editor import ModelResourceSet, _node_transforms
 
 
 ROOT = Path(__file__).resolve().parents[1]
