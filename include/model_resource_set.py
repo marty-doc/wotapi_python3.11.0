@@ -252,6 +252,43 @@ def _material_data(primitive_group_node):
     return result
 
 
+def _apply_quantized_position_scale(primitive_document, visual_bounds):
+    """Turn set3 normalized int16 positions into model-space coordinates."""
+    section_map = {
+        section.get("name"): section
+        for section in primitive_document.get("sections", [])
+    }
+    if not visual_bounds:
+        quantized = [
+            section.get("name") for section in primitive_document.get("sections", [])
+            if (section.get("decoded", {}).get("layout", {}).get("position_encoding")
+                == "visual_bbox_snorm16")
+        ]
+        if quantized:
+            raise ValueError(
+                "set3 quantized vertices require visual_processed boundingBox: %s" %
+                ", ".join(quantized))
+        return
+    scale = [
+        max(abs(float(visual_bounds["min"][axis])),
+            abs(float(visual_bounds["max"][axis]))) or 1.0
+        for axis in range(3)
+    ]
+    for section in primitive_document.get("sections", []):
+        decoded = section.get("decoded", {})
+        layout = decoded.get("layout", {})
+        if layout.get("position_encoding") != "visual_bbox_snorm16":
+            continue
+        decoded["position_scale"] = list(scale)
+        for record in decoded.get("records", []):
+            quantized = record.get("position_quantized")
+            if quantized and len(quantized) == 3:
+                record["position"] = [
+                    int(quantized[axis]) / 32767.0 * scale[axis]
+                    for axis in range(3)
+                ]
+
+
 def _primitive_section_map(document):
     return {section.get("name"): section
             for section in document.get("sections", [])}
@@ -402,6 +439,8 @@ class ModelResourceSet:
             primitive_document = decode_primitives_file(primitive_path)
             visual_root = _typed_root(
                 visual_document, "BigWorldVisualProcessedXML")
+            visual_bounds = _extract_bounds(visual_root, "boundingBox")
+            _apply_quantized_position_scale(primitive_document, visual_bounds)
             section_map = _primitive_section_map(primitive_document)
             transforms = _node_transforms(visual_root)
             self.node_transforms.update(transforms)
@@ -410,8 +449,8 @@ class ModelResourceSet:
                 "document": visual_document, "root": visual_root,
             }
             primitive_record = {
-                "path": primitive_path, "document": primitive_document,
-                "section_map": section_map,
+                "path": primitive_path, "visual_path": visual_path,
+                "document": primitive_document, "section_map": section_map,
             }
             self.visual_resources.append(visual_record)
             self.primitive_resources.append(primitive_record)
@@ -541,15 +580,22 @@ class ModelResourceSet:
             for record in mesh["records"]
         ])
         if bounds:
+            visual_bounds_by_path = {}
             for visual in self.visual_resources:
                 visual_positions = [
                     record["position"] for mesh in self.meshes
                     if mesh["visual_path"] == visual["path"]
                     for record in mesh["records"]
                 ]
-                _update_bounds(
-                    visual["root"], "boundingBox",
-                    _bounds_from_positions(visual_positions))
+                visual_bounds = _bounds_from_positions(visual_positions)
+                if visual_bounds:
+                    visual_bounds_by_path[visual["path"]] = visual_bounds
+                    _update_bounds(visual["root"], "boundingBox", visual_bounds)
+            for primitive in self.primitive_resources:
+                visual_bounds = visual_bounds_by_path.get(primitive.get("visual_path"))
+                if visual_bounds:
+                    _apply_quantized_position_scale(
+                        primitive["document"], visual_bounds)
             model_root = _typed_root(self.model_document, "BigWorldModelXML")
             _update_bounds(model_root, "visibilityBox", bounds)
             self.bounds = bounds
