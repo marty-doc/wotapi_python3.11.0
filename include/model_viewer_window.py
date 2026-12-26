@@ -145,7 +145,7 @@ class ModelViewerWindow:
         ttk.Checkbutton(
             toolbar, text="Wireframe", variable=self.wireframe,
             command=self._render).pack(side="left", padx=4)
-        ttk.Button(toolbar, text="Save 3 game files",
+        ttk.Button(toolbar, text="Save 3 editable files",
                    command=self._save).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export OBJ",
                    command=self._export_obj).pack(side="left", padx=4)
@@ -480,7 +480,11 @@ class ModelViewerWindow:
             self._populate_meshes()
             self._select_mesh(max(0, self.selected_mesh_index))
             saved = len(result.get("saved_files", []))
-            self.status_var.set("Saved and reloaded %d game resource files." % saved)
+            havok_note = (" Havok collision data was preserved unchanged."
+                           if self.model.havok_resources else "")
+            self.status_var.set(
+                "Saved and reloaded %d editable resource files.%s" %
+                (saved, havok_note))
         except Exception as exc:
             messagebox.showerror("Save model", str(exc), parent=self.window)
 
@@ -544,7 +548,7 @@ class ModelViewerWindow:
 
     def _reload(self):
         if not messagebox.askyesno(
-                "Reload model", "Discard unsaved edits and reload the three source files?",
+                "Reload model", "Discard unsaved edits and reload the linked source resources?",
                 parent=self.window):
             return
         try:
