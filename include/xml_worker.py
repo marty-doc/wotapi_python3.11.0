@@ -9,8 +9,6 @@ from .PackedSection_codec import (
     PackedSectionCodec, PackedSectionDocument, PackedNode,
     TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL, TYPE_BLOB,
     TYPE_ENCRYPTED_BLOB, WOT_CLIENT_PROFILE, infer_scalar_from_text,
-)
-from .packed_section_worker_support import (
     decode_packed_section, to_legacy_typed_document,
     encode_legacy_typed_document,
 )
