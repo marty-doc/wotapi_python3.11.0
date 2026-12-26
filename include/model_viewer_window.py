@@ -480,8 +480,9 @@ class ModelViewerWindow:
             self._populate_meshes()
             self._select_mesh(max(0, self.selected_mesh_index))
             saved = len(result.get("saved_files", []))
-            havok_note = (" Havok collision data was preserved unchanged."
-                           if self.model.havok_resources else "")
+            havok_note = (
+                " Havok collision data was preserved unchanged."
+                if self.model.havok_resources else "")
             self.status_var.set(
                 "Saved and reloaded %d editable resource files.%s" %
                 (saved, havok_note))
