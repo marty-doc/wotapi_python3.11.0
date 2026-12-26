@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from include.model_resource_set import ModelResourceSet
+from include.model_resource_set import ModelResourceSet, _node_transforms
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +41,21 @@ def make_quantized_set3_fixture():
 
 
 class ModelResourceSetTests(unittest.TestCase):
+    def test_nested_visual_node_transforms_are_composed(self):
+        import xml.etree.ElementTree as ET
+
+        visual = ET.fromstring(
+            "<visual>"
+            "<node><identifier>root</identifier>"
+            "<transform>1 0 0 0 1 0 0 0 1 10 0 0</transform>"
+            "<node><identifier>child</identifier>"
+            "<transform>1 0 0 0 1 0 0 0 1 0 2 0</transform>"
+            "</node></node></visual>"
+        )
+        transforms = _node_transforms(visual)
+        self.assertEqual(transforms["root"][3], [10.0, 0.0, 0.0])
+        self.assertEqual(transforms["child"][3], [10.0, 2.0, 0.0])
+
     def test_links_model_visual_and_primitives_resources(self):
         model = ModelResourceSet(
             FIXTURES / "cylinder_10m.model", res_root=ROOT / "res")
