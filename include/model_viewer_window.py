@@ -149,6 +149,8 @@ class ModelViewerWindow:
                    command=self._save).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Export OBJ",
                    command=self._export_obj).pack(side="left", padx=4)
+        ttk.Button(toolbar, text="Import OBJ into selected mesh",
+                   command=self._import_obj).pack(side="left", padx=4)
         ttk.Button(toolbar, text="Reload",
                    command=self._reload).pack(side="left", padx=4)
 
@@ -476,6 +478,27 @@ class ModelViewerWindow:
             self.status_var.set("Saved and reloaded %d game resource files." % saved)
         except Exception as exc:
             messagebox.showerror("Save model", str(exc), parent=self.window)
+
+    def _import_obj(self):
+        if self.selected_mesh_index < 0:
+            return
+        source = filedialog.askopenfilename(
+            parent=self.window, title="Import OBJ into selected mesh",
+            initialdir=str(self.model_path.parent),
+            filetypes=(("Wavefront OBJ", "*.obj"), ("All files", "*.*")))
+        if not source:
+            return
+        try:
+            result = self.model.import_obj(source, self.selected_mesh_index)
+            self.camera.fit(self.model.bounds)
+            self._populate_meshes()
+            self._select_mesh(self.selected_mesh_index)
+            self.status_var.set(
+                "Imported %d vertices / %d triangles into %s. Save to write WoT files." %
+                (result["vertices"], result["triangles"], result["mesh"]))
+            self._render()
+        except Exception as exc:
+            messagebox.showerror("Import OBJ", str(exc), parent=self.window)
 
     def _export_obj(self):
         destination = filedialog.asksaveasfilename(
