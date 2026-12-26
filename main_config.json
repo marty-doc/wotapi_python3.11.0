@@ -66,6 +66,7 @@
   "tools": {
     "packed_section_extensions": [
       ".xml",
+      ".def",
       ".model",
       ".visual",
       ".visual_processed"
