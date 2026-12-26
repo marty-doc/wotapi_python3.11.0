@@ -834,6 +834,8 @@ class ModelResourceSet:
         staged = []
         backups = []
         replaced = []
+        rollback_ok = True
+        validation_after = None
         try:
             for path, payload in resources:
                 if not _inside(self.res_root, path):
@@ -864,14 +866,31 @@ class ModelResourceSet:
             for path, temp_path, _ in staged:
                 os.replace(temp_path, path)
                 replaced.append(path)
-        except Exception:
+            # Re-open the complete linked set while rollback copies still exist.
+            self.load()
+            validation_after = self.validate()
+            if not validation_after["valid"]:
+                raise ValueError(
+                    "Saved resource set failed post-write validation: %s" %
+                    "; ".join(validation_after["errors"]))
+        except Exception as save_error:
             backup_map = {path: backup for path, backup in backups}
             for path in reversed(replaced):
                 backup = backup_map.get(path)
                 if backup and backup.exists():
-                    restore = path.with_name(path.name + ".restore")
-                    shutil.copy2(backup, restore)
-                    os.replace(restore, path)
+                    try:
+                        restore = path.with_name(path.name + ".restore")
+                        shutil.copy2(backup, restore)
+                        os.replace(restore, path)
+                    except Exception:
+                        rollback_ok = False
+            try:
+                self.load()
+            except Exception:
+                rollback_ok = False
+            if not rollback_ok:
+                raise RuntimeError(
+                    "Save failed and rollback was incomplete; backup files were retained.") from save_error
             raise
         finally:
             for _, temp_path, _ in staged:
@@ -879,13 +898,13 @@ class ModelResourceSet:
                     temp_path.unlink(missing_ok=True)
                 except OSError:
                     pass
-            for _, backup in backups:
-                try:
-                    backup.unlink(missing_ok=True)
-                except OSError:
-                    pass
+            if rollback_ok:
+                for _, backup in backups:
+                    try:
+                        backup.unlink(missing_ok=True)
+                    except OSError:
+                        pass
 
-        self.load()
         return {
             "status": "success",
             "saved_files": [
@@ -893,7 +912,7 @@ class ModelResourceSet:
                  "sha256": hashlib.sha256(payload).hexdigest()}
                 for path, payload in resources
             ],
-            "validation": self.validate(),
+            "validation": validation_after,
         }
 
     def import_obj(self, obj_path, mesh_index=0):
