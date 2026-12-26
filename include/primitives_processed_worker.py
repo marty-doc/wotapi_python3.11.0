@@ -568,7 +568,6 @@ def _encode_vertices(decoded: dict, original: bytes) -> bytes:
     if decoded.get("status") != "decoded":
         raise ValueError("Cannot edit an unknown vertex layout")
     layout = decoded["layout"]
-    format_name = decoded["format"]
     bpvt = layout["bpvt"]
     header_length = int(decoded["header_length"])
     count_offset = int(decoded["count_offset"])
@@ -578,6 +577,121 @@ def _encode_vertices(decoded: dict, original: bytes) -> bytes:
     header = bytearray(original[:header_length])
     struct.pack_into("<I", header, count_offset, len(records))
     output = bytearray(header)
+
+    if layout.get("quantized") == "set3_snorm16":
+        scale = decoded.get("position_scale")
+        for index, record in enumerate(records):
+            position = record.get("position")
+            quantized = record.get("position_quantized")
+            if not isinstance(position, (list, tuple)) or len(position) != 3:
+                raise ValueError("Vertex %d needs a three-component position" % index)
+            if scale and len(scale) == 3:
+                original_position = (
+                    [int(quantized[i]) / 32767.0 * float(scale[i])
+                     for i in range(3)] if quantized else None)
+                if original_position and _sequence_close(position, original_position):
+                    qpos = [int(x) for x in quantized]
+                else:
+                    qpos = [
+                        max(-32767, min(32767, int(round(
+                            float(position[i]) / float(scale[i]) * 32767.0))))
+                        if float(scale[i]) else 0
+                        for i in range(3)
+                    ]
+            else:
+                original_position = (
+                    [int(quantized[i]) / 32767.0 for i in range(3)]
+                    if quantized else None)
+                if not original_position or not _sequence_close(position, original_position):
+                    raise ValueError(
+                        "Quantized set3 positions need .visual_processed boundingBox scale")
+                qpos = [int(x) for x in quantized]
+            output.extend(struct.pack("<3h2x", *qpos))
+
+            normal_packed = record.get("normal_packed_u32")
+            normal = record.get("normal")
+            if (normal_packed is None or
+                    not _normal_close(normal, _unpack_normal_1010102(int(normal_packed)))):
+                if not isinstance(normal, (list, tuple)) or len(normal) != 3:
+                    raise ValueError("Vertex %d needs a three-component normal" % index)
+                normal_packed = _pack_normal_1010102(normal)
+            output.extend(struct.pack("<I", int(normal_packed) & 0xffffffff))
+
+            uv = record.get("uv0")
+            uv_quantized = record.get("uv0_quantized")
+            if not isinstance(uv, (list, tuple)) or len(uv) != 2:
+                raise ValueError("Vertex %d needs a two-component uv0" % index)
+            original_uv = (
+                [int(uv_quantized[i]) / 32767.0 * 16.0 for i in range(2)]
+                if uv_quantized else None)
+            if original_uv and _sequence_close(uv, original_uv):
+                quv = [int(x) for x in uv_quantized]
+            else:
+                quv = [
+                    max(-32767, min(32767, int(round(
+                        float(component) / 16.0 * 32767.0))))
+                    for component in uv
+                ]
+            output.extend(struct.pack("<2h", *quv))
+
+            if layout["tangents"]:
+                for label, packed_key, vector_key in (
+                        ("tangent", "tangent_packed_u32", "tangent"),
+                        ("binormal", "binormal_packed_u32", "binormal")):
+                    packed = record.get(packed_key)
+                    vector = record.get(vector_key)
+                    if (packed is None or
+                            not _normal_close(vector, _unpack_normal_1010102(int(packed)))):
+                        if not isinstance(vector, (list, tuple)) or len(vector) != 3:
+                            raise ValueError("Vertex %d needs a three-component %s" %
+                                             (index, label))
+                        packed = _pack_normal_1010102(vector)
+                    output.extend(struct.pack("<I", int(packed) & 0xffffffff))
+        if len(output) != header_length + len(records) * layout["stride"]:
+            raise ValueError("Rebuilt set3 vertex data does not match its stride")
+        return bytes(output)
+
+    if layout.get("classic_bpvt"):
+        for index, record in enumerate(records):
+            position = record.get("position")
+            if not isinstance(position, (list, tuple)) or len(position) != 3:
+                raise ValueError("Vertex %d needs a three-component position" % index)
+            output.extend(struct.pack("<3f", *(float(x) for x in position)))
+            normal_packed = record.get("normal_packed_u32")
+            normal = record.get("normal")
+            if (normal_packed is None or
+                    not _normal_close(normal, _unpack_normal_101010(int(normal_packed)))):
+                if not isinstance(normal, (list, tuple)) or len(normal) != 3:
+                    raise ValueError("Vertex %d needs a three-component normal" % index)
+                normal_packed = _pack_normal_101010(normal)
+            output.extend(struct.pack("<I", int(normal_packed) & 0xffffffff))
+            uv = record.get("uv0")
+            if not isinstance(uv, (list, tuple)) or len(uv) != 2:
+                raise ValueError("Vertex %d needs a two-component uv0" % index)
+            output.extend(struct.pack("<2e", *(float(x) for x in uv)))
+            if layout["tangents"]:
+                for label, packed_key, vector_key in (
+                        ("tangent", "tangent_packed_u32", "tangent"),
+                        ("binormal", "binormal_packed_u32", "binormal")):
+                    packed = record.get(packed_key)
+                    vector = record.get(vector_key)
+                    if (packed is None or
+                            not _normal_close(vector, _unpack_normal_101010(int(packed)))):
+                        if not isinstance(vector, (list, tuple)) or len(vector) != 3:
+                            raise ValueError("Vertex %d needs a three-component %s" %
+                                             (index, label))
+                        packed = _pack_normal_101010(vector)
+                    output.extend(struct.pack("<I", int(packed) & 0xffffffff))
+            trailing = bytes.fromhex(record.get("trailing_hex", ""))
+            required_padding = layout["stride"] - (
+                12 + 4 + 4 + (8 if layout["tangents"] else 0))
+            if len(trailing) != required_padding:
+                trailing = b"\x00" * required_padding
+            output.extend(trailing)
+        if len(output) != header_length + len(records) * layout["stride"]:
+            raise ValueError("Rebuilt classic BPVT data does not match its stride")
+        return bytes(output)
+
     pack_normal = _pack_normal_bpvt if bpvt else _pack_normal_101010
     unpack_normal = _unpack_normal_bpvt if bpvt else _unpack_normal_101010
     for index, record in enumerate(records):
@@ -623,9 +737,7 @@ def _encode_vertices(decoded: dict, original: bytes) -> bytes:
                                   for x in floats]
                 if weights is None or encoded_floats != [int(x) for x in weights]:
                     weights = encoded_floats
-            if weights is None:
-                raise ValueError("Vertex %d needs four bone weights" % index)
-            if len(weights) != 4:
+            if weights is None or len(weights) != 4:
                 raise ValueError("Vertex %d needs four byte bone weights" % index)
             output.extend(struct.pack("<4B", *(int(x) for x in weights)))
 
