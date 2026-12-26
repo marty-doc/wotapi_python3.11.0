@@ -335,6 +335,7 @@ def _decode_vertices(raw: bytes) -> dict:
                 "index": index,
                 "position": [qx / 32767.0, qy / 32767.0, qz / 32767.0],
                 "position_quantized": [qx, qy, qz],
+                "position_padding_hex": raw[offset + 6:offset + 8].hex(),
                 "normal_packed_u32": normal_packed,
                 "normal": _unpack_normal_1010102(normal_packed),
                 "uv0": [qu / 32767.0 * 16.0, qv / 32767.0 * 16.0],
@@ -606,7 +607,10 @@ def _encode_vertices(decoded: dict, original: bytes) -> bytes:
                     raise ValueError(
                         "Quantized set3 positions need .visual_processed boundingBox scale")
                 qpos = [int(x) for x in quantized]
-            output.extend(struct.pack("<3h2x", *qpos))
+            output.extend(struct.pack("<3h", *qpos))
+            position_padding = bytes.fromhex(
+                record.get("position_padding_hex", "0000"))
+            output.extend(position_padding if len(position_padding) == 2 else b"\\x00\\x00")
 
             normal_packed = record.get("normal_packed_u32")
             normal = record.get("normal")
