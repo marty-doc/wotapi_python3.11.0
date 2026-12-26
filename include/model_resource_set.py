@@ -774,8 +774,9 @@ class ModelResourceSet:
                 visual_bounds = _bounds_from_positions(visual_positions)
                 if visual_bounds:
                     visual_bounds_by_path[visual["path"]] = visual_bounds
-                    _update_bounds(visual["root"], "boundingBox", visual_bounds)
-                    _sync_xml_document(visual["document"], visual["root"])
+                    if _update_bounds(
+                            visual["root"], "boundingBox", visual_bounds):
+                        _sync_xml_document(visual["document"], visual["root"])
             for primitive in self.primitive_resources:
                 visual_bounds = visual_bounds_by_path.get(primitive.get("visual_path"))
                 if visual_bounds:
@@ -796,8 +797,8 @@ class ModelResourceSet:
                     for record in mesh["records"]
                 ]
                 model_bounds = _bounds_from_positions(model_positions)
-                if model_bounds:
-                    _update_bounds(model["root"], "visibilityBox", model_bounds)
+                if model_bounds and _update_bounds(
+                        model["root"], "visibilityBox", model_bounds):
                     _sync_xml_document(model["document"], model["root"])
             self.bounds = bounds
         return bounds
