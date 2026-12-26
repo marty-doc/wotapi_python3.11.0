@@ -216,42 +216,45 @@ BLOB, ENCRYPTED_BLOB, ERROR и неизвестные типы остаются 
 `layout="HI"` или `layout="IH"` явно.
 ## Model resources: .model + .visual_processed + .primitives_processed
 
-Модуль \`include/primitives_processed_worker.py\` реализует отдельный codec
-для \`.primitives_processed\`. Этот формат не является PackedSection и не
+Модуль `include/primitives_processed_worker.py` реализует отдельный codec
+для `.primitives_processed`. Этот формат не является PackedSection и не
 добавляется в allowlist PackedSection workers. Codec разбирает таблицу
-секций, \`vertices\`, \`indices\`, primitive groups, а также отдельные BPVS
+секций, `vertices`, `indices`, primitive groups, а также отдельные BPVS
 потоки UV2 и vertex colour. Неизвестные секции и их исходные байты
 сохраняются без попытки угадать их структуру.
 
 Поддерживаемые и проверяемые варианты vertex buffers:
 
-- фактический формат из \`res/objects/misc/bbox\`:
-  \`BPVTxyznuvtb\`, 32-байтовые записи;
-- legacy \`set3/xyznuv\` и \`set3/xyznuvtb\` с quantized int16 positions,
+- фактический формат из `res/objects/misc/bbox`:
+  `BPVTxyznuvtb`, 32-байтовые записи;
+- legacy `set3/xyznuv` и `set3/xyznuvtb` с quantized int16 positions,
   signed-normalized UV и packed normal/tangent data;
-- classic \`BPVT\` header с \`set3/xyznuvpc\` и \`set3/xyznuvtbpc\`;
-- известные legacy layouts \`xyznuv*\` и \`BPVTxyznuv*\`, если длина
+- classic `BPVT` header с `set3/xyznuvpc` и `set3/xyznuvtbpc`;
+- известные legacy layouts `xyznuv*` и `BPVTxyznuv*`, если длина
   payload точно совпадает с проверенным stride.
 
-Для quantized \`set3\` world-space координаты восстанавливаются по
-\`boundingBox\` из связанного \`.visual_processed\`. Без этого масштаба
+Для quantized `set3` world-space координаты восстанавливаются по
+`boundingBox` из связанного `.visual_processed`. Без этого масштаба
 нельзя правильно интерпретировать позиции, поэтому такой набор ресурсов
 не загружается как готовая world-space модель.
 
-\`include/model_resource_set.py\` связывает ресурсы по ссылкам из \`.model\`,
-затем по \`renderSet/geometry\` в \`.visual_processed\`, и только после этого
-сопоставляет вершины, индексы, primitive groups, материалы, node transforms,
-UV2 и colour streams. Данные трёх файлов остаются отдельными документами;
-они не сводятся в один упрощённый XML.
+`include/model_resource_set.py` проходит цепочку `.model/parent` (LOD),
+собирает ссылки `nodefullVisual/nodelessVisual`, затем по
+`renderSet/geometry` в `.visual_processed` сопоставляет вершины, индексы,
+primitive groups, материалы, иерархические node transforms, UV2 и colour
+streams. Данные трёх типов ресурсов остаются отдельными документами; они не
+сводятся в один упрощённый XML.
 
-В окне Tools доступен отдельный \`Model Viewer / Editor\`. Он показывает
+В окне Tools доступен отдельный `Model Viewer / Editor`. Он показывает
 геометрию с перспективной камерой, orbit/pan/zoom, сеткой и осями;
 позволяет редактировать позицию вершины, импортировать статическую
-одно-групповую OBJ-геометрию, экспортировать OBJ и сохранить обратно
-\`.model\`, \`.visual_processed\` и \`.primitives_processed\`. При изменении
+одно-групповую OBJ-геометрию, экспортировать OBJ или подробный читаемый JSON
+и сохранить обратно `.model`, `.visual_processed` и
+`.primitives_processed`. JSON — диагностический снимок структуры, не
+самостоятельный обратный формат импорта. При изменении
 геометрии обновляются существующие bounding boxes. Сохранение выполняется
 во временные файлы с проверкой и rollback-копиями; исходная установка WoT
-не используется как рабочая папка — редактируется только проектный \`res/\`.
+не используется как рабочая папка — редактируется только проектный `res/`.
 
 Ограничения текущего редактора:
 
@@ -262,13 +265,13 @@ UV2 и colour streams. Данные трёх файлов остаются от�
   чтобы не потерять эти данные;
 - экспорт OBJ — геометрический обменный формат, а не полный архив
   материалов/шейдеров/LOD;
-- старый \`wot_api_browser\` содержит каталогизацию и извлечение model
+- старый `wot_api_browser` содержит каталогизацию и извлечение model
   resources, но не переносимый OpenGL 3D viewport. Поэтому отдельное окно
   редактора добавлено в текущий проект, а не подменено несуществующим
   старым renderer.
 
 Автоматические тесты проверяют побайтовый round-trip неизменённых
-оригинальных \`cylinder_10m\` и \`sphere1\`, декодирование известных layout,
+оригинальных `cylinder_10m` и `sphere1`, декодирование известных layout,
 изменение вершин/индексов, set3 quantization, BPVS streams и повторную
 сборку трёхфайлового набора. Успех этих тестов подтверждает структурную
 согласованность codec, но не заменяет проверку загрузки изменённого ресурса
