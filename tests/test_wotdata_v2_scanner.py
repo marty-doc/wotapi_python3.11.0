@@ -135,3 +135,27 @@ def test_v2_tree_queries_return_type_counts_and_bounded_cursors(tmp_path):
     assert cursor == 1
     assert next_cursor is None
     database.close()
+
+def test_restart_closes_running_scanrun_as_interrupted_and_restores_partial(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    run = writer.start_run("lvl2_components", {"test": True})
+    writer.write_progress({
+        "schema_version": 1,
+        "active_scan_run_id": run["scan_run_id"],
+        "active_scan_level": "lvl2_components",
+        "active_scan_started_at": run["started_at"],
+        "levels": {
+            "lvl1_architecture": {"status": "COMPLETE"},
+            "lvl2_components": {"status": "RUNNING"},
+        },
+    })
+
+    scanner = WoTScannerManager(data_v2_manager=WriterProxy(writer))
+
+    assert scanner.active_level() == "lvl2_components"
+    assert scanner.level_states["lvl2_components"] == "PARTIAL"
+    assert writer.read_progress().get("active_scan_run_id") is None
+    statuses = {record["status"] for record in database.iter_records("ScanRun")}
+    assert statuses == {"running", "interrupted"}
+    database.close()
