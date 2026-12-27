@@ -1316,7 +1316,23 @@ class WoTScannerManager:
                     "Loaded Python function code objects and bounded bytecode "
                     "metadata; callables are never executed.")
                 loaded_names = []
-                if (self.data_v2 is not None and
+                # Snapshot the current sys.modules after Level 4 imports; the
+                # Level 1 checkpoint is only a fallback because it predates
+                # the controlled import sweep.
+                loaded_result = self.repl.run_probe(
+                    self.repl.loaded_module_names_probe())
+                if loaded_result.get("ok"):
+                    loaded_names = list(loaded_result.get("data") or [])
+                    self._persist_observation(
+                        level, "ImplementationModuleSnapshot",
+                        "current-loaded-modules", "implementation_module_snapshot",
+                        {"module_count": len(loaded_names),
+                         "module_names": loaded_names})
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append("implementation_module_snapshot")
+                if not loaded_names and (
+                        self.data_v2 is not None and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
                     saved_inventory = self.data_v2.v2_read_resume_checkpoints(LEVELS[0])
                     for saved_page in sorted(
@@ -1328,10 +1344,6 @@ class WoTScannerManager:
                                 else module_row)
                             if module_name and module_name not in loaded_names:
                                 loaded_names.append(str(module_name))
-                if not loaded_names:
-                    loaded_result = self.repl.run_probe(self.repl.loaded_module_names_probe())
-                    if loaded_result.get("ok"):
-                        loaded_names = list(loaded_result.get("data") or [])
 
                 batch_counter = [0]
                 def scan_implementation_batch(module_batch):
