@@ -51,6 +51,15 @@ class WOTDataV2Manager:
     def store_record(self, record: dict[str, Any]) -> tuple[str, int]:
         """Validate and append a primary record, updating the in-memory index."""
         validate_record(record)
+        existing = self.get_record(record["id"])
+        if existing is not None:
+            if existing == record:
+                location = self.index.locate(record["id"])
+                assert location is not None
+                return location
+            raise WOTDataValidationError(
+                f"Duplicate record ID with different content: {record['id']}"
+            )
         directory, prefix = self._collection_path(record)
         path, line = self.storage.append_jsonl(directory, prefix, record)
         self.index.add(record, path, line)
@@ -106,12 +115,9 @@ class WOTDataV2Manager:
                     yield record
 
     def rebuild_indexes(self) -> int:
+        """Rebuild lookup maps from primary shards in one streaming pass."""
         self.index.clear()
         count = 0
-        for record in self.iter_records():
-            # A rebuild records the actual source location and line below.
-            count += 1
-        # Re-scan with locations so IDs point to the precise JSONL line.
         for level in sorted(LEVELS):
             for kind, (folder, prefix) in self.COLLECTIONS.items():
                 if kind == "ScanRun":
@@ -119,15 +125,18 @@ class WOTDataV2Manager:
                 base = self.storage.resolve(f"data/{level}/{folder}")
                 if not base.exists():
                     continue
-                scan_dirs = ([base] if kind != "Evidence" else
-                             sorted(p for p in base.iterdir() if p.is_dir()))
+                scan_dirs = [base] if kind != "Evidence" else sorted(
+                    path for path in base.iterdir() if path.is_dir()
+                )
                 for scan_dir in scan_dirs:
                     for shard in self.storage.list_shards(scan_dir.relative_to(self.root), prefix):
                         for line, record in self.storage.iter_jsonl(shard):
                             self.index.add(record, shard, line)
+                            count += 1
         for shard in self.storage.list_shards("scan_runs/history", "scan_runs"):
             for line, record in self.storage.iter_jsonl(shard):
                 self.index.add(record, shard, line)
+                count += 1
         return count
 
     def save_indexes(self) -> list[str]:
