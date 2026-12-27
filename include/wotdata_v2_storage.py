@@ -47,8 +47,7 @@ class WOTDataStorage:
         if not isinstance(record, dict):
             raise TypeError("JSONL record must be a dictionary")
         return (json.dumps(record, ensure_ascii=False, sort_keys=True,
-                            separators=(",", ":")) + "
-").encode("utf-8")
+                            separators=(",", ":")) + "\n").encode("utf-8")
 
     def append_jsonl(self, directory: str | Path, prefix: str,
                      record: dict[str, Any]) -> tuple[str, int]:
