@@ -244,12 +244,11 @@ class WOTDataV2Exchange:
         manifest = self.verify_package(package)
         root = Path(package).expanduser().resolve()
         skipped = 0
-        pending_count = 0
         # Preflight is streaming: do not retain potentially huge record payloads.
         for record in _iter_package_records(root, manifest, self.manager.storage.max_file_size):
             existing = self.manager.get_record(record["id"])
             if existing is None:
-                pending_count += 1
+                pass
             elif existing == record:
                 skipped += 1
             else:
