@@ -7,6 +7,10 @@ on:
     paths:
       - "include/wotdata_v2_*.py"
       - "tests/test_wotdata_v2_exchange.py"
+      - "tests/test_wotdata_v2_scanner.py"
+      - "include/wotscaner_manager.py"
+      - "include/manager_workers.py"
+      - "main.py"
       - "wotdata_v2/documentation/EXCHANGE.md"
       - "wotdata_v2/**"
       - "tests/test_wotdata_v2.py"
@@ -26,6 +30,6 @@ jobs:
       - name: Install test runner
         run: python -m pip install pytest
       - name: Compile WOTDATA v2 modules
-        run: python -m compileall -q include/wotdata_v2_*.py
+        run: python -m compileall -q include main.py
       - name: Run WOTDATA v2 tests
         run: python -m pytest tests/test_wotdata_v2.py tests/test_wotdata_v2_exchange.py tests/test_wotdata_v2_scanner.py -q
