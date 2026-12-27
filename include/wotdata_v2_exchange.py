@@ -247,14 +247,12 @@ class WOTDataV2Exchange:
         # Preflight is streaming: do not retain potentially huge record payloads.
         for record in _iter_package_records(root, manifest, self.manager.storage.max_file_size):
             existing = self.manager.get_record(record["id"])
-            if existing is None:
-                pass
-            elif existing == record:
-                skipped += 1
-            else:
+            if existing is not None and existing != record:
                 raise WOTDataExchangeError(
                     f"Import ID conflict with different content: {record['id']}"
                 )
+            if existing is not None:
+                skipped += 1
 
         imported = 0
         # Re-read the verified package and append only records not already present.
