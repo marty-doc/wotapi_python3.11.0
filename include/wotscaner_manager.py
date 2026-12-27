@@ -69,6 +69,8 @@ class WoTScannerManager:
             saved_status = entry.get("status") if isinstance(entry, dict) else None
             if saved_status == "ERROR":
                 restored[next_level] = "ERROR"
+                self.last_error = (
+                    entry.get("last_error") or "Previous scan failed; retry this level.")
             elif saved_status in ("PARTIAL", "RUNNING"):
                 restored[next_level] = "PARTIAL"
                 self.last_error = (
@@ -144,7 +146,9 @@ class WoTScannerManager:
         return {
             "state": "BUSY" if self.current_task else
                      ("PARTIAL" if self.level_states.get(self.active_level()) == "PARTIAL"
-                      else ("ERROR" if self.last_error else "IDLE")),
+                      else ("ERROR" if (
+                          self.level_states.get(self.active_level()) == "ERROR"
+                          or self.last_error) else "IDLE")),
             "active_level": self.active_level(),
             "level_index": self.level_index,
             "levels": dict(self.level_states),
@@ -179,6 +183,7 @@ class WoTScannerManager:
         self.last_error = None
         self.started_at = time.time()
         summary = {
+            "level": LEVELS[3],
             "loaded_total": 0, "loaded_scanned": 0,
             "unloaded_total": 0, "unloaded_imported": 0,
             "unloaded_failed": 0, "dependency_loaded_scanned": 0,
@@ -195,6 +200,9 @@ class WoTScannerManager:
         existing_record_ids = (
             set(self.data.record_ids(LEVELS[3]))
             if self.data is not None else set()
+        )
+        owns_scan_run = (
+            self.data_v2 is not None and self._active_scan_run_id is None
         )
 
         def emit_progress(name, phase):
@@ -251,6 +259,11 @@ class WoTScannerManager:
             return item
 
         try:
+            if owns_scan_run:
+                run_info = self.data_v2.v2_start_scan_run(
+                    LEVELS[3], {"operation": "module_inventory"})
+                self._active_scan_run_id = run_info["scan_run_id"]
+                self._active_scan_started_at = run_info["started_at"]
             inventory = self.repl.run_probe(self.repl.module_inventory_probe())
             if not inventory.get("ok"):
                 raise ScannerStateError(
@@ -323,6 +336,15 @@ class WoTScannerManager:
             packed = self.repl.run_probe(self.repl.packed_section_discovery_probe())
             summary["packed_section"] = packed.get("data") if packed.get("ok") else {
                 "error": packed.get("error")}
+            if not packed.get("ok"):
+                if self.data is not None or self.data_v2 is not None:
+                    self._persist_observation(
+                        LEVELS[3], "PackedSectionDiscovery",
+                        "packed-section-discovery", "packed_section_discovery",
+                        {"error": packed.get("error"),
+                         "traceback": packed.get("traceback")},
+                        status="failed")
+                summary["failed_probes"] += 1
             summary["resource_discovery"] = data.get("resource_discovery", {})
             summary["processed"] = completed
             summary["imports_pending"] = (
@@ -337,9 +359,28 @@ class WoTScannerManager:
             self._emit("module_inventory_complete", **{
                 key: value for key, value in summary.items()
                 if key not in ("modules", "packed_section", "skipped")})
+            if owns_scan_run:
+                self._finish_v2_scan_run(
+                    "completed" if summary["complete"] else "partial",
+                    summary)
             return summary
         except Exception as exc:
             self.last_error = repr(exc)
+            if self.data is not None or self.data_v2 is not None:
+                try:
+                    self._persist_observation(
+                        LEVELS[3], "FailedProbe", "module-inventory",
+                        "module_inventory",
+                        {"error": repr(exc)}, status="failed")
+                    summary["failed_probes"] += 1
+                except Exception:
+                    summary["persistence_errors"] += 1
+                    self.logger.exception(
+                        "Could not persist failed module inventory evidence")
+            if owns_scan_run:
+                self._finish_v2_scan_run(
+                    "partial" if summary["failed_probes"] else "failed",
+                    summary, repr(exc))
             self.logger.exception("Module inventory failed")
             self._emit("error", operation="module_inventory", error=repr(exc))
             raise
