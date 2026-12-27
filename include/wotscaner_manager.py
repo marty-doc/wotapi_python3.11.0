@@ -253,7 +253,7 @@ class WoTScannerManager:
                             saved_module_failures.add(str(saved_name))
             except Exception:
                 self.logger.exception("Could not restore completed module checkpoints")
-        summary["failed_probes"] += len(saved_module_failures)
+        summary["unloaded_failed"] += len(saved_module_failures)
         loaded_names = set()
         queue = []
         queued = set()
@@ -297,7 +297,7 @@ class WoTScannerManager:
                     summary["persistence_errors"] = summary.get("persistence_errors", 0) + 1
             scanned.add(name)
             completed += 1
-            if not item.get("import_ok"):
+            if not item.get("import_ok") and phase != "unloaded":
                 summary["failed_probes"] += 1
             if item.get("import_ok"):
                 if phase == "loaded":
