@@ -26,10 +26,16 @@ class WOTDataV2ScannerWriter:
             "GlobalContainerPage": {},
             "RuntimeComponentInventory": {},
         }
+        relevant_entities = {}
+        for entity in self.manager.iter_records("Entity"):
+            metadata = entity.get("metadata") or {}
+            if (entity.get("level") == level
+                    and metadata.get("observation_type") in latest):
+                relevant_entities[entity["id"]] = entity
         for evidence in self.manager.iter_records("Evidence"):
             if evidence.get("level") != level:
                 continue
-            entity = self.manager.get_record(evidence.get("entity_id", ""))
+            entity = relevant_entities.get(evidence.get("entity_id", ""))
             if entity is None:
                 continue
             observation_type = (entity.get("metadata") or {}).get("observation_type")
