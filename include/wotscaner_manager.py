@@ -33,7 +33,7 @@ class WoTScannerManager:
 
     def _restore_progress(self):
         """Restore only the contiguous, successfully completed level prefix."""
-        if self.data is None:
+        if self.data is None and self.data_v2 is None:
             return
         try:
             saved = (
