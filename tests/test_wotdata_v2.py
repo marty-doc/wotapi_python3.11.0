@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from include.wotdata_v2_manager import WOTDataV2Manager
+from include.wotdata_v2_storage import WOTDataStorage, WOTDataStorageError
+from include.wotdata_v2_validator import WOTDataValidationError
+
+
+def make_root(tmp_path):
+    (tmp_path / "manifest.json").write_text(json.dumps({
+        "format_version": 2,
+        "max_file_size_bytes": 99_000_000
+    }), encoding="utf-8")
+    return tmp_path
+
+
+def entity(record_id="entity:module:sample", name="sample", padding=""):
+    now = datetime.now(timezone.utc).isoformat()
+    return {
+        "schema_version": 1,
+        "record_type": "Entity",
+        "id": record_id,
+        "entity_type": "module",
+        "qualified_name": name,
+        "level": "lvl4_modules",
+        "name": name.rsplit(".", 1)[-1],
+        "parent_id": None,
+        "metadata": {"padding": padding},
+        "created_at": now,
+        "updated_at": now,
+    }
+
+
+def evidence(record_id="evidence:one", entity_id="entity:module:sample"):
+    return {
+        "schema_version": 1,
+        "record_type": "Evidence",
+        "id": record_id,
+        "entity_id": entity_id,
+        "source": {"kind": "live_repl"},
+        "scanner": {"name": "test", "version": "1"},
+        "level": "lvl4_modules",
+        "status": "inspected",
+        "scan_run_id": None,
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "data": {"loaded": True},
+    }
+
+
+def test_store_read_and_duplicate_idempotency(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    record = entity()
+    location = manager.store_entity(record)
+    assert manager.store_entity(record) == location
+    assert manager.get_record(record["id"]) == record
+    with pytest.raises(WOTDataValidationError):
+        manager.store_entity(entity(padding="different"))
+    assert len(list(manager.iter_records("Entity"))) == 1
+
+
+def test_jsonl_rotation_never_splits_records(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path), max_file_size=600)
+    for number in range(5):
+        manager.store_entity(entity(
+            f"entity:module:m{number}", f"module_{number}", "x" * 220
+        ))
+    shards = sorted((tmp_path / "data/lvl4_modules/entities").glob("*.jsonl"))
+    assert len(shards) >= 2
+    assert all(path.stat().st_size <= 600 for path in shards)
+    assert sum(1 for path in shards for line in path.read_text(encoding="utf-8").splitlines()
+               if json.loads(line)) == 5
+
+
+def test_indexes_save_load_and_rebuild(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    manager.store_entity(entity())
+    manager.store_evidence(evidence())
+    manager.save_indexes()
+
+    restored = WOTDataV2Manager(tmp_path, auto_rebuild_index=False)
+    assert restored.index.load() == 2
+    assert restored.get_record("entity:module:sample") is not None
+    assert restored.find_by_name("sample")[0]["id"] == "entity:module:sample"
+    assert restored.find_evidence("entity:module:sample")[0]["id"] == "evidence:one"
+
+    rebuilt = WOTDataV2Manager(tmp_path)
+    assert rebuilt.rebuild_indexes() == 2
+    assert rebuilt.get_record("evidence:one")["entity_id"] == "entity:module:sample"
+
+
+def test_rejects_invalid_record_and_path_escape(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    bad = entity()
+    bad["level"] = "lvl99"
+    with pytest.raises(WOTDataValidationError):
+        manager.store_entity(bad)
+    storage = WOTDataStorage(tmp_path)
+    with pytest.raises(WOTDataStorageError):
+        storage.resolve("../outside.json")
+
+
+def test_rejects_single_record_larger_than_shard_limit(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path), max_file_size=256)
+    with pytest.raises(WOTDataStorageError):
+        manager.store_entity(entity(padding="z" * 1000))
+
+
+def test_file_integrity_report_and_index_checkpoint(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    manager.store_entity(entity())
+    manager.close()
+    report = manager.validate_files()
+    assert report["valid"] is True
+    assert report["oversized"] == []
+    assert (tmp_path / "indexes/manifest.json").is_file()
