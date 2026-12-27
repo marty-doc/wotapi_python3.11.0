@@ -19,6 +19,40 @@ class WOTDataV2ScannerWriter:
     def __init__(self, manager):
         self.manager = manager
 
+    def read_resume_checkpoints(self, level: str) -> dict[str, list[dict[str, Any]]]:
+        """Return compact latest evidence pages used by the lvl2 resume planner."""
+        latest: dict[str, dict[str, dict[str, Any]]] = {
+            "ClassMemberPage": {},
+            "GlobalContainerPage": {},
+            "RuntimeComponentInventory": {},
+        }
+        for evidence in self.manager.iter_records("Evidence"):
+            if evidence.get("level") != level:
+                continue
+            entity = self.manager.get_record(evidence.get("entity_id", ""))
+            if entity is None:
+                continue
+            observation_type = (entity.get("metadata") or {}).get("observation_type")
+            if observation_type not in latest:
+                continue
+            qualified_name = entity.get("qualified_name", "")
+            previous = latest[observation_type].get(qualified_name)
+            if previous is None or evidence.get("observed_at", "") >= previous.get(
+                    "_observed_at", ""):
+                row = {
+                    "qualified_name": qualified_name,
+                    "data": evidence.get("data") or {},
+                    "_observed_at": evidence.get("observed_at", ""),
+                }
+                latest[observation_type][qualified_name] = row
+        return {
+            key: [
+                {"qualified_name": row["qualified_name"], "data": row["data"]}
+                for row in rows.values()
+            ]
+            for key, rows in latest.items()
+        }
+
     def group_counts(self, level: str) -> dict[str, int]:
         """Return record-type counts for one level without retaining records."""
         counts: dict[str, int] = {}
