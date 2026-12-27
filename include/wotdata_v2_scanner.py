@@ -19,6 +19,24 @@ class WOTDataV2ScannerWriter:
     def __init__(self, manager):
         self.manager = manager
 
+    def read_progress(self) -> dict[str, Any] | None:
+        """Read the scanner checkpoint stored inside the v2 database root."""
+        value = self.manager.storage.read_json("scan_runs/progress.json")
+        if value is None:
+            return None
+        if (not isinstance(value, dict) or value.get("schema_version") != 1
+                or not isinstance(value.get("levels"), dict)):
+            raise ValueError("Invalid WOTDATA v2 scanner progress document")
+        return value
+
+    def write_progress(self, value: dict[str, Any]) -> str:
+        """Atomically checkpoint scanner progression without touching legacy WOTDATA."""
+        if (not isinstance(value, dict) or value.get("schema_version") != 1
+                or not isinstance(value.get("levels"), dict)):
+            raise ValueError("Invalid WOTDATA v2 scanner progress document")
+        self.manager.storage.write_json_atomic("scan_runs/progress.json", value)
+        return "scan_runs/progress.json"
+
     def start_run(self, level: str, metadata: dict[str, Any] | None = None) -> dict[str, str]:
         started_at = utc_now()
         run_id = "scanrun:" + uuid.uuid4().hex
