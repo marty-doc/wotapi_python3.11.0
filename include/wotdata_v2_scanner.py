@@ -148,9 +148,14 @@ class WOTDataV2ScannerWriter:
             record["error"] = str(error)
         existing = self.manager.get_record(record["id"])
         if existing is not None:
-            if existing.get("status") == status:
+            # First durable terminal event wins. This also makes restart
+            # recovery safe if the event was appended before its checkpoint
+            # pointer could be cleared.
+            if existing.get("status") in {
+                "completed", "partial", "failed", "interrupted"
+            }:
                 return record["id"]
-            raise ValueError("ScanRun already has a different terminal status")
+            raise ValueError("ScanRun already has an invalid terminal record")
         self.manager.store_scan_run(record)
         return record["id"]
 
