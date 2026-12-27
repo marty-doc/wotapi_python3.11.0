@@ -749,13 +749,42 @@ class WoTScannerManager:
 
                 # Discover component and runtime-link surfaces across every loaded
                 # module. Each REPL call handles a small module page; no imports.
-                loaded_names_result = self.repl.run_probe(
-                    self.repl.loaded_module_names_probe())
-                if not loaded_names_result.get("ok"):
-                    raise ScannerStateError(
-                        "loaded module snapshot failed: %s" %
-                        loaded_names_result.get("error", "unknown error"))
-                loaded_names = loaded_names_result.get("data") or []
+                loaded_names = []
+                if self.data_v2 is not None:
+                    # Reuse the authoritative Level 1 runtime inventory.
+                    # This avoids enumerating sys.modules a second time and
+                    # guarantees Level 2 starts from the exact same snapshot.
+                    saved_inventory = self.data_v2.v2_read_resume_checkpoints(
+                        LEVELS[0])
+                    saved_pages = saved_inventory.get("LoadedModulePage", [])
+                    seen_module_names = set()
+                    for saved_page in sorted(
+                            saved_pages,
+                            key=lambda row: int(
+                                (row.get("data") or {}).get("page_index", 0))):
+                        for module_row in (saved_page.get("data") or {}).get(
+                                "items", []):
+                            module_name = (
+                                module_row.get("name")
+                                if isinstance(module_row, dict)
+                                else module_row)
+                            if module_name and module_name not in seen_module_names:
+                                seen_module_names.add(module_name)
+                                loaded_names.append(str(module_name))
+                if not loaded_names:
+                    # Legacy databases or incomplete Level 1 inventories keep
+                    # the original passive live-REPL fallback.
+                    loaded_names_result = self.repl.run_probe(
+                        self.repl.loaded_module_names_probe())
+                    if not loaded_names_result.get("ok"):
+                        raise ScannerStateError(
+                            "loaded module snapshot failed: %s" %
+                            loaded_names_result.get("error", "unknown error"))
+                    loaded_names = loaded_names_result.get("data") or []
+                self._emit(
+                    "scan_progress", level=level, percent=8,
+                    message="Using %d loaded modules from Level 1" %
+                            len(loaded_names))
                 seen_classes = set()
                 seen_globals = set()
                 completed_class_targets = set()
