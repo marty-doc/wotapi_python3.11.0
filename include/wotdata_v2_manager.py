@@ -31,7 +31,12 @@ class WOTDataV2Manager:
         if self._manifest.get("max_file_size_bytes") != MAX_FILE_SIZE_BYTES:
             raise WOTDataStorageError("Manifest file-size limit does not match v2 contract")
         if auto_rebuild_index:
-            self.rebuild_indexes()
+            try:
+                loaded = self.index.load()
+            except (OSError, ValueError, WOTDataStorageError):
+                loaded = 0
+            if not loaded:
+                self.rebuild_indexes()
 
     def _collection_path(self, record: dict[str, Any]) -> tuple[str, str]:
         kind = record["record_type"]
