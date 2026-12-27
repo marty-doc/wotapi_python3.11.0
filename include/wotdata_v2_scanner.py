@@ -175,7 +175,25 @@ class WOTDataV2ScannerWriter:
             name=str(qualified_name),
             metadata={"observation_type": str(record_type)},
         )
-        self.manager.store_entity(entity)
+        # Entity IDs describe stable logical identity, not one scan event.
+        # Reusing an entity on a later run must preserve its original timestamps
+        # instead of attempting to append a timestamp-different duplicate.
+        existing_entity = self.manager.get_record(entity["id"])
+        if existing_entity is None:
+            self.manager.store_entity(entity)
+        else:
+            stable_fields = (
+                "schema_version", "record_type", "id", "entity_type",
+                "qualified_name", "level", "name", "parent_id", "metadata",
+            )
+            if any(existing_entity.get(key) != entity.get(key)
+                   for key in stable_fields):
+                raise ValueError(
+                    "Stable Entity identity has conflicting attributes: %s"
+                    % entity["id"]
+                )
+            entity = existing_entity
+
         evidence_status = status if status in {
             "discovered", "inspected", "partial", "unavailable", "failed"
         } else "inspected"
@@ -195,5 +213,23 @@ class WOTDataV2ScannerWriter:
             evidence_key="%s:%s:%s" % (
                 operation, qualified_name, evidence_status),
         )
-        self.manager.store_evidence(evidence)
+        # Evidence identity deliberately excludes observed_at. If the exact
+        # same observation is emitted twice in one run (for example after a
+        # retry at a page boundary), retain the first durable event.
+        existing_evidence = self.manager.get_record(evidence["id"])
+        if existing_evidence is None:
+            self.manager.store_evidence(evidence)
+        else:
+            identity_fields = (
+                "schema_version", "record_type", "id", "entity_id",
+                "source", "scanner", "level", "status", "scan_run_id",
+                "evidence_key", "data",
+            )
+            if any(existing_evidence.get(key) != evidence.get(key)
+                   for key in identity_fields):
+                raise ValueError(
+                    "Evidence identity has conflicting content: %s"
+                    % evidence["id"]
+                )
+            evidence = existing_evidence
         return {"entity_id": entity["id"], "evidence_id": evidence["id"]}
