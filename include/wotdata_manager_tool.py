@@ -11,6 +11,11 @@ import threading
 import time
 from pathlib import Path
 
+from .wotdata_schema import (
+    make_entity, make_evidence, make_relation,
+    validate_entity, validate_evidence, validate_relation,
+)
+
 
 MAX_FILE_BYTES = 99 * 1000 * 1000
 ALLOWED_EXTENSIONS = ('.md', '.json', '.jsonl')
@@ -217,8 +222,7 @@ class WOTDataTools:
         suffix = requested.suffix.lower()
         if suffix == ".json":
             payload = json.dumps(
-                document, ensure_ascii=False, indent=2, sort_keys=True
-            ) + "\n"
+                document, ensure_ascii=False, indent=2, sort_keys=True            ) + "\n"
         elif suffix == ".md":
             if not isinstance(document, str):
                 raise TypeError("Markdown documents must be strings")
@@ -437,8 +441,7 @@ class WOTDataTools:
                         line_start = stream.tell()
                         raw = stream.readline()
                         if not raw:
-                            break
-                        try:
+                            break                        try:
                             record = json.loads(
                                 raw.decode("utf-8", errors="replace")
                             )
@@ -657,8 +660,7 @@ class WOTDataTools:
         if location is None:
             return False
 
-        def transform(record):
-            if str(self._record_id(record)) != str(record_id):
+        def transform(record):            if str(self._record_id(record)) != str(record_id):
                 return record, False
             merged = dict(record)
             merged.update(updates)
@@ -877,8 +879,7 @@ class WOTDataTools:
             with temp.open("w", encoding="utf-8") as stream:
                 json.dump(metadata, stream, ensure_ascii=False, indent=2)
                 stream.write("\n")
-                stream.flush()
-                os.fsync(stream.fileno())
+                stream.flush()                os.fsync(stream.fileno())
             os.replace(str(temp), str(folder / "index.json"))
             md = ["# %s" % name, "", "Records: %d" % records, "",
                   "| Type | Count |", "|---|---:|"]
@@ -993,3 +994,51 @@ class WOTDataTools:
         path.unlink()
         self._group_counts_cache.pop(level, None)
         return True
+    # ------------------------------------------------------------------
+    # Source-aware WOTDATA records (schema v1)
+    # ------------------------------------------------------------------
+
+    def build_entity(self, entity_type, qualified_name, level, **kwargs):
+        self._level_dir(level)
+        return make_entity(entity_type, qualified_name, level, **kwargs)
+
+    def build_evidence(self, entity_id, source, scanner, level, **kwargs):
+        self._level_dir(level)
+        return make_evidence(entity_id, source, scanner, level, **kwargs)
+
+    def build_relation(self, source_entity_id, target_entity_id,
+                       relation_type, level, **kwargs):
+        self._level_dir(level)
+        return make_relation(source_entity_id, target_entity_id,
+                             relation_type, level, **kwargs)
+
+    def store_entity(self, record):
+        validate_entity(record)
+        level = record["level"]
+        self._level_dir(level)
+        return self.upsert_record(level, record, "entities.jsonl")
+
+    def store_evidence(self, record):
+        validate_evidence(record)
+        level = record["level"]
+        self._level_dir(level)
+        return self.upsert_record(level, record, "evidence.jsonl")
+
+    def store_relation(self, record):
+        validate_relation(record)
+        level = record["level"]
+        self._level_dir(level)
+        current = self.get_record(record["id"], [level])
+        if current is None:
+            return {"operation": "insert",
+                    "path": self.append_record(level, record, "relations.jsonl")}
+        previous = current["record"]
+        merged = dict(previous)
+        evidence_ids = set(previous.get("evidence_ids", []))
+        evidence_ids.update(record.get("evidence_ids", []))
+        merged["evidence_ids"] = sorted(evidence_ids)
+        metadata = dict(previous.get("metadata", {}))
+        metadata.update(record.get("metadata", {}))
+        merged["metadata"] = metadata
+        changed = self.update_record(record["id"], merged, [level])
+        return {"operation": "update", "changed": changed, "location": current}
