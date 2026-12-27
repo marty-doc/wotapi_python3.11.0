@@ -31,8 +31,17 @@ change and rebuilds the index.
 - Records are append-only. Repeating an identical ID and payload is idempotent;
   reusing an ID with different content is rejected. Store a new Evidence record
   for a new observation instead of rewriting old evidence.
-- The engine is not yet connected to the existing GUI or REPL scanner.
-- The legacy `wotdata/` remains separate and unchanged.
+- The REPL scanner calls the v2 writer through the data-manager IPC channel;
+  scanner workers never open or write the database files.
+- The data-manager process owns both the legacy manager and the WOTDATA v2
+  manager, preserving one writer per root.
+- Scanner observations are dual-written during migration: Entity/Evidence
+  records are canonical in v2, while a best-effort legacy mirror keeps the
+  existing GUI browser usable.
+- Failed probes are stored as Evidence with status `failed`. A level with
+  failed probes or persistence errors remains `PARTIAL`; it does not advance
+  the sequential research gate. Interrupted `RUNNING` levels restore as
+  `PARTIAL` and can be retried.
 
 
 ## Portable exchange
