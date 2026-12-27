@@ -1301,12 +1301,84 @@ class WoTScannerManager:
 
             elif level == LEVELS[6]:
                 summary["coverage"] = (
-                    "Existing globals in selected WoT modules; no arbitrary "
-                    "heap or GC traversal and no property evaluation.")
-                run_probe("runtime_objects", "RuntimeObjectInventory",
-                          "runtime-objects",
-                          self.repl.runtime_objects_probe(
-                              max_objects=options.get("max_objects", 1000)), 72)
+                    "Existing module-global objects across the current loaded "
+                    "module set; no arbitrary heap or GC traversal and no "
+                    "property evaluation.")
+                loaded_result = self.repl.run_probe(
+                    self.repl.loaded_module_names_probe())
+                runtime_modules = (
+                    list(loaded_result.get("data") or [])
+                    if loaded_result.get("ok") else [])
+                if not runtime_modules and (
+                        self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_inventory = self.data_v2.v2_read_resume_checkpoints(LEVELS[0])
+                    for saved_page in sorted(
+                            saved_inventory.get("LoadedModulePage", []),
+                            key=lambda row: int((row.get("data") or {}).get("page_index", 0))):
+                        for module_row in (saved_page.get("data") or {}).get("items", []):
+                            module_name = (
+                                module_row.get("name") if isinstance(module_row, dict)
+                                else module_row)
+                            if module_name and module_name not in runtime_modules:
+                                runtime_modules.append(str(module_name))
+                if runtime_modules:
+                    self._persist_observation(
+                        level, "RuntimeModuleSnapshot", "runtime-loaded-modules",
+                        "runtime_module_snapshot",
+                        {"module_count": len(runtime_modules),
+                         "module_names": runtime_modules})
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append("runtime_module_snapshot")
+                    object_batch_counter = [0]
+
+                    def scan_runtime_object_batch(module_batch):
+                        batch_number = object_batch_counter[0]
+                        object_batch_counter[0] += 1
+                        result = run_probe(
+                            "runtime_objects", "RuntimeObjectInventory",
+                            "runtime-objects-page-%05d" % batch_number,
+                            self.repl.runtime_objects_probe(
+                                module_batch, max_modules=len(module_batch),
+                                max_objects=options.get(
+                                    "max_objects_per_module", 5000)
+                                if len(module_batch) == 1 else
+                                options.get("max_objects_per_batch", 1000)),
+                            min(92, 72 + int(20.0 * (batch_number + 1) /
+                                              max(1, (len(runtime_modules) + 19) // 20))))
+                        if not result.get("ok"):
+                            return
+                        data = result.get("data") or {}
+                        if data.get("truncated") and len(module_batch) > 1:
+                            midpoint = max(1, len(module_batch) // 2)
+                            scan_runtime_object_batch(module_batch[:midpoint])
+                            scan_runtime_object_batch(module_batch[midpoint:])
+                            return
+                        if data.get("truncated"):
+                            summary["failed_probes"] += 1
+                            summary.setdefault("truncated_object_modules", []).append(
+                                module_batch[0])
+                        for object_row in data.get("objects", []):
+                            module_name = object_row.get("module")
+                            object_name = object_row.get("name")
+                            if not module_name or not object_name:
+                                continue
+                            qualified = str(module_name) + "." + str(object_name)
+                            self._persist_observation(
+                                level, "RuntimeObject", qualified,
+                                "runtime_object_inventory", object_row)
+                            summary["observations"] += 1
+                            summary["records"] += 1
+                            summary["operations"].append("runtime_object_inventory")
+
+                    for offset in range(0, len(runtime_modules), 20):
+                        scan_runtime_object_batch(runtime_modules[offset:offset + 20])
+                else:
+                    run_probe("runtime_objects", "RuntimeObjectInventory",
+                              "runtime-objects-default",
+                              self.repl.runtime_objects_probe(
+                                  max_objects=options.get("max_objects", 1000)), 72)
                 run_probe("runtime_health", "RuntimeObjectHealth",
                           "runtime-object-health",
                           self.repl.runtime_health_probe(), 94)
