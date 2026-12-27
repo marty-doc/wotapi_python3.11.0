@@ -118,7 +118,7 @@ class WOTDataStorage:
             raise WOTDataStorageError("JSON document exceeds maximum file size")
         path.parent.mkdir(parents=True, exist_ok=True)
         with self._lock:
-            fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+            fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=self.root.parent)
             try:
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(payload)
