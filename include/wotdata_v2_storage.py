@@ -28,7 +28,7 @@ class WOTDataStorage:
         if self.max_file_size < 256 or self.max_file_size > MAX_FILE_SIZE_BYTES:
             raise ValueError("max_file_size must be between 256 and 99,000,000 bytes")
         self.root.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.RLock()
+        self._lock = threading.RLock()\n        self._line_counts: dict[str, int] = {}
 
     def resolve(self, relative_path: str | Path) -> Path:
         rel = Path(relative_path)
@@ -60,7 +60,7 @@ class WOTDataStorage:
         with self._lock:
             folder = self.resolve(rel_dir)
             folder.mkdir(parents=True, exist_ok=True)
-            shards = sorted(folder.glob(f"{prefix}_*.jsonl"))
+            shards = sorted(\n                folder.glob(f"{prefix}_*.jsonl"),\n                key=lambda item: int(item.stem.rsplit("_", 1)[1])\n            )
             target = shards[-1] if shards else folder / f"{prefix}_0001.jsonl"
             if target.exists() and target.stat().st_size + len(payload) > self.max_file_size:
                 try:
@@ -72,14 +72,19 @@ class WOTDataStorage:
                     number += 1
                     target = folder / f"{prefix}_{number:04d}.jsonl"
             previous_size = target.stat().st_size if target.exists() else 0
-            line_number = 1
-            if previous_size:
-                with target.open("rb") as stream:
-                    line_number += sum(1 for _ in stream)
+            relative_target = target.relative_to(self.root).as_posix()
+            if relative_target not in self._line_counts:
+                existing_lines = 0
+                if previous_size:
+                    with target.open("rb") as stream:
+                        existing_lines = sum(1 for _ in stream)
+                self._line_counts[relative_target] = existing_lines
+            line_number = self._line_counts[relative_target] + 1
             with target.open("ab") as stream:
                 stream.write(payload)
                 stream.flush()
                 os.fsync(stream.fileno())
+            self._line_counts[relative_target] = line_number
             if target.stat().st_size > self.max_file_size:
                 raise WOTDataStorageError("Shard size limit exceeded after append")
             return target.relative_to(self.root).as_posix(), line_number
