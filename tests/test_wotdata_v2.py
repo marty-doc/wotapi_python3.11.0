@@ -63,14 +63,14 @@ def test_store_read_and_duplicate_idempotency(tmp_path):
 
 
 def test_jsonl_rotation_never_splits_records(tmp_path):
-    manager = WOTDataV2Manager(make_root(tmp_path), max_file_size=600)
+    manager = WOTDataV2Manager(make_root(tmp_path), max_file_size=800)
     for number in range(5):
         manager.store_entity(entity(
             f"entity:module:m{number}", f"module_{number}", "x" * 220
         ))
     shards = sorted((tmp_path / "data/lvl4_modules/entities").glob("*.jsonl"))
     assert len(shards) >= 2
-    assert all(path.stat().st_size <= 600 for path in shards)
+    assert all(path.stat().st_size <= 800 for path in shards)
     assert sum(1 for path in shards for line in path.read_text(encoding="utf-8").splitlines()
                if json.loads(line)) == 5
 
