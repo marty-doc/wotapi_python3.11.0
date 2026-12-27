@@ -243,16 +243,13 @@ class WOTDataV2Exchange:
         """Verify everything before writing; identical IDs are skipped, conflicts rejected."""
         manifest = self.verify_package(package)
         root = Path(package).expanduser().resolve()
-        pending: list[dict[str, Any]] = []
         skipped = 0
-        package_ids: set[str] = set()
+        pending_count = 0
+        # Preflight is streaming: do not retain potentially huge record payloads.
         for record in _iter_package_records(root, manifest, self.manager.storage.max_file_size):
-            if record["id"] in package_ids:
-                raise WOTDataExchangeError(f"Duplicate record ID in package: {record['id']}")
-            package_ids.add(record["id"])
             existing = self.manager.get_record(record["id"])
             if existing is None:
-                pending.append(record)
+                pending_count += 1
             elif existing == record:
                 skipped += 1
             else:
@@ -261,9 +258,11 @@ class WOTDataV2Exchange:
                 )
 
         imported = 0
-        for record in pending:
-            self.manager.store_record(record)
-            imported += 1
+        # Re-read the verified package and append only records not already present.
+        for record in _iter_package_records(root, manifest, self.manager.storage.max_file_size):
+            if self.manager.get_record(record["id"]) is None:
+                self.manager.store_record(record)
+                imported += 1
         self.manager.save_indexes()
         return {
             "level": manifest["level"],
