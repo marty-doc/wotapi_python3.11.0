@@ -206,3 +206,43 @@ def test_lvl2_can_reuse_loaded_module_inventory_from_level1(tmp_path):
         "BigWorld", "ResMgr"
     ]
     database.close()
+
+
+def test_v2_observations_reuse_stable_entity_and_append_run_scoped_evidence(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+
+    first = writer.store_observation(
+        "lvl2_components", "RuntimeComponentInventory",
+        "component-runtime-page-00000", "wot_combined_inventory",
+        {"page_index": 0, "modules": [{"module": "gui"}]},
+        scan_run_id="scanrun:first")
+    entity_before = database.get_record(first["entity_id"])
+
+    second = writer.store_observation(
+        "lvl2_components", "RuntimeComponentInventory",
+        "component-runtime-page-00000", "wot_combined_inventory",
+        {"page_index": 0, "modules": [{"module": "gui", "globals": []}]},
+        scan_run_id="scanrun:second")
+
+    # Re-emitting an identical event in the same run is also idempotent.
+    repeated = writer.store_observation(
+        "lvl2_components", "RuntimeComponentInventory",
+        "component-runtime-page-00000", "wot_combined_inventory",
+        {"page_index": 0, "modules": [{"module": "gui", "globals": []}]},
+        scan_run_id="scanrun:second")
+
+    entity_after = database.get_record(first["entity_id"])
+    assert first["entity_id"] == second["entity_id"]
+    assert first["entity_id"] == repeated["entity_id"]
+    assert first["evidence_id"] != second["evidence_id"]
+    assert second["evidence_id"] == repeated["evidence_id"]
+    assert entity_after == entity_before
+    assert len(list(database.iter_records("Entity"))) == 1
+    evidence = list(database.iter_records("Evidence"))
+    assert len(evidence) == 2
+    assert {item["scan_run_id"] for item in evidence} == {
+        "scanrun:first", "scanrun:second"
+    }
+    database.close()
+
