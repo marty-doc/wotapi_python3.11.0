@@ -1,0 +1,27 @@
+name: WOTDATA schema tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "include/wotdata_schema.py"
+      - "include/wotdata_manager_tool.py"
+      - "include/wotdata_manager.py"
+      - "include/manager_workers.py"
+      - "tests/test_wotdata_schema.py"
+      - ".github/workflows/wotdata-schema-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  wotdata-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run WOTDATA schema tests
+        run: python -m unittest discover -s tests -p "test_wotdata_schema.py" -v
