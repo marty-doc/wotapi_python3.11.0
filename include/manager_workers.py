@@ -3,13 +3,17 @@
 Each manager owns its service instance in a separate process. Tk widgets and
 GUI objects never cross the process boundary.
 """
+import json
 import logging
 import queue
+from pathlib import Path
 import time
 import traceback
 
 from .manager_protocol import worker_loop, make_message, validate_message
 from .wotdata_manager import WOTDataManager
+from .wotdata_v2_manager import WOTDataV2Manager
+from .wotdata_v2_scanner import WOTDataV2ScannerWriter
 from .wotscaner_manager import WoTScannerManager
 from .repl_tcp_transport import TCPREPLTransport
 
@@ -25,6 +29,7 @@ DATA_OPERATIONS = frozenset((
     "read_scan_state", "write_scan_state",
     "build_entity", "build_evidence", "build_relation",
     "store_entity", "store_evidence", "store_relation",
+    "v2_start_scan_run", "v2_finish_scan_run", "v2_store_observation",
 ))
 
 
@@ -39,11 +44,22 @@ def _logger(name):
     return logger
 
 
-def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None):
-    """Own WOTDATA in one process and expose an explicit operation allowlist."""
+def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
+                        v2_root=None):
+    """Own legacy and v2 WOTDATA roots in one single-writer process."""
     logger = _logger("wotapi.data.worker")
     manager = WOTDataManager(root, logger=logger)
     manager.initialize()
+    v2_path = Path(v2_root) if v2_root else Path(root).resolve().parent / "wotdata_v2"
+    v2_path.mkdir(parents=True, exist_ok=True)
+    manifest_path = v2_path / "manifest.json"
+    if not manifest_path.exists():
+        manifest_path.write_text(json.dumps({
+            "format": "WOTDATA", "format_version": 2,
+            "schema_version": 1, "max_file_size_bytes": 99000000
+        }, indent=2) + "\\n", encoding="utf-8")
+    v2_manager = WOTDataV2Manager(v2_path)
+    v2_writer = WOTDataV2ScannerWriter(v2_manager)
 
     def handle(kind, payload):
         if kind == "HEALTH":
@@ -59,6 +75,12 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None):
         kwargs = payload.get("kwargs", {})
         if not isinstance(args, list) or not isinstance(kwargs, dict):
             raise TypeError("CALL args must be a list and kwargs a dictionary")
+        if operation == "v2_start_scan_run":
+            return v2_writer.start_run(*args, **kwargs)
+        if operation == "v2_finish_scan_run":
+            return v2_writer.finish_run(*args, **kwargs)
+        if operation == "v2_store_observation":
+            return v2_writer.store_observation(*args, **kwargs)
         return getattr(manager, operation)(*args, **kwargs)
 
     try:
@@ -103,6 +125,7 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None):
                     "wotdata_manager"))
     finally:
         manager.close()
+        v2_manager.close()
 
 
 class ScannerDataProxy:
@@ -158,7 +181,7 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
             "EVENT", payload=event, component="wotscaner_manager"))
 
     manager = WoTScannerManager(
-        data_manager=data_proxy, logger=logger,
+        data_manager=data_proxy, data_v2_manager=data_proxy, logger=logger,
         event_callback=scanner_event)
 
     def handle(kind, payload):
