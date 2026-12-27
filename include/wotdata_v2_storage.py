@@ -117,8 +117,7 @@ class WOTDataStorage:
 
     def write_json_atomic(self, relative_path: str | Path, value: Any) -> None:
         path = self.resolve(relative_path)
-        payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "
-").encode("utf-8")
+        payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
         if len(payload) > self.max_file_size:
             raise WOTDataStorageError("JSON document exceeds maximum file size")
         path.parent.mkdir(parents=True, exist_ok=True)
