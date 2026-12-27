@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import json
+
+from include.wotdata_v2_manager import WOTDataV2Manager
+from include.wotdata_v2_scanner import WOTDataV2ScannerWriter
+from include.wotscaner_manager import WoTScannerManager
+
+
+def make_root(path):
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "manifest.json").write_text(json.dumps({
+        "format_version": 2,
+        "max_file_size_bytes": 99_000_000,
+    }), encoding="utf-8")
+    return path
+
+
+class WriterProxy:
+    def __init__(self, writer):
+        self.writer = writer
+
+    def v2_start_scan_run(self, *args, **kwargs):
+        return self.writer.start_run(*args, **kwargs)
+
+    def v2_finish_scan_run(self, *args, **kwargs):
+        return self.writer.finish_run(*args, **kwargs)
+
+    def v2_store_observation(self, *args, **kwargs):
+        return self.writer.store_observation(*args, **kwargs)
+
+
+class FakeREPL:
+    def health(self):
+        return {"connected": True}
+
+    def engine_type_probe(self, **kwargs):
+        return "engine-types"
+
+    def wot_component_probe(self, **kwargs):
+        return "wot-components"
+
+    def run_probe(self, source):
+        if source == "engine-types":
+            return {
+                "ok": False,
+                "error": "Type registry temporarily unavailable",
+                "traceback": "fake traceback",
+            }
+        return {"ok": True, "data": {"component_count": 3}}
+
+
+def test_scanner_persists_success_and_failure_as_v2_evidence_and_marks_partial(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    scanner = WoTScannerManager(
+        repl_tools=FakeREPL(),
+        data_v2_manager=WriterProxy(writer),
+    )
+    scanner.level_index = 4
+    scanner.level_states = {
+        "lvl1_architecture": "COMPLETE",
+        "lvl2_components": "COMPLETE",
+        "lvl3_packages": "COMPLETE",
+        "lvl4_modules": "COMPLETE",
+        "lvl5_types": "READY",
+        "lvl6_members": "LOCKED",
+        "lvl7_objects": "LOCKED",
+        "lvl8_implementation": "LOCKED",
+    }
+
+    result = scanner.scan_level("lvl5_types")
+
+    assert result["complete"] is False
+    assert result["level_status"] == "PARTIAL"
+    assert scanner.active_level() == "lvl5_types"
+    assert scanner.retry_level() == "lvl5_types"
+    assert scanner.level_states["lvl5_types"] == "READY"
+
+    evidence = list(database.iter_records("Evidence"))
+    assert len(evidence) == 2
+    assert {item["status"] for item in evidence} == {"failed", "inspected"}
+    assert all(item["scan_run_id"].startswith("scanrun:") for item in evidence)
+
+    scan_runs = list(database.iter_records("ScanRun"))
+    assert {item["status"] for item in scan_runs} == {"running", "partial"}
+    assert len(list(database.iter_records("Entity"))) == 2
+    database.close()
+
+
+def test_scanner_restore_keeps_partial_level_active():
+    class SavedProgress:
+        def read_scan_state(self):
+            return {
+                "schema_version": 1,
+                "levels": {
+                    "lvl1_architecture": {"status": "COMPLETE"},
+                    "lvl2_components": {"status": "PARTIAL"},
+                },
+            }
+
+    scanner = WoTScannerManager(data_manager=SavedProgress())
+    assert scanner.level_index == 1
+    assert scanner.active_level() == "lvl2_components"
+    assert scanner.level_states["lvl2_components"] == "PARTIAL"
+    assert scanner.status()["state"] == "PARTIAL"
+    assert scanner.retry_level() == "lvl2_components"
+    assert scanner.level_states["lvl2_components"] == "READY"
