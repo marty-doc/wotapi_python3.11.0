@@ -696,7 +696,8 @@ class REPLTools:
             "            break\n"
             "    if truncated: break\n"
             "_wot_result['data'] = {'modules_scanned': len(module_names), "
-            "'functions': functions, 'function_count': len(functions), "
+            "'module_names': module_names, 'functions': functions, "
+            "'function_count': len(functions), "
             "'truncated': truncated, 'module_limit': max_modules, "
             "'function_limit': max_functions}\n"
             % (names, max_modules, max_functions)

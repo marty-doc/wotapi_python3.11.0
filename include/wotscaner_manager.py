@@ -1322,6 +1322,14 @@ class WoTScannerManager:
                                 else module_row)
                             if module_name and module_name not in runtime_modules:
                                 runtime_modules.append(str(module_name))
+                completed_runtime_modules = set()
+                if options.get("resume") and self.data_v2 is not None and hasattr(
+                        self.data_v2, "v2_read_resume_checkpoints"):
+                    saved_objects = self.data_v2.v2_read_resume_checkpoints(LEVELS[6])
+                    for saved_page in saved_objects.get("RuntimeObjectInventory", []):
+                        saved_data = saved_page.get("data") or {}
+                        if not saved_data.get("truncated"):
+                            completed_runtime_modules.update(saved_data.get("modules", []))
                 if runtime_modules:
                     self._persist_observation(
                         level, "RuntimeModuleSnapshot", "runtime-loaded-modules",
@@ -1338,7 +1346,8 @@ class WoTScannerManager:
                         object_batch_counter[0] += 1
                         result = run_probe(
                             "runtime_objects", "RuntimeObjectInventory",
-                            "runtime-objects-page-%05d" % batch_number,
+                            "runtime-objects:" + str(module_batch[0]) + ":" +
+                            str(module_batch[-1]) + ":" + str(len(module_batch)),
                             self.repl.runtime_objects_probe(
                                 module_batch, max_modules=len(module_batch),
                                 max_objects=options.get(
@@ -1359,6 +1368,8 @@ class WoTScannerManager:
                             summary["failed_probes"] += 1
                             summary.setdefault("truncated_object_modules", []).append(
                                 module_batch[0])
+                        else:
+                            completed_runtime_modules.update(data.get("modules", []))
                         for object_row in data.get("objects", []):
                             module_name = object_row.get("module")
                             object_name = object_row.get("name")
@@ -1373,7 +1384,12 @@ class WoTScannerManager:
                             summary["operations"].append("runtime_object_inventory")
 
                     for offset in range(0, len(runtime_modules), 20):
-                        scan_runtime_object_batch(runtime_modules[offset:offset + 20])
+                        pending = [
+                            name for name in runtime_modules[offset:offset + 20]
+                            if name not in completed_runtime_modules
+                        ]
+                        if pending:
+                            scan_runtime_object_batch(pending)
                 else:
                     run_probe("runtime_objects", "RuntimeObjectInventory",
                               "runtime-objects-default",
@@ -1417,11 +1433,23 @@ class WoTScannerManager:
                             if module_name and module_name not in loaded_names:
                                 loaded_names.append(str(module_name))
 
+                completed_function_modules = set()
+                if options.get("resume") and self.data_v2 is not None and hasattr(
+                        self.data_v2, "v2_read_resume_checkpoints"):
+                    saved_implementations = self.data_v2.v2_read_resume_checkpoints(
+                        LEVELS[7])
+                    for saved_page in saved_implementations.get(
+                            "ImplementationInventory", []):
+                        saved_data = saved_page.get("data") or {}
+                        if not saved_data.get("truncated"):
+                            completed_function_modules.update(
+                                saved_data.get("module_names", []))
                 batch_counter = [0]
                 def scan_implementation_batch(module_batch):
                     batch_number = batch_counter[0]
                     batch_counter[0] += 1
-                    label = "loaded-function-code-page-%05d" % batch_number
+                    label = ("loaded-function-code:" + str(module_batch[0]) + ":" +
+                             str(module_batch[-1]) + ":" + str(len(module_batch)))
                     result = run_probe(
                         "implementation_inventory",
                         "ImplementationInventory", label,
@@ -1441,6 +1469,9 @@ class WoTScannerManager:
                     if data.get("truncated"):
                         summary["failed_probes"] += 1
                         summary.setdefault("truncated_modules", []).append(module_batch[0])
+                    else:
+                        completed_function_modules.update(
+                            data.get("module_names", module_batch))
                     for function in data.get("functions", []):
                         qualified = function.get("name")
                         if not qualified:
@@ -1453,8 +1484,13 @@ class WoTScannerManager:
                         summary["operations"].append("runtime_function_implementation")
 
                 if loaded_names:
-                    for batch_number, offset in enumerate(range(0, len(loaded_names), 20)):
-                        scan_implementation_batch(loaded_names[offset:offset + 20])
+                    for offset in range(0, len(loaded_names), 20):
+                        pending = [
+                            name for name in loaded_names[offset:offset + 20]
+                            if name not in completed_function_modules
+                        ]
+                        if pending:
+                            scan_implementation_batch(pending)
                 else:
                     implementation_result = run_probe(
                         "implementation_inventory", "ImplementationInventory",

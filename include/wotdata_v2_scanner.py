@@ -27,6 +27,8 @@ class WOTDataV2ScannerWriter:
             "RuntimeComponentInventory": {},
             "LoadedModulePage": {},
             "Module": {},
+            "RuntimeObjectInventory": {},
+            "ImplementationInventory": {},
         }
         relevant_entities = {}
         for entity in self.manager.iter_records("Entity"):
