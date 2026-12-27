@@ -112,7 +112,7 @@ Failed probes are retained as failed Evidence and leave the level PARTIAL
 when other observations were collected. PARTIAL and interrupted RUNNING
 levels can be retried without advancing the eight-level gate.
 
-During the transition, the scanner also best-effort mirrors observations into
-legacy `wotdata/` so the existing GUI browser continues to display results.
-The legacy database is not migrated, rewritten, or deleted. The original game
-client, `res/`, and `res.zip` are not modified.
+The existing GUI knowledge tree now reads bounded pages from WOTDATA v2
+without changing its visual layout. The legacy `wotdata/` directory remains
+separate and is not used as a scanner write target. No automatic migration is
+performed. The original game client, `res/`, and `res.zip` are not modified.
