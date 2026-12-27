@@ -1,55 +1,57 @@
 {
-  "schema_version": 1,
-  "active_level": "lvl1_architecture",
+  "active_level": "lvl3_packages",
   "levels": {
     "lvl1_architecture": {
-      "status": "READY",
-      "records": 0,
-      "completed_at": null,
-      "last_error": null
+      "completed_at": "2026-12-27T21:32:52",
+      "last_error": null,
+      "records": 732,
+      "status": "COMPLETE",
+      "updated_at": "2026-12-27T21:32:52"
     },
     "lvl2_components": {
-      "status": "LOCKED",
-      "records": 0,
-      "completed_at": null,
-      "last_error": null
+      "completed_at": "2026-12-27T22:54:38",
+      "last_error": null,
+      "records": 64741,
+      "status": "COMPLETE",
+      "updated_at": "2026-12-27T22:54:38"
     },
     "lvl3_packages": {
-      "status": "LOCKED",
-      "records": 0,
       "completed_at": null,
-      "last_error": null
+      "last_error": null,
+      "records": 0,
+      "status": "LOCKED"
     },
     "lvl4_modules": {
-      "status": "LOCKED",
-      "records": 0,
       "completed_at": null,
-      "last_error": null
+      "last_error": null,
+      "records": 0,
+      "status": "LOCKED"
     },
     "lvl5_types": {
-      "status": "LOCKED",
-      "records": 0,
       "completed_at": null,
-      "last_error": null
+      "last_error": null,
+      "records": 0,
+      "status": "LOCKED"
     },
     "lvl6_members": {
-      "status": "LOCKED",
-      "records": 0,
       "completed_at": null,
-      "last_error": null
+      "last_error": null,
+      "records": 0,
+      "status": "LOCKED"
     },
     "lvl7_objects": {
-      "status": "LOCKED",
-      "records": 0,
       "completed_at": null,
-      "last_error": null
+      "last_error": null,
+      "records": 0,
+      "status": "LOCKED"
     },
     "lvl8_implementation": {
-      "status": "LOCKED",
-      "records": 0,
       "completed_at": null,
-      "last_error": null
+      "last_error": null,
+      "records": 0,
+      "status": "LOCKED"
     }
   },
-  "updated_at": null
+  "schema_version": 1,
+  "updated_at": "2026-12-27T22:54:38"
 }
