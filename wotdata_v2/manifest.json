@@ -1,0 +1,34 @@
+{
+  "format": "WOTDATA",
+  "format_version": 2,
+  "schema_version": 1,
+  "database_id": "wotdata-v2",
+  "created_at": null,
+  "updated_at": null,
+  "encoding": "UTF-8",
+  "allowed_extensions": [".md", ".json", ".jsonl"],
+  "max_file_size_bytes": 99000000,
+  "record_format": "JSONL",
+  "primary_storage": "filesystem",
+  "index_policy": "rebuildable",
+  "migration": {"source": "../wotdata", "automatic": false, "status": "not_started"},
+  "research_levels": [
+    {"id":"lvl1_architecture","order":1,"status":"not_started"},
+    {"id":"lvl2_components","order":2,"status":"not_started"},
+    {"id":"lvl3_packages","order":3,"status":"not_started"},
+    {"id":"lvl4_modules","order":4,"status":"not_started"},
+    {"id":"lvl5_types","order":5,"status":"not_started"},
+    {"id":"lvl6_members","order":6,"status":"not_started"},
+    {"id":"lvl7_objects","order":7,"status":"not_started"},
+    {"id":"lvl8_implementation","order":8,"status":"not_started"}
+  ],
+  "layout": {
+    "entities":"data/<level>/entities/",
+    "evidence":"data/<level>/evidence/<source_kind>/",
+    "relations":"data/<level>/relations/",
+    "indexes":"indexes/",
+    "scan_runs":"scan_runs/",
+    "exports":"exports/"
+  },
+  "integrity":{"algorithm":"sha256"}
+}
