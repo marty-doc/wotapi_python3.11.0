@@ -47,19 +47,27 @@ jobs:
               raise SystemExit(1)
           PY
 
-      - name: Run resource workspace regression tests
-        run: python -m unittest discover -s tests -v
+      - name: Install test and style dependencies
+        run: python -m pip install --disable-pip-version-check pytest pycodestyle
+
+      - name: Run WOTDATA v2 regression tests
+        run: python -m pytest -q tests/test_wotdata_v2.py tests/test_wotdata_v2_exchange.py tests/test_wotdata_v2_scanner.py tests/test_wotdata_v2_observation_identity.py
+
+      - name: Run resource workspace regression tests when fixtures are available
+        run: |
+          if [ -f res/_source_manifest.jsonl ]; then
+            python -m unittest discover -s tests -v
+          else
+            echo "::notice title=Resource regression tests skipped::Original WoT resource fixtures are not committed to this repository checkout. WOTDATA v2 tests and source compilation still run."
+          fi
 
       - name: Validate exported WoT resources
         run: |
           if [ -f res/_source_manifest.jsonl ]; then
             python -m unittest discover -s tests -p test_exported_resources.py -v
           else
-            echo "::notice title=Exported-resource validation skipped::No res/_source_manifest.jsonl is committed; original-resource fixture tests still run in the main test suite."
+            echo "::notice title=Exported-resource validation skipped::No res/_source_manifest.jsonl is committed."
           fi
-
-      - name: Install PEP 8 checker
-        run: python -m pip install --disable-pip-version-check pycodestyle
 
       - name: Run PEP 8 checks
         run: python -m pycodestyle --max-line-length=99 --exclude=old,res,.git,__pycache__ .
