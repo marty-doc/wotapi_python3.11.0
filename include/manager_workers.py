@@ -31,6 +31,7 @@ DATA_OPERATIONS = frozenset((
     "store_entity", "store_evidence", "store_relation",
     "v2_start_scan_run", "v2_finish_scan_run", "v2_store_observation",
     "v2_read_progress", "v2_write_progress",
+    "v2_group_counts", "v2_read_page_by_type_cursor",
 ))
 
 
@@ -49,8 +50,9 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
                         v2_root=None):
     """Own legacy and v2 WOTDATA roots in one single-writer process."""
     logger = _logger("wotapi.data.worker")
+    # Keep the legacy store available for explicit compatibility reads, but do
+    # not initialize or write it as part of the v2 scanner startup.
     manager = WOTDataManager(root, logger=logger)
-    manager.initialize()
     v2_path = Path(v2_root) if v2_root else Path(root).resolve().parent / "wotdata_v2"
     v2_path.mkdir(parents=True, exist_ok=True)
     manifest_path = v2_path / "manifest.json"
@@ -86,6 +88,10 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
             return v2_writer.read_progress(*args, **kwargs)
         if operation == "v2_write_progress":
             return v2_writer.write_progress(*args, **kwargs)
+        if operation == "v2_group_counts":
+            return v2_writer.group_counts(*args, **kwargs)
+        if operation == "v2_read_page_by_type_cursor":
+            return v2_writer.read_page_by_type_cursor(*args, **kwargs)
         return getattr(manager, operation)(*args, **kwargs)
 
     try:
