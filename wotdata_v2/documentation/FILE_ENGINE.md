@@ -33,11 +33,14 @@ change and rebuilds the index.
   for a new observation instead of rewriting old evidence.
 - The REPL scanner calls the v2 writer through the data-manager IPC channel;
   scanner workers never open or write the database files.
-- The data-manager process owns both the legacy manager and the WOTDATA v2
-  manager, preserving one writer per root.
-- Scanner observations are dual-written during migration: Entity/Evidence
-  records are canonical in v2, while a best-effort legacy mirror keeps the
-  existing GUI browser usable.
+- The data-manager process owns the WOTDATA v2 writer. The legacy manager
+  remains available for compatibility reads but is not initialized or written
+  by scanner startup.
+- The existing GUI knowledge tree reads v2 record-type counts and bounded
+  record pages through the same data-manager process; its visual layout is
+  unchanged.
+- Scanner progress checkpoints are stored atomically at
+  `scan_runs/progress.json` inside v2, not in legacy `research_status.json`.
 - Failed probes are stored as Evidence with status `failed`. A level with
   failed probes or persistence errors remains `PARTIAL`; it does not advance
   the sequential research gate. Interrupted `RUNNING` levels restore as
