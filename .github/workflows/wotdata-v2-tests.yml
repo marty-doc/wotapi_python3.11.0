@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "include/wotdata_v2_*.py"
+      - "include/wotdata_v2_*.py"\n      - "tests/test_wotdata_v2_exchange.py"\n      - "wotdata_v2/documentation/EXCHANGE.md"
       - "wotdata_v2/**"
       - "tests/test_wotdata_v2.py"
       - ".github/workflows/wotdata-v2-tests.yml"
