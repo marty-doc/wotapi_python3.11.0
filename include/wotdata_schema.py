@@ -64,6 +64,8 @@ def make_entity(entity_type, qualified_name, level, name=None,
 def validate_entity(record):
     if not isinstance(record, dict):
         raise TypeError("Entity must be a dictionary")
+    if record.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("Unsupported Entity schema version")
     for field in ("id", "entity_type", "qualified_name", "level"):
         _required_text(record.get(field), field)
     expected = "entity:%s:%s" % (
@@ -84,11 +86,14 @@ def make_evidence(entity_id, source, scanner, level, data=None,
     """Build an idempotent observation linked to one entity and one source."""
     entity_id = _required_text(entity_id, "entity_id")
     level = _required_text(level, "level")
-    if not isinstance(source, dict) or source.get("kind") not in SOURCE_KINDS:
+    if (not isinstance(source, dict) or
+            not isinstance(source.get("kind"), str) or
+            source.get("kind") not in SOURCE_KINDS):
         raise ValueError("source.kind must be one of %s" % sorted(SOURCE_KINDS))
-    if not isinstance(scanner, dict) or not scanner.get("name"):
-        raise ValueError("scanner.name is required")
-    if status not in EVIDENCE_STATUSES:
+    if not isinstance(scanner, dict):
+        raise ValueError("scanner must be a dictionary")
+    _required_text(scanner.get("name"), "scanner.name")
+    if not isinstance(status, str) or status not in EVIDENCE_STATUSES:
         raise ValueError("Unsupported evidence status: %s" % status)
     if data is not None and not isinstance(data, dict):
         raise TypeError("data must be a dictionary")
@@ -114,6 +119,7 @@ def make_evidence(entity_id, source, scanner, level, data=None,
         "level": level,
         "status": status,
         "scan_run_id": scan_run_id,
+        "evidence_key": evidence_key,
         "observed_at": observed_at or utc_now(),
         "data": dict(data or {}),
     }
@@ -122,18 +128,37 @@ def make_evidence(entity_id, source, scanner, level, data=None,
 def validate_evidence(record):
     if not isinstance(record, dict):
         raise TypeError("Evidence must be a dictionary")
+    if record.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("Unsupported Evidence schema version")
+    if record.get("record_type") != "Evidence":
+        raise ValueError("record_type must be Evidence")
     for field in ("id", "entity_id", "level", "status"):
         _required_text(record.get(field), field)
     source = record.get("source")
     scanner = record.get("scanner")
-    if not isinstance(source, dict) or source.get("kind") not in SOURCE_KINDS:
+    if (not isinstance(source, dict) or
+            not isinstance(source.get("kind"), str) or
+            source.get("kind") not in SOURCE_KINDS):
         raise ValueError("Evidence has an invalid source")
-    if not isinstance(scanner, dict) or not scanner.get("name"):
+    if not isinstance(scanner, dict):
         raise ValueError("Evidence has an invalid scanner")
+    _required_text(scanner.get("name"), "scanner.name")
     if record["status"] not in EVIDENCE_STATUSES:
         raise ValueError("Evidence has an invalid status")
     if not isinstance(record.get("data", {}), dict):
         raise TypeError("Evidence data must be a dictionary")
+    identity = {
+        "entity_id": record["entity_id"],
+        "source": source,
+        "scanner": scanner,
+        "level": record["level"],
+        "scan_run_id": record.get("scan_run_id"),
+        "evidence_key": record.get("evidence_key"),
+        "data": dict(record.get("data", {})),
+    }
+    expected = "evidence:" + _canonical_hash(identity)[:32]
+    if record["id"] != expected:
+        raise ValueError("Evidence id does not match its observation identity")
     return record
 
 
@@ -176,13 +201,26 @@ def make_relation(source_entity_id, target_entity_id, relation_type,
 def validate_relation(record):
     if not isinstance(record, dict):
         raise TypeError("Relation must be a dictionary")
+    if record.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("Unsupported Relation schema version")
     for field in ("id", "source_entity_id", "target_entity_id",
                   "relation_type", "level"):
         _required_text(record.get(field), field)
     if record.get("record_type") != "Relation":
         raise ValueError("record_type must be Relation")
-    if not isinstance(record.get("evidence_ids", []), list):
+    evidence_ids = record.get("evidence_ids", [])
+    if not isinstance(evidence_ids, list):
         raise TypeError("Relation evidence_ids must be a list")
+    for evidence_id in evidence_ids:
+        _required_text(evidence_id, "evidence_id")
     if not isinstance(record.get("metadata", {}), dict):
         raise TypeError("Relation metadata must be a dictionary")
+    identity = {
+        "source_entity_id": record["source_entity_id"],
+        "target_entity_id": record["target_entity_id"],
+        "relation_type": record["relation_type"],
+    }
+    expected = "relation:" + _canonical_hash(identity)[:32]
+    if record["id"] != expected:
+        raise ValueError("Relation id does not match its graph edge")
     return record
