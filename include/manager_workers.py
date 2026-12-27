@@ -30,6 +30,7 @@ DATA_OPERATIONS = frozenset((
     "build_entity", "build_evidence", "build_relation",
     "store_entity", "store_evidence", "store_relation",
     "v2_start_scan_run", "v2_finish_scan_run", "v2_store_observation",
+    "v2_read_progress", "v2_write_progress",
 ))
 
 
@@ -81,6 +82,10 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
             return v2_writer.finish_run(*args, **kwargs)
         if operation == "v2_store_observation":
             return v2_writer.store_observation(*args, **kwargs)
+        if operation == "v2_read_progress":
+            return v2_writer.read_progress(*args, **kwargs)
+        if operation == "v2_write_progress":
+            return v2_writer.write_progress(*args, **kwargs)
         return getattr(manager, operation)(*args, **kwargs)
 
     try:
