@@ -1096,13 +1096,13 @@ class App:
         if "level" in tags:
             level = tags[1]
             self._request_data(
-                "group_counts", [level],
+                "v2_group_counts", [level],
                 lambda result, error: self._finish_level_groups(
                     parent, level, result or {}, error))
         else:
             level, kind = tags[1], tags[2]
             self._request_data(
-                "read_page_by_type_cursor", [level, kind, None, page_size],
+                "v2_read_page_by_type_cursor", [level, kind, None, page_size],
                 lambda result, error: self._finish_record_page(
                     parent, level, kind, result, error))
 
@@ -1156,7 +1156,7 @@ class App:
             return
         self.tree.item(action_node, text="Loading next page...")
         self._request_data(
-            "read_page_by_type_cursor",
+            "v2_read_page_by_type_cursor",
             [action["level"], action["kind"], action["cursor"], page_size],
             lambda result, error: self._finish_next_tree_page(
                 action_node, parent, action, result, error))
