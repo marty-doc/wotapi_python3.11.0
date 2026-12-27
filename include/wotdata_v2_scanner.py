@@ -1,0 +1,96 @@
+"""Single-writer bridge from the live REPL scanner into WOTDATA v2."""
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from .wotdata_schema import make_entity, make_evidence, utc_now
+
+
+class WOTDataV2ScannerWriter:
+    """Translate scanner observations into Entity + Evidence records.
+
+    This object must live in the process that owns WOTDataV2Manager. Scanner
+    workers call it through the data-manager IPC channel; they never write files.
+    """
+
+    SCANNER = {"name": "WoT REPL Scanner", "version": "2.0"}
+
+    def __init__(self, manager):
+        self.manager = manager
+
+    def start_run(self, level: str, metadata: dict[str, Any] | None = None) -> dict[str, str]:
+        started_at = utc_now()
+        run_id = "scanrun:" + uuid.uuid4().hex
+        record = {
+            "schema_version": 1,
+            "record_type": "ScanRun",
+            "id": run_id + ":started",
+            "scanner": dict(self.SCANNER),
+            "level": level,
+            "status": "running",
+            "started_at": started_at,
+            "finished_at": None,
+            "statistics": {"phase": "started", **dict(metadata or {})},
+        }
+        self.manager.store_scan_run(record)
+        return {"scan_run_id": run_id, "started_at": started_at}
+
+    def finish_run(self, scan_run_id: str, level: str, started_at: str,
+                   status: str, statistics: dict[str, Any] | None = None,
+                   error: str | None = None) -> str:
+        if status not in {"completed", "partial", "failed", "interrupted"}:
+            raise ValueError("Invalid terminal scan status")
+        record = {
+            "schema_version": 1,
+            "record_type": "ScanRun",
+            "id": scan_run_id + ":finished",
+            "scanner": dict(self.SCANNER),
+            "level": level,
+            "status": status,
+            "started_at": started_at,
+            "finished_at": utc_now(),
+            "statistics": dict(statistics or {}),
+        }
+        if error:
+            record["error"] = str(error)
+        self.manager.store_scan_run(record)
+        return record["id"]
+
+    def store_observation(self, level: str, record_type: str,
+                          qualified_name: str, operation: str,
+                          data: dict[str, Any], status: str = "inspected",
+                          scan_run_id: str | None = None) -> dict[str, str]:
+        if not isinstance(data, dict):
+            data = {"items": data}
+        entity_type = "observation_" + "".join(
+            char.lower() if char.isalnum() else "_"
+            for char in str(record_type)
+        ).strip("_")
+        entity = make_entity(
+            entity_type, qualified_name, level,
+            name=str(qualified_name),
+            metadata={"observation_type": str(record_type)},
+        )
+        self.manager.store_entity(entity)
+        evidence_status = status if status in {
+            "discovered", "inspected", "partial", "unavailable", "failed"
+        } else "inspected"
+        source = {
+            "kind": "live_repl",
+            "runtime": "WoT Python 2.7",
+            "operation": str(operation),
+        }
+        evidence = make_evidence(
+            entity_id=entity["id"],
+            source=source,
+            scanner=dict(self.SCANNER),
+            level=level,
+            data=dict(data),
+            status=evidence_status,
+            scan_run_id=scan_run_id,
+            evidence_key="%s:%s:%s" % (
+                operation, qualified_name, evidence_status),
+        )
+        self.manager.store_evidence(evidence)
+        return {"entity_id": entity["id"], "evidence_id": evidence["id"]}
