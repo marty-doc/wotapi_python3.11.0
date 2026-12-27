@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
-from .wotdata_v2_storage import MAX_FILE_SIZE_BYTES, WOTDataStorage
+from .wotdata_v2_storage import WOTDataStorage
 
 
 class WOTDataIndex:
@@ -26,7 +26,11 @@ class WOTDataIndex:
         if not isinstance(record_id, str) or not record_id:
             return
         self.by_id[record_id] = (path, line)
-        self._record_meta[record_id] = {"name": record.get("qualified_name"), "kind": record.get("entity_type") or record.get("relation_type") or record.get("record_type"), "entity_id": record.get("entity_id")}
+        self._record_meta[record_id] = {
+            "name": record.get("qualified_name"),
+            "kind": record.get("entity_type") or record.get("relation_type") or record.get("record_type"),
+            "entity_id": record.get("entity_id"),
+        }
         name = record.get("qualified_name")
         if isinstance(name, str) and name:
             self.by_name[name].add(record_id)
@@ -82,7 +86,7 @@ class WOTDataIndex:
             candidate = current + [entry]
             encoded = json.dumps({"schema_version": 1, "entries": candidate},
                                  ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            if len(encoded) > MAX_FILE_SIZE_BYTES:
+            if len(encoded) > self.storage.max_file_size:
                 if not current:
                     raise ValueError("Single index entry exceeds file size limit")
                 parts.append(current)
@@ -117,7 +121,11 @@ class WOTDataIndex:
             for entry in part.get("entries", []):
                 if not isinstance(entry, dict):
                     continue
-                self.add({"id": entry.get("id"), "qualified_name": entry.get("name"), "entity_type": entry.get("kind"), "entity_id": entry.get("entity_id")}, entry.get("path", ""), entry.get("line", 0))
+                        self.add(
+                    {"id": entry.get("id"), "qualified_name": entry.get("name"),
+                     "entity_type": entry.get("kind"), "entity_id": entry.get("entity_id")},
+                    entry.get("path", ""), entry.get("line", 0)
+                )
                 count += 1
         self._dirty = False
         return count
