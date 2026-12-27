@@ -28,4 +28,4 @@ jobs:
       - name: Compile WOTDATA v2 modules
         run: python -m compileall -q include/wotdata_v2_*.py
       - name: Run WOTDATA v2 tests
-        run: python -m pytest tests/test_wotdata_v2.py tests/test_wotdata_v2_exchange.py -q
+        run: python -m pytest tests/test_wotdata_v2.py tests/test_wotdata_v2_exchange.py tests/test_wotdata_v2_scanner.py -q
