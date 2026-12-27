@@ -182,6 +182,7 @@ class WoTScannerManager:
             "loaded_total": 0, "loaded_scanned": 0,
             "unloaded_total": 0, "unloaded_imported": 0,
             "unloaded_failed": 0, "dependency_loaded_scanned": 0,
+            "failed_probes": 0, "persistence_errors": 0,
             "skipped": [], "packed_section": None,
             "complete": False,
         }
@@ -229,6 +230,8 @@ class WoTScannerManager:
                     summary["persistence_errors"] = summary.get("persistence_errors", 0) + 1
             scanned.add(name)
             completed += 1
+            if not item.get("import_ok"):
+                summary["failed_probes"] += 1
             if item.get("import_ok"):
                 if phase == "loaded":
                     summary["loaded_scanned"] += 1
@@ -328,8 +331,9 @@ class WoTScannerManager:
                 max(0, total - completed) + summary["imports_pending"])
             summary["inventory_complete"] = True
             summary["complete"] = (
-                not queue and (bool(import_unloaded) or summary["unloaded_total"] == 0)
-                if max_modules is None else completed >= int(max_modules))
+                not summary["failed_probes"] and not summary["persistence_errors"]
+                and (not queue and (bool(import_unloaded) or summary["unloaded_total"] == 0)
+                     if max_modules is None else completed >= int(max_modules)))
             self._emit("module_inventory_complete", **{
                 key: value for key, value in summary.items()
                 if key not in ("modules", "packed_section", "skipped")})
@@ -954,6 +958,7 @@ class WoTScannerManager:
                             level, "Package", name, "package_probe",
                             {"name": name, "error": result.get("error"),
                              "status": "failed"}, status="failed")
+                        summary["failed_probes"] += 1
                     else:
                         data = result.get("data") or {}
                         data["module_file"] = item.get("file")
@@ -979,12 +984,16 @@ class WoTScannerManager:
                 summary["records"] += 1
                 summary["records"] += int(
                     module_summary.get("persisted", 0) or 0)
+                summary["failed_probes"] += int(
+                    module_summary.get("failed_probes", 0) or 0)
+                summary["persistence_errors"] += int(
+                    module_summary.get("persistence_errors", 0) or 0)
                 summary["module_summary"] = {
                     key: module_summary.get(key) for key in (
                         "loaded_total", "loaded_scanned", "unloaded_total",
                         "unloaded_imported", "unloaded_failed", "processed",
                         "inventory_complete", "complete", "persisted",
-                        "persistence_errors")}
+                        "failed_probes", "persistence_errors")}
                 if not module_summary.get("inventory_complete"):
                     raise ScannerStateError("Module inventory did not complete")
 
