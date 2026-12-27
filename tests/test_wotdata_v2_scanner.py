@@ -112,3 +112,26 @@ def test_scanner_restore_keeps_partial_level_active():
     assert scanner.status()["state"] == "PARTIAL"
     assert scanner.retry_level() == "lvl2_components"
     assert scanner.level_states["lvl2_components"] == "READY"
+
+def test_v2_tree_queries_return_type_counts_and_bounded_cursors(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    writer.store_observation(
+        "lvl4_modules", "Module", "gui", "module_probe",
+        {"loaded": True}, scan_run_id="scanrun:test")
+    writer.store_observation(
+        "lvl4_modules", "Package", "gui.impl", "package_probe",
+        {"children": 2}, scan_run_id="scanrun:test")
+
+    counts = writer.group_counts("lvl4_modules")
+    assert counts == {"Entity": 2, "Evidence": 2}
+
+    first, cursor = writer.read_page_by_type_cursor(
+        "lvl4_modules", "Evidence", None, 1)
+    second, next_cursor = writer.read_page_by_type_cursor(
+        "lvl4_modules", "Evidence", cursor, 1)
+    assert len(first) == 1
+    assert len(second) == 1
+    assert cursor == 1
+    assert next_cursor is None
+    database.close()
