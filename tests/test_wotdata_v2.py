@@ -73,6 +73,10 @@ def test_jsonl_rotation_never_splits_records(tmp_path):
     assert all(path.stat().st_size <= 800 for path in shards)
     assert sum(1 for path in shards for line in path.read_text(encoding="utf-8").splitlines()
                if json.loads(line)) == 5
+    manager.close()
+    index_files = list((tmp_path / "indexes").glob("*.json"))
+    assert index_files
+    assert all(path.stat().st_size <= 800 for path in index_files)
 
 
 def test_indexes_save_load_and_rebuild(tmp_path):
@@ -117,3 +121,19 @@ def test_file_integrity_report_and_index_checkpoint(tmp_path):
     assert report["valid"] is True
     assert report["oversized"] == []
     assert (tmp_path / "indexes/manifest.json").is_file()
+
+
+
+def test_stale_index_is_rebuilt_after_unsaved_primary_append(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    manager.store_entity(entity())
+    manager.save_indexes()
+
+    # Simulate a process ending after a primary append but before index checkpoint.
+    manager.storage.append_jsonl(
+        "data/lvl4_modules/entities", "entities",
+        entity("entity:module:late", "late")
+    )
+    reopened = WOTDataV2Manager(tmp_path)
+    assert reopened.get_record("entity:module:late") is not None
+    assert len(reopened.find_by_type("module")) == 2
