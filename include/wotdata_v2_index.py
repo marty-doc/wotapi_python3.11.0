@@ -94,7 +94,7 @@ class WOTDataIndex:
             payload = (json.dumps(
                 {"schema_version": 1, "entries": items},
                 ensure_ascii=False, sort_keys=True, indent=2
-            ) + "\\n").encode("utf-8")
+            ) + "\n").encode("utf-8")
             if len(payload) <= self.storage.max_file_size:
                 parts.append(items)
                 return
@@ -134,6 +134,20 @@ class WOTDataIndex:
         manifest = self.storage.read_json(f"{directory}/manifest.json")
         if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
             return 0
+        expected = manifest.get("source_shards")
+        if not isinstance(expected, list):
+            return 0
+        actual = []
+        for base_name in ("data", "scan_runs"):
+            base = self.storage.resolve(base_name)
+            if base.exists():
+                for shard in sorted(base.rglob("*.jsonl")):
+                    actual.append({
+                        "path": shard.relative_to(self.storage.root).as_posix(),
+                        "size": shard.stat().st_size,
+                    })
+        if actual != expected:
+            return 0
         self.clear()
         count = 0
         for part_name in manifest.get("parts", []):
@@ -149,5 +163,8 @@ class WOTDataIndex:
                     entry.get("path", ""), entry.get("line", 0)
                 )
                 count += 1
+        if count != manifest.get("entry_count"):
+            self.clear()
+            return 0
         self._dirty = False
         return count
