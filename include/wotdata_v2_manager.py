@@ -88,7 +88,7 @@ class WOTDataV2Manager:
         path, target_line = location
         for line, record in self.storage.iter_jsonl(path):
             if line == target_line:
-                return record
+                return record if record.get("id") == record_id else None
         return None
 
     def iter_records(self, record_type: str | None = None) -> Iterator[dict[str, Any]]:
