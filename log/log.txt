@@ -1,25 +1,4 @@
-2026-12-24 16:24:02,845 INFO [wotapi] Application initialized; WOTDATA manager PID=6992
-2026-12-24 17:01:10,317 INFO [wotapi] Application initialized; WOTDATA manager PID=4484
-2026-12-24 17:55:39,528 INFO [wotapi] Application initialized; WOTDATA manager PID=4884
-2026-12-24 21:49:11,271 INFO [wotapi] Application initialized; WOTDATA manager PID=8272
-2026-12-24 23:13:07,904 INFO [wotapi] Application initialized; WOTDATA manager PID=13308
-2026-12-24 23:15:53,350 INFO [wotapi] Application initialized; WOTDATA manager PID=10260
-2026-12-24 23:42:00,845 INFO [wotapi] Application initialized; WOTDATA manager PID=9916
-2026-12-25 00:01:48,603 INFO [wotapi] Application initialized; WOTDATA manager PID=5700
-2026-12-25 10:45:54,837 INFO [wotapi] Application initialized; WOTDATA manager PID=15996
-2026-12-25 10:52:05,872 INFO [wotapi] Application initialized; WOTDATA manager PID=2300
-2026-12-25 10:52:17,966 INFO [wotapi] Application initialized; WOTDATA manager PID=3852
-2026-12-25 12:09:43,378 INFO [wotapi] Application initialized; WOTDATA manager PID=13432
-2026-12-25 13:41:59,715 INFO [wotapi] Application initialized; WOTDATA manager PID=5016
-2026-12-25 13:43:15,348 INFO [wotapi] Application initialized; WOTDATA manager PID=4784
-2026-12-25 18:54:15,679 INFO [wotapi] Application initialized; WOTDATA manager PID=12244
-2026-12-26 12:21:14,284 INFO [wotapi] Application initialized; WOTDATA manager PID=10428
-2026-12-26 12:50:13,807 INFO [wotapi] Application initialized; WOTDATA manager PID=2260
-2026-12-26 13:02:35,794 INFO [wotapi] Application initialized; WOTDATA manager PID=1648
-2026-12-26 13:35:51,054 INFO [wotapi] Application initialized; WOTDATA manager PID=13924
-2026-12-26 13:35:52,873 INFO [wotapi] Started independent Model editor process (pid=12300)
-2026-12-26 17:40:19,451 INFO [wotapi] Application initialized; WOTDATA manager PID=9436
-2026-12-26 19:09:28,028 INFO [wotapi] Application initialized; WOTDATA manager PID=4776
-2026-12-26 23:48:24,435 INFO [wotapi] Application initialized; WOTDATA manager PID=13868
-2026-12-26 23:49:32,745 INFO [wotapi] Application initialized; WOTDATA manager PID=9588
-2026-12-27 11:47:38,137 INFO [wotapi] Application initialized; WOTDATA manager PID=14964
+2026-12-27 16:59:26,382 INFO [wotapi] Application initialized; WOTDATA manager PID=12136
+2026-12-27 16:59:30,981 INFO [wotapi] Connected to in-game REPL: Connected to WoT BigWorld REPL. UTF-8 mode.
+2026-12-27 16:59:41,660 INFO [wotapi] Level scan requested: lvl1_architecture
+2026-12-27 17:00:51,614 INFO [wotapi] Level scan completed: lvl1_architecture; {'level': 'lvl1_architecture', 'observations': 580, 'records': 580, 'failed_probes': 0, 'persistence_errors': 0, 'operations': ['capabilities', 'engine_api', 'engine_registries', 'import_system', 'loaded_modules', 'namespace_page', 'resource_api', 'runtime_health', 'sys_path'], 'complete': True, 'operation_counts': {'runtime_health': 1, 'sys_path': 1, 'loaded_modules': 43, 'engine_api': 1, 'namespace_page': 11, 'capabilities': 1, 'engine_registries': 516, 'import_system': 5, 'resource_api': 1}, 'refreshed': False, 'next_level': 'lvl2_components', 'level_status': 'COMPLETE', 'status': {'state': 'BUSY', 'active_level': 'lvl2_components', 'level_index': 1, 'levels': {'lvl1_architecture': 'COMPLETE', 'lvl2_components': 'READY', 'lvl3_packages': 'LOCKED', 'lvl4_modules': 'LOCKED', 'lvl5_types': 'LOCKED', 'lvl6_members': 'LOCKED', 'lvl7_objects': 'LOCKED', 'lvl8_implementation': 'LOCKED'}, 'task': {'level': 'lvl1_architecture'}, 'last_error': None, 'repl': {'connected': True, 'sequence': 580, 'transport': 'TCPREPLTransport'}}}

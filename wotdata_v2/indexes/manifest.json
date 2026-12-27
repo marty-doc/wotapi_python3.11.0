@@ -1,0 +1,22 @@
+{
+  "entry_count": 1162,
+  "index": "entity_lookup",
+  "parts": [
+    "indexes/entity_lookup_0001.json"
+  ],
+  "schema_version": 1,
+  "source_shards": [
+    {
+      "path": "data/lvl1_architecture/entities/entities_0001.jsonl",
+      "size": 240910
+    },
+    {
+      "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl",
+      "size": 4570890
+    },
+    {
+      "path": "scan_runs/history/scan_runs_0001.jsonl",
+      "size": 848
+    }
+  ]
+}
