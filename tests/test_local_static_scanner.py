@@ -5,20 +5,20 @@ def build_res(root):
     package = root / "scripts" / "client" / "pkg"
     package.mkdir(parents=True)
     (package / "__init__.py").write_text(
-        "class PackageType(object):\\n    pass\\n", encoding="utf-8"
+        "class PackageType(object):\n    pass\n", encoding="utf-8"
     )
     (package / "mod.py").write_text(
-        "import os\\n"
-        "class Vehicle(object):\\n"
-        "    marker = 1\\n"
-        "    def drive(self, speed):\\n"
-        "        return speed\\n"
-        "def create_vehicle():\\n"
-        "    vehicle = Vehicle()\\n"
-        "    return vehicle\\n",
+        "import os\n"
+        "class Vehicle(object):\n"
+        "    marker = 1\n"
+        "    def drive(self, speed):\n"
+        "        return speed\n"
+        "def create_vehicle():\n"
+        "    vehicle = Vehicle()\n"
+        "    return vehicle\n",
         encoding="utf-8",
     )
-    (package / "mod.pyc").write_bytes(b"\\x03\\xf3\\r\\ncompiled")
+    (package / "mod.pyc").write_bytes(b"\x03\xf3\r\ncompiled")
     (package / "layout.xml").write_text(
         "<layout><panel/><panel/></layout>", encoding="utf-8"
     )
