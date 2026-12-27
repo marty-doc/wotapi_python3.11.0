@@ -11,7 +11,6 @@ import time
 import traceback
 
 from .manager_protocol import worker_loop, make_message, validate_message
-from .wotdata_manager import WOTDataManager
 from .wotdata_v2_manager import WOTDataV2Manager
 from .wotdata_v2_scanner import WOTDataV2ScannerWriter
 from .wotscaner_manager import WoTScannerManager
@@ -19,20 +18,9 @@ from .repl_tcp_transport import TCPREPLTransport
 
 
 DATA_OPERATIONS = frozenset((
-    "counts", "stats", "read_page", "read_page_by_type",
-    "read_page_by_type_cursor", "append_record", "append_records",
-    "write_document", "read_document", "search", "get_record",
-    "update_record", "delete_record", "find_related", "validate",
-    "rebuild_indexes", "export_jsonl", "import_jsonl", "group_counts",
-    "health", "upsert_record", "find_duplicates", "remove_document",
-    "build_scan_record", "record_ids", "add_relation", "find_by_relation",
-    "read_scan_state", "write_scan_state",
-    "build_entity", "build_evidence", "build_relation",
-    "store_entity", "store_evidence", "store_relation",
     "v2_start_scan_run", "v2_finish_scan_run", "v2_store_observation",
-    "v2_read_progress", "v2_write_progress",
-    "v2_group_counts", "v2_read_page_by_type_cursor",
-    "v2_read_resume_checkpoints",
+    "v2_read_progress", "v2_write_progress", "v2_group_counts",
+    "v2_read_page_by_type_cursor", "v2_read_resume_checkpoints",
 ))
 
 
@@ -47,14 +35,10 @@ def _logger(name):
     return logger
 
 
-def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
-                        v2_root=None):
-    """Own legacy and v2 WOTDATA roots in one single-writer process."""
+def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None):
+    """Own the one unified WOTDATA v2 root in a single-writer process."""
     logger = _logger("wotapi.data.worker")
-    # Keep the legacy store available for explicit compatibility reads, but do
-    # not initialize or write it as part of the v2 scanner startup.
-    manager = WOTDataManager(root, logger=logger)
-    v2_path = Path(v2_root) if v2_root else Path(root).resolve().parent / "wotdata_v2"
+    v2_path = Path(root).resolve()
     v2_path.mkdir(parents=True, exist_ok=True)
     manifest_path = v2_path / "manifest.json"
     if not manifest_path.exists():
@@ -67,9 +51,10 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
 
     def handle(kind, payload):
         if kind == "HEALTH":
-            return manager.health()
+            return {"root": str(v2_path), "format_version": 2,
+                    "valid": v2_manager.validate_files().get("valid", False)}
         if kind == "INITIALIZE":
-            return manager.initialize()
+            return {"initialized": True, "root": str(v2_path)}
         if kind != "CALL":
             raise ValueError("Unsupported data-manager command: %s" % kind)
         operation = payload.get("operation")
@@ -95,7 +80,10 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
             return v2_writer.read_page_by_type_cursor(*args, **kwargs)
         if operation == "v2_read_resume_checkpoints":
             return v2_writer.read_resume_checkpoints(*args, **kwargs)
-        return getattr(manager, operation)(*args, **kwargs)
+        raise ValueError(
+            "Legacy WOTDATA operation is disabled in the unified database: %s"
+            % operation
+        )
 
     try:
         running = True
@@ -138,7 +126,6 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
                     {"error": repr(exc), "traceback": traceback.format_exc()},
                     "wotdata_manager"))
     finally:
-        manager.close()
         v2_manager.close()
 
 
@@ -182,7 +169,7 @@ class ScannerDataProxy:
 
 def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
                            connect_timeout=5.0, data_inbox=None,
-                           data_reply_queue=None):
+                           data_reply_queue=None, local_res_root=None):
     """Own the REPL socket and scanner in a separate process."""
     logger = _logger("wotapi.scanner.worker")
     transport = TCPREPLTransport(host, port, connect_timeout)
@@ -195,8 +182,8 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
             "EVENT", payload=event, component="wotscaner_manager"))
 
     manager = WoTScannerManager(
-        data_manager=data_proxy, data_v2_manager=data_proxy, logger=logger,
-        event_callback=scanner_event)
+        data_manager=None, data_v2_manager=data_proxy, logger=logger,
+        event_callback=scanner_event, local_res_root=local_res_root)
 
     def handle(kind, payload):
         if kind in ("HEALTH", "STATUS"):

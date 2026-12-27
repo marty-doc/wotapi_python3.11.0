@@ -15,22 +15,11 @@ from .wotdata_schema import (
     make_entity, make_evidence, make_relation,
     validate_entity, validate_evidence, validate_relation,
 )
+from .research_levels import LEVELS
 
 
 MAX_FILE_BYTES = 99 * 1000 * 1000
 ALLOWED_EXTENSIONS = ('.md', '.json', '.jsonl')
-
-
-LEVELS = (
-    "lvl1_architecture",
-    "lvl2_components",
-    "lvl3_packages",
-    "lvl4_modules",
-    "lvl5_types",
-    "lvl6_members",
-    "lvl7_objects",
-    "lvl8_implementation",
-)
 
 
 class WOTDataTools:

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "active_level": "lvl1_architecture",
+  "levels": {
+    "lvl1_architecture": {
+      "status": "READY",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl2_components": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl3_packages": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl4_modules": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl5_types": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl6_members": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl7_objects": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    },
+    "lvl8_implementation": {
+      "status": "LOCKED",
+      "records": 0,
+      "completed_at": null,
+      "last_error": null
+    }
+  },
+  "updated_at": null
+}

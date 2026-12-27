@@ -1,175 +1,124 @@
-# Scanner research catalogue
+# Unified WoT scanner research catalogue
 
-This catalogue describes the live REPL research surface. The host application is
-Python 3.11; generated client-side probe source remains compatible with the
-WoT Python 2.7 runtime.
+The scanner has one eight-level research plan, one collector, and one WOTDATA
+root. Each level describes **what** is researched. Source adapters describe
+**where** evidence comes from. An analyzer extracts facts; the collector
+normalizes and persists them.
 
-## Execution policy
+- Host process: Python 3.11.
+- Game process: WoT Python 2.7.18.
+- Main source: serialized live REPL at 127.0.0.1:2222.
+- Static source: prepared project `res/` tree (read-only).
+- Storage: one WOTDATA v2 database at project-root `wotdata/`.
 
-1. Discovery is passive by default. The scanner reads objects already present in
-   `sys.modules`, existing namespaces and already-loaded engine APIs.
-2. Unloaded modules are candidates only. Import exactly one candidate with the
-   explicit `IMPORT_ONE` operation after reviewing its origin.
-3. REPL requests are serialized. Never issue concurrent commands to the client.
-4. Keep each response bounded. Persist pages and individual results as they are
-   received; do not accumulate a complete resource tree in client memory.
-5. Never invoke game callbacks, event handlers, properties, descriptors, or
-   arbitrary callables merely to inspect them.
-6. Resource inspection is read-only. Do not write, create, delete, save, or
-   mutate DataSection resources.
-7. Mark unavailable, failed, truncated and unverified evidence distinctly.
+## Evidence policy
 
-## Worker operations
+1. A local source declaration is not proof that a module is loaded.
+2. A REPL runtime observation is authoritative only for the captured client
+   session and moment.
+3. Preserve source kind, relative source path, operation, timestamp, status,
+   scanner version, and scan-run provenance.
+4. Match local and live facts by qualified name and origin. Do not collapse
+   conflicting observations. Record matched, local-only, live-only, and
+   conflicting states as derived analysis.
+5. Keep failed, partial, unavailable, truncated, and skipped results visible.
+   A missing observation is not proof of absence.
+6. Persist bounded pages as they arrive. Never accumulate the full resource
+   tree or all REPL results in client memory.
+7. Serialize every REPL request. Keep each command and response bounded.
+8. Never mutate game resources. Do not write, save, delete, or alter DataSection
+   resources.
+9. Never invoke arbitrary game callbacks, event handlers, functions, or
+   descriptors merely to inspect them. Do not evaluate properties.
+10. Imports execute module top-level code. Import candidates sequentially,
+    record each success/failure, and stop after the configured batch limit.
 
-| Operation | Purpose | Side effects |
+## Sources used together at every level
+
+| Source | What it contributes | What it cannot prove |
 |---|---|---|
-| `BASELINE` | Runtime capabilities, import paths, loaded modules, candidate and ResMgr discovery | Passive |
-| `CAPTURE_MODULES` | Snapshot current `sys.modules` | Passive |
-| `SCAN_MODULES` | Inspect loaded modules and discover candidates | Passive by default |
-| `IMPORT_ONE` | Import one reviewed module and record newly loaded dependencies | Controlled import |
-| `NATIVE_MODULE` | Inspect members of an already-loaded native/Python module | Passive namespace read |
-| `DESCRIPTOR` | Inspect descriptor protocol and property metadata without invoking it | Passive metadata read |
-| `FUNCTION_DETAIL` | Inspect function metadata, code object, arguments and optional bytecode | Passive metadata read |
-| `RESOURCE_PAGE` | Read one bounded page of children from an existing ResMgr directory | Read-only |
-| `IMPORT_SYSTEM` | Inspect meta-path hooks, path hooks and finder cache | Passive |
-| `RUNTIME_HEALTH` | Read GC counters, recursion limit and thread metadata | Passive |
-| `ENGINE_API` | Inventory already-loaded BigWorld and engine module exports | Passive |
-| `RESOURCE_API` | Discover ResMgr and DataSection method surfaces | Passive |
-| `ENGINE_TYPES` | Inspect loaded engine classes, bases, MRO, metaclasses and member names | Passive |
-| `ENGINE_REGISTRIES` | Find registry/component/event/callback-like namespace names | Passive |
-| `WOT_COMPONENTS` | Inspect loaded WoT component classes, inheritance, descriptors and bounded registry collections | Passive |
-| `WOT_RUNTIME_LINKS` | Inspect loaded event, callback, subscription and resource-loading interfaces | Passive |
-| `SCAN_LEVEL` | Execute the active semantic level plan, persist each observation, and advance only after a successful pass | Passive; unloaded imports remain disabled |
-| `runtime_objects_probe` | Summarize existing globals in selected WoT modules and exact built-in containers | Passive; no heap walk or descriptor evaluation |
-| `implementation_inventory_probe` | Capture loaded function code metadata and bounded bytecode representations | Passive; no callable execution |
-| `PACKED_DISCOVER` | Discover ResMgr and DataSection API | Passive metadata read |
-| `PACKED_INSPECT` | Inspect a bounded DataSection tree, preserving child index and duplicate names | Read-only |
+| `local_static` — project `res/` | File inventory, package/module paths, imports, AST classes, bases, methods, attributes, construction sites, function bodies and XML resource structure | That code is loaded, instantiated, registered, or executed |
+| `live_repl` — running WoT | Actual loaded modules, import system, BigWorld/ResMgr namespaces, native exports, runtime classes, members, objects, registrations and code objects | That every client file or every possible runtime state was observed |
+| `static_reference` — old projects/docs | Hints, historical behavior, codec/reference knowledge and candidate names | Current-client truth until independently confirmed |
 
-`SCAN_MODULES` accepts `max_modules` and `import_unloaded`. The latter defaults
-to false. A passive scan reports unloaded candidates as pending; it does not
-silently import them. Use `IMPORT_ONE` for an explicit import.
+The local scanner ignores `.zip` and `.tmp` files. In particular, it must not
+open or modify `res.zip` or zero-byte temporary files. Symlinks are not
+followed. The prepared `res/` tree is read-only.
 
-## Eight semantic research levels
+## Eight research levels
 
-| Level | Subject | Main evidence |
-|---|---|---|
-| 1 | Architecture and functional domains | Runtime capabilities, importers, engine namespaces, service roots |
-| 2 | Components, managers and services | Loaded module inventory, registrations and component relationships |
-| 3 | Packages and namespaces | Package paths, namespace paths, importer origins and child modules |
-| 4 | Python modules | Module namespaces, imports, origins, dependencies and native module exports |
-| 5 | Types | Classes, bases, MRO, metaclasses, enums and constants |
-| 6 | Members | Methods, properties, descriptors, signatures and attributes |
-| 7 | Runtime objects | Existing instances, types, instance dictionaries and bounded relationships |
-| 8 | Implementation | Code objects, constants, names, closures and bytecode |
+| Level | Research target | Local static evidence | Live REPL evidence |
+|---|---|---|---|
+| 1 — Architecture | Runtime and client architecture | Resource roots, file inventory, extension distribution | Python/runtime capabilities, sys.path, import hooks/cache, loaded modules, engine and resource API |
+| 2 — Components | Native engine and WoT components | Resource families, XML roots, DEF/XML inventories | BigWorld/ResMgr namespaces, native interface candidates, component registries, combined module inventory |
+| 3 — Packages | Packages and subpackages | `__init__.py`, package paths and hierarchy | Loaded package paths, importer origins and child package enumeration |
+| 4 — Modules | Python modules and dependencies | All source modules, pyc companions, imports and origins | Loaded modules, module namespaces, candidate discovery and controlled one-by-one imports |
+| 5 — Types | Classes, subclasses and MRO | Class declarations, bases, decorators and method names | Runtime classes, bases, MRO, metaclasses, engine types and component types |
+| 6 — Members | Attributes, methods and dunder members | Class methods and class attributes | Runtime member pages, descriptors, signatures, properties (metadata only) and inherited members |
+| 7 — Objects | Runtime instances and object links | Static construction sites, explicitly marked as candidates only | Existing module-global instances and bounded object/container summaries |
+| 8 — Implementation | Function and code implementation | Function signatures, decorators, docstrings, line spans, statement counts, closures/lambdas and source hashes | Loaded code objects, constants, names, free/cell vars, argument metadata and bounded bytecode |
 
-The levels are semantic depth, not separate resource categories. BigWorld,
-ResMgr, serialization, events and networking metadata can contribute evidence
-to multiple levels.
+A static construction site at Level 7 is never labelled a live instance.
+Runtime objects are confirmed only by REPL evidence.
 
-The GUI's `SCAN_LEVEL` command currently runs these passive plans in order:
-architecture probes at level 1; WoT component and runtime-link probes at level 2;
-loaded-package enumeration at level 3; loaded-module inventory at level 4;
-engine and WoT type inventories at level 5; runtime member/link metadata at level 6;
-selected module-global object summaries at level 7; and loaded function
-code-object metadata at level 8. Levels 7 and 8 are deliberately conservative:
-they do not walk the arbitrary GC heap, evaluate properties, invoke callables,
-or decompile every function. Their records must be treated as bounded observations,
-not proof that every live object or code path has been discovered.
+## REPL capabilities and controls
 
-## BigWorld / ResMgr research
+The REPL adapter supports:
 
-### Import system
+- bounded paging of `sys.modules`, importer cache, namespaces and engine
+  registries;
+- inspection of loaded Python and native module exports;
+- combined component/global inventory followed by deep class-member and
+  container pages;
+- package child enumeration through already-loaded packages;
+- explicit one-at-a-time module imports, with newly loaded dependencies
+  recorded and failures retained;
+- descriptor protocol metadata without invoking descriptors;
+- function argument/code-object metadata and optional bytecode disassembly;
+- read-only ResMgr directory and DataSection inspection with continuation
+  offsets, child indices, duplicate names and truncation metadata;
+- runtime health counters and bounded snapshots of existing objects.
 
-Inspect the live values of `sys.meta_path`, `sys.path_hooks`,
-`sys.path_importer_cache`, loaded module `__loader__`, `__file__` and
-package `__path__`. Discover candidate resources through ResMgr only when
-ResMgr is already loaded. Do not bootstrap the importer for discovery.
+Unloaded imports are enabled by the research configuration as a controlled
+sweep of at most 50 candidates per scan attempt. The scanner inspects already
+loaded modules first, then imports candidates sequentially. If candidates
+remain, Level 4 stays partial and the Continue action resumes from persisted
+module checkpoints. Failed imports remain visible; use the retry-failed option
+only when a retry is intended. Native extension candidates are recorded but
+are not imported through the Python resource importer.
 
-BigWorld's resource importer is a Python 2 PEP 302 mechanism. Static BigWorld
-source is a reference; the running WoT client remains the authority for actual
-runtime behavior.
+The scanner does not walk the arbitrary GC heap, retain frame objects, evaluate
+properties, invoke callbacks, or call arbitrary functions. These restrictions
+protect the game client from state mutation and excessive memory use.
 
-### DataSection and PackedSection
+## Persistence model
 
-PackedSection is a native DataSection implementation. Inspect through the
-DataSection interface rather than expecting a separately visible Python class.
+All sources use the same collector and the same WOTDATA root:
 
-Preserve child order and duplicates using child indices and `childName(index)`.
-Do not flatten sections into a dictionary. Record:
-- resource path, node name and concrete Python type;
-- child count, child index and child name;
-- typed values only when a specific safe read operation is explicitly selected;
-- per-field errors and truncation state;
-- binary length, digest and short preview rather than large binary payloads.
+- **Entity** — stable identity of a package, module, class, member, function,
+  resource, component or observation target.
+- **Evidence** — one source-specific observation, retaining source and status.
+- **Relation** — a directed relationship supported by evidence.
+- **ScanRun** — level run history, source coverage, counters and checkpoints.
 
-The current tree probe has bounded item and depth budgets. The directory page
-probe returns a `next_offset` for continuation. Call it again with the same
-directory and returned offset to continue; do not automatically crawl the
-entire VFS in one request.
+Evidence from different sources attaches to the same logical Entity when
+identity matches. Source-specific payloads remain separate. Evidence IDs are
+idempotent for unchanged local-static facts; REPL evidence is scoped to its
+scan run.
 
-## Evidence and relationships
+Primary data is stored as UTF-8 JSONL/JSON/Markdown files. Each data file is
+limited to 99,000,000 bytes; JSONL records are never split across shards.
+Indexes are rebuildable and are not the source of truth. Only the data-manager
+process writes WOTDATA.
 
-Every stored observation should retain:
-- source kind (`live_repl`, `static_reference`, or `local_resource`);
-- source path / qualified name;
-- observation timestamp and operation;
-- status (`discovered`, `inspected`, `partial`, `failed`, `skipped`);
-- confidence and truncation indicators;
-- error details where available.
+## Full-scan completion criteria
 
-Useful relationship types include `imports`, `defines`, `inherits`,
-`owns_component`, `registers_component`, `uses_descriptor`,
-`subscribes_to`, `callbacks_to`, `loads_resource`, `serializes_with`,
-`references` and `creates`.
+A level advances only after its required local and REPL phases finish without
+unresolved persistence errors. A bounded import batch with candidates remaining
+is partial, not complete. Unavailable sources and failed probes are recorded
+explicitly. The eight-level progression is sequential; completed levels can
+be refreshed without moving the frontier.
 
-A relationship inferred from static source must not be presented as a verified
-live runtime relationship.
-
-## Safety and load controls
-
-- Do not use unbounded recursive resource crawls.
-- Do not automatically import all candidates.
-- Do not evaluate properties or descriptors.
-- Do not enumerate the complete GC heap by default.
-- Do not retain frame objects or arbitrary object graphs.
-- Do not call functions to infer their behavior.
-- Do not write to game resources or trigger gameplay actions.
-- Keep REPL operations sequential and use small result pages.
-
-
-### WoT component model probe
-
-`WOT_COMPONENTS` checks only the listed modules that are already present in
-`sys.modules`. Its defaults target the component framework and examples found
-in the WoT reference scripts: `Component`, `ComponentController`,
-`ComponentDescriptor`, `AutoProperty`, `DynamicScriptComponent`,
-`ScriptComponent`, battleground component loading, and `PlayerAvatar`.
-
-The result records class bases and MRO, direct class namespace member types,
-descriptor protocol flags, and safe descriptor backing metadata such as
-`fieldName` / `allowedType`. It also summarizes bounded collection contents
-for globals whose names indicate components or registries (for example
-`AVATAR_COMPONENTS`). It does not instantiate components, invoke descriptors,
-read instance properties, execute registration functions, or import missing
-modules. Missing modules are reported explicitly rather than treated as absent
-from the client.
-
-
-### WoT runtime links probe
-
-`WOT_RUNTIME_LINKS` inspects already-loaded `BigWorld`, `Event`,
-`PlayerEvents`, `Avatar`, component framework modules, and the resource
-loading modules. It records:
-
-- event/callback/subscription/resource-loading names in module and class
-  namespaces;
-- method code metadata (source filename, first line and argument names) when
-  a Python function code object is directly available;
-- class bases and MRO for event and loader types;
-- bounded summaries of named registration/loader collections and known event
-  object types.
-
-The probe does not call event objects, register or unregister listeners, run
-callbacks, load resources, or inspect arbitrary instance graphs. It does not
-read callback subscriber lists from live instances. Missing modules are
-reported separately; static reference findings are not promoted to live facts.
+The new database starts empty in `wotdata/`. Historical records from the
+former legacy `wotdata/` and `wotdata_v2/` stores remain recoverable from Git
+history, but are not mixed into the new full-scan results.

@@ -14,7 +14,7 @@ class WOTDataV2ScannerWriter:
     workers call it through the data-manager IPC channel; they never write files.
     """
 
-    SCANNER = {"name": "WoT REPL Scanner", "version": "2.0"}
+    SCANNER = {"name": "WoT Unified Scanner", "version": "3.0"}
 
     def __init__(self, manager):
         self.manager = manager
@@ -26,6 +26,7 @@ class WOTDataV2ScannerWriter:
             "GlobalContainerPage": {},
             "RuntimeComponentInventory": {},
             "LoadedModulePage": {},
+            "Module": {},
         }
         relevant_entities = {}
         for entity in self.manager.iter_records("Entity"):
@@ -163,7 +164,8 @@ class WOTDataV2ScannerWriter:
     def store_observation(self, level: str, record_type: str,
                           qualified_name: str, operation: str,
                           data: dict[str, Any], status: str = "inspected",
-                          scan_run_id: str | None = None) -> dict[str, str]:
+                          scan_run_id: str | None = None,
+                          source: dict[str, Any] | None = None) -> dict[str, str]:
         if not isinstance(data, dict):
             data = {"items": data}
         entity_type = "observation_" + "".join(
@@ -197,14 +199,15 @@ class WOTDataV2ScannerWriter:
         evidence_status = status if status in {
             "discovered", "inspected", "partial", "unavailable", "failed"
         } else "inspected"
-        source = {
+        evidence_source = dict(source or {
             "kind": "live_repl",
             "runtime": "WoT Python 2.7",
             "operation": str(operation),
-        }
+        })
+        evidence_source.setdefault("operation", str(operation))
         evidence = make_evidence(
             entity_id=entity["id"],
-            source=source,
+            source=evidence_source,
             scanner=dict(self.SCANNER),
             level=level,
             data=dict(data),

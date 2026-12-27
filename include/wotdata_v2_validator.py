@@ -4,10 +4,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-LEVELS = {
-    "lvl1_architecture", "lvl2_components", "lvl3_packages", "lvl4_modules",
-    "lvl5_types", "lvl6_members", "lvl7_objects", "lvl8_implementation",
-}
+from .research_levels import LEVELS as RESEARCH_LEVELS
+
+LEVELS = set(RESEARCH_LEVELS)
 SOURCE_KINDS = {"live_repl", "local_static", "static_reference"}
 EVIDENCE_STATUSES = {"discovered", "inspected", "partial", "unavailable", "failed"}
 SCAN_STATUSES = {"running", "completed", "partial", "failed", "interrupted"}

@@ -57,8 +57,7 @@ def bootstrap():
         data_manager_worker, args=(str(data_root),),
         name="wotdata-manager", logger=logger)
     data_worker.scanner_reply_queue = data_worker.context.Queue()
-    data_worker.args = (str(data_root), data_worker.scanner_reply_queue,
-                        str(BASE / "wotdata_v2"))
+    data_worker.args = (str(data_root), data_worker.scanner_reply_queue)
     try:
         data_worker.start()
     except Exception:
@@ -83,7 +82,8 @@ class App:
                   int(repl_config.get("port", 2222)),
                   float(repl_config.get("connect_timeout", 5.0)),
                   self.data_worker.inbox,
-                  self.data_worker.scanner_reply_queue),
+                  self.data_worker.scanner_reply_queue,
+                  str(BASE / "res")),
             name="wotscaner-manager", logger=logger)
         try:
             self.scanner_worker.start()

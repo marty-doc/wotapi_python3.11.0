@@ -39,9 +39,13 @@
     "python_version": "2.7"
   },
   "research": {
-    "mode": "hybrid_local_and_repl",
+    "mode": "unified_local_static_and_live_repl",
     "ai_enabled": false,
-    "local_source_research": true
+    "local_source_research": true,
+    "scan_options": {
+      "import_unloaded": true,
+      "max_imports": 50
+    }
   },
   "ui": {
     "font_family": "Courier New",

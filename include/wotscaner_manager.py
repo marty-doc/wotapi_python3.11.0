@@ -3,7 +3,8 @@ import logging
 import time
 
 from .wotscaner_manager_tool import REPLTools
-from .wotdata_manager_tool import LEVELS
+from .research_levels import LEVELS
+from .local_static_scanner import LocalStaticScanner
 
 
 class ScannerStateError(RuntimeError):
@@ -14,12 +15,17 @@ class WoTScannerManager:
     """Own scan progression, validation, REPL serialization and result handoff."""
 
     def __init__(self, data_manager=None, repl_tools=None, logger=None,
-                 event_callback=None, data_v2_manager=None):
+                 event_callback=None, data_v2_manager=None, local_res_root=None):
         self.data = data_manager
         self.data_v2 = data_v2_manager
         self._active_scan_run_id = None
         self._active_scan_started_at = None
         self.repl = repl_tools or REPLTools()
+        self.local_source = (
+            LocalStaticScanner(local_res_root) if local_res_root else None
+        )
+        self._local_levels_scanned = set()
+        self._local_member_names = set()
         self.logger = logger or logging.getLogger("wotapi.scanner")
         self.event_callback = event_callback
         self.level_index = 0
@@ -206,15 +212,19 @@ class WoTScannerManager:
             raise ScannerStateError(result.get("error", "Module import probe failed"))
         return result.get("data")
 
-    def scan_module_inventory(self, max_modules=None, import_unloaded=False):
+    def scan_module_inventory(self, max_modules=None, import_unloaded=False,
+                              max_imports=0, resume=False,
+                              retry_failed_imports=False):
         """Study all loaded modules first, then import each unloaded candidate sequentially."""
         if self.current_task:
             raise ScannerStateError("Scanner is already executing a task")
         if max_modules is not None and int(max_modules) < 1:
             raise ValueError("max_modules must be positive")
-        if import_unloaded and max_modules is None:
-            raise ValueError(
-                "Explicit imports require a finite max_modules batch limit")
+        max_imports = int(max_imports or 0)
+        if max_imports < 0:
+            raise ValueError("max_imports cannot be negative")
+        if import_unloaded and max_imports < 1:
+            raise ValueError("Explicit imports require a positive max_imports batch limit")
         self.current_task = "module_inventory"
         self.last_error = None
         self.started_at = time.time()
@@ -228,11 +238,28 @@ class WoTScannerManager:
             "complete": False,
         }
         scanned = set()
+        saved_module_failures = set()
+        if resume and self.data_v2 is not None:
+            try:
+                saved_modules = self.data_v2.v2_read_resume_checkpoints(LEVELS[3])
+                for saved_row in saved_modules.get("Module", []):
+                    saved_data = saved_row.get("data") or {}
+                    saved_name = saved_data.get("name")
+                    if saved_name:
+                        if saved_data.get("import_ok"):
+                            scanned.add(str(saved_name))
+                        elif not retry_failed_imports:
+                            scanned.add(str(saved_name))
+                            saved_module_failures.add(str(saved_name))
+            except Exception:
+                self.logger.exception("Could not restore completed module checkpoints")
+        summary["failed_probes"] += len(saved_module_failures)
         loaded_names = set()
         queue = []
         queued = set()
         completed = 0
         total = 0
+        imported_count = 0
         owns_scan_run = (
             self.data_v2 is not None and self._active_scan_run_id is None
         )
@@ -318,7 +345,7 @@ class WoTScannerManager:
                                   "BigWorld resource importer does not load C extensions.",
                         "origins": candidate.get("origins", [])})
                     continue
-                if name not in loaded_names and import_unloaded:
+                if name not in loaded_names and import_unloaded and name not in scanned:
                     queue.append((name, "unloaded", True))
                     queued.add(name)
             summary["loaded_total"] = len(loaded)
@@ -326,10 +353,12 @@ class WoTScannerManager:
                 name for name in candidate_names
                 if name not in loaded_names
                 and not any(x.get("name") == name for x in summary["skipped"])])
-            total = len(loaded) + len(queue)
+            total = sum(1 for name in loaded if name not in scanned) + len(queue)
 
-            # Phase A: inspect every module already present in sys.modules.
+            # Phase A: inspect every not-yet-inspected module already in sys.modules.
             for name in loaded:
+                if name in scanned:
+                    continue
                 if max_modules is not None and completed >= int(max_modules):
                     break
                 scan_one(name, "loaded", False)
@@ -337,7 +366,9 @@ class WoTScannerManager:
             # Phase B: import and inspect one unloaded module at a time.
             # Modules loaded transitively by an import are inspected before the
             # next explicit import, and are never imported a second time.
-            while queue and (max_modules is None or completed < int(max_modules)):
+            while (queue and
+                   (max_modules is None or completed < int(max_modules)) and
+                   (not import_unloaded or imported_count < max_imports)):
                 name, phase, import_flag = queue.pop(0)
                 queued.discard(name)
                 if name in scanned:
@@ -346,6 +377,8 @@ class WoTScannerManager:
                     phase = "dependency_loaded"
                     import_flag = False
                 item = scan_one(name, phase, import_flag)
+                if phase == "unloaded" and import_flag:
+                    imported_count += 1
                 if item is not None and phase == "unloaded" and item.get("import_ok"):
                     # Re-enumerate the imported package's own __path__ using
                     # both pkgutil and the BigWorld resource filesystem.
@@ -379,15 +412,17 @@ class WoTScannerManager:
                 summary["failed_probes"] += 1
             summary["resource_discovery"] = data.get("resource_discovery", {})
             summary["processed"] = completed
+            summary["imports_attempted"] = imported_count
             summary["imports_pending"] = (
                 summary["unloaded_total"] if not import_unloaded else len(queue))
             summary["remaining"] = (
                 max(0, total - completed) + summary["imports_pending"])
-            summary["inventory_complete"] = True
+            summary["inventory_complete"] = (
+                completed >= total and (not import_unloaded or not queue))
             summary["complete"] = (
-                not summary["failed_probes"] and not summary["persistence_errors"]
-                and (not queue and (bool(import_unloaded) or summary["unloaded_total"] == 0)
-                     if max_modules is None else completed >= int(max_modules)))
+                not summary["failed_probes"] and
+                not summary["persistence_errors"] and
+                summary["inventory_complete"])
             self._emit("module_inventory_complete", **{
                 key: value for key, value in summary.items()
                 if key not in ("modules", "packed_section", "skipped")})
@@ -469,7 +504,7 @@ class WoTScannerManager:
             self.completed_at = time.time()
 
     def _persist_observation(self, level, record_type, qualified_name,
-                             operation, data, status="inspected"):
+                             operation, data, status="inspected", source=None):
         if self.data is None and self.data_v2 is None:
             raise ScannerStateError("WOTDATA manager is not attached")
         if not isinstance(data, dict):
@@ -477,17 +512,80 @@ class WoTScannerManager:
         if self.data_v2 is not None:
             # The v2 data-manager process is the only writer. Legacy WOTDATA is
             # intentionally not modified during the migration period.
+            scan_run_id = self._active_scan_run_id
+            if source and source.get("kind") == "local_static":
+                scan_run_id = None
             return self.data_v2.v2_store_observation(
                 level, record_type, qualified_name, operation, data, status,
-                self._active_scan_run_id)
+                scan_run_id, source)
         if self.data is not None:
             record = self.data.build_scan_record(
                 record_type, qualified_name, level,
-                source={"kind": "live_repl", "runtime": "WoT Python 2.7",
-                        "operation": operation},
+                source=source or {"kind": "live_repl", "runtime": "WoT Python 2.7",
+                                  "operation": operation},
                 data=data, status=status)
             return self.data.upsert_record(level, record)
         raise ScannerStateError("No WOTDATA writer is attached")
+
+    def _scan_local_source(self, level, summary):
+        """Collect prepared local res/ evidence into the same WOTDATA run."""
+        result = {"available": False, "observations": 0, "errors": 0}
+        if self.local_source is None or not self.local_source.available():
+            result["reason"] = "project res/ source is unavailable"
+            return result
+        result["available"] = True
+        if level in self._local_levels_scanned:
+            result["skipped"] = "already scanned in this process"
+            return result
+        self._emit("scan_progress", level=level, percent=3,
+                   message="Scanning prepared local res/ source")
+        try:
+            for item in self.local_source.scan_level(level):
+                if item.get("record_type") == "ClassMember":
+                    self._local_member_names.add(item.get("qualified_name"))
+                try:
+                    source = {
+                        "kind": "local_static",
+                        "path": item.get("source_path") or ".",
+                        "root": str(self.local_source.root),
+                    }
+                    self._persist_observation(
+                        level, item["record_type"], item["qualified_name"],
+                        item["operation"], item.get("data") or {},
+                        status=item.get("status", "discovered"), source=source)
+                    result["observations"] += 1
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["operations"].append(item["operation"])
+                except Exception:
+                    result["errors"] += 1
+                    summary["persistence_errors"] += 1
+                    self.logger.exception(
+                        "Could not persist local evidence for %s",
+                        item.get("qualified_name", "<unknown>"))
+                if result["observations"] and result["observations"] % 100 == 0:
+                    self._emit(
+                        "scan_progress", level=level,
+                        percent=min(8, 3 + result["observations"] // 1000),
+                        message="Local evidence: %d records" % result["observations"])
+            self._local_levels_scanned.add(level)
+        except Exception as exc:
+            result["error"] = repr(exc)
+            result["errors"] += 1
+            summary["failed_probes"] += 1
+            try:
+                self._persist_observation(
+                    level, "LocalSourceFailure", "local-res:" + level,
+                    "local_static_scan", {"error": repr(exc)},
+                    status="failed",
+                    source={"kind": "local_static", "path": "."})
+                summary["observations"] += 1
+                summary["records"] += 1
+            except Exception:
+                summary["persistence_errors"] += 1
+                self.logger.exception("Could not persist local source failure")
+            self.logger.exception("Local source scan failed for %s", level)
+        return result
 
     def _finish_v2_scan_run(self, status, summary, error=None):
         """Append a terminal ScanRun event; never mask the scan result."""
@@ -582,14 +680,17 @@ class WoTScannerManager:
             save_result(operation, record_type, name, result)
             self._emit("scan_progress", level=level, percent=percent,
                        message=operation)
+            return result
 
         try:
             if self.data_v2 is not None:
                 run_info = self.data_v2.v2_start_scan_run(
-                    level, {"options": options})
+                    level, {"options": options, "sources": ["local_static", "live_repl"]})
                 self._active_scan_run_id = run_info["scan_run_id"]
                 self._active_scan_started_at = run_info["started_at"]
                 self._persist_progress(level, "RUNNING")
+
+            summary["local_source"] = self._scan_local_source(level, summary)
 
             if level == LEVELS[0]:
                 plan = (
@@ -1093,7 +1194,10 @@ class WoTScannerManager:
                 self.current_task = None
                 module_summary = self.scan_module_inventory(
                     max_modules=options.get("max_modules"),
-                    import_unloaded=False)
+                    import_unloaded=bool(options.get("import_unloaded", False)),
+                    max_imports=options.get("max_imports", 0),
+                    resume=bool(options.get("resume", False)),
+                    retry_failed_imports=bool(options.get("retry_failed_imports", False)))
                 self.current_task = {"level": level}
                 self._persist_observation(
                     level, "ModuleInventorySummary", "loaded-module-inventory",
@@ -1123,13 +1227,77 @@ class WoTScannerManager:
                 run_probe("wot_components", "ComponentTypes",
                           "wot-component-types", self.repl.wot_component_probe(
                               max_classes=options.get("max_classes", 1000),
-                              max_members=options.get("max_members", 1000)), 92)
+                              max_members=options.get("max_members", 1000)), 72)
+                # Reuse Level 2's exact live class pages to create stable class
+                # entities at the semantic type level, where local AST classes
+                # are stored under the same qualified names.
+                if (self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved = self.data_v2.v2_read_resume_checkpoints(LEVELS[1])
+                    seen_runtime_classes = set()
+                    for page_row in saved.get("ClassMemberPage", []):
+                        page_data = page_row.get("data") or {}
+                        target = page_data.get("target")
+                        if not target or int(page_data.get("offset", 0) or 0) != 0:
+                            continue
+                        if target in seen_runtime_classes:
+                            continue
+                        seen_runtime_classes.add(target)
+                        self._persist_observation(
+                            level, "Class", target, "runtime_class_inventory",
+                            {
+                                "target": target,
+                                "class_type": page_data.get("class_type"),
+                                "bases": page_data.get("bases", []),
+                                "mro": page_data.get("mro", []),
+                                "total_members": page_data.get("total_members"),
+                                "runtime_confirmed": True,
+                                "source_level": LEVELS[1],
+                            })
+                        summary["observations"] += 1
+                        summary["records"] += 1
+                        summary["operations"].append("runtime_class_inventory")
+                self._emit("scan_progress", level=level, percent=96,
+                           message="Runtime class identities reconciled")
 
             elif level == LEVELS[5]:
                 run_probe("wot_runtime_links", "MemberInventory",
                           "runtime-members", self.repl.wot_runtime_links_probe(
                               max_classes=options.get("max_classes", 1000),
-                              max_members=options.get("max_members", 1000)), 90)
+                              max_members=options.get("max_members", 1000)), 72)
+                # Promote only members confirmed by both local source and the
+                # Level 2 live class-member pages into shared member entities.
+                if (self.data_v2 is not None and self._local_member_names and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved = self.data_v2.v2_read_resume_checkpoints(LEVELS[1])
+                    seen_live_members = set()
+                    for page_row in saved.get("ClassMemberPage", []):
+                        page_data = page_row.get("data") or {}
+                        target = page_data.get("target")
+                        if not target:
+                            continue
+                        for member in page_data.get("members", []):
+                            member_name = member.get("name")
+                            if not member_name:
+                                continue
+                            qualified = str(target) + "." + str(member_name)
+                            if (qualified not in self._local_member_names or
+                                    qualified in seen_live_members):
+                                continue
+                            seen_live_members.add(qualified)
+                            self._persist_observation(
+                                level, "ClassMember", qualified,
+                                "runtime_class_member", {
+                                    **member,
+                                    "owner": target,
+                                    "runtime_confirmed": True,
+                                    "source_level": LEVELS[1],
+                                })
+                            summary["observations"] += 1
+                            summary["records"] += 1
+                            summary["operations"].append("runtime_class_member")
+                self._emit("scan_progress", level=level, percent=96,
+                           message="Local and runtime members reconciled")
 
             elif level == LEVELS[6]:
                 summary["coverage"] = (
@@ -1147,11 +1315,83 @@ class WoTScannerManager:
                 summary["coverage"] = (
                     "Loaded Python function code objects and bounded bytecode "
                     "metadata; callables are never executed.")
-                run_probe("implementation_inventory", "ImplementationInventory",
-                          "loaded-function-code",
-                          self.repl.implementation_inventory_probe(
-                              max_modules=options.get("max_modules", 100),
-                              max_functions=options.get("max_functions", 800)), 94)
+                loaded_names = []
+                if (self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_inventory = self.data_v2.v2_read_resume_checkpoints(LEVELS[0])
+                    for saved_page in sorted(
+                            saved_inventory.get("LoadedModulePage", []),
+                            key=lambda row: int((row.get("data") or {}).get("page_index", 0))):
+                        for module_row in (saved_page.get("data") or {}).get("items", []):
+                            module_name = (
+                                module_row.get("name") if isinstance(module_row, dict)
+                                else module_row)
+                            if module_name and module_name not in loaded_names:
+                                loaded_names.append(str(module_name))
+                if not loaded_names:
+                    loaded_result = self.repl.run_probe(self.repl.loaded_module_names_probe())
+                    if loaded_result.get("ok"):
+                        loaded_names = list(loaded_result.get("data") or [])
+
+                batch_counter = [0]
+                def scan_implementation_batch(module_batch):
+                    batch_number = batch_counter[0]
+                    batch_counter[0] += 1
+                    label = "loaded-function-code-page-%05d" % batch_number
+                    result = run_probe(
+                        "implementation_inventory",
+                        "ImplementationInventory", label,
+                        self.repl.implementation_inventory_probe(
+                            module_batch, max_modules=max(1, len(module_batch)),
+                            max_functions=options.get("max_functions_per_batch", 1000)),
+                        min(94, 72 + int(22.0 * (batch_number + 1) /
+                                          max(1, (len(loaded_names) + 19) // 20))))
+                    if not result.get("ok"):
+                        return
+                    data = result.get("data") or {}
+                    if data.get("truncated") and len(module_batch) > 1:
+                        midpoint = max(1, len(module_batch) // 2)
+                        scan_implementation_batch(module_batch[:midpoint])
+                        scan_implementation_batch(module_batch[midpoint:])
+                        return
+                    if data.get("truncated"):
+                        summary["failed_probes"] += 1
+                        summary.setdefault("truncated_modules", []).append(module_batch[0])
+                    for function in data.get("functions", []):
+                        qualified = function.get("name")
+                        if not qualified:
+                            continue
+                        self._persist_observation(
+                            level, "Function", qualified,
+                            "runtime_function_implementation", function)
+                        summary["observations"] += 1
+                        summary["records"] += 1
+                        summary["operations"].append("runtime_function_implementation")
+
+                if loaded_names:
+                    for batch_number, offset in enumerate(range(0, len(loaded_names), 20)):
+                        scan_implementation_batch(loaded_names[offset:offset + 20])
+                else:
+                    implementation_result = run_probe(
+                        "implementation_inventory", "ImplementationInventory",
+                        "loaded-function-code",
+                        self.repl.implementation_inventory_probe(
+                            max_modules=options.get("max_modules", 300),
+                            max_functions=options.get("max_functions", 2000)), 94)
+                    if implementation_result.get("ok"):
+                        for function in (implementation_result.get("data") or {}).get(
+                                "functions", []):
+                            qualified = function.get("name")
+                            if qualified:
+                                self._persist_observation(
+                                    level, "Function", qualified,
+                                    "runtime_function_implementation", function)
+                                summary["observations"] += 1
+                                summary["records"] += 1
+                                summary["operations"].append(
+                                    "runtime_function_implementation")
+                self._emit("scan_progress", level=level, percent=96,
+                           message="Runtime function code objects reconciled")
 
             summary["operation_counts"] = dict(
                 (operation, summary["operations"].count(operation))
