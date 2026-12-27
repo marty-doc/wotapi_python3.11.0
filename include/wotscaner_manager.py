@@ -493,6 +493,7 @@ class WoTScannerManager:
         """Append a terminal ScanRun event; never mask the scan result."""
         if self.data_v2 is None or not self._active_scan_run_id:
             return
+        finished = False
         try:
             self.data_v2.v2_finish_scan_run(
                 self._active_scan_run_id, summary["level"],
@@ -506,13 +507,13 @@ class WoTScannerManager:
                 },
                 error,
             )
+            finished = True
         except Exception:
             self.logger.exception("Could not persist terminal ScanRun event")
-        finally:
+        if finished:
             self._active_scan_run_id = None
             self._active_scan_started_at = None
-            # Remove the active-run pointer only after the terminal event was
-            # attempted, so a crash before this checkpoint remains recoverable.
+            # Clear the pointer only after the terminal event is durable.
             self._persist_progress(
                 summary["level"], self.level_states.get(summary["level"]),
                 records=summary.get("records"),
