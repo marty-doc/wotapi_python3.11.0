@@ -2,6 +2,654 @@
   "entries": [
     {
       "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-ARENA_BONUS_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 3,
+      "name": "Account-ARENA_BONUS_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-ARENA_GUI_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 4,
+      "name": "Account-ARENA_GUI_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-Account-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 5,
+      "name": "Account-Account-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-AccountInputHandler-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 6,
+      "name": "Account-AccountInputHandler-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-BattlePassManager-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 7,
+      "name": "Account-BattlePassManager-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-ClientChat-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 8,
+      "name": "Account-ClientChat-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-ClientGlobalMap-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 9,
+      "name": "Account-ClientGlobalMap-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-ClientUnitBrowser-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 10,
+      "name": "Account-ClientUnitBrowser-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-DogTags-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 11,
+      "name": "Account-DogTags-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-EVENT_CLIENT_DATA-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 12,
+      "name": "Account-EVENT_CLIENT_DATA-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-FestivityManager-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 13,
+      "name": "Account-FestivityManager-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-GiftSystem-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 14,
+      "name": "Account-GiftSystem-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-IConnectionManager-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 15,
+      "name": "Account-IConnectionManager-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-IHangarSpace-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 16,
+      "name": "Account-IHangarSpace-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-ILobbyContext-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 17,
+      "name": "Account-ILobbyContext-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-PREBATTLE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 18,
+      "name": "Account-PREBATTLE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-PetSystem-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 19,
+      "name": "Account-PetSystem-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-PlayerAccount-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 20,
+      "name": "Account-PlayerAccount-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-QUEUE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 21,
+      "name": "Account-QUEUE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-RangeStreamIDCallbacks-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 22,
+      "name": "Account-RangeStreamIDCallbacks-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:Account-prbEntityProperty-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 23,
+      "name": "Account-prbEntityProperty-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountBattleRoyaleComponent-AccountBattleRoyaleComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 25,
+      "name": "AccountBattleRoyaleComponent-AccountBattleRoyaleComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountBattleRoyaleComponent-BaseAccountExtensionComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 26,
+      "name": "AccountBattleRoyaleComponent-BaseAccountExtensionComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountBattleRoyaleComponent-QUEUE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 27,
+      "name": "AccountBattleRoyaleComponent-QUEUE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountBattleRoyaleTournamentComponent-AccountBattleRoyaleTournamentComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 29,
+      "name": "AccountBattleRoyaleTournamentComponent-AccountBattleRoyaleTournamentComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountBattleRoyaleTournamentComponent-IBattleRoyaleTournamentController-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 30,
+      "name": "AccountBattleRoyaleTournamentComponent-IBattleRoyaleTournamentController-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountCommands-BUY_VEHICLE_FLAG-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 31,
+      "name": "AccountCommands-BUY_VEHICLE_FLAG-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountCommands-VEHICLE_EXTRA_SETTING_FLAG-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 32,
+      "name": "AccountCommands-VEHICLE_EXTRA_SETTING_FLAG-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountCommands-VEHICLE_SETTINGS_FLAG-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 33,
+      "name": "AccountCommands-VEHICLE_SETTINGS_FLAG-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountComp7Component-AccountComp7Component-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 35,
+      "name": "AccountComp7Component-AccountComp7Component-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountComp7Component-BaseAccountExtensionComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 36,
+      "name": "AccountComp7Component-BaseAccountExtensionComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountComp7Component-QUEUE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 37,
+      "name": "AccountComp7Component-QUEUE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountComp7LightComponent-AccountComp7LightComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 39,
+      "name": "AccountComp7LightComponent-AccountComp7LightComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountComp7LightComponent-BaseAccountExtensionComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 40,
+      "name": "AccountComp7LightComponent-BaseAccountExtensionComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountComp7LightComponent-QUEUE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 41,
+      "name": "AccountComp7LightComponent-QUEUE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountFairplayComponent-AccountFairplayComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 43,
+      "name": "AccountFairplayComponent-AccountFairplayComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountFunRandomComponent-AccountFunRandomComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 45,
+      "name": "AccountFunRandomComponent-AccountFunRandomComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountFunRandomComponent-BaseAccountExtensionComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 46,
+      "name": "AccountFunRandomComponent-BaseAccountExtensionComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountFunRandomComponent-QUEUE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 47,
+      "name": "AccountFunRandomComponent-QUEUE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountPBHComponent-AccountPBHComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 49,
+      "name": "AccountPBHComponent-AccountPBHComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountPBHComponent-ScriptComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 50,
+      "name": "AccountPBHComponent-ScriptComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountUnitAPI-CLIENT_UNIT_CMD-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 51,
+      "name": "AccountUnitAPI-CLIENT_UNIT_CMD-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountUnitAPI-PREBATTLE_TYPE-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 52,
+      "name": "AccountUnitAPI-PREBATTLE_TYPE-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccountUnitAPI-UnitClientAPI-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 53,
+      "name": "AccountUnitAPI-UnitClientAPI-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-AccuracyStacksController-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 55,
+      "name": "AccuracyStacksController-AccuracyStacksController-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-AccuracyStacksState-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 56,
+      "name": "AccuracyStacksController-AccuracyStacksState-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-IMechanicComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 57,
+      "name": "AccuracyStacksController-IMechanicComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-IMechanicStatesComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 58,
+      "name": "AccuracyStacksController-IMechanicStatesComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-VehicleDynamicComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 59,
+      "name": "AccuracyStacksController-VehicleDynamicComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-VehicleMechanicKey-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 60,
+      "name": "AccuracyStacksController-VehicleMechanicKey-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AccuracyStacksController-VehicleMechanicKeys-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 61,
+      "name": "AccuracyStacksController-VehicleMechanicKeys-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AdventCalendarAccountComponent-AdventCalendarAccountComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 63,
+      "name": "AdventCalendarAccountComponent-AdventCalendarAccountComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AdventCalendarAccountComponent-BaseAccountExtensionComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 64,
+      "name": "AdventCalendarAccountComponent-BaseAccountExtensionComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AdventCalendarHOPersonality-PurchaseDialogView-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 65,
+      "name": "AdventCalendarHOPersonality-PurchaseDialogView-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-AffectComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 69,
+      "name": "AffectComponent-AffectComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-AffectComponentsSystem-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 70,
+      "name": "AffectComponent-AffectComponentsSystem-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-BREvents-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 71,
+      "name": "AffectComponent-BREvents-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-FireCircleAffectComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 72,
+      "name": "AffectComponent-FireCircleAffectComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-IBattleDynamicObjectsCache-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 73,
+      "name": "AffectComponent-IBattleDynamicObjectsCache-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-IBattleSessionProvider-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 74,
+      "name": "AffectComponent-IBattleSessionProvider-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-RepairAffectComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 75,
+      "name": "AffectComponent-RepairAffectComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AffectComponent-TrapAffectComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 76,
+      "name": "AffectComponent-TrapAffectComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AnimationSequence-Loader-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 77,
+      "name": "AnimationSequence-Loader-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AnimationSequence-ModelAnimator-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 78,
+      "name": "AnimationSequence-ModelAnimator-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AnimationSequence-PyDynamicModelObjectData-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 79,
+      "name": "AnimationSequence-PyDynamicModelObjectData-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AnimationSequence-PyParticleObjectData-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 80,
+      "name": "AnimationSequence-PyParticleObjectData-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AnimationSequence-SequenceBuilder-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 81,
+      "name": "AnimationSequence-SequenceBuilder-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AnimationSequence-StateMachineBuilder-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 82,
+      "name": "AnimationSequence-StateMachineBuilder-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-CallbackDelayer-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 83,
+      "name": "ApplicationPoint-CallbackDelayer-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-FEEDBACK_EVENT_ID-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 84,
+      "name": "ApplicationPoint-FEEDBACK_EVENT_ID-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-GRAPHICS-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 85,
+      "name": "ApplicationPoint-GRAPHICS-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-IBattleSessionProvider-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 86,
+      "name": "ApplicationPoint-IBattleSessionProvider-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-List-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 87,
+      "name": "ApplicationPoint-List-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-OmniLightComponent-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 88,
+      "name": "ApplicationPoint-OmniLightComponent-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-_ApplicationPointEffect-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 89,
+      "name": "ApplicationPoint-_ApplicationPointEffect-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7ApplicationPointEffect-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 90,
+      "name": "ApplicationPoint-_Comp7ApplicationPointEffect-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7IlluminationFlareApplicationPointEffect-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 91,
+      "name": "ApplicationPoint-_Comp7IlluminationFlareApplicationPointEffect-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7ReconApplicationPointEffect-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 92,
+      "name": "ApplicationPoint-_Comp7ReconApplicationPointEffect-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7RedLineApplicationPointEffect-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 93,
+      "name": "ApplicationPoint-_Comp7RedLineApplicationPointEffect-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AreaDestructibles-DestructiblesManager-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 94,
+      "name": "AreaDestructibles-DestructiblesManager-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_classmemberpage:AreaDestructibles-_DestructiblesAnimator-members-0000",
+      "kind": "observation_classmemberpage",
+      "line": 95,
+      "name": "AreaDestructibles-_DestructiblesAnimator-members-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "entity:observation_engineapi:BigWorld",
       "kind": "observation_engineapi",
       "line": 4,
@@ -4138,6 +4786,110 @@
     },
     {
       "entity_id": null,
+      "id": "entity:observation_failedprobe:level:lvl2_components",
+      "kind": "observation_failedprobe",
+      "line": 96,
+      "name": "level:lvl2_components",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountBattleRoyaleComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 24,
+      "name": "AccountBattleRoyaleComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountBattleRoyaleTournamentComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 28,
+      "name": "AccountBattleRoyaleTournamentComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountComp7Component-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 34,
+      "name": "AccountComp7Component-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountComp7LightComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 38,
+      "name": "AccountComp7LightComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountFairplayComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 42,
+      "name": "AccountFairplayComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountFunRandomComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 44,
+      "name": "AccountFunRandomComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccountPBHComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 48,
+      "name": "AccountPBHComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AccuracyStacksController-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 54,
+      "name": "AccuracyStacksController-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AdventCalendarAccountComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 62,
+      "name": "AdventCalendarAccountComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AffectComponent-_ZONE_ACTIVATE_EVENT_-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 66,
+      "name": "AffectComponent-_ZONE_ACTIVATE_EVENT_-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AffectComponent-_ZONE_DEACTIVATE_EVENT_-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 67,
+      "name": "AffectComponent-_ZONE_DEACTIVATE_EVENT_-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_globalcontainerpage:AffectComponent-__builtins__-items-0000",
+      "kind": "observation_globalcontainerpage",
+      "line": 68,
+      "name": "AffectComponent-__builtins__-items-0000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "entity:observation_importarchitecture:sys.path",
       "kind": "observation_importarchitecture",
       "line": 2,
@@ -4618,6 +5370,14 @@
     },
     {
       "entity_id": null,
+      "id": "entity:observation_nativeinterfacecandidates:native-interface-reference",
+      "kind": "observation_nativeinterfacecandidates",
+      "line": 1,
+      "name": "native-interface-reference",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "entity:observation_resourceapi:ResMgr",
       "kind": "observation_resourceapi",
       "line": 5,
@@ -4631,6 +5391,14 @@
       "line": 1,
       "name": "runtime",
       "path": "data/lvl1_architecture/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_runtimecomponentinventory:component-runtime-page-00000",
+      "kind": "observation_runtimecomponentinventory",
+      "line": 2,
+      "name": "component-runtime-page-00000",
+      "path": "data/lvl2_components/entities/entities_0001.jsonl"
     },
     {
       "entity_id": null,
@@ -4663,6 +5431,14 @@
       "line": 462,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AreaDestructibles-DestructiblesManager-members-0000",
+      "id": "evidence:00d20766a6fb3167606602495b8d111d",
+      "kind": "Evidence",
+      "line": 94,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_namespacepage:Keys-page-0001",
@@ -4809,6 +5585,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-PlayerAccount-members-0000",
+      "id": "evidence:06fd92a31a80ad3c77af4dd9f9fa7938",
+      "kind": "Evidence",
+      "line": 20,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0274",
       "id": "evidence:0707efa7bd4e9ac0aecd1151f5ecefb8",
       "kind": "Evidence",
@@ -4887,6 +5671,14 @@
       "line": 146,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-ARENA_BONUS_TYPE-members-0000",
+      "id": "evidence:0bdf7426a2e764d09fb16e9fe1886ab1",
+      "kind": "Evidence",
+      "line": 3,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0108",
@@ -5081,12 +5873,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountFairplayComponent-AccountFairplayComponent-members-0000",
+      "id": "evidence:1538978a05c54245062b8d801fc61af7",
+      "kind": "Evidence",
+      "line": 43,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0278",
       "id": "evidence:15b3b23675d9ba7a7836f58abe9a5df3",
       "kind": "Evidence",
       "line": 284,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AnimationSequence-PyParticleObjectData-members-0000",
+      "id": "evidence:1615199e0af20c5bb508274567b9c2ee",
+      "kind": "Evidence",
+      "line": 80,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0187",
@@ -5177,6 +5985,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AdventCalendarAccountComponent-BaseAccountExtensionComponent-members-0000",
+      "id": "evidence:1c4c9464628793f83c27bc62ceca475f",
+      "kind": "Evidence",
+      "line": 64,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0148",
       "id": "evidence:1d61fcb0b57c7749cc499e6e0ce1f29f",
       "kind": "Evidence",
@@ -5209,6 +6025,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-ARENA_GUI_TYPE-members-0000",
+      "id": "evidence:1e3a7fa8b15668fbfb73af57ed0302e7",
+      "kind": "Evidence",
+      "line": 4,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0482",
       "id": "evidence:1e9c86de5197759a7d53a981d8c7aa9f",
       "kind": "Evidence",
@@ -5231,6 +6055,14 @@
       "line": 557,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-FireCircleAffectComponent-members-0000",
+      "id": "evidence:1f7128dd7d45fb8ae53baaf8a9ba398f",
+      "kind": "Evidence",
+      "line": 72,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0157",
@@ -5289,6 +6121,22 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_globalcontainerpage:AffectComponent-__builtins__-items-0000",
+      "id": "evidence:214d56eae5246a52e16c3123bc4993cf",
+      "kind": "Evidence",
+      "line": 68,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-IMechanicStatesComponent-members-0000",
+      "id": "evidence:21afb0a764bc509e2565c81424d028d4",
+      "kind": "Evidence",
+      "line": 58,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0033",
       "id": "evidence:220dcb7585a12aab6776952b8569ca8a",
       "kind": "Evidence",
@@ -5305,6 +6153,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-DogTags-members-0000",
+      "id": "evidence:227acb269f3fe83ae1362e8c20a58b66",
+      "kind": "Evidence",
+      "line": 11,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0206",
       "id": "evidence:23142d37255c29ed3a36d59d2d110073",
       "kind": "Evidence",
@@ -5319,6 +6175,14 @@
       "line": 42,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountBattleRoyaleComponent-AccountBattleRoyaleComponent-members-0000",
+      "id": "evidence:243f28aa47c3eaeb3d6d3da79496e2f2",
+      "kind": "Evidence",
+      "line": 25,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0226",
@@ -5345,6 +6209,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AreaDestructibles-_DestructiblesAnimator-members-0000",
+      "id": "evidence:25477dc705f7aa1d46b99761de66fc3e",
+      "kind": "Evidence",
+      "line": 95,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0357",
       "id": "evidence:254c78b2a93716f3eaa8ba85123db16b",
       "kind": "Evidence",
@@ -5359,6 +6231,14 @@
       "line": 187,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-List-members-0000",
+      "id": "evidence:2596db6d00ef72e2cff112f47b27ad1f",
+      "kind": "Evidence",
+      "line": 87,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_namespacepage:BigWorld-page-0002",
@@ -5401,6 +6281,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-VehicleDynamicComponent-members-0000",
+      "id": "evidence:28a85949935e773b9a40bafd73b87a1f",
+      "kind": "Evidence",
+      "line": 59,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0008",
       "id": "evidence:29569207766d85ee6dff6fae605a1ed1",
       "kind": "Evidence",
@@ -5433,6 +6321,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AnimationSequence-ModelAnimator-members-0000",
+      "id": "evidence:2ac7b7d84b88e3bbc00b52bbe718c21c",
+      "kind": "Evidence",
+      "line": 78,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0106",
       "id": "evidence:2bac71d84dd977bc792577d1a9bfa65b",
       "kind": "Evidence",
@@ -5447,6 +6343,14 @@
       "line": 203,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountComp7LightComponent-BaseAccountExtensionComponent-members-0000",
+      "id": "evidence:2c12cfb96131efc2f7712d6bf0a4f234",
+      "kind": "Evidence",
+      "line": 40,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0072",
@@ -5521,6 +6425,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-IBattleSessionProvider-members-0000",
+      "id": "evidence:2ed93d2980e71b065062295901bf43fb",
+      "kind": "Evidence",
+      "line": 86,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0018",
       "id": "evidence:2f28549248e9d4155f2d10e8b435aaf9",
       "kind": "Evidence",
@@ -5577,6 +6489,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-Account-members-0000",
+      "id": "evidence:311cceeb08f4a7b912e4a22deef260d1",
+      "kind": "Evidence",
+      "line": 5,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0454",
       "id": "evidence:312e75775123de60a4e53489ae79343e",
       "kind": "Evidence",
@@ -5591,6 +6511,22 @@
       "line": 511,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-_ApplicationPointEffect-members-0000",
+      "id": "evidence:317a3475dff6bc7dd06df7032d51b23f",
+      "kind": "Evidence",
+      "line": 89,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-CallbackDelayer-members-0000",
+      "id": "evidence:331abce2e09d68123570f00183cf813f",
+      "kind": "Evidence",
+      "line": 83,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0235",
@@ -5631,6 +6567,14 @@
       "line": 563,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-FestivityManager-members-0000",
+      "id": "evidence:35049875293be3747ea093b71c321869",
+      "kind": "Evidence",
+      "line": 13,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0257",
@@ -5777,12 +6721,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_globalcontainerpage:AffectComponent-_ZONE_ACTIVATE_EVENT_-items-0000",
+      "id": "evidence:3bd400c65aba46c81d1cf3f28039e6f2",
+      "kind": "Evidence",
+      "line": 66,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0371",
       "id": "evidence:3c10f802bbbd75cd8f84673915e1df12",
       "kind": "Evidence",
       "line": 377,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_globalcontainerpage:AffectComponent-_ZONE_DEACTIVATE_EVENT_-items-0000",
+      "id": "evidence:3c96ee46b9b7c3dbd54147036dffd1cf",
+      "kind": "Evidence",
+      "line": 67,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0043",
@@ -5841,6 +6801,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-VehicleMechanicKey-members-0000",
+      "id": "evidence:3efc424d60a47777660a8ff1bcb4fc65",
+      "kind": "Evidence",
+      "line": 60,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0390",
       "id": "evidence:3f7a45379d90cf4726a69e4773844e1d",
       "kind": "Evidence",
@@ -5863,6 +6831,14 @@
       "line": 388,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_globalcontainerpage:AccountFunRandomComponent-__builtins__-items-0000",
+      "id": "evidence:425599572f317146be2e25e1777e0d10",
+      "kind": "Evidence",
+      "line": 44,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0350",
@@ -5967,6 +6943,14 @@
       "line": 185,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-VehicleMechanicKeys-members-0000",
+      "id": "evidence:493ceefcd131718d6406a101a2642201",
+      "kind": "Evidence",
+      "line": 61,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0000",
@@ -6145,12 +7129,36 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountComp7Component-BaseAccountExtensionComponent-members-0000",
+      "id": "evidence:5186356c45418e753d80f8a0738d219a",
+      "kind": "Evidence",
+      "line": 36,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0304",
       "id": "evidence:5213301477d67e494730d1616aa65682",
       "kind": "Evidence",
       "line": 310,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-ClientUnitBrowser-members-0000",
+      "id": "evidence:52cc65d5fb1e28f88e6d72c8d30f2202",
+      "kind": "Evidence",
+      "line": 10,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountComp7LightComponent-AccountComp7LightComponent-members-0000",
+      "id": "evidence:538307c0a84465461e3285d6b9efd5cc",
+      "kind": "Evidence",
+      "line": 39,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0134",
@@ -6185,6 +7193,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-IHangarSpace-members-0000",
+      "id": "evidence:5606365083b22ea18c797faf29288f4a",
+      "kind": "Evidence",
+      "line": 16,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_importsystempage:import-system-page-0000",
       "id": "evidence:564665490602f65a775dd09d8c4122d7",
       "kind": "Evidence",
@@ -6207,6 +7223,14 @@
       "line": 339,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-PREBATTLE_TYPE-members-0000",
+      "id": "evidence:56f219ec47142b77da1b824d5f11f86b",
+      "kind": "Evidence",
+      "line": 18,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0468",
@@ -6241,6 +7265,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AdventCalendarHOPersonality-PurchaseDialogView-members-0000",
+      "id": "evidence:58e0556ff3763f9416280893648ac221",
+      "kind": "Evidence",
+      "line": 65,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0284",
       "id": "evidence:592de6a10524c6e332a7f3c127e85e4a",
       "kind": "Evidence",
@@ -6271,6 +7303,14 @@
       "line": 358,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountPBHComponent-AccountPBHComponent-members-0000",
+      "id": "evidence:5bc36bdc0b7e6513e9eb43feb933e1d0",
+      "kind": "Evidence",
+      "line": 49,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0426",
@@ -6313,12 +7353,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-AccuracyStacksState-members-0000",
+      "id": "evidence:5ece9db60dae34452a03c7cdf33a0df3",
+      "kind": "Evidence",
+      "line": 56,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0013",
       "id": "evidence:5fddd291559f1facea07f3ea8351c8ff",
       "kind": "Evidence",
       "line": 535,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_globalcontainerpage:AccountBattleRoyaleTournamentComponent-__builtins__-items-0000",
+      "id": "evidence:606f7c3ad35b4a700b217b11d25ccd42",
+      "kind": "Evidence",
+      "line": 28,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0028",
@@ -6377,6 +7433,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountCommands-VEHICLE_EXTRA_SETTING_FLAG-members-0000",
+      "id": "evidence:62eb4cd61cc3a517345b8048c20a436f",
+      "kind": "Evidence",
+      "line": 32,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_runtimehealth:runtime-health",
       "id": "evidence:62f369b1ef0d6313b07750743ff6c3d8",
       "kind": "Evidence",
@@ -6401,6 +7465,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AdventCalendarAccountComponent-AdventCalendarAccountComponent-members-0000",
+      "id": "evidence:63c8f79c55c0d1668a45a4998b92f261",
+      "kind": "Evidence",
+      "line": 63,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0010",
       "id": "evidence:643ccfad43f1eba5ff9bcc4c027bfb03",
       "kind": "Evidence",
@@ -6417,12 +7489,36 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_globalcontainerpage:AccountComp7Component-__builtins__-items-0000",
+      "id": "evidence:651f2bbf55663a9fcb5880a53d467018",
+      "kind": "Evidence",
+      "line": 34,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-GRAPHICS-members-0000",
+      "id": "evidence:6608ff2cf92f0b36ffbb6fc097d08e22",
+      "kind": "Evidence",
+      "line": 85,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0486",
       "id": "evidence:662a2c088be31573ee701ea08d1d062c",
       "kind": "Evidence",
       "line": 492,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7ApplicationPointEffect-members-0000",
+      "id": "evidence:66732ab226aecc69754c1fdac4ed156f",
+      "kind": "Evidence",
+      "line": 90,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0476",
@@ -6553,6 +7649,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-ClientChat-members-0000",
+      "id": "evidence:6e171a98cb21947ce454f8f5bbc3030b",
+      "kind": "Evidence",
+      "line": 8,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0370",
       "id": "evidence:6ec3270c581b7c1befc11cf611355a4c",
       "kind": "Evidence",
@@ -6601,6 +7705,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountComp7Component-AccountComp7Component-members-0000",
+      "id": "evidence:708a54c3a5d42128a068c30b00611c2e",
+      "kind": "Evidence",
+      "line": 35,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0098",
       "id": "evidence:71b3417506b29884d549e408e156fd6d",
       "kind": "Evidence",
@@ -6631,6 +7743,14 @@
       "line": 48,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-BattlePassManager-members-0000",
+      "id": "evidence:739006dc27e418ce1cf3601e42b66850",
+      "kind": "Evidence",
+      "line": 7,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0178",
@@ -6695,6 +7815,14 @@
       "line": 76,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountBattleRoyaleComponent-BaseAccountExtensionComponent-members-0000",
+      "id": "evidence:76c315ebcfb6759894d6786ef40c654f",
+      "kind": "Evidence",
+      "line": 26,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0322",
@@ -6801,6 +7929,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_globalcontainerpage:AccountBattleRoyaleComponent-__builtins__-items-0000",
+      "id": "evidence:7c7da21d4e6811e0b34490fe0fb0ba45",
+      "kind": "Evidence",
+      "line": 24,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0076",
       "id": "evidence:7d0f583825ddf26f1814299b11523d98",
       "kind": "Evidence",
@@ -6825,6 +7961,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AnimationSequence-StateMachineBuilder-members-0000",
+      "id": "evidence:7e72362b0b44c9d61c683cd5c0120291",
+      "kind": "Evidence",
+      "line": 82,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0216",
       "id": "evidence:7ee6c96adf215ce4626be946e69a34e6",
       "kind": "Evidence",
@@ -6839,6 +7983,14 @@
       "line": 543,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_nativeinterfacecandidates:native-interface-reference",
+      "id": "evidence:7fee051ed5c3a8e0d479e7aadfb750c7",
+      "kind": "Evidence",
+      "line": 1,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0283",
@@ -6879,6 +8031,14 @@
       "line": 545,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-AccuracyStacksController-members-0000",
+      "id": "evidence:81d7ba6f9d86811aa64be6ee836617c8",
+      "kind": "Evidence",
+      "line": 55,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0445",
@@ -6929,6 +8089,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_globalcontainerpage:AccountComp7LightComponent-__builtins__-items-0000",
+      "id": "evidence:8339bb98fdca74cb36b54105b367e62f",
+      "kind": "Evidence",
+      "line": 38,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0019",
       "id": "evidence:83982c61772df561c04fa20994b809c8",
       "kind": "Evidence",
@@ -6961,6 +8129,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_runtimecomponentinventory:component-runtime-page-00000",
+      "id": "evidence:841d765dad5acbcc204815929ccba85e",
+      "kind": "Evidence",
+      "line": 2,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0379",
       "id": "evidence:8445c168d23a351f7e6dd43f8012493c",
       "kind": "Evidence",
@@ -6991,6 +8167,14 @@
       "line": 489,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-AffectComponentsSystem-members-0000",
+      "id": "evidence:84e2b8388852ee27a684baa06bb2fbda",
+      "kind": "Evidence",
+      "line": 70,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0452",
@@ -7145,6 +8329,22 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-RangeStreamIDCallbacks-members-0000",
+      "id": "evidence:8d1cd5576d3328f83a7147357f3b5473",
+      "kind": "Evidence",
+      "line": 22,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-AccountInputHandler-members-0000",
+      "id": "evidence:8e306cc89c4a9aa06d363f55fc62edaa",
+      "kind": "Evidence",
+      "line": 6,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0415",
       "id": "evidence:8e7aba3408591165da1abf61e5b8e040",
       "kind": "Evidence",
@@ -7167,6 +8367,14 @@
       "line": 560,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountComp7Component-QUEUE_TYPE-members-0000",
+      "id": "evidence:8ed7ca03f71355a7da17950128a9018f",
+      "kind": "Evidence",
+      "line": 37,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0027",
@@ -7231,6 +8439,14 @@
       "line": 508,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-IBattleSessionProvider-members-0000",
+      "id": "evidence:92cf1c6a98329fcd0e75a5c824c73f02",
+      "kind": "Evidence",
+      "line": 74,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0282",
@@ -7313,6 +8529,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-TrapAffectComponent-members-0000",
+      "id": "evidence:96676bb2fab7db31745735782ccb10a5",
+      "kind": "Evidence",
+      "line": 76,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0266",
       "id": "evidence:96677bcb569949c78e3b4664a8688210",
       "kind": "Evidence",
@@ -7393,12 +8617,36 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-EVENT_CLIENT_DATA-members-0000",
+      "id": "evidence:9b7e47356c6917ca8a7a812610ca196c",
+      "kind": "Evidence",
+      "line": 12,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0321",
       "id": "evidence:9b95feebf4c94ba116695ef5811327a7",
       "kind": "Evidence",
       "line": 327,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-BREvents-members-0000",
+      "id": "evidence:9ba405d671106665da628a17aeb83b61",
+      "kind": "Evidence",
+      "line": 71,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7IlluminationFlareApplicationPointEffect-members-0000",
+      "id": "evidence:9bc0637ec0c4f0348285c2b1666f439b",
+      "kind": "Evidence",
+      "line": 91,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0167",
@@ -7465,12 +8713,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-OmniLightComponent-members-0000",
+      "id": "evidence:9f248ce812600f45ba056e011e2d6b70",
+      "kind": "Evidence",
+      "line": 88,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0313",
       "id": "evidence:9f5f72f0b4892bec04d77e98415a50bf",
       "kind": "Evidence",
       "line": 319,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_globalcontainerpage:AdventCalendarAccountComponent-__builtins__-items-0000",
+      "id": "evidence:9f8ff28289ed0f9a31f24845d3bcc086",
+      "kind": "Evidence",
+      "line": 62,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0063",
@@ -7489,12 +8753,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountUnitAPI-PREBATTLE_TYPE-members-0000",
+      "id": "evidence:a0b439fa0c5a846248100de0165973e5",
+      "kind": "Evidence",
+      "line": 52,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0132",
       "id": "evidence:a1624cf1ce355ad8478a6e6132002782",
       "kind": "Evidence",
       "line": 138,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-prbEntityProperty-members-0000",
+      "id": "evidence:a1b308f02a6868340aa0bdba2bc88257",
+      "kind": "Evidence",
+      "line": 23,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0388",
@@ -7575,6 +8855,14 @@
       "line": 220,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-PetSystem-members-0000",
+      "id": "evidence:a53d6762ee3692331aa0bac83398ad78",
+      "kind": "Evidence",
+      "line": 19,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0340",
@@ -7689,12 +8977,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AnimationSequence-SequenceBuilder-members-0000",
+      "id": "evidence:ab31c8a612c091a5a76cb486f80bfd93",
+      "kind": "Evidence",
+      "line": 81,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0149",
       "id": "evidence:abffcce4be2fd528b2ee52262cdde2b3",
       "kind": "Evidence",
       "line": 155,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_globalcontainerpage:AccountFairplayComponent-__builtins__-items-0000",
+      "id": "evidence:ac1f0dd8e5fdfc25fd8ebfdc43456755",
+      "kind": "Evidence",
+      "line": 42,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0094",
@@ -7865,12 +9169,44 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7RedLineApplicationPointEffect-members-0000",
+      "id": "evidence:b595187f4fb9f457c5f8d4ddf376f508",
+      "kind": "Evidence",
+      "line": 93,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountFunRandomComponent-BaseAccountExtensionComponent-members-0000",
+      "id": "evidence:b5afd5d5c252ef966206d248932416cb",
+      "kind": "Evidence",
+      "line": 46,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0473",
       "id": "evidence:b675dc451e351525b99844449efde54c",
       "kind": "Evidence",
       "line": 479,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountFunRandomComponent-QUEUE_TYPE-members-0000",
+      "id": "evidence:b68ba0cab16939a3b9dd29039763e22e",
+      "kind": "Evidence",
+      "line": 47,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_failedprobe:level:lvl2_components",
+      "id": "evidence:b6e72021dda8bdc7b52a0d3465813082",
+      "kind": "Evidence",
+      "line": 96,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0498",
@@ -7895,6 +9231,22 @@
       "line": 66,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountCommands-BUY_VEHICLE_FLAG-members-0000",
+      "id": "evidence:b8ed822cdd99404c632db428f204d65a",
+      "kind": "Evidence",
+      "line": 31,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountPBHComponent-ScriptComponent-members-0000",
+      "id": "evidence:b9461663dde75830dbe2e71272101a0d",
+      "kind": "Evidence",
+      "line": 50,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0203",
@@ -7951,6 +9303,14 @@
       "line": 558,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountComp7LightComponent-QUEUE_TYPE-members-0000",
+      "id": "evidence:bcb378a5aa3328f4577f2d7c1d11aefc",
+      "kind": "Evidence",
+      "line": 41,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0288",
@@ -8017,6 +9377,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-IBattleDynamicObjectsCache-members-0000",
+      "id": "evidence:bfa74db48d99548b1ac26fff310f1f75",
+      "kind": "Evidence",
+      "line": 73,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0056",
       "id": "evidence:c0b8b381e1038514e16333aedcfe2e24",
       "kind": "Evidence",
@@ -8055,6 +9423,14 @@
       "line": 490,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AnimationSequence-Loader-members-0000",
+      "id": "evidence:c34c3d5f30af0c074119900835bc0b07",
+      "kind": "Evidence",
+      "line": 77,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0264",
@@ -8113,12 +9489,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountBattleRoyaleTournamentComponent-AccountBattleRoyaleTournamentComponent-members-0000",
+      "id": "evidence:c69757cc50ace23c97499255a7197ccb",
+      "kind": "Evidence",
+      "line": 29,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0013",
       "id": "evidence:c69d98c3c26f87b2f64b88d999461bfd",
       "kind": "Evidence",
       "line": 19,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-GiftSystem-members-0000",
+      "id": "evidence:c72b1e73969255817f8cdb3a32673d43",
+      "kind": "Evidence",
+      "line": 14,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0090",
@@ -8193,12 +9585,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountCommands-VEHICLE_SETTINGS_FLAG-members-0000",
+      "id": "evidence:ca433ddde68a490dee13d12ba1fd3baa",
+      "kind": "Evidence",
+      "line": 33,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0440",
       "id": "evidence:ca43a4cc6dd1b14b9fdbb2aff8dd17c3",
       "kind": "Evidence",
       "line": 446,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountBattleRoyaleTournamentComponent-IBattleRoyaleTournamentController-members-0000",
+      "id": "evidence:ca6dc24764528937ad3415dd479f1096",
+      "kind": "Evidence",
+      "line": 30,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0402",
@@ -8241,12 +9649,28 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_globalcontainerpage:AccountPBHComponent-__builtins__-items-0000",
+      "id": "evidence:cbc7ef1cb5574fa538490294337a2208",
+      "kind": "Evidence",
+      "line": 48,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0096",
       "id": "evidence:cbee01686b19ae629229756cbbedb594",
       "kind": "Evidence",
       "line": 102,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-ClientGlobalMap-members-0000",
+      "id": "evidence:ccd18d997c3254a6acd4861b894a2654",
+      "kind": "Evidence",
+      "line": 9,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0114",
@@ -8433,6 +9857,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-IConnectionManager-members-0000",
+      "id": "evidence:d580ffdf3bd4d74a6b213dc25cb6b819",
+      "kind": "Evidence",
+      "line": 15,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0262",
       "id": "evidence:d5a7b75143923cba9e20a971be75b807",
       "kind": "Evidence",
@@ -8465,6 +9897,22 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountFunRandomComponent-AccountFunRandomComponent-members-0000",
+      "id": "evidence:d75db0b485b00fe81e41940aa2a1b328",
+      "kind": "Evidence",
+      "line": 45,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_globalcontainerpage:AccuracyStacksController-__builtins__-items-0000",
+      "id": "evidence:d78b2329233dff0d0253ef0a623d4e15",
+      "kind": "Evidence",
+      "line": 54,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0435",
       "id": "evidence:d7a90865d28cbea81e4ecb2f900d04c3",
       "kind": "Evidence",
@@ -8479,6 +9927,14 @@
       "line": 230,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-AffectComponent-members-0000",
+      "id": "evidence:d9893e906f2cb72033c0ccaac94f3e57",
+      "kind": "Evidence",
+      "line": 69,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0307",
@@ -8625,6 +10081,22 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-FEEDBACK_EVENT_ID-members-0000",
+      "id": "evidence:df52514d11a372f64475157b62b4c256",
+      "kind": "Evidence",
+      "line": 84,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:Account-ILobbyContext-members-0000",
+      "id": "evidence:df63e4454699b2d263bdaf54f94210dd",
+      "kind": "Evidence",
+      "line": 17,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0369",
       "id": "evidence:df6c98d506e1583d4386f1a825eef30c",
       "kind": "Evidence",
@@ -8703,6 +10175,14 @@
       "line": 351,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccuracyStacksController-IMechanicComponent-members-0000",
+      "id": "evidence:e4005b035be60ab966ad1033a7210e23",
+      "kind": "Evidence",
+      "line": 57,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0348",
@@ -8897,6 +10377,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AffectComponent-RepairAffectComponent-members-0000",
+      "id": "evidence:ed9a01cee241a15f266072b2c89bbcb5",
+      "kind": "Evidence",
+      "line": 75,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0160",
       "id": "evidence:eda393bca96d3e92789736e9e9e71a3f",
       "kind": "Evidence",
@@ -8927,6 +10415,22 @@
       "line": 219,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:ApplicationPoint-_Comp7ReconApplicationPointEffect-members-0000",
+      "id": "evidence:eecc00b97b998839be44183c75840aca",
+      "kind": "Evidence",
+      "line": 92,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountUnitAPI-CLIENT_UNIT_CMD-members-0000",
+      "id": "evidence:ef03d4d16f1f60bb550ea0f36797c453",
+      "kind": "Evidence",
+      "line": 51,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0019",
@@ -9065,6 +10569,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:Account-QUEUE_TYPE-members-0000",
+      "id": "evidence:f45b6c63e66fa394d3cf0dc0b087c722",
+      "kind": "Evidence",
+      "line": 21,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0139",
       "id": "evidence:f46687c18f42448bb02a79e64fba5af2",
       "kind": "Evidence",
@@ -9103,6 +10615,14 @@
       "line": 24,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AnimationSequence-PyDynamicModelObjectData-members-0000",
+      "id": "evidence:f5eeb544ca4b08eb26a3b0451cec9b13",
+      "kind": "Evidence",
+      "line": 79,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0424",
@@ -9177,6 +10697,14 @@
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_classmemberpage:AccountUnitAPI-UnitClientAPI-members-0000",
+      "id": "evidence:f8f9ad0e0cbc9b56a005254a0b6231a7",
+      "kind": "Evidence",
+      "line": 53,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_engineregistrypage:engine-registries-page-0093",
       "id": "evidence:f9f27c064f399e0b0b0ed2c2afb38e1a",
       "kind": "Evidence",
@@ -9191,6 +10719,14 @@
       "line": 427,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_classmemberpage:AccountBattleRoyaleComponent-QUEUE_TYPE-members-0000",
+      "id": "evidence:faa43c37fa9be90816773989779de9dc",
+      "kind": "Evidence",
+      "line": 27,
+      "name": null,
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_loadedmodulepage:loaded-modules-page-0027",
@@ -9279,6 +10815,54 @@
       "line": 105,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:2a93ce8260e049cb94e98610932b9ce9:finished",
+      "kind": "ScanRun",
+      "line": 6,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:2a93ce8260e049cb94e98610932b9ce9:started",
+      "kind": "ScanRun",
+      "line": 5,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:639dc0413df94edbae1da221d8b98c3e:finished",
+      "kind": "ScanRun",
+      "line": 4,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:639dc0413df94edbae1da221d8b98c3e:started",
+      "kind": "ScanRun",
+      "line": 3,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:a1931510905a41709783482ae96ff812:finished",
+      "kind": "ScanRun",
+      "line": 8,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:a1931510905a41709783482ae96ff812:started",
+      "kind": "ScanRun",
+      "line": 7,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
     },
     {
       "entity_id": null,

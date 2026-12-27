@@ -1,5 +1,5 @@
 {
-  "entry_count": 1162,
+  "entry_count": 1360,
   "index": "entity_lookup",
   "parts": [
     "indexes/entity_lookup_0001.json"
@@ -15,8 +15,16 @@
       "size": 4570890
     },
     {
+      "path": "data/lvl2_components/entities/entities_0001.jsonl",
+      "size": 45606
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl",
+      "size": 499985
+    },
+    {
       "path": "scan_runs/history/scan_runs_0001.jsonl",
-      "size": 848
+      "size": 3478
     }
   ]
 }
