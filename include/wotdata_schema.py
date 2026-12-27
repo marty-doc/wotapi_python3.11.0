@@ -143,7 +143,8 @@ def validate_evidence(record):
     if not isinstance(scanner, dict):
         raise ValueError("Evidence has an invalid scanner")
     _required_text(scanner.get("name"), "scanner.name")
-    if record["status"] not in EVIDENCE_STATUSES:
+    if (not isinstance(record["status"], str) or
+            record["status"] not in EVIDENCE_STATUSES):
         raise ValueError("Evidence has an invalid status")
     if not isinstance(record.get("data", {}), dict):
         raise TypeError("Evidence data must be a dictionary")
