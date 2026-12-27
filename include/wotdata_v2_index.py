@@ -14,7 +14,7 @@ class WOTDataIndex:
 
     def __init__(self, storage: WOTDataStorage):
         self.storage = storage
-        self.by_id: dict[str, tuple[str, int]] = {}
+        self.by_id: dict[str, tuple[str, int]] = {}\n        self._record_meta: dict[str, dict[str, Any]] = {}
         self.by_name: dict[str, set[str]] = defaultdict(set)
         self.by_type: dict[str, set[str]] = defaultdict(set)
         self.by_entity: dict[str, set[str]] = defaultdict(set)
@@ -24,7 +24,7 @@ class WOTDataIndex:
         record_id = record.get("id")
         if not isinstance(record_id, str) or not record_id:
             return
-        self.by_id[record_id] = (path, line)
+        self.by_id[record_id] = (path, line)\n        self._record_meta[record_id] = {"name": record.get("qualified_name"), "kind": record.get("entity_type") or record.get("relation_type") or record.get("record_type"), "entity_id": record.get("entity_id")}
         name = record.get("qualified_name")
         if isinstance(name, str) and name:
             self.by_name[name].add(record_id)
@@ -49,7 +49,7 @@ class WOTDataIndex:
         return sorted(self.by_entity.get(entity_id, ()))
 
     def clear(self) -> None:
-        self.by_id.clear()
+        self.by_id.clear()\n        self._record_meta.clear()
         self.by_name.clear()
         self.by_type.clear()
         self.by_entity.clear()
@@ -70,7 +70,7 @@ class WOTDataIndex:
         """Persist bounded JSON index parts; callers may save once per batch."""
         self.storage.resolve(directory).mkdir(parents=True, exist_ok=True)
         entries = sorted(
-            ({"id": key, "path": value[0], "line": value[1]} for key, value in self.by_id.items()),
+            ({"id": key, "path": value[0], "line": value[1], "name": self._record_meta.get(key, {}).get("name"), "kind": self._record_meta.get(key, {}).get("kind"), "entity_id": self._record_meta.get(key, {}).get("entity_id")} for key, value in self.by_id.items()),
             key=lambda item: item["id"],
         )
         parts: list[list[dict[str, Any]]] = []
@@ -114,7 +114,7 @@ class WOTDataIndex:
             for entry in part.get("entries", []):
                 if not isinstance(entry, dict):
                     continue
-                self.add({"id": entry.get("id")}, entry.get("path", ""), entry.get("line", 0))
+                self.add({"id": entry.get("id"), "qualified_name": entry.get("name"), "entity_type": entry.get("kind"), "entity_id": entry.get("entity_id")}, entry.get("path", ""), entry.get("line", 0))
                 count += 1
         self._dirty = False
         return count
