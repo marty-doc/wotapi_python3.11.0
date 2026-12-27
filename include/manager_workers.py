@@ -32,6 +32,7 @@ DATA_OPERATIONS = frozenset((
     "v2_start_scan_run", "v2_finish_scan_run", "v2_store_observation",
     "v2_read_progress", "v2_write_progress",
     "v2_group_counts", "v2_read_page_by_type_cursor",
+    "v2_read_resume_checkpoints",
 ))
 
 
@@ -92,6 +93,8 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
             return v2_writer.group_counts(*args, **kwargs)
         if operation == "v2_read_page_by_type_cursor":
             return v2_writer.read_page_by_type_cursor(*args, **kwargs)
+        if operation == "v2_read_resume_checkpoints":
+            return v2_writer.read_resume_checkpoints(*args, **kwargs)
         return getattr(manager, operation)(*args, **kwargs)
 
     try:
