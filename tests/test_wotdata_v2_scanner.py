@@ -182,3 +182,27 @@ def test_lvl2_resume_checkpoints_are_rebuilt_from_latest_v2_evidence(tmp_path):
     assert global_page["data"]["module"] == "gui"
     assert global_page["data"]["next_offset"] is None
     database.close()
+
+
+def test_lvl2_can_reuse_loaded_module_inventory_from_level1(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    writer.store_observation(
+        "lvl1_architecture", "LoadedModulePage",
+        "loaded-modules-page-0000", "loaded_modules",
+        {
+            "page_index": 0,
+            "items": [
+                {"name": "BigWorld", "file": None},
+                {"name": "ResMgr", "file": None},
+            ],
+            "next_offset": None,
+        },
+        scan_run_id="scanrun:level1")
+    checkpoints = writer.read_resume_checkpoints("lvl1_architecture")
+    pages = checkpoints["LoadedModulePage"]
+    assert len(pages) == 1
+    assert [item["name"] for item in pages[0]["data"]["items"]] == [
+        "BigWorld", "ResMgr"
+    ]
+    database.close()
