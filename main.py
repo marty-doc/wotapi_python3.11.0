@@ -859,7 +859,7 @@ class App:
                         before=self.level_progress[level])
                 can_continue = (
                     level == active and
-                    state in ("READY", "ERROR") and
+                    state in ("READY", "ERROR", "PARTIAL") and
                     self._transport_connected() and not busy)
                 resume_button.configure(
                     state="normal" if can_continue else "disabled")
@@ -870,6 +870,7 @@ class App:
                 "RUNNING": "Scanning",
                 "COMPLETE": "Complete",
                 "ERROR": "Error — retry",
+                "PARTIAL": "Partial — retry",
                 "REVIEW": "Needs review",
                 "LOCKED": "Locked",
             }
