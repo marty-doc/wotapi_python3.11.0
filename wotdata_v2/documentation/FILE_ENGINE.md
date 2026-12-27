@@ -6,6 +6,7 @@
 - `wotdata_v2_validator.py`: dependency-free validation for Entity, Evidence, Relation, and ScanRun.
 - `wotdata_v2_index.py`: in-memory ID/name/type/evidence indexes and bounded JSON snapshots.
 - `wotdata_v2_manager.py`: public manager facade, record persistence, lookup, index recovery, and file validation.
+- `wotdata_v2_exchange.py`: portable per-level export/import, SHA-256 verification, schema checks, and ID conflict preflight.
 
 ## Minimal use
 
@@ -32,3 +33,11 @@ change and rebuilds the index.
   for a new observation instead of rewriting old evidence.
 - The engine is not yet connected to the existing GUI or REPL scanner.
 - The legacy `wotdata/` remains separate and unchanged.
+
+
+## Portable exchange
+
+Use `WOTDataV2Exchange` to export one research level to a standalone package,
+verify a received package, or import it into another WOTDATA v2 root. Packages
+contain primary records only; receiving indexes are rebuilt from those records.
+See [EXCHANGE.md](EXCHANGE.md) for the package contract and conflict policy.
