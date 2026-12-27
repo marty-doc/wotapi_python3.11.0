@@ -146,6 +146,11 @@ class WOTDataV2ScannerWriter:
         }
         if error:
             record["error"] = str(error)
+        existing = self.manager.get_record(record["id"])
+        if existing is not None:
+            if existing.get("status") == status:
+                return record["id"]
+            raise ValueError("ScanRun already has a different terminal status")
         self.manager.store_scan_run(record)
         return record["id"]
 
