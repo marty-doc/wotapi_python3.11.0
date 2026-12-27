@@ -1239,12 +1239,21 @@ class WoTScannerManager:
             self.completed_at = time.time()
 
     def persist_result(self, level, record, shard="records.jsonl"):
-        if self.data is None:
+        if self.data is None and self.data_v2 is None:
             raise ScannerStateError("WOTDATA manager is not attached")
         if level not in LEVELS:
             raise ValueError("Unknown WOTDATA level")
         if not isinstance(record, dict):
             raise TypeError("record must be a dictionary")
+        if self.data_v2 is not None:
+            if not record.get("record_type") or not record.get("qualified_name"):
+                raise ScannerStateError(
+                    "WOTDATA v2 persistence requires record_type and qualified_name")
+            return self._persist_observation(
+                level, record["record_type"], record["qualified_name"],
+                record.get("operation", "persist_result"),
+                record.get("data") or {},
+                status=record.get("status", "discovered"))
         if not record.get("id") and record.get("record_type") and record.get("qualified_name"):
             record = self.data.build_scan_record(
                 record["record_type"], record["qualified_name"], level,
