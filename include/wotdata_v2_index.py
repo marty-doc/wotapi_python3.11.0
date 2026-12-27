@@ -121,7 +121,7 @@ class WOTDataIndex:
             for entry in part.get("entries", []):
                 if not isinstance(entry, dict):
                     continue
-                        self.add(
+                self.add(
                     {"id": entry.get("id"), "qualified_name": entry.get("name"),
                      "entity_type": entry.get("kind"), "entity_id": entry.get("entity_id")},
                     entry.get("path", ""), entry.get("line", 0)
