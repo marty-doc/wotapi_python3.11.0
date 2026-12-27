@@ -159,3 +159,26 @@ def test_restart_closes_running_scanrun_as_interrupted_and_restores_partial(tmp_
     statuses = {record["status"] for record in database.iter_records("ScanRun")}
     assert statuses == {"running", "interrupted"}
     database.close()
+
+def test_lvl2_resume_checkpoints_are_rebuilt_from_latest_v2_evidence(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    writer.store_observation(
+        "lvl2_components", "ClassMemberPage",
+        "BigWorld-Vehicle-members-0000", "class_member_page",
+        {"target": "BigWorld.Vehicle", "next_offset": 200},
+        scan_run_id="scanrun:first")
+    writer.store_observation(
+        "lvl2_components", "GlobalContainerPage",
+        "gui-global-items-0000", "global_container_page",
+        {"module": "gui", "name": "registry", "next_offset": None},
+        scan_run_id="scanrun:first")
+
+    checkpoints = writer.read_resume_checkpoints("lvl2_components")
+    class_page = checkpoints["ClassMemberPage"][0]
+    global_page = checkpoints["GlobalContainerPage"][0]
+    assert class_page["data"]["target"] == "BigWorld.Vehicle"
+    assert class_page["data"]["next_offset"] == 200
+    assert global_page["data"]["module"] == "gui"
+    assert global_page["data"]["next_offset"] is None
+    database.close()
