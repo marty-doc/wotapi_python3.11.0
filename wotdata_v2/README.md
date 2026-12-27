@@ -105,7 +105,14 @@ modules; bounded JSONL sharding; rebuildable indexes; file validation; and
 portable per-level export/import packages with SHA-256 verification and ID
 conflict checks.
 
-Not yet connected: the existing REPL scanner and GUI still use the legacy
-workflow. Legacy `wotdata/` remains separate and unchanged. No automatic
-migration is performed, and the original game client, `res/`, and `res.zip`
-are not modified.
+The live REPL scanner now sends observations to the single-writer data
+manager. Each observation is represented as an Entity plus source-aware
+Evidence; each level attempt records start and terminal ScanRun events.
+Failed probes are retained as failed Evidence and leave the level PARTIAL
+when other observations were collected. PARTIAL and interrupted RUNNING
+levels can be retried without advancing the eight-level gate.
+
+During the transition, the scanner also best-effort mirrors observations into
+legacy `wotdata/` so the existing GUI browser continues to display results.
+The legacy database is not migrated, rewritten, or deleted. The original game
+client, `res/`, and `res.zip` are not modified.
