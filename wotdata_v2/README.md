@@ -100,6 +100,12 @@ file/record provenance. Unknown legacy provenance is mapped to
 
 ## Current implementation status
 
-This commit establishes the format contract and initial metadata only.
-It does not create the storage engine, migrate records, switch active paths,
-or modify scanners, GUI, `res/`, or `res.zip`.
+Implemented: the standalone WOTDATA v2 storage, validation, index, and manager
+modules; bounded JSONL sharding; rebuildable indexes; file validation; and
+portable per-level export/import packages with SHA-256 verification and ID
+conflict checks.
+
+Not yet connected: the existing REPL scanner and GUI still use the legacy
+workflow. Legacy `wotdata/` remains separate and unchanged. No automatic
+migration is performed, and the original game client, `res/`, and `res.zip`
+are not modified.
