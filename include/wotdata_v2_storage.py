@@ -28,7 +28,8 @@ class WOTDataStorage:
         if self.max_file_size < 256 or self.max_file_size > MAX_FILE_SIZE_BYTES:
             raise ValueError("max_file_size must be between 256 and 99,000,000 bytes")
         self.root.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.RLock()\n        self._line_counts: dict[str, int] = {}
+        self._lock = threading.RLock()
+        self._line_counts: dict[str, int] = {}
 
     def resolve(self, relative_path: str | Path) -> Path:
         rel = Path(relative_path)
@@ -46,7 +47,8 @@ class WOTDataStorage:
         if not isinstance(record, dict):
             raise TypeError("JSONL record must be a dictionary")
         return (json.dumps(record, ensure_ascii=False, sort_keys=True,
-                            separators=(",", ":")) + "\n").encode("utf-8")
+                            separators=(",", ":")) + "
+").encode("utf-8")
 
     def append_jsonl(self, directory: str | Path, prefix: str,
                      record: dict[str, Any]) -> tuple[str, int]:
@@ -60,7 +62,10 @@ class WOTDataStorage:
         with self._lock:
             folder = self.resolve(rel_dir)
             folder.mkdir(parents=True, exist_ok=True)
-            shards = sorted(\n                folder.glob(f"{prefix}_*.jsonl"),\n                key=lambda item: int(item.stem.rsplit("_", 1)[1])\n            )
+            shards = sorted(
+                folder.glob(f"{prefix}_*.jsonl"),
+                key=lambda item: int(item.stem.rsplit("_", 1)[1])
+            )
             target = shards[-1] if shards else folder / f"{prefix}_0001.jsonl"
             if target.exists() and target.stat().st_size + len(payload) > self.max_file_size:
                 try:
@@ -113,7 +118,8 @@ class WOTDataStorage:
 
     def write_json_atomic(self, relative_path: str | Path, value: Any) -> None:
         path = self.resolve(relative_path)
-        payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "
+").encode("utf-8")
         if len(payload) > self.max_file_size:
             raise WOTDataStorageError("JSON document exceeds maximum file size")
         path.parent.mkdir(parents=True, exist_ok=True)
