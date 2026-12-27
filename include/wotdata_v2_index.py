@@ -77,33 +77,55 @@ class WOTDataIndex:
         """Persist bounded JSON index parts; callers may save once per batch."""
         self.storage.resolve(directory).mkdir(parents=True, exist_ok=True)
         entries = sorted(
-            ({"id": key, "path": value[0], "line": value[1], "name": self._record_meta.get(key, {}).get("name"), "kind": self._record_meta.get(key, {}).get("kind"), "entity_id": self._record_meta.get(key, {}).get("entity_id")} for key, value in self.by_id.items()),
+            ({
+                "id": key, "path": value[0], "line": value[1],
+                "name": self._record_meta.get(key, {}).get("name"),
+                "kind": self._record_meta.get(key, {}).get("kind"),
+                "entity_id": self._record_meta.get(key, {}).get("entity_id"),
+            } for key, value in self.by_id.items()),
             key=lambda item: item["id"],
         )
+
+        # Divide by exact serialized size using recursive bisection. This avoids
+        # repeatedly serializing a growing list (quadratic behavior).
         parts: list[list[dict[str, Any]]] = []
-        current: list[dict[str, Any]] = []
-        for entry in entries:
-            candidate = current + [entry]
-            encoded = json.dumps({"schema_version": 1, "entries": candidate},
-                                 ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            if len(encoded) > self.storage.max_file_size:
-                if not current:
-                    raise ValueError("Single index entry exceeds file size limit")
-                parts.append(current)
-                current = [entry]
-            else:
-                current = candidate
-        if current or not parts:
-            parts.append(current)
+
+        def split_part(items: list[dict[str, Any]]) -> None:
+            payload = (json.dumps(
+                {"schema_version": 1, "entries": items},
+                ensure_ascii=False, sort_keys=True, indent=2
+            ) + "\\n").encode("utf-8")
+            if len(payload) <= self.storage.max_file_size:
+                parts.append(items)
+                return
+            if len(items) <= 1:
+                raise ValueError("Single index entry exceeds file size limit")
+            middle = len(items) // 2
+            split_part(items[:middle])
+            split_part(items[middle:])
+
+        split_part(entries)
         written = []
         for number, part in enumerate(parts, 1):
             name = f"{directory}/entity_lookup_{number:04d}.json"
             self.storage.write_json_atomic(name, {"schema_version": 1, "entries": part})
             written.append(name)
+
+        source_shards = []
+        for base_name in ("data", "scan_runs"):
+            base = self.storage.resolve(base_name)
+            if not base.exists():
+                continue
+            for shard in sorted(base.rglob("*.jsonl")):
+                source_shards.append({
+                    "path": shard.relative_to(self.storage.root).as_posix(),
+                    "size": shard.stat().st_size,
+                })
         self.storage.write_json_atomic(
             f"{directory}/manifest.json",
             {"schema_version": 1, "index": "entity_lookup",
-             "parts": written, "entry_count": len(entries)},
+             "parts": written, "entry_count": len(entries),
+             "source_shards": source_shards},
         )
         self._dirty = False
         return written
