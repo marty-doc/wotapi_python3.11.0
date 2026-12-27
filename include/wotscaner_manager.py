@@ -14,8 +14,11 @@ class WoTScannerManager:
     """Own scan progression, validation, REPL serialization and result handoff."""
 
     def __init__(self, data_manager=None, repl_tools=None, logger=None,
-                 event_callback=None):
+                 event_callback=None, data_v2_manager=None):
         self.data = data_manager
+        self.data_v2 = data_v2_manager
+        self._active_scan_run_id = None
+        self._active_scan_started_at = None
         self.repl = repl_tools or REPLTools()
         self.logger = logger or logging.getLogger("wotapi.scanner")
         self.event_callback = event_callback
@@ -64,9 +67,14 @@ class WoTScannerManager:
             next_level = LEVELS[completed]
             entry = saved_levels.get(next_level, {})
             saved_status = entry.get("status") if isinstance(entry, dict) else None
-            restored[next_level] = "ERROR" if saved_status == "ERROR" else "READY"
-            if saved_status == "RUNNING":
-                self.last_error = "Previous scan was interrupted; retry this level."
+            if saved_status == "ERROR":
+                restored[next_level] = "ERROR"
+            elif saved_status in ("PARTIAL", "RUNNING"):
+                restored[next_level] = "PARTIAL"
+                self.last_error = (
+                    "Previous scan was interrupted or incomplete; retry this level.")
+            else:
+                restored[next_level] = "READY"
         self.level_states = restored
         # Persist the conservative rollback so the same inferred completion
         # cannot advance the scanner again on the next application launch.
@@ -135,7 +143,8 @@ class WoTScannerManager:
     def status(self):
         return {
             "state": "BUSY" if self.current_task else
-                     ("ERROR" if self.last_error else "IDLE"),
+                     ("PARTIAL" if self.level_states.get(self.active_level()) == "PARTIAL"
+                      else ("ERROR" if self.last_error else "IDLE")),
             "active_level": self.active_level(),
             "level_index": self.level_index,
             "levels": dict(self.level_states),
@@ -209,19 +218,11 @@ class WoTScannerManager:
             item["scan_phase"] = phase
             # Module details are persisted immediately; do not retain the
             # complete scan in the worker's memory.
-            if self.data is not None:
+            if self.data is not None or self.data_v2 is not None:
                 try:
-                    record = self.data.build_scan_record(
-                        "module", name, LEVELS[3],
-                        source={"runtime": "WoT REPL", "scan_phase": phase},
-                        data=item,
-                        status="inspected" if item.get("import_ok") else "failed")
-                    record_id = record.get("id")
-                    if record_id in existing_record_ids:
-                        self.data.upsert_record(LEVELS[3], record)
-                    else:
-                        self.data.append_record(LEVELS[3], record)
-                        existing_record_ids.add(record_id)
+                    self._persist_observation(
+                        LEVELS[3], "Module", name, "scan_module_inventory",
+                        item, status="inspected" if item.get("import_ok") else "failed")
                     summary["persisted"] = summary.get("persisted", 0) + 1
                 except Exception:
                     self.logger.exception("Could not persist module scan: %s", name)
@@ -392,16 +393,52 @@ class WoTScannerManager:
 
     def _persist_observation(self, level, record_type, qualified_name,
                              operation, data, status="inspected"):
-        if self.data is None:
+        if self.data is None and self.data_v2 is None:
             raise ScannerStateError("WOTDATA manager is not attached")
         if not isinstance(data, dict):
             data = {"items": data}
-        record = self.data.build_scan_record(
-            record_type, qualified_name, level,
-            source={"kind": "live_repl", "runtime": "WoT Python 2.7",
-                    "operation": operation},
-            data=data, status=status)
-        return self.data.upsert_record(level, record)
+        result = None
+        # WOTDATA v2 is the canonical source-aware store. The legacy mirror is
+        # retained during migration so the existing GUI/browser remains usable.
+        if self.data_v2 is not None:
+            result = self.data_v2.v2_store_observation(
+                level, record_type, qualified_name, operation, data, status,
+                self._active_scan_run_id)
+        if self.data is not None:
+            try:
+                record = self.data.build_scan_record(
+                    record_type, qualified_name, level,
+                    source={"kind": "live_repl", "runtime": "WoT Python 2.7",
+                            "operation": operation},
+                    data=data, status=status)
+                self.data.upsert_record(level, record)
+            except Exception:
+                self.logger.exception(
+                    "Legacy WOTDATA mirror failed for %s", qualified_name)
+        return result
+
+    def _finish_v2_scan_run(self, status, summary, error=None):
+        """Append a terminal ScanRun event; never mask the scan result."""
+        if self.data_v2 is None or not self._active_scan_run_id:
+            return
+        try:
+            self.data_v2.v2_finish_scan_run(
+                self._active_scan_run_id, summary["level"],
+                self._active_scan_started_at, status,
+                {
+                    "observations": summary.get("observations", 0),
+                    "records": summary.get("records", 0),
+                    "failed_probes": summary.get("failed_probes", 0),
+                    "persistence_errors": summary.get("persistence_errors", 0),
+                    "operations": summary.get("operation_counts", {}),
+                },
+                error,
+            )
+        except Exception:
+            self.logger.exception("Could not persist terminal ScanRun event")
+        finally:
+            self._active_scan_run_id = None
+            self._active_scan_started_at = None
 
     def scan_level(self, level, options=None):
         """Run one bounded, passive level plan and persist each observation."""
@@ -428,18 +465,27 @@ class WoTScannerManager:
         self._emit("scan_progress", level=level, percent=0,
                    message="Preparing passive research")
         summary = {"level": level, "observations": 0, "records": 0,
+                   "failed_probes": 0, "persistence_errors": 0,
                    "operations": [], "complete": False}
 
         def save_result(operation, record_type, name, result):
-            if not result.get("ok"):
-                raise ScannerStateError(
-                    "%s failed: %s" % (operation, result.get("error", "unknown error")))
+            ok = bool(result.get("ok"))
             data = result.get("data")
             if not isinstance(data, dict):
                 data = {"items": data}
-            self._persist_observation(level, record_type, name, operation, data)
+            if not ok:
+                data = {
+                    "error": result.get("error", "unknown probe error"),
+                    "traceback": result.get("traceback"),
+                    "result": data,
+                }
+            self._persist_observation(
+                level, record_type, name, operation, data,
+                status="inspected" if ok else "failed")
             summary["observations"] += 1
             summary["records"] += 1
+            if not ok:
+                summary["failed_probes"] += 1
             summary["operations"].append(operation)
 
         def run_probe(operation, record_type, name, source, percent):
@@ -459,6 +505,12 @@ class WoTScannerManager:
                        message=operation)
 
         try:
+            if self.data_v2 is not None:
+                run_info = self.data_v2.v2_start_scan_run(
+                    level, {"options": options})
+                self._active_scan_run_id = run_info["scan_run_id"]
+                self._active_scan_started_at = run_info["started_at"]
+
             if level == LEVELS[0]:
                 plan = (
                     ("capabilities", "RuntimeCapabilities", "runtime",
@@ -978,38 +1030,84 @@ class WoTScannerManager:
                 (operation, summary["operations"].count(operation))
                 for operation in set(summary["operations"]))
             summary["operations"] = sorted(set(summary["operations"]))
+            has_failures = bool(
+                summary["failed_probes"] or summary["persistence_errors"])
             if refreshing_completed:
-                # Refreshing a previously completed level updates its records
-                # without moving or resetting the sequential frontier.
+                # A refresh never moves the sequential frontier.
                 self.level_states[level] = "COMPLETE"
                 self._persist_progress(level, "COMPLETE",
                                        records=summary["records"])
                 next_level = self.active_level()
+                terminal_status = "partial" if has_failures else "completed"
+            elif has_failures:
+                self.level_states[level] = "PARTIAL"
+                self.last_error = "One or more probes or persistence operations failed."
+                self._persist_progress(
+                    level, "PARTIAL", records=summary["records"],
+                    error=self.last_error)
+                next_level = self.active_level()
+                terminal_status = "partial"
             else:
                 next_level = self.complete_level(level, True)
                 self._persist_progress(level, "COMPLETE",
                                        records=summary["records"])
-            summary["complete"] = True
+                terminal_status = "completed"
+            summary["complete"] = not has_failures
             summary["refreshed"] = bool(refreshing_completed)
             summary["next_level"] = next_level
+            summary["level_status"] = (
+                "COMPLETE" if refreshing_completed else
+                self.level_states[level])
+            if has_failures and not refreshing_completed:
+                summary["error"] = self.last_error
+            self._finish_v2_scan_run(terminal_status, summary)
             summary["status"] = self.status()
-            self._emit("scan_progress", level=level, percent=100,
-                       message="Level completed")
+            self._emit(
+                "scan_progress", level=level,
+                percent=100 if not has_failures else 99,
+                message="Level completed" if not has_failures else
+                        "Level partially completed; retry is available")
             return summary
         except Exception as exc:
-            self.level_states[level] = (
-                "COMPLETE" if refreshing_completed else "ERROR")
-            self.last_error = repr(exc)
+            error_text = repr(exc)
             if not refreshing_completed:
-                self._persist_progress(level, "ERROR", error=repr(exc))
+                try:
+                    self._persist_observation(
+                        level, "FailedProbe", "level:" + level,
+                        "scan_level_exception",
+                        {"error": error_text},
+                        status="failed")
+                    summary["failed_probes"] += 1
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                except Exception:
+                    summary["persistence_errors"] += 1
+                    self.logger.exception("Could not persist failed scan evidence")
+                new_state = "PARTIAL" if summary["observations"] else "ERROR"
+                self.level_states[level] = new_state
+                self._persist_progress(
+                    level, new_state, records=summary["records"],
+                    error=error_text)
             else:
+                self.level_states[level] = "COMPLETE"
                 self.logger.warning(
                     "Refresh failed for previously completed level %s; "
                     "preserving its completion marker", level)
+            self.last_error = error_text
             self.logger.exception("Level scan failed: %s", level)
+            summary.update({
+                "complete": False,
+                "level_status": self.level_states[level],
+                "error": error_text,
+                "next_level": self.active_level(),
+            })
+            self._finish_v2_scan_run(
+                "partial" if summary["observations"] else "failed",
+                summary, error_text)
+            summary["status"] = self.status()
             self._emit("error", level=level, operation="scan_level",
-                       error=repr(exc))
-            raise
+                       error=error_text, level_status=self.level_states[level])
+            return summary
         finally:
             self.current_task = None
             self.completed_at = time.time()
@@ -1073,7 +1171,7 @@ class WoTScannerManager:
         level = self.active_level()
         if level is None:
             return None
-        if self.level_states[level] == "ERROR":
+        if self.level_states[level] in ("ERROR", "PARTIAL"):
             self.level_states[level] = "READY"
             self.last_error = None
             self._persist_progress(level, "READY")
