@@ -80,6 +80,26 @@ class WOTDataManager:
         return self.tools.build_scan_record(
             record_type, qualified_name, level, source, data, relations, status)
 
+    def build_entity(self, entity_type, qualified_name, level, **kwargs):
+        return self.tools.build_entity(entity_type, qualified_name, level, **kwargs)
+
+    def build_evidence(self, entity_id, source, scanner, level, **kwargs):
+        return self.tools.build_evidence(entity_id, source, scanner, level, **kwargs)
+
+    def build_relation(self, source_entity_id, target_entity_id,
+                       relation_type, level, **kwargs):
+        return self.tools.build_relation(
+            source_entity_id, target_entity_id, relation_type, level, **kwargs)
+
+    def store_entity(self, record):
+        return self.tools.store_entity(record)
+
+    def store_evidence(self, record):
+        return self.tools.store_evidence(record)
+
+    def store_relation(self, record):
+        return self.tools.store_relation(record)
+
     def add_relation(self, source_id, target_id, relation, metadata=None, levels=None):
         return self.tools.add_relation(source_id, target_id, relation, metadata, levels)
 
