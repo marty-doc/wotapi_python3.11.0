@@ -19,6 +19,40 @@ class WOTDataV2ScannerWriter:
     def __init__(self, manager):
         self.manager = manager
 
+    def group_counts(self, level: str) -> dict[str, int]:
+        """Return record-type counts for one level without retaining records."""
+        counts: dict[str, int] = {}
+        for record in self.manager.iter_records():
+            if record.get("level") == level:
+                kind = record.get("record_type", "Unknown")
+                counts[kind] = counts.get(kind, 0) + 1
+        return counts
+
+    def read_page_by_type_cursor(self, level: str, record_type: str,
+                                 cursor: int | None = None,
+                                 limit: int = 100) -> tuple[list[dict[str, Any]], int | None]:
+        """Stream one bounded level/type page; cursor is a matched-record offset."""
+        if limit < 1 or limit > 5000:
+            raise ValueError("Page limit must be between 1 and 5000")
+        offset = int(cursor or 0)
+        if offset < 0:
+            raise ValueError("Page cursor cannot be negative")
+        page: list[dict[str, Any]] = []
+        matched = 0
+        for record in self.manager.iter_records(record_type):
+            if record.get("level") != level:
+                continue
+            if matched < offset:
+                matched += 1
+                continue
+            if len(page) < limit + 1:
+                page.append(record)
+                matched += 1
+            else:
+                break
+        has_more = len(page) > limit
+        return page[:limit], (offset + limit if has_more else None)
+
     def read_progress(self) -> dict[str, Any] | None:
         """Read the scanner checkpoint stored inside the v2 database root."""
         value = self.manager.storage.read_json("scan_runs/progress.json")
