@@ -6,7 +6,7 @@ from include.wotdata_schema import (
     make_entity, make_evidence, make_relation,
     validate_entity, validate_evidence, validate_relation,
 )
-from include.wotdata_manager_tool import WOTDataTools
+from include.wotdata_manager import WOTDataManager
 
 
 class WOTDataSchemaTests(unittest.TestCase):
@@ -49,7 +49,7 @@ class WOTDataSchemaTests(unittest.TestCase):
 
     def test_typed_records_are_stored_in_existing_level_shards(self):
         with tempfile.TemporaryDirectory() as root:
-            store = WOTDataTools(root)
+            store = WOTDataManager(root)
             store.initialize()
             entity = make_entity("module", "gui", "lvl4_modules")
             evidence = make_evidence(
