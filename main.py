@@ -57,7 +57,8 @@ def bootstrap():
         data_manager_worker, args=(str(data_root),),
         name="wotdata-manager", logger=logger)
     data_worker.scanner_reply_queue = data_worker.context.Queue()
-    data_worker.args = (str(data_root), data_worker.scanner_reply_queue,\n                        str(BASE / "wotdata_v2"))
+    data_worker.args = (str(data_root), data_worker.scanner_reply_queue,
+                        str(BASE / "wotdata_v2"))
     try:
         data_worker.start()
     except Exception:
