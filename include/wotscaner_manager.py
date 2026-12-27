@@ -36,7 +36,10 @@ class WoTScannerManager:
         if self.data is None:
             return
         try:
-            saved = self.data.read_scan_state()
+            saved = (
+                self.data_v2.v2_read_progress()
+                if self.data_v2 is not None else self.data.read_scan_state()
+            )
         except Exception:
             self.logger.exception("Could not read persistent research status")
             return
@@ -92,11 +95,15 @@ class WoTScannerManager:
 
     def _persist_progress(self, level=None, status=None, records=None, error=None):
         """Persist level state after each meaningful scanner transition."""
-        if self.data is None:
+        if self.data is None and self.data_v2 is None:
             return
         try:
-            saved = self.data.read_scan_state() or {
-                "schema_version": 1, "levels": {}}
+            if self.data_v2 is not None:
+                saved = self.data_v2.v2_read_progress() or {
+                    "schema_version": 1, "levels": {}}
+            else:
+                saved = self.data.read_scan_state() or {
+                    "schema_version": 1, "levels": {}}
             entries = saved.setdefault("levels", {})
             for name in LEVELS:
                 entries.setdefault(name, {
@@ -118,7 +125,10 @@ class WoTScannerManager:
             saved["schema_version"] = 1
             saved["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             saved["active_level"] = self.active_level()
-            self.data.write_scan_state(saved)
+            if self.data_v2 is not None:
+                self.data_v2.v2_write_progress(saved)
+            else:
+                self.data.write_scan_state(saved)
         except Exception:
             self.logger.exception("Could not persist research progression")
 
@@ -197,10 +207,6 @@ class WoTScannerManager:
         queued = set()
         completed = 0
         total = 0
-        existing_record_ids = (
-            set(self.data.record_ids(LEVELS[3]))
-            if self.data is not None else set()
-        )
         owns_scan_run = (
             self.data_v2 is not None and self._active_scan_run_id is None
         )
@@ -442,25 +448,20 @@ class WoTScannerManager:
             raise ScannerStateError("WOTDATA manager is not attached")
         if not isinstance(data, dict):
             data = {"items": data}
-        result = None
-        # WOTDATA v2 is the canonical source-aware store. The legacy mirror is
-        # retained during migration so the existing GUI/browser remains usable.
         if self.data_v2 is not None:
-            result = self.data_v2.v2_store_observation(
+            # The v2 data-manager process is the only writer. Legacy WOTDATA is
+            # intentionally not modified during the migration period.
+            return self.data_v2.v2_store_observation(
                 level, record_type, qualified_name, operation, data, status,
                 self._active_scan_run_id)
         if self.data is not None:
-            try:
-                record = self.data.build_scan_record(
-                    record_type, qualified_name, level,
-                    source={"kind": "live_repl", "runtime": "WoT Python 2.7",
-                            "operation": operation},
-                    data=data, status=status)
-                self.data.upsert_record(level, record)
-            except Exception:
-                self.logger.exception(
-                    "Legacy WOTDATA mirror failed for %s", qualified_name)
-        return result
+            record = self.data.build_scan_record(
+                record_type, qualified_name, level,
+                source={"kind": "live_repl", "runtime": "WoT Python 2.7",
+                        "operation": operation},
+                data=data, status=status)
+            return self.data.upsert_record(level, record)
+        raise ScannerStateError("No WOTDATA writer is attached")
 
     def _finish_v2_scan_run(self, status, summary, error=None):
         """Append a terminal ScanRun event; never mask the scan result."""
