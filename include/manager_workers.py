@@ -23,6 +23,8 @@ DATA_OPERATIONS = frozenset((
     "health", "upsert_record", "find_duplicates", "remove_document",
     "build_scan_record", "record_ids", "add_relation", "find_by_relation",
     "read_scan_state", "write_scan_state",
+    "build_entity", "build_evidence", "build_relation",
+    "store_entity", "store_evidence", "store_relation",
 ))
 
 
