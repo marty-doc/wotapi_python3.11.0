@@ -222,7 +222,8 @@ class WOTDataTools:
         suffix = requested.suffix.lower()
         if suffix == ".json":
             payload = json.dumps(
-                document, ensure_ascii=False, indent=2, sort_keys=True            ) + "\n"
+                document, ensure_ascii=False, indent=2, sort_keys=True
+            ) + "\n"
         elif suffix == ".md":
             if not isinstance(document, str):
                 raise TypeError("Markdown documents must be strings")
@@ -441,7 +442,8 @@ class WOTDataTools:
                         line_start = stream.tell()
                         raw = stream.readline()
                         if not raw:
-                            break                        try:
+                            break
+                        try:
                             record = json.loads(
                                 raw.decode("utf-8", errors="replace")
                             )
@@ -660,7 +662,8 @@ class WOTDataTools:
         if location is None:
             return False
 
-        def transform(record):            if str(self._record_id(record)) != str(record_id):
+        def transform(record):
+            if str(self._record_id(record)) != str(record_id):
                 return record, False
             merged = dict(record)
             merged.update(updates)
@@ -879,7 +882,8 @@ class WOTDataTools:
             with temp.open("w", encoding="utf-8") as stream:
                 json.dump(metadata, stream, ensure_ascii=False, indent=2)
                 stream.write("\n")
-                stream.flush()                os.fsync(stream.fileno())
+                stream.flush()
+                os.fsync(stream.fileno())
             os.replace(str(temp), str(folder / "index.json"))
             md = ["# %s" % name, "", "Records: %d" % records, "",
                   "| Type | Count |", "|---|---:|"]
@@ -994,6 +998,7 @@ class WOTDataTools:
         path.unlink()
         self._group_counts_cache.pop(level, None)
         return True
+
     # ------------------------------------------------------------------
     # Source-aware WOTDATA records (schema v1)
     # ------------------------------------------------------------------
