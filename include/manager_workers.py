@@ -57,7 +57,7 @@ def data_manager_worker(inbox, outbox, root, scanner_reply_queue=None,
         manifest_path.write_text(json.dumps({
             "format": "WOTDATA", "format_version": 2,
             "schema_version": 1, "max_file_size_bytes": 99000000
-        }, indent=2) + "\\n", encoding="utf-8")
+        }, indent=2) + "\n", encoding="utf-8")
     v2_manager = WOTDataV2Manager(v2_path)
     v2_writer = WOTDataV2ScannerWriter(v2_manager)
 
