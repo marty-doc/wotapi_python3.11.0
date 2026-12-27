@@ -581,6 +581,36 @@ def wot_runtime_links_probe(module_names=None, max_modules=30,
          max_globals, max_items)
 
 
+def module_namespace_page_probe(module_name, offset=0, limit=200):
+    """Page a loaded module's globals without evaluating descriptors."""
+    name = _name(module_name)
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), 300))
+    return (
+        "import sys\n"
+        "_name = %s\n"
+        "_module = sys.modules.get(_name)\n"
+        "_ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
+        "_keys = sorted([str(_key) for _key in _ns.keys()])\n"
+        "_page = _keys[%d:%d]\n"
+        "_rows = []\n"
+        "for _key in _page:\n"
+        "    _value = _ns.get(_key)\n"
+        "    _is_class = isinstance(_value, type) or type(_value).__name__ == 'classobj'\n"
+        "    _row = {'name': _key, 'type': type(_value).__name__, 'callable': callable(_value), 'is_class': _is_class}\n"
+        "    if _is_class:\n"
+        "        _row['class_module'] = getattr(_value, '__module__', _name)\n"
+        "        _row['class_name'] = getattr(_value, '__name__', _key)\n"
+        "        _row['bases'] = [{'name': getattr(_base, '__name__', None), 'module': getattr(_base, '__module__', None)} for _base in getattr(_value, '__bases__', ())]\n"
+        "        _row['mro'] = [{'name': getattr(_base, '__name__', None), 'module': getattr(_base, '__module__', None)} for _base in getattr(_value, '__mro__', ())]\n"
+        "        _row['member_count'] = len(getattr(_value, '__dict__', {}))\n"
+        "    _rows.append(_row)\n"
+        "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
+        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+    ) % (json.dumps(name), offset, offset + limit, offset, offset,
+         offset, limit)
+
+
 def namespace_page_probe(qualified_name, offset=0, limit=200):
     """Read a page of a loaded module/class namespace without evaluating members."""
     name = _name(qualified_name)

@@ -27,6 +27,9 @@ class WOTDataV2ScannerWriter:
             "RuntimeComponentInventory": {},
             "LoadedModulePage": {},
             "Module": {},
+            "Class": {},
+            "LateImportModuleNamespacePage": {},
+            "LateImportClassMemberPage": {},
             "RuntimeObjectInventory": {},
             "ImplementationInventory": {},
         }

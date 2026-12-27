@@ -1257,6 +1257,83 @@ class WoTScannerManager:
                         summary["observations"] += 1
                         summary["records"] += 1
                         summary["operations"].append("runtime_class_inventory")
+                # Level 4 may have imported modules that were absent during
+                # Level 2. Inspect their module namespaces now, without invoking
+                # values, and attach runtime evidence to the same Class entities.
+                late_import_modules = []
+                if (self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_modules = self.data_v2.v2_read_resume_checkpoints(LEVELS[3])
+                    for module_row in saved_modules.get("Module", []):
+                        module_data = module_row.get("data") or {}
+                        if (module_data.get("scan_phase") in
+                                ("unloaded", "dependency_loaded") and
+                                module_data.get("import_ok")):
+                            module_name = module_data.get("name")
+                            if module_name and module_name not in late_import_modules:
+                                late_import_modules.append(str(module_name))
+                completed_late_modules = set()
+                if (options.get("resume") and self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_pages = self.data_v2.v2_read_resume_checkpoints(LEVELS[4])
+                    for page_row in saved_pages.get("LateImportModuleNamespacePage", []):
+                        page_data = page_row.get("data") or {}
+                        if page_data.get("found") and page_data.get("next_offset") is None:
+                            completed_late_modules.add(page_data.get("module"))
+                for module_name in late_import_modules:
+                    if module_name in completed_late_modules:
+                        continue
+                    namespace_offset = 0
+                    while True:
+                        namespace_result = run_probe(
+                            "late_import_module_namespace",
+                            "LateImportModuleNamespacePage",
+                            module_name + "::globals::%06d" % namespace_offset,
+                            self.repl.module_namespace_page_probe(
+                                module_name, namespace_offset,
+                                options.get("namespace_page_size", 200)),
+                            82)
+                        if not namespace_result.get("ok"):
+                            break
+                        namespace_data = namespace_result.get("data") or {}
+                        if not namespace_data.get("found"):
+                            summary["failed_probes"] += 1
+                            break
+                        for global_row in namespace_data.get("members", []):
+                            if not global_row.get("is_class"):
+                                continue
+                            class_module = global_row.get("class_module") or module_name
+                            class_name = global_row.get("class_name") or global_row.get("name")
+                            if not class_name:
+                                continue
+                            qualified_class = str(class_module) + "." + str(class_name)
+                            self._persist_observation(
+                                level, "Class", qualified_class,
+                                "late_import_runtime_class",
+                                {
+                                    "qualified_name": qualified_class,
+                                    "module": str(class_module),
+                                    "name": str(class_name),
+                                    "lookup_module": module_name,
+                                    "lookup_name": global_row.get("name"),
+                                    "class_type": global_row.get("type"),
+                                    "bases": global_row.get("bases", []),
+                                    "mro": global_row.get("mro", []),
+                                    "total_members": global_row.get("member_count"),
+                                    "runtime_confirmed": True,
+                                    "late_import": True,
+                                    "source_level": LEVELS[3],
+                                })
+                            summary["observations"] += 1
+                            summary["records"] += 1
+                            summary["operations"].append("late_import_runtime_class")
+                        next_offset = namespace_data.get("next_offset")
+                        if next_offset is None:
+                            break
+                        if int(next_offset) <= namespace_offset:
+                            summary["failed_probes"] += 1
+                            break
+                        namespace_offset = int(next_offset)
                 self._emit("scan_progress", level=level, percent=96,
                            message="Runtime class identities reconciled")
 
@@ -1296,6 +1373,97 @@ class WoTScannerManager:
                             summary["observations"] += 1
                             summary["records"] += 1
                             summary["operations"].append("runtime_class_member")
+                # Inspect all members of classes first loaded by Level 4.
+                # Four class targets are paged together to keep REPL responses bounded.
+                late_classes = []
+                if (self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_classes = self.data_v2.v2_read_resume_checkpoints(LEVELS[4])
+                    for class_row in saved_classes.get("Class", []):
+                        class_data = class_row.get("data") or {}
+                        if not class_data.get("late_import"):
+                            continue
+                        if not class_data.get("lookup_module") or not class_data.get("lookup_name"):
+                            continue
+                        late_classes.append({
+                            "kind": "class",
+                            "module": class_data["lookup_module"],
+                            "name": class_data["lookup_name"],
+                            "target": class_data.get("qualified_name") or class_row.get("qualified_name"),
+                            "offset": 0,
+                        })
+                completed_late_classes = set()
+                if (options.get("resume") and self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_member_pages = self.data_v2.v2_read_resume_checkpoints(LEVELS[5])
+                    for page_row in saved_member_pages.get("LateImportClassMemberPage", []):
+                        page_data = page_row.get("data") or {}
+                        if page_data.get("found") and page_data.get("next_offset") is None:
+                            completed_late_classes.add(page_data.get("target"))
+                pending_late_classes = [
+                    target for target in late_classes
+                    if target.get("target") not in completed_late_classes
+                ]
+                late_member_batch = 0
+                while pending_late_classes:
+                    target_batch = pending_late_classes[:4]
+                    del pending_late_classes[:4]
+                    batch_result = run_probe(
+                        "late_import_class_members",
+                        "LateImportClassMemberBatch",
+                        "late-import-class-members-%05d" % late_member_batch,
+                        self.repl.deep_targets_page_probe(
+                            target_batch, limit=200, max_targets=4),
+                        88)
+                    late_member_batch += 1
+                    if not batch_result.get("ok"):
+                        continue
+                    for member_page in (batch_result.get("data") or {}).get("results", []):
+                        target_name = member_page.get("target")
+                        if not target_name:
+                            target_name = str(member_page.get("module")) + "." + str(
+                                member_page.get("name"))
+                        page_offset = int(member_page.get("offset", 0) or 0)
+                        page_qualified = target_name + "::late-members::%06d" % page_offset
+                        self._persist_observation(
+                            level, "LateImportClassMemberPage", page_qualified,
+                            "late_import_class_member_page", member_page,
+                            status="inspected" if member_page.get("found") else "unavailable")
+                        summary["observations"] += 1
+                        summary["records"] += 1
+                        summary["operations"].append("late_import_class_member_page")
+                        if not member_page.get("found"):
+                            summary["failed_probes"] += 1
+                            continue
+                        for member in member_page.get("members", []):
+                            member_name = member.get("name")
+                            if not member_name:
+                                continue
+                            qualified_member = str(target_name) + "." + str(member_name)
+                            self._persist_observation(
+                                level, "ClassMember", qualified_member,
+                                "runtime_class_member",
+                                {
+                                    **member,
+                                    "owner": target_name,
+                                    "runtime_confirmed": True,
+                                    "late_import": True,
+                                    "source_level": LEVELS[3],
+                                })
+                            summary["observations"] += 1
+                            summary["records"] += 1
+                            summary["operations"].append("runtime_class_member")
+                        next_offset = member_page.get("next_offset")
+                        if next_offset is not None:
+                            if int(next_offset) <= page_offset:
+                                summary["failed_probes"] += 1
+                            else:
+                                next_target = dict(
+                                    next((item for item in target_batch
+                                          if item.get("target") == target_name), {}))
+                                next_target["offset"] = int(next_offset)
+                                if next_target:
+                                    pending_late_classes.append(next_target)
                 self._emit("scan_progress", level=level, percent=96,
                            message="Local and runtime members reconciled")
 

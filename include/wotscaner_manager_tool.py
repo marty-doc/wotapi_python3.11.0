@@ -537,6 +537,10 @@ class REPLTools:
             module_names, max_modules, max_classes, max_members,
             max_globals, max_items))
 
+    def module_namespace_page_probe(self, module_name, offset=0, limit=200):
+        from .repl_deep_probes import module_namespace_page_probe
+        return self._probe(module_namespace_page_probe(module_name, offset, limit))
+
     def namespace_page_probe(self, qualified_name, offset=0, limit=200):
         from .repl_deep_probes import namespace_page_probe
         return self._probe(namespace_page_probe(qualified_name, offset, limit))
