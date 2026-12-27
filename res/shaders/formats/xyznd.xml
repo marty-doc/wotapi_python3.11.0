@@ -1,0 +1,9 @@
+<root>
+    <elements>
+        <POSITION />
+        <NORMAL />
+        <COLOR>
+            <type>COLOR</type>
+        </COLOR>
+    </elements>
+</root>

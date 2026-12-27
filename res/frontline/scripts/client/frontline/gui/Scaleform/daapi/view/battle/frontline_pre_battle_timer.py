@@ -1,0 +1,28 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: frontline/scripts/client/frontline/gui/Scaleform/daapi/view/battle/frontline_pre_battle_timer.py
+from __future__ import absolute_import
+import BigWorld
+from constants import ARENA_GUI_TYPE
+from gui.impl import backport
+from gui.Scaleform.daapi.view.battle.shared.prebattle_timers.timer_base import PreBattleTimerBase
+from gui.impl.gen import R
+from gui.shared.utils import functions
+
+class FrontlinePreBattleTimer(PreBattleTimerBase):
+
+    def updateBattleCtx(self, battleCtx):
+        player = BigWorld.player()
+        self._battleTypeStr = self.__getTitle()
+        self.as_setMessageS(self._getMessage())
+        if self._isDisplayWinCondition():
+            self.as_setWinConditionTextS(functions.getBattleSubTypeWinText(player.arenaTypeID, player.team))
+        return
+
+    @staticmethod
+    def __getTitle():
+        descriptionRes = R.strings.menu.loading.battleTypes.num(ARENA_GUI_TYPE.EPIC_BATTLE)
+        if descriptionRes.exists():
+            return backport.text(descriptionRes())
+        return ''

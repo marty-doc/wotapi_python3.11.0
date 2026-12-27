@@ -1,0 +1,44 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/gui/battle_control/controllers/prefab_effects_availability_ctrl.py
+from __future__ import absolute_import
+import BigWorld
+from arena_bonus_type_caps import ARENA_BONUS_TYPE_CAPS as _CAPS
+from config_schemas.prefab_effects_availability import prefabEffectsAvailabilitySchema
+from gui.battle_control.arena_info.interfaces import IArenaLoadController
+from gui.battle_control.battle_constants import BATTLE_CTRL_ID
+from helpers.prefab_effects import setCachePrefabEffectsEnabledForBattle, resetCachePrefabEffectsEnabledForBattle
+
+class PrefabEffectsAvailabilityController(IArenaLoadController):
+    __slots__ = ()
+
+    def startControl(self, battleCtx, arenaVisitor):
+        from PlayerEvents import g_playerEvents
+        g_playerEvents.onConfigModelUpdated += self._onConfigModelUpdated
+        return
+
+    def stopControl(self):
+        from PlayerEvents import g_playerEvents
+        g_playerEvents.onConfigModelUpdated -= self._onConfigModelUpdated
+        resetCachePrefabEffectsEnabledForBattle()
+        return
+
+    def getControllerID(self):
+        return BATTLE_CTRL_ID.PREFAB_EFFECTS_AVAILABILITY_CTRL
+
+    def spaceLoadStarted(self):
+        self._pushValue()
+        return
+
+    def _onConfigModelUpdated(self, gpKey):
+        if prefabEffectsAvailabilitySchema.gpKey == gpKey:
+            self._pushValue()
+        return
+
+    def _pushValue(self):
+        config = prefabEffectsAvailabilitySchema.getModel()
+        globalEnabled = config.enabled if config is not None else True
+        enabledForBattle = globalEnabled and not BigWorld.player().hasBonusCap(_CAPS.NO_PREFAB_EFFECTS)
+        setCachePrefabEffectsEnabledForBattle(enabledForBattle)
+        return

@@ -1,0 +1,16 @@
+<root>
+    <priceGroup>
+        <id>72</id>
+        <name>styles 1200g EU</name>
+        <tags>styles EU</tags>
+        <price>1200<gold /></price>
+        <notInShop>True</notInShop>
+    </priceGroup>
+    <priceGroup>
+        <id>98</id>
+        <name>styles 1750g EU notInShop</name>
+        <tags>styles EU</tags>
+        <price>1750<gold /></price>
+        <notInShop>True</notInShop>
+    </priceGroup>
+</root>

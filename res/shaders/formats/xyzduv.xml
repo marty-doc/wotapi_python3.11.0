@@ -1,0 +1,11 @@
+<root>
+    <elements>
+        <POSITION />
+        <COLOR>
+            <type>COLOR</type>
+        </COLOR>
+        <TEXCOORD>
+            <type>FLOAT2</type>
+        </TEXCOORD>
+    </elements>
+</root>

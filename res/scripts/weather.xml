@@ -28,7 +28,7 @@
         <windGustiness>1.0</windGustiness>
     </Cloudy4>
     <Stormy>
-        <sun>1.10196102 1.11372602 1.011765 1</sun>
+        <sun>1.101961 1.113726 1.011765 1.000000</sun>
         <ambient>0.9 0.9 0.95 1.0</ambient>
         <fog>0.7 0.7 0.75 2.0</fog>
         <windSpeed>7.0 0</windSpeed>
@@ -36,9 +36,9 @@
     </Stormy>
     <Hail>
         <rain>1</rain>
-        <sun>1 1.07843101 1 1</sun>
-        <ambient>1 0.890196025 0.666666985 1</ambient>
-        <fog>0.803921998 0.992156982 0.92156899 3</fog>
+        <sun>1.000000 1.078431 1.000000 1.000000</sun>
+        <ambient>1.000000 0.890196 0.666667 1.000000</ambient>
+        <fog>0.803922 0.992157 0.921569 3.000000</fog>
         <windSpeed>4.0 0</windSpeed>
         <windGustiness>1.0</windGustiness>
     </Hail>

@@ -1,0 +1,15 @@
+<root>
+    <FeatureName>server_side_replay</FeatureName>
+    <IsEnabled>true</IsEnabled>
+    <Personality>ServerSideReplayPersonality</Personality>
+    <Components>
+        <StaticComponents>
+            <ServerReplayArenaComponent />
+        </StaticComponents>
+    </Components>
+    <Entities>
+        <ClientServerEntities>
+            <ReplayAccount />
+        </ClientServerEntities>
+    </Entities>
+</root>

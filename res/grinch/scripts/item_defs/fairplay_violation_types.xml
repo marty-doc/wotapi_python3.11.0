@@ -1,0 +1,8 @@
+<root>
+    <GRINCH_DESERTER>
+        <violationType>DESERTER</violationType>
+    </GRINCH_DESERTER>
+    <GRINCH_AFK>
+        <violationType>AFK</violationType>
+    </GRINCH_AFK>
+</root>

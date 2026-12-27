@@ -1,0 +1,10 @@
+<root>
+    <FeatureName>la_pinger</FeatureName>
+    <IsEnabled>True</IsEnabled>
+    <Personality>la_pinger_ext_personality</Personality>
+    <Components>
+        <StaticComponents>
+            <LaPingerComponent />
+        </StaticComponents>
+    </Components>
+</root>

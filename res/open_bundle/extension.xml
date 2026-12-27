@@ -1,0 +1,14 @@
+<root>
+    <FeatureName>open_bundle</FeatureName>
+    <IsEnabled>True</IsEnabled>
+    <Personality>open_bundle_personality</Personality>
+    <EditorPersonality />
+    <Components>
+        <StaticComponents>
+            <OpenBundleAccountComponent />
+        </StaticComponents>
+        <DynamicComponents />
+    </Components>
+    <Entities />
+    <ExternalComponents />
+</root>

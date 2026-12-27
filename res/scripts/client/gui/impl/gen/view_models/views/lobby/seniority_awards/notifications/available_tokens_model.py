@@ -1,0 +1,42 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/gui/impl/gen/view_models/views/lobby/seniority_awards/notifications/available_tokens_model.py
+from gui.impl.gen.view_models.common.notification_base_model import NotificationBaseModel
+
+class AvailableTokensModel(NotificationBaseModel):
+    __slots__ = ('onClick', 'onClose')
+
+    def __init__(self, properties=4, commands=2):
+        super(AvailableTokensModel, self).__init__(properties=properties, commands=commands)
+        return
+
+    def getTimeLeft(self):
+        return self._getNumber(1)
+
+    def setTimeLeft(self, value):
+        self._setNumber(1, value)
+        return
+
+    def getCount(self):
+        return self._getNumber(2)
+
+    def setCount(self, value):
+        self._setNumber(2, value)
+        return
+
+    def getIsDisabled(self):
+        return self._getBool(3)
+
+    def setIsDisabled(self, value):
+        self._setBool(3, value)
+        return
+
+    def _initialize(self):
+        super(AvailableTokensModel, self)._initialize()
+        self._addNumberProperty('timeLeft', 0)
+        self._addNumberProperty('count', 0)
+        self._addBoolProperty('isDisabled', False)
+        self.onClick = self._addCommand('onClick')
+        self.onClose = self._addCommand('onClose')
+        return

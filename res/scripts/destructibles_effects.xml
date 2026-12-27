@@ -3645,10 +3645,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_pole_metall_crack</wwsound>
                         <params>
-                            <weight>6708</weight>
-                            <debrisAmount>23</debrisAmount>
-                            <metal_2>26</metal_2>
-                            <glass>22</glass>
+                            <weight>6708.000000</weight>
+                            <debrisAmount>23.000000</debrisAmount>
+                            <metal_2>26.000000</metal_2>
+                            <glass>22.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -3687,10 +3687,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_pole_metall_crack</wwsound>
                         <params>
-                            <weight>6708</weight>
-                            <debrisAmount>23</debrisAmount>
-                            <metal_2>26</metal_2>
-                            <glass>22</glass>
+                            <weight>6708.000000</weight>
+                            <debrisAmount>23.000000</debrisAmount>
+                            <metal_2>26.000000</metal_2>
+                            <glass>22.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -3729,10 +3729,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_pole_metall_crack</wwsound>
                         <params>
-                            <weight>6708</weight>
-                            <debrisAmount>23</debrisAmount>
-                            <metal_2>26</metal_2>
-                            <glass>22</glass>
+                            <weight>6708.000000</weight>
+                            <debrisAmount>23.000000</debrisAmount>
+                            <metal_2>26.000000</metal_2>
+                            <glass>22.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4014,9 +4014,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_pole_metall_crack</wwsound>
                         <params>
-                            <metal_2>14</metal_2>
-                            <debrisAmount>23</debrisAmount>
-                            <weight>2252</weight>
+                            <metal_2>14.000000</metal_2>
+                            <debrisAmount>23.000000</debrisAmount>
+                            <weight>2252.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4037,9 +4037,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_pole_metall_touch</wwsound>
                         <params>
-                            <weight>2252</weight>
-                            <metal_2>14</metal_2>
-                            <debrisAmount>23</debrisAmount>
+                            <weight>2252.000000</weight>
+                            <metal_2>14.000000</metal_2>
+                            <debrisAmount>23.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4282,9 +4282,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>478</weight>
-                            <metal_2>10</metal_2>
-                            <debrisAmount>10</debrisAmount>
+                            <weight>478.000000</weight>
+                            <metal_2>10.000000</metal_2>
+                            <debrisAmount>10.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4305,9 +4305,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>478</weight>
-                            <metal_2>10</metal_2>
-                            <debrisAmount>10</debrisAmount>
+                            <weight>478.000000</weight>
+                            <metal_2>10.000000</metal_2>
+                            <debrisAmount>10.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4513,11 +4513,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>59</debrisAmount>
-                            <weight>7005</weight>
-                            <metal_2>70</metal_2>
-                            <metal_1>66</metal_1>
-                            <stone_2>27</stone_2>
+                            <debrisAmount>59.000000</debrisAmount>
+                            <weight>7005.000000</weight>
+                            <metal_2>70.000000</metal_2>
+                            <metal_1>66.000000</metal_1>
+                            <stone_2>27.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4562,9 +4562,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>22</debrisAmount>
-                            <metal_1>21</metal_1>
-                            <metal_2>3</metal_2>
+                            <debrisAmount>22.000000</debrisAmount>
+                            <metal_1>21.000000</metal_1>
+                            <metal_2>3.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4585,9 +4585,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>669</weight>
-                            <metal_2>12</metal_2>
-                            <debrisAmount>40</debrisAmount>
+                            <weight>669.000000</weight>
+                            <metal_2>12.000000</metal_2>
+                            <debrisAmount>40.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4608,10 +4608,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>3936</weight>
-                            <metal_2>41</metal_2>
-                            <debrisAmount>71</debrisAmount>
-                            <glass>21</glass>
+                            <weight>3936.000000</weight>
+                            <metal_2>41.000000</metal_2>
+                            <debrisAmount>71.000000</debrisAmount>
+                            <glass>21.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4632,10 +4632,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>3936</weight>
-                            <metal_2>41</metal_2>
-                            <glass>21</glass>
-                            <debrisAmount>71</debrisAmount>
+                            <weight>3936.000000</weight>
+                            <metal_2>41.000000</metal_2>
+                            <glass>21.000000</glass>
+                            <debrisAmount>71.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4716,10 +4716,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>7277</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>50</stone_2>
-                            <debrisAmount>33</debrisAmount>
+                            <weight>7277.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>50.000000</stone_2>
+                            <debrisAmount>33.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4859,9 +4859,9 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <weight>5569</weight>
-                            <debrisAmount>33</debrisAmount>
-                            <stone_2>20</stone_2>
+                            <weight>5569.000000</weight>
+                            <debrisAmount>33.000000</debrisAmount>
+                            <stone_2>20.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4882,10 +4882,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <weight>3500</weight>
-                            <debrisAmount>20</debrisAmount>
-                            <stone_2>30</stone_2>
-                            <stone_1>10</stone_1>
+                            <weight>3500.000000</weight>
+                            <debrisAmount>20.000000</debrisAmount>
+                            <stone_2>30.000000</stone_2>
+                            <stone_1>10.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4930,9 +4930,9 @@
                         <startKey>base</startKey>
                         <params>
                             <debrisAmount>64.38</debrisAmount>
-                            <weight>3000</weight>
-                            <metal_1>12</metal_1>
-                            <wood_1>35</wood_1>
+                            <weight>3000.000000</weight>
+                            <metal_1>12.000000</metal_1>
+                            <wood_1>35.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4953,9 +4953,9 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <debrisAmount>45</debrisAmount>
-                            <weight>3000</weight>
-                            <wood_1>21</wood_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <weight>3000.000000</weight>
+                            <wood_1>21.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -4999,10 +4999,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>54</debrisAmount>
-                            <metal_1>5</metal_1>
-                            <wood_1>30</wood_1>
-                            <wood_2>10</wood_2>
+                            <debrisAmount>54.000000</debrisAmount>
+                            <metal_1>5.000000</metal_1>
+                            <wood_1>30.000000</wood_1>
+                            <wood_2>10.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -5023,9 +5023,9 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <wood_2>8</wood_2>
-                            <wood_1>8</wood_1>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <wood_2>8.000000</wood_2>
+                            <wood_1>8.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -5240,12 +5240,12 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <debrisAmount>45</debrisAmount>
-                            <weight>4000</weight>
-                            <wood_2>15</wood_2>
-                            <stone_1>10</stone_1>
-                            <metal_2>25</metal_2>
-                            <metal_1>20</metal_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <weight>4000.000000</weight>
+                            <wood_2>15.000000</wood_2>
+                            <stone_1>10.000000</stone_1>
+                            <metal_2>25.000000</metal_2>
+                            <metal_1>20.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -5479,10 +5479,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <wood_1>35</wood_1>
+                            <wood_1>35.000000</wood_1>
                             <cloth>20</cloth>
                             <debrisAmount>50</debrisAmount>
-                            <weight>4800</weight>
+                            <weight>4800.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6073,9 +6073,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>26</wood_1>
+                            <wood_1>26.000000</wood_1>
                             <debrisAmount>80</debrisAmount>
-                            <weight>2696</weight>
+                            <weight>2696.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6144,7 +6144,7 @@
                         <params>
                             <metal_2>24</metal_2>
                             <wood_1>24</wood_1>
-                            <debrisAmount>39</debrisAmount>
+                            <debrisAmount>39.000000</debrisAmount>
                             <weight>4700</weight>
                         </params>
                     </destructionSound>
@@ -6168,7 +6168,7 @@
                         <params>
                             <metal_2>24</metal_2>
                             <wood_1>24</wood_1>
-                            <debrisAmount>39</debrisAmount>
+                            <debrisAmount>39.000000</debrisAmount>
                             <weight>4700</weight>
                         </params>
                     </destructionSound>
@@ -6191,9 +6191,9 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <metal_2>24</metal_2>
-                            <debrisAmount>48</debrisAmount>
-                            <weight>3280</weight>
-                            <metal_1>13</metal_1>
+                            <debrisAmount>48.000000</debrisAmount>
+                            <weight>3280.000000</weight>
+                            <metal_1>13.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6215,9 +6215,9 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <metal_2>24</metal_2>
-                            <debrisAmount>48</debrisAmount>
-                            <weight>3280</weight>
-                            <metal_1>13</metal_1>
+                            <debrisAmount>48.000000</debrisAmount>
+                            <weight>3280.000000</weight>
+                            <metal_1>13.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6336,10 +6336,10 @@
                         <params>
                             <metal_2>10</metal_2>
                             <wood_1>24</wood_1>
-                            <debrisAmount>26</debrisAmount>
-                            <weight>3408</weight>
+                            <debrisAmount>26.000000</debrisAmount>
+                            <weight>3408.000000</weight>
                             <metal_1>24</metal_1>
-                            <glass>4</glass>
+                            <glass>4.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6363,9 +6363,9 @@
                             <metal_1>24</metal_1>
                             <metal_2>10</metal_2>
                             <wood_1>24</wood_1>
-                            <debrisAmount>26</debrisAmount>
-                            <weight>3408</weight>
-                            <glass>4</glass>
+                            <debrisAmount>26.000000</debrisAmount>
+                            <weight>3408.000000</weight>
+                            <glass>4.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6388,8 +6388,8 @@
                         <params>
                             <metal_1>24</metal_1>
                             <metal_2>24</metal_2>
-                            <debrisAmount>55</debrisAmount>
-                            <weight>3917</weight>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <weight>3917.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6412,8 +6412,8 @@
                         <params>
                             <metal_1>24</metal_1>
                             <metal_2>24</metal_2>
-                            <debrisAmount>55</debrisAmount>
-                            <weight>3917</weight>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <weight>3917.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6435,7 +6435,7 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <metal_2>24</metal_2>
-                            <debrisAmount>40</debrisAmount>
+                            <debrisAmount>40.000000</debrisAmount>
                             <weight>4700</weight>
                             <metal_1>24</metal_1>
                         </params>
@@ -6459,7 +6459,7 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <metal_2>24</metal_2>
-                            <debrisAmount>40</debrisAmount>
+                            <debrisAmount>40.000000</debrisAmount>
                             <weight>4700</weight>
                             <metal_1>24</metal_1>
                         </params>
@@ -6674,8 +6674,8 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>30</metal_1>
-                            <debrisAmount>53</debrisAmount>
+                            <metal_1>30.000000</metal_1>
+                            <debrisAmount>53.000000</debrisAmount>
                             <weight>4700</weight>
                             <metal_2>3</metal_2>
                         </params>
@@ -6698,9 +6698,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>30</metal_1>
+                            <metal_1>30.000000</metal_1>
                             <metal_2>3</metal_2>
-                            <debrisAmount>53</debrisAmount>
+                            <debrisAmount>53.000000</debrisAmount>
                             <weight>4700</weight>
                         </params>
                     </destructionSound>
@@ -6770,10 +6770,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>3977</weight>
-                            <metal_1>10</metal_1>
-                            <metal_2>30</metal_2>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>3977.000000</weight>
+                            <metal_1>10.000000</metal_1>
+                            <metal_2>30.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6794,10 +6794,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>3977</weight>
-                            <metal_1>10</metal_1>
-                            <metal_2>30</metal_2>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>3977.000000</weight>
+                            <metal_1>10.000000</metal_1>
+                            <metal_2>30.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6818,10 +6818,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>100</debrisAmount>
-                            <weight>6244</weight>
-                            <wood_2>41</wood_2>
-                            <wood_1>65</wood_1>
+                            <debrisAmount>100.000000</debrisAmount>
+                            <weight>6244.000000</weight>
+                            <wood_2>41.000000</wood_2>
+                            <wood_1>65.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6842,12 +6842,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>24</wood_1>
-                            <debrisAmount>80</debrisAmount>
-                            <weight>7400</weight>
-                            <metal_1>24</metal_1>
-                            <metal_2>30</metal_2>
-                            <glass>15</glass>
+                            <wood_1>24.000000</wood_1>
+                            <debrisAmount>80.000000</debrisAmount>
+                            <weight>7400.000000</weight>
+                            <metal_1>24.000000</metal_1>
+                            <metal_2>30.000000</metal_2>
+                            <glass>15.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6868,10 +6868,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>24</wood_1>
-                            <debrisAmount>80</debrisAmount>
-                            <weight>7400</weight>
-                            <wood_2>15</wood_2>
+                            <wood_1>24.000000</wood_1>
+                            <debrisAmount>80.000000</debrisAmount>
+                            <weight>7400.000000</weight>
+                            <wood_2>15.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6892,10 +6892,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>24</wood_1>
-                            <debrisAmount>80</debrisAmount>
-                            <weight>7400</weight>
-                            <wood_2>15</wood_2>
+                            <wood_1>24.000000</wood_1>
+                            <debrisAmount>80.000000</debrisAmount>
+                            <weight>7400.000000</weight>
+                            <wood_2>15.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6916,9 +6916,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>61</debrisAmount>
-                            <weight>7400</weight>
-                            <stone_1>44</stone_1>
+                            <debrisAmount>61.000000</debrisAmount>
+                            <weight>7400.000000</weight>
+                            <stone_1>44.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6939,11 +6939,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>64</debrisAmount>
-                            <weight>7400</weight>
-                            <stone_2>38</stone_2>
-                            <stone_1>33</stone_1>
-                            <wood_2>39</wood_2>
+                            <debrisAmount>64.000000</debrisAmount>
+                            <weight>7400.000000</weight>
+                            <stone_2>38.000000</stone_2>
+                            <stone_1>33.000000</stone_1>
+                            <wood_2>39.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -6964,10 +6964,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>77.6100006</wood_1>
-                            <debrisAmount>58.5800018</debrisAmount>
-                            <weight>7164.18018</weight>
-                            <wood_2>8.57999992</wood_2>
+                            <wood_1>77.610001</wood_1>
+                            <debrisAmount>58.580002</debrisAmount>
+                            <weight>7164.180176</weight>
+                            <wood_2>8.580000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -7007,7 +7007,7 @@
                         <startKey>base</startKey>
                         <wwsound>ev_gift_hunt_ny25_destructible_small</wwsound>
                         <params>
-                            <debrisAmount>58.5800018</debrisAmount>
+                            <debrisAmount>58.580002</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -7483,12 +7483,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>90</debrisAmount>
-                            <cloth>75</cloth>
-                            <weight>6000</weight>
-                            <wood_1>5</wood_1>
-                            <metal_1>1</metal_1>
-                            <stone_2>10</stone_2>
+                            <debrisAmount>90.000000</debrisAmount>
+                            <cloth>75.000000</cloth>
+                            <weight>6000.000000</weight>
+                            <wood_1>5.000000</wood_1>
+                            <metal_1>1.000000</metal_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -7509,12 +7509,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>90</debrisAmount>
-                            <cloth>75</cloth>
-                            <weight>6000</weight>
-                            <wood_1>5</wood_1>
-                            <metal_1>1</metal_1>
-                            <stone_2>10</stone_2>
+                            <debrisAmount>90.000000</debrisAmount>
+                            <cloth>75.000000</cloth>
+                            <weight>6000.000000</weight>
+                            <wood_1>5.000000</wood_1>
+                            <metal_1>1.000000</metal_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -7535,12 +7535,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>90</debrisAmount>
-                            <cloth>75</cloth>
-                            <weight>6000</weight>
-                            <wood_1>5</wood_1>
-                            <metal_1>1</metal_1>
-                            <stone_2>10</stone_2>
+                            <debrisAmount>90.000000</debrisAmount>
+                            <cloth>75.000000</cloth>
+                            <weight>6000.000000</weight>
+                            <wood_1>5.000000</wood_1>
+                            <metal_1>1.000000</metal_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -7561,12 +7561,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>90</debrisAmount>
-                            <cloth>75</cloth>
-                            <weight>6000</weight>
-                            <wood_1>5</wood_1>
-                            <metal_1>1</metal_1>
-                            <stone_2>10</stone_2>
+                            <debrisAmount>90.000000</debrisAmount>
+                            <cloth>75.000000</cloth>
+                            <weight>6000.000000</weight>
+                            <wood_1>5.000000</wood_1>
+                            <metal_1>1.000000</metal_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -7587,12 +7587,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>90</debrisAmount>
-                            <cloth>75</cloth>
-                            <weight>6000</weight>
-                            <wood_1>5</wood_1>
-                            <metal_1>1</metal_1>
-                            <stone_2>10</stone_2>
+                            <debrisAmount>90.000000</debrisAmount>
+                            <cloth>75.000000</cloth>
+                            <weight>6000.000000</weight>
+                            <wood_1>5.000000</wood_1>
+                            <metal_1>1.000000</metal_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -9608,11 +9608,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>2</metal_1>
-                            <wood_1>20</wood_1>
-                            <wood_2>30</wood_2>
-                            <debrisAmount>85</debrisAmount>
-                            <weight>7000</weight>
+                            <metal_1>2.000000</metal_1>
+                            <wood_1>20.000000</wood_1>
+                            <wood_2>30.000000</wood_2>
+                            <debrisAmount>85.000000</debrisAmount>
+                            <weight>7000.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10291,10 +10291,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10315,10 +10315,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10339,10 +10339,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10363,10 +10363,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <cloth>100</cloth>
-                            <stone_2>5</stone_2>
-                            <weight>2500</weight>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <cloth>100.000000</cloth>
+                            <stone_2>5.000000</stone_2>
+                            <weight>2500.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10387,10 +10387,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10411,10 +10411,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10526,9 +10526,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_2>30</wood_2>
+                            <wood_2>30.000000</wood_2>
                             <debrisAmount>40</debrisAmount>
-                            <weight>2700</weight>
+                            <weight>2700.000000</weight>
                             <wood_1>49</wood_1>
                         </params>
                     </destructionSound>
@@ -10551,11 +10551,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_2>45</wood_2>
-                            <debrisAmount>55</debrisAmount>
-                            <weight>4700</weight>
-                            <wood_1>50</wood_1>
-                            <cloth>20</cloth>
+                            <wood_2>45.000000</wood_2>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <weight>4700.000000</weight>
+                            <wood_1>50.000000</wood_1>
+                            <cloth>20.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10577,11 +10577,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_2>50</wood_2>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>5500</weight>
-                            <wood_1>50</wood_1>
-                            <cloth>35</cloth>
+                            <wood_2>50.000000</wood_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>5500.000000</weight>
+                            <wood_1>50.000000</wood_1>
+                            <cloth>35.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -10604,8 +10604,8 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <debrisAmount>40</debrisAmount>
-                            <weight>2500</weight>
-                            <wood_2>35</wood_2>
+                            <weight>2500.000000</weight>
+                            <wood_2>35.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11123,9 +11123,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>30</wood_1>
-                            <debrisAmount>45</debrisAmount>
-                            <weight>3400</weight>
+                            <wood_1>30.000000</wood_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <weight>3400.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11170,7 +11170,7 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <stone_1>25</stone_1>
+                            <stone_1>25.000000</stone_1>
                             <debrisAmount>40</debrisAmount>
                             <weight>4990</weight>
                         </params>
@@ -11309,10 +11309,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5100</weight>
-                            <debrisAmount>100</debrisAmount>
-                            <wood_1>35.8899994</wood_1>
-                            <wood_2>18.5599995</wood_2>
+                            <weight>5100.000000</weight>
+                            <debrisAmount>100.000000</debrisAmount>
+                            <wood_1>35.889999</wood_1>
+                            <wood_2>18.559999</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11430,10 +11430,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>22</metal_1>
-                            <metal_2>40</metal_2>
-                            <debrisAmount>27</debrisAmount>
-                            <weight>7640</weight>
+                            <metal_1>22.000000</metal_1>
+                            <metal_2>40.000000</metal_2>
+                            <debrisAmount>27.000000</debrisAmount>
+                            <weight>7640.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11454,10 +11454,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>53</metal_1>
-                            <metal_2>35</metal_2>
-                            <debrisAmount>28</debrisAmount>
-                            <weight>7640</weight>
+                            <metal_1>53.000000</metal_1>
+                            <metal_2>35.000000</metal_2>
+                            <debrisAmount>28.000000</debrisAmount>
+                            <weight>7640.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11789,9 +11789,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>20</debrisAmount>
-                            <weight>4206</weight>
-                            <metal_2>24</metal_2>
+                            <debrisAmount>20.000000</debrisAmount>
+                            <weight>4206.000000</weight>
+                            <metal_2>24.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11813,10 +11813,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>32</debrisAmount>
-                            <weight>7500</weight>
-                            <stone_2>32</stone_2>
-                            <stone_1>53</stone_1>
+                            <debrisAmount>32.000000</debrisAmount>
+                            <weight>7500.000000</weight>
+                            <stone_2>32.000000</stone_2>
+                            <stone_1>53.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -11838,10 +11838,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>35</debrisAmount>
+                            <debrisAmount>35.000000</debrisAmount>
                             <weight>7500</weight>
-                            <stone_1>66</stone_1>
-                            <stone_2>63</stone_2>
+                            <stone_1>66.000000</stone_1>
+                            <stone_2>63.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -12152,8 +12152,8 @@
                         <params>
                             <debrisAmount>50</debrisAmount>
                             <weight>2800</weight>
-                            <metal_2>17</metal_2>
-                            <metal_1>44</metal_1>
+                            <metal_2>17.000000</metal_2>
+                            <metal_1>44.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -12340,11 +12340,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>57</debrisAmount>
-                            <weight>4887</weight>
-                            <wood_1>65</wood_1>
-                            <stone_2>34</stone_2>
-                            <wood_2>18</wood_2>
+                            <debrisAmount>57.000000</debrisAmount>
+                            <weight>4887.000000</weight>
+                            <wood_1>65.000000</wood_1>
+                            <stone_2>34.000000</stone_2>
+                            <wood_2>18.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -14293,7 +14293,7 @@
                         <params>
                             <wood_1>24</wood_1>
                             <debrisAmount>22</debrisAmount>
-                            <weight>2600</weight>
+                            <weight>2600.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -14316,7 +14316,7 @@
                         <params>
                             <wood_1>24</wood_1>
                             <debrisAmount>22</debrisAmount>
-                            <weight>3800</weight>
+                            <weight>3800.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -14429,8 +14429,8 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>16</wood_1>
-                            <debrisAmount>17</debrisAmount>
+                            <wood_1>16.000000</wood_1>
+                            <debrisAmount>17.000000</debrisAmount>
                             <weight>3000</weight>
                         </params>
                     </destructionSound>
@@ -15507,9 +15507,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4500</weight>
-                            <debrisAmount>35</debrisAmount>
-                            <metal_1>40</metal_1>
+                            <weight>4500.000000</weight>
+                            <debrisAmount>35.000000</debrisAmount>
+                            <metal_1>40.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -15530,9 +15530,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <metal_1>40</metal_1>
-                            <debrisAmount>35</debrisAmount>
+                            <weight>5000.000000</weight>
+                            <metal_1>40.000000</metal_1>
+                            <debrisAmount>35.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -15553,11 +15553,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4500</weight>
-                            <metal_1>40</metal_1>
-                            <debrisAmount>35</debrisAmount>
-                            <glass>5</glass>
-                            <metal_2>10</metal_2>
+                            <weight>4500.000000</weight>
+                            <metal_1>40.000000</metal_1>
+                            <debrisAmount>35.000000</debrisAmount>
+                            <glass>5.000000</glass>
+                            <metal_2>10.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -15578,11 +15578,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <metal_1>45</metal_1>
-                            <debrisAmount>45</debrisAmount>
-                            <metal_2>5</metal_2>
-                            <glass>5</glass>
+                            <weight>5000.000000</weight>
+                            <metal_1>45.000000</metal_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <metal_2>5.000000</metal_2>
+                            <glass>5.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -16750,10 +16750,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>86</metal_1>
-                            <metal_2>56</metal_2>
+                            <metal_1>86.000000</metal_1>
+                            <metal_2>56.000000</metal_2>
                             <debrisAmount>100</debrisAmount>
-                            <weight>10000</weight>
+                            <weight>10000.000000</weight>
                             <stone_2>24</stone_2>
                         </params>
                     </destructionSound>
@@ -17793,7 +17793,7 @@
                             <wood_1>25</wood_1>
                             <debrisAmount>70</debrisAmount>
                             <weight>2500</weight>
-                            <cloth>5</cloth>
+                            <cloth>5.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -20405,7 +20405,7 @@
                         <params>
                             <stone_2>50</stone_2>
                             <debrisAmount>100</debrisAmount>
-                            <weight>3391</weight>
+                            <weight>3391.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -20962,10 +20962,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>55</debrisAmount>
-                            <weight>3000</weight>
-                            <metal_2>80</metal_2>
-                            <metal_1>15</metal_1>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <weight>3000.000000</weight>
+                            <metal_2>80.000000</metal_2>
+                            <metal_1>15.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -22870,11 +22870,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>59</debrisAmount>
-                            <weight>7005</weight>
-                            <metal_2>70</metal_2>
-                            <metal_1>66</metal_1>
-                            <stone_2>27</stone_2>
+                            <debrisAmount>59.000000</debrisAmount>
+                            <weight>7005.000000</weight>
+                            <metal_2>70.000000</metal_2>
+                            <metal_1>66.000000</metal_1>
+                            <stone_2>27.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -22895,10 +22895,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>59</debrisAmount>
-                            <weight>7005</weight>
-                            <wood_1>41</wood_1>
-                            <wood_2>41</wood_2>
+                            <debrisAmount>59.000000</debrisAmount>
+                            <weight>7005.000000</weight>
+                            <wood_1>41.000000</wood_1>
+                            <wood_2>41.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -22919,10 +22919,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>59</debrisAmount>
-                            <weight>7005</weight>
-                            <wood_1>41</wood_1>
-                            <wood_2>36</wood_2>
+                            <debrisAmount>59.000000</debrisAmount>
+                            <weight>7005.000000</weight>
+                            <wood_1>41.000000</wood_1>
+                            <wood_2>36.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -23501,12 +23501,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_2>38</metal_2>
-                            <glass>17</glass>
-                            <debrisAmount>46</debrisAmount>
-                            <weight>5140</weight>
-                            <metal_1>40</metal_1>
-                            <stone_1>18</stone_1>
+                            <metal_2>38.000000</metal_2>
+                            <glass>17.000000</glass>
+                            <debrisAmount>46.000000</debrisAmount>
+                            <weight>5140.000000</weight>
+                            <metal_1>40.000000</metal_1>
+                            <stone_1>18.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -26160,8 +26160,8 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <stone_1>55</stone_1>
-                            <debrisAmount>49</debrisAmount>
+                            <stone_1>55.000000</stone_1>
+                            <debrisAmount>49.000000</debrisAmount>
                             <weight>5500</weight>
                         </params>
                     </destructionSound>
@@ -26183,8 +26183,8 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <stone_1>55</stone_1>
-                            <debrisAmount>49</debrisAmount>
+                            <stone_1>55.000000</stone_1>
+                            <debrisAmount>49.000000</debrisAmount>
                             <weight>5500</weight>
                         </params>
                     </destructionSound>
@@ -26208,8 +26208,8 @@
                         <params>
                             <stone_1>55</stone_1>
                             <wood_1>45</wood_1>
-                            <debrisAmount>62</debrisAmount>
-                            <weight>6015</weight>
+                            <debrisAmount>62.000000</debrisAmount>
+                            <weight>6015.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -26232,8 +26232,8 @@
                         <params>
                             <stone_1>55</stone_1>
                             <wood_1>45</wood_1>
-                            <debrisAmount>62</debrisAmount>
-                            <weight>6015</weight>
+                            <debrisAmount>62.000000</debrisAmount>
+                            <weight>6015.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -26255,9 +26255,9 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <stone_1>49</stone_1>
-                            <debrisAmount>65</debrisAmount>
-                            <weight>6609</weight>
-                            <stone_2>31</stone_2>
+                            <debrisAmount>65.000000</debrisAmount>
+                            <weight>6609.000000</weight>
+                            <stone_2>31.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -26279,9 +26279,9 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <stone_1>49</stone_1>
-                            <debrisAmount>65</debrisAmount>
-                            <weight>6609</weight>
-                            <stone_2>31</stone_2>
+                            <debrisAmount>65.000000</debrisAmount>
+                            <weight>6609.000000</weight>
+                            <stone_2>31.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -26952,7 +26952,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -26977,7 +26977,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -27002,7 +27002,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -27467,10 +27467,10 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <wood_1>30</wood_1>
-                            <debrisAmount>58</debrisAmount>
+                            <debrisAmount>58.000000</debrisAmount>
                             <weight>4800</weight>
-                            <glass>32</glass>
-                            <metal_1>3</metal_1>
+                            <glass>32.000000</glass>
+                            <metal_1>3.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -27491,11 +27491,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>58</debrisAmount>
-                            <weight>6672.79004</weight>
-                            <glass>47.6100006</glass>
-                            <metal_1>19.6700001</metal_1>
-                            <metal_2>30.3299999</metal_2>
+                            <debrisAmount>58.000000</debrisAmount>
+                            <weight>6672.790039</weight>
+                            <glass>47.610001</glass>
+                            <metal_1>19.670000</metal_1>
+                            <metal_2>30.330000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -27516,9 +27516,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>46</debrisAmount>
-                            <weight>3750</weight>
-                            <wood_2>35</wood_2>
+                            <debrisAmount>46.000000</debrisAmount>
+                            <weight>3750.000000</weight>
+                            <wood_2>35.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -27539,10 +27539,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>67</debrisAmount>
+                            <debrisAmount>67.000000</debrisAmount>
                             <weight>4800</weight>
-                            <stone_1>43</stone_1>
-                            <glass>3</glass>
+                            <stone_1>43.000000</stone_1>
+                            <glass>3.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -27635,7 +27635,7 @@
                         <params>
                             <metal_1>24</metal_1>
                             <metal_2>49</metal_2>
-                            <debrisAmount>42</debrisAmount>
+                            <debrisAmount>42.000000</debrisAmount>
                             <weight>7000</weight>
                         </params>
                     </destructionSound>
@@ -27659,7 +27659,7 @@
                         <params>
                             <metal_1>24</metal_1>
                             <metal_2>49</metal_2>
-                            <debrisAmount>42</debrisAmount>
+                            <debrisAmount>42.000000</debrisAmount>
                             <weight>7000</weight>
                         </params>
                     </destructionSound>
@@ -27919,11 +27919,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>7600</weight>
-                            <metal_1>30</metal_1>
-                            <metal_2>20</metal_2>
-                            <glass>30</glass>
-                            <debrisAmount>50</debrisAmount>
+                            <weight>7600.000000</weight>
+                            <metal_1>30.000000</metal_1>
+                            <metal_2>20.000000</metal_2>
+                            <glass>30.000000</glass>
+                            <debrisAmount>50.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28509,10 +28509,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>62</debrisAmount>
-                            <weight>7400</weight>
-                            <metal_2>30</metal_2>
-                            <metal_1>30</metal_1>
+                            <debrisAmount>62.000000</debrisAmount>
+                            <weight>7400.000000</weight>
+                            <metal_2>30.000000</metal_2>
+                            <metal_1>30.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28533,10 +28533,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>7275</weight>
-                            <metal_1>52</metal_1>
-                            <metal_2>14</metal_2>
-                            <debrisAmount>53</debrisAmount>
+                            <weight>7275.000000</weight>
+                            <metal_1>52.000000</metal_1>
+                            <metal_2>14.000000</metal_2>
+                            <debrisAmount>53.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28557,10 +28557,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <debrisAmount>55</debrisAmount>
-                            <stone_1>35</stone_1>
-                            <stone_2>10</stone_2>
+                            <weight>2500.000000</weight>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <stone_1>35.000000</stone_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28581,9 +28581,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2000</weight>
-                            <debrisAmount>53</debrisAmount>
-                            <stone_1>40</stone_1>
+                            <weight>2000.000000</weight>
+                            <debrisAmount>53.000000</debrisAmount>
+                            <stone_1>40.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28604,9 +28604,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2300</weight>
-                            <wood_1>43</wood_1>
-                            <debrisAmount>55</debrisAmount>
+                            <weight>2300.000000</weight>
+                            <wood_1>43.000000</wood_1>
+                            <debrisAmount>55.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28627,9 +28627,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2300</weight>
-                            <wood_1>30</wood_1>
-                            <debrisAmount>45</debrisAmount>
+                            <weight>2300.000000</weight>
+                            <wood_1>30.000000</wood_1>
+                            <debrisAmount>45.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28650,9 +28650,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>1800</weight>
-                            <debrisAmount>40</debrisAmount>
-                            <wood_1>45</wood_1>
+                            <weight>1800.000000</weight>
+                            <debrisAmount>40.000000</debrisAmount>
+                            <wood_1>45.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28673,10 +28673,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>58</metal_1>
-                            <metal_2>53</metal_2>
-                            <debrisAmount>81</debrisAmount>
-                            <weight>8391</weight>
+                            <metal_1>58.000000</metal_1>
+                            <metal_2>53.000000</metal_2>
+                            <debrisAmount>81.000000</debrisAmount>
+                            <weight>8391.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28889,10 +28889,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4122</weight>
-                            <stone_1>19</stone_1>
-                            <stone_2>41</stone_2>
-                            <debrisAmount>42</debrisAmount>
+                            <weight>4122.000000</weight>
+                            <stone_1>19.000000</stone_1>
+                            <stone_2>41.000000</stone_2>
+                            <debrisAmount>42.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28913,10 +28913,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4122</weight>
-                            <stone_1>19</stone_1>
-                            <stone_2>41</stone_2>
-                            <debrisAmount>42</debrisAmount>
+                            <weight>4122.000000</weight>
+                            <stone_1>19.000000</stone_1>
+                            <stone_2>41.000000</stone_2>
+                            <debrisAmount>42.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28937,10 +28937,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4122</weight>
-                            <stone_1>19</stone_1>
-                            <stone_2>41</stone_2>
-                            <debrisAmount>42</debrisAmount>
+                            <weight>4122.000000</weight>
+                            <stone_1>19.000000</stone_1>
+                            <stone_2>41.000000</stone_2>
+                            <debrisAmount>42.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28961,10 +28961,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>60</metal_1>
-                            <debrisAmount>34</debrisAmount>
-                            <weight>2905</weight>
-                            <metal_2>44</metal_2>
+                            <metal_1>60.000000</metal_1>
+                            <debrisAmount>34.000000</debrisAmount>
+                            <weight>2905.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -28985,10 +28985,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>60</metal_1>
-                            <debrisAmount>34</debrisAmount>
-                            <weight>2905</weight>
-                            <metal_2>44</metal_2>
+                            <metal_1>60.000000</metal_1>
+                            <debrisAmount>34.000000</debrisAmount>
+                            <weight>2905.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29009,10 +29009,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>60</metal_1>
-                            <debrisAmount>41</debrisAmount>
-                            <weight>3446</weight>
-                            <metal_2>44</metal_2>
+                            <metal_1>60.000000</metal_1>
+                            <debrisAmount>41.000000</debrisAmount>
+                            <weight>3446.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29033,11 +29033,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>30</metal_1>
-                            <debrisAmount>41</debrisAmount>
-                            <weight>2860</weight>
-                            <metal_2>44</metal_2>
-                            <wood_1>43</wood_1>
+                            <metal_1>30.000000</metal_1>
+                            <debrisAmount>41.000000</debrisAmount>
+                            <weight>2860.000000</weight>
+                            <metal_2>44.000000</metal_2>
+                            <wood_1>43.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29058,10 +29058,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>41</debrisAmount>
-                            <weight>3446</weight>
-                            <metal_2>44</metal_2>
-                            <metal_1>8</metal_1>
+                            <debrisAmount>41.000000</debrisAmount>
+                            <weight>3446.000000</weight>
+                            <metal_2>44.000000</metal_2>
+                            <metal_1>8.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29082,9 +29082,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>41</debrisAmount>
-                            <weight>3446</weight>
-                            <metal_2>44</metal_2>
+                            <debrisAmount>41.000000</debrisAmount>
+                            <weight>3446.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29105,10 +29105,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>40</metal_1>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>4077</weight>
-                            <metal_2>44</metal_2>
+                            <metal_1>40.000000</metal_1>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>4077.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29129,12 +29129,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>45</debrisAmount>
-                            <weight>3716</weight>
-                            <metal_2>44</metal_2>
-                            <metal_1>47</metal_1>
-                            <wood_1>29</wood_1>
-                            <wood_2>32</wood_2>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <weight>3716.000000</weight>
+                            <metal_2>44.000000</metal_2>
+                            <metal_1>47.000000</metal_1>
+                            <wood_1>29.000000</wood_1>
+                            <wood_2>32.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29155,9 +29155,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>4000</weight>
-                            <metal_2>44</metal_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>4000.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29178,10 +29178,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>5428</weight>
-                            <metal_2>44</metal_2>
-                            <wood_1>16</wood_1>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>5428.000000</weight>
+                            <metal_2>44.000000</metal_2>
+                            <wood_1>16.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29202,10 +29202,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>5428</weight>
-                            <wood_1>21</wood_1>
-                            <wood_2>18</wood_2>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>5428.000000</weight>
+                            <wood_1>21.000000</wood_1>
+                            <wood_2>18.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29226,10 +29226,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>60</metal_1>
-                            <debrisAmount>55</debrisAmount>
-                            <weight>2905</weight>
-                            <metal_2>44</metal_2>
+                            <metal_1>60.000000</metal_1>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <weight>2905.000000</weight>
+                            <metal_2>44.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29250,12 +29250,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>60</metal_1>
-                            <debrisAmount>34</debrisAmount>
-                            <weight>2905</weight>
-                            <metal_2>44</metal_2>
-                            <wood_1>15</wood_1>
-                            <wood_2>30</wood_2>
+                            <metal_1>60.000000</metal_1>
+                            <debrisAmount>34.000000</debrisAmount>
+                            <weight>2905.000000</weight>
+                            <metal_2>44.000000</metal_2>
+                            <wood_1>15.000000</wood_1>
+                            <wood_2>30.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29276,10 +29276,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>26</debrisAmount>
-                            <weight>6734</weight>
-                            <metal_2>20</metal_2>
-                            <wood_1>39</wood_1>
+                            <debrisAmount>26.000000</debrisAmount>
+                            <weight>6734.000000</weight>
+                            <metal_2>20.000000</metal_2>
+                            <wood_1>39.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29300,10 +29300,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>26</debrisAmount>
-                            <weight>6734</weight>
-                            <metal_2>20</metal_2>
-                            <wood_1>39</wood_1>
+                            <debrisAmount>26.000000</debrisAmount>
+                            <weight>6734.000000</weight>
+                            <metal_2>20.000000</metal_2>
+                            <wood_1>39.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29368,12 +29368,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>38</debrisAmount>
-                            <weight>6239</weight>
-                            <stone_2>35</stone_2>
-                            <stone_1>23</stone_1>
-                            <metal_1>53</metal_1>
-                            <metal_2>20</metal_2>
+                            <debrisAmount>38.000000</debrisAmount>
+                            <weight>6239.000000</weight>
+                            <stone_2>35.000000</stone_2>
+                            <stone_1>23.000000</stone_1>
+                            <metal_1>53.000000</metal_1>
+                            <metal_2>20.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29394,10 +29394,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>53</metal_1>
-                            <debrisAmount>38</debrisAmount>
-                            <weight>5473</weight>
-                            <metal_2>14</metal_2>
+                            <metal_1>53.000000</metal_1>
+                            <debrisAmount>38.000000</debrisAmount>
+                            <weight>5473.000000</weight>
+                            <metal_2>14.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29418,10 +29418,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>13</metal_1>
-                            <debrisAmount>48</debrisAmount>
-                            <weight>3105</weight>
-                            <metal_2>14</metal_2>
+                            <metal_1>13.000000</metal_1>
+                            <debrisAmount>48.000000</debrisAmount>
+                            <weight>3105.000000</weight>
+                            <metal_2>14.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29442,10 +29442,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>15</debrisAmount>
-                            <weight>1600</weight>
-                            <metal_2>8</metal_2>
-                            <wood_1>25</wood_1>
+                            <debrisAmount>15.000000</debrisAmount>
+                            <weight>1600.000000</weight>
+                            <metal_2>8.000000</metal_2>
+                            <wood_1>25.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29466,11 +29466,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>15</debrisAmount>
-                            <weight>1600</weight>
-                            <metal_2>18</metal_2>
-                            <wood_1>7</wood_1>
-                            <metal_1>13</metal_1>
+                            <debrisAmount>15.000000</debrisAmount>
+                            <weight>1600.000000</weight>
+                            <metal_2>18.000000</metal_2>
+                            <wood_1>7.000000</wood_1>
+                            <metal_1>13.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29491,10 +29491,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>34</debrisAmount>
-                            <weight>2930</weight>
-                            <wood_1>17</wood_1>
-                            <wood_2>33</wood_2>
+                            <debrisAmount>34.000000</debrisAmount>
+                            <weight>2930.000000</weight>
+                            <wood_1>17.000000</wood_1>
+                            <wood_2>33.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29515,10 +29515,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>29</metal_1>
-                            <debrisAmount>27</debrisAmount>
-                            <weight>5473</weight>
-                            <metal_2>14</metal_2>
+                            <metal_1>29.000000</metal_1>
+                            <debrisAmount>27.000000</debrisAmount>
+                            <weight>5473.000000</weight>
+                            <metal_2>14.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29565,10 +29565,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>68</wood_1>
-                            <debrisAmount>75</debrisAmount>
-                            <weight>4572</weight>
-                            <wood_2>20</wood_2>
+                            <wood_1>68.000000</wood_1>
+                            <debrisAmount>75.000000</debrisAmount>
+                            <weight>4572.000000</weight>
+                            <wood_2>20.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29589,11 +29589,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>79</wood_1>
-                            <glass>13</glass>
-                            <debrisAmount>78</debrisAmount>
-                            <weight>4662</weight>
-                            <wood_2>53</wood_2>
+                            <wood_1>79.000000</wood_1>
+                            <glass>13.000000</glass>
+                            <debrisAmount>78.000000</debrisAmount>
+                            <weight>4662.000000</weight>
+                            <wood_2>53.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29614,12 +29614,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>79</wood_1>
-                            <glass>13</glass>
-                            <debrisAmount>78</debrisAmount>
-                            <weight>4662</weight>
-                            <wood_2>53</wood_2>
-                            <metal_1>26</metal_1>
+                            <wood_1>79.000000</wood_1>
+                            <glass>13.000000</glass>
+                            <debrisAmount>78.000000</debrisAmount>
+                            <weight>4662.000000</weight>
+                            <wood_2>53.000000</wood_2>
+                            <metal_1>26.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29640,12 +29640,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>79</wood_1>
-                            <glass>4</glass>
-                            <debrisAmount>78</debrisAmount>
-                            <weight>4662</weight>
-                            <wood_2>53</wood_2>
-                            <metal_1>43</metal_1>
+                            <wood_1>79.000000</wood_1>
+                            <glass>4.000000</glass>
+                            <debrisAmount>78.000000</debrisAmount>
+                            <weight>4662.000000</weight>
+                            <wood_2>53.000000</wood_2>
+                            <metal_1>43.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29666,11 +29666,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>5</metal_1>
-                            <wood_1>30</wood_1>
-                            <wood_2>30</wood_2>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>7000</weight>
+                            <metal_1>5.000000</metal_1>
+                            <wood_1>30.000000</wood_1>
+                            <wood_2>30.000000</wood_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>7000.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29952,9 +29952,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>1757</weight>
-                            <metal_2>35</metal_2>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>1757.000000</weight>
+                            <metal_2>35.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29975,9 +29975,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_wire_barricade</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>1757</weight>
-                            <metal_2>35</metal_2>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>1757.000000</weight>
+                            <metal_2>35.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -29998,9 +29998,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_wire_barricade</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>1757</weight>
-                            <metal_2>35</metal_2>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>1757.000000</weight>
+                            <metal_2>35.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30021,9 +30021,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>1757</weight>
-                            <metal_2>35</metal_2>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>1757.000000</weight>
+                            <metal_2>35.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30044,9 +30044,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>1757</weight>
-                            <metal_2>35</metal_2>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>1757.000000</weight>
+                            <metal_2>35.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30067,9 +30067,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>15</debrisAmount>
-                            <weight>1757</weight>
-                            <metal_2>11</metal_2>
+                            <debrisAmount>15.000000</debrisAmount>
+                            <weight>1757.000000</weight>
+                            <metal_2>11.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30113,10 +30113,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>70</wood_1>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>5250</weight>
-                            <wood_2>10</wood_2>
+                            <wood_1>70.000000</wood_1>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>5250.000000</weight>
+                            <wood_2>10.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30137,10 +30137,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>70</wood_1>
-                            <debrisAmount>30</debrisAmount>
+                            <wood_1>70.000000</wood_1>
+                            <debrisAmount>30.000000</debrisAmount>
                             <weight>6567.18</weight>
-                            <wood_2>10</wood_2>
+                            <wood_2>10.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30185,9 +30185,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <debrisAmount>45</debrisAmount>
-                            <wood_1>15</wood_1>
+                            <weight>5000.000000</weight>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <wood_1>15.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30208,9 +30208,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>3841</weight>
-                            <debrisAmount>55</debrisAmount>
-                            <stone_1>45</stone_1>
+                            <weight>3841.000000</weight>
+                            <debrisAmount>55.000000</debrisAmount>
+                            <stone_1>45.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30231,9 +30231,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4600</weight>
-                            <stone_1>45</stone_1>
-                            <debrisAmount>55</debrisAmount>
+                            <weight>4600.000000</weight>
+                            <stone_1>45.000000</stone_1>
+                            <debrisAmount>55.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30254,9 +30254,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4600</weight>
-                            <stone_1>45</stone_1>
-                            <debrisAmount>55</debrisAmount>
+                            <weight>4600.000000</weight>
+                            <stone_1>45.000000</stone_1>
+                            <debrisAmount>55.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30296,9 +30296,9 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <wood_1>55</wood_1>
-                            <debrisAmount>67</debrisAmount>
-                            <weight>6163</weight>
-                            <wood_2>32</wood_2>
+                            <debrisAmount>67.000000</debrisAmount>
+                            <weight>6163.000000</weight>
+                            <wood_2>32.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30344,9 +30344,9 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <wood_1>55</wood_1>
-                            <debrisAmount>67</debrisAmount>
-                            <weight>6163</weight>
-                            <wood_2>32</wood_2>
+                            <debrisAmount>67.000000</debrisAmount>
+                            <weight>6163.000000</weight>
+                            <wood_2>32.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30463,7 +30463,7 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <stone_1>32</stone_1>
+                            <stone_1>32.000000</stone_1>
                             <debrisAmount>30</debrisAmount>
                             <weight>4200</weight>
                         </params>
@@ -30512,7 +30512,7 @@
                             <metal_1>24</metal_1>
                             <debrisAmount>40</debrisAmount>
                             <weight>3500</weight>
-                            <metal_2>24</metal_2>
+                            <metal_2>24.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30889,9 +30889,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
+                            <debrisAmount>60.000000</debrisAmount>
                             <weight>8000</weight>
-                            <metal_1>29</metal_1>
+                            <metal_1>29.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -30930,9 +30930,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>10</debrisAmount>
-                            <weight>4000</weight>
-                            <wood_2>20</wood_2>
+                            <debrisAmount>10.000000</debrisAmount>
+                            <weight>4000.000000</weight>
+                            <wood_2>20.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -31311,12 +31311,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_2>38</metal_2>
-                            <glass>17</glass>
-                            <debrisAmount>46</debrisAmount>
-                            <weight>5140</weight>
-                            <metal_1>40</metal_1>
-                            <stone_1>18</stone_1>
+                            <metal_2>38.000000</metal_2>
+                            <glass>17.000000</glass>
+                            <debrisAmount>46.000000</debrisAmount>
+                            <weight>5140.000000</weight>
+                            <metal_1>40.000000</metal_1>
+                            <stone_1>18.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32249,9 +32249,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>8</debrisAmount>
-                            <weight>668</weight>
-                            <metal_2>42</metal_2>
+                            <debrisAmount>8.000000</debrisAmount>
+                            <weight>668.000000</weight>
+                            <metal_2>42.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32272,9 +32272,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>8</debrisAmount>
-                            <weight>668</weight>
-                            <metal_2>42</metal_2>
+                            <debrisAmount>8.000000</debrisAmount>
+                            <weight>668.000000</weight>
+                            <metal_2>42.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32295,9 +32295,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>23</debrisAmount>
-                            <weight>1460</weight>
-                            <metal_2>33</metal_2>
+                            <debrisAmount>23.000000</debrisAmount>
+                            <weight>1460.000000</weight>
+                            <metal_2>33.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32318,9 +32318,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>23</debrisAmount>
-                            <weight>1460</weight>
-                            <metal_2>33</metal_2>
+                            <debrisAmount>23.000000</debrisAmount>
+                            <weight>1460.000000</weight>
+                            <metal_2>33.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32414,7 +32414,7 @@
                             <metal_1>68.95</metal_1>
                             <metal_2>37.98</metal_2>
                             <debrisAmount>97.71</debrisAmount>
-                            <weight>8511.03027</weight>
+                            <weight>8511.030273</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32436,9 +32436,9 @@
                         <startKey>base</startKey>
                         <params>
                             <metal_1>68.95</metal_1>
-                            <metal_2>37.9799995</metal_2>
+                            <metal_2>37.980000</metal_2>
                             <debrisAmount>97.71</debrisAmount>
-                            <weight>8511.03027</weight>
+                            <weight>8511.030273</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32507,10 +32507,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
-                            <metal_2>25.1800003</metal_2>
-                            <debrisAmount>65.6299973</debrisAmount>
-                            <weight>9908.08984</weight>
+                            <metal_1>6.800000</metal_1>
+                            <metal_2>25.180000</metal_2>
+                            <debrisAmount>65.629997</debrisAmount>
+                            <weight>9908.089844</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32531,10 +32531,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
-                            <metal_2>25.1800003</metal_2>
-                            <debrisAmount>65.6299973</debrisAmount>
-                            <weight>9908.08984</weight>
+                            <metal_1>6.800000</metal_1>
+                            <metal_2>25.180000</metal_2>
+                            <debrisAmount>65.629997</debrisAmount>
+                            <weight>9908.089844</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32651,10 +32651,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <weight>9908.08984</weight>
-                            <metal_1>6.80000019</metal_1>
-                            <metal_2>25.1800003</metal_2>
-                            <debrisAmount>65.6299973</debrisAmount>
+                            <weight>9908.089844</weight>
+                            <metal_1>6.800000</metal_1>
+                            <metal_2>25.180000</metal_2>
+                            <debrisAmount>65.629997</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32675,10 +32675,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <weight>9908.08984</weight>
-                            <metal_1>22.9799995</metal_1>
-                            <metal_2>25.1800003</metal_2>
-                            <debrisAmount>65.6299973</debrisAmount>
+                            <weight>9908.089844</weight>
+                            <metal_1>22.980000</metal_1>
+                            <metal_2>25.180000</metal_2>
+                            <debrisAmount>65.629997</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32724,9 +32724,9 @@
                         <startKey>base</startKey>
                         <params>
                             <metal_1>68.95</metal_1>
-                            <metal_2>21.8799992</metal_2>
+                            <metal_2>21.879999</metal_2>
                             <debrisAmount>80.82</debrisAmount>
-                            <weight>8253.67969</weight>
+                            <weight>8253.679688</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32793,10 +32793,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
-                            <debrisAmount>42.4700012</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <metal_1>6.800000</metal_1>
+                            <debrisAmount>42.470001</debrisAmount>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32817,10 +32817,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32841,10 +32841,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
-                            <debrisAmount>42.4700012</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <metal_1>6.800000</metal_1>
+                            <debrisAmount>42.470001</debrisAmount>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32865,10 +32865,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32889,10 +32889,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32913,10 +32913,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32937,10 +32937,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32961,10 +32961,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -32985,10 +32985,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33009,10 +33009,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33033,10 +33033,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33057,10 +33057,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
+                            <metal_1>6.800000</metal_1>
                             <debrisAmount>42.47</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33104,10 +33104,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
-                            <debrisAmount>42.4700012</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <metal_1>6.800000</metal_1>
+                            <debrisAmount>42.470001</debrisAmount>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33128,10 +33128,10 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <metal_1>6.80000019</metal_1>
-                            <debrisAmount>42.4700012</debrisAmount>
-                            <weight>9908.08984</weight>
-                            <metal_2>25.1800003</metal_2>
+                            <metal_1>6.800000</metal_1>
+                            <debrisAmount>42.470001</debrisAmount>
+                            <weight>9908.089844</weight>
+                            <metal_2>25.180000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33269,10 +33269,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4000</weight>
-                            <debrisAmount>65</debrisAmount>
-                            <stone_1>40</stone_1>
-                            <stone_2>10</stone_2>
+                            <weight>4000.000000</weight>
+                            <debrisAmount>65.000000</debrisAmount>
+                            <stone_1>40.000000</stone_1>
+                            <stone_2>10.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33532,10 +33532,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>68</debrisAmount>
-                            <weight>610</weight>
-                            <glass>91</glass>
-                            <metal_2>1.5</metal_2>
+                            <debrisAmount>68.000000</debrisAmount>
+                            <weight>610.000000</weight>
+                            <glass>91.000000</glass>
+                            <metal_2>1.500000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33556,11 +33556,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>100</debrisAmount>
-                            <weight>6694</weight>
-                            <metal_1>28</metal_1>
-                            <metal_2>45</metal_2>
-                            <glass>27</glass>
+                            <debrisAmount>100.000000</debrisAmount>
+                            <weight>6694.000000</weight>
+                            <metal_1>28.000000</metal_1>
+                            <metal_2>45.000000</metal_2>
+                            <glass>27.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33581,11 +33581,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>61</debrisAmount>
-                            <weight>3356</weight>
-                            <glass>52</glass>
-                            <metal_2>7</metal_2>
-                            <metal_1>1</metal_1>
+                            <debrisAmount>61.000000</debrisAmount>
+                            <weight>3356.000000</weight>
+                            <glass>52.000000</glass>
+                            <metal_2>7.000000</metal_2>
+                            <metal_1>1.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33606,10 +33606,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>61</debrisAmount>
-                            <weight>3356</weight>
-                            <metal_2>3</metal_2>
-                            <glass>52</glass>
+                            <debrisAmount>61.000000</debrisAmount>
+                            <weight>3356.000000</weight>
+                            <metal_2>3.000000</metal_2>
+                            <glass>52.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33653,10 +33653,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>5200</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>11</stone_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>5200.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>11.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33677,10 +33677,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>5200</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>11</stone_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>5200.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>11.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33701,10 +33701,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>5200</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>11</stone_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>5200.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>11.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33725,10 +33725,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>5200</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>11</stone_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>5200.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>11.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33749,10 +33749,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>5200</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>11</stone_2>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>5200.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>11.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33798,10 +33798,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33822,10 +33822,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>2500</weight>
-                            <stone_2>5</stone_2>
-                            <cloth>100</cloth>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <stone_2>5.000000</stone_2>
+                            <cloth>100.000000</cloth>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33846,9 +33846,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4500</weight>
-                            <debrisAmount>35</debrisAmount>
-                            <metal_1>40</metal_1>
+                            <weight>4500.000000</weight>
+                            <debrisAmount>35.000000</debrisAmount>
+                            <metal_1>40.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33869,11 +33869,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <metal_1>45</metal_1>
-                            <debrisAmount>45</debrisAmount>
-                            <metal_2>5</metal_2>
-                            <glass>5</glass>
+                            <weight>5000.000000</weight>
+                            <metal_1>45.000000</metal_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <metal_2>5.000000</metal_2>
+                            <glass>5.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33894,11 +33894,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>1660</weight>
-                            <metal_1>19</metal_1>
-                            <debrisAmount>45</debrisAmount>
-                            <glass>5</glass>
-                            <cloth>50</cloth>
+                            <weight>1660.000000</weight>
+                            <metal_1>19.000000</metal_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <glass>5.000000</glass>
+                            <cloth>50.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33919,10 +33919,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>1078</weight>
-                            <metal_1>8</metal_1>
-                            <debrisAmount>36</debrisAmount>
-                            <cloth>33</cloth>
+                            <weight>1078.000000</weight>
+                            <metal_1>8.000000</metal_1>
+                            <debrisAmount>36.000000</debrisAmount>
+                            <cloth>33.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33943,9 +33943,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>1272</weight>
-                            <debrisAmount>19</debrisAmount>
-                            <cloth>4</cloth>
+                            <weight>1272.000000</weight>
+                            <debrisAmount>19.000000</debrisAmount>
+                            <cloth>4.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33966,11 +33966,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>1272</weight>
-                            <debrisAmount>45</debrisAmount>
-                            <wood_1>14</wood_1>
-                            <wood_2>16</wood_2>
-                            <cloth>48</cloth>
+                            <weight>1272.000000</weight>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <wood_1>14.000000</wood_1>
+                            <wood_2>16.000000</wood_2>
+                            <cloth>48.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -33991,11 +33991,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <metal_1>45</metal_1>
-                            <debrisAmount>45</debrisAmount>
-                            <metal_2>5</metal_2>
-                            <glass>5</glass>
+                            <weight>5000.000000</weight>
+                            <metal_1>45.000000</metal_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <metal_2>5.000000</metal_2>
+                            <glass>5.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34016,11 +34016,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <metal_1>45</metal_1>
-                            <debrisAmount>45</debrisAmount>
-                            <metal_2>5</metal_2>
-                            <glass>5</glass>
+                            <weight>5000.000000</weight>
+                            <metal_1>45.000000</metal_1>
+                            <debrisAmount>45.000000</debrisAmount>
+                            <metal_2>5.000000</metal_2>
+                            <glass>5.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34041,9 +34041,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>9</debrisAmount>
-                            <weight>3670</weight>
-                            <metal_2>30</metal_2>
+                            <debrisAmount>9.000000</debrisAmount>
+                            <weight>3670.000000</weight>
+                            <metal_2>30.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34064,13 +34064,13 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <glass>8</glass>
-                            <debrisAmount>62</debrisAmount>
-                            <weight>3628</weight>
-                            <metal_1>9</metal_1>
-                            <metal_2>47</metal_2>
-                            <wood_1>13</wood_1>
-                            <cloth>13</cloth>
+                            <glass>8.000000</glass>
+                            <debrisAmount>62.000000</debrisAmount>
+                            <weight>3628.000000</weight>
+                            <metal_1>9.000000</metal_1>
+                            <metal_2>47.000000</metal_2>
+                            <wood_1>13.000000</wood_1>
+                            <cloth>13.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34091,12 +34091,12 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>1000</weight>
-                            <stone_1>12</stone_1>
-                            <stone_2>11</stone_2>
-                            <wood_1>38</wood_1>
-                            <glass>5</glass>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>1000.000000</weight>
+                            <stone_1>12.000000</stone_1>
+                            <stone_2>11.000000</stone_2>
+                            <wood_1>38.000000</wood_1>
+                            <glass>5.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34117,9 +34117,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>60</debrisAmount>
-                            <weight>1000</weight>
-                            <wood_1>38</wood_1>
+                            <debrisAmount>60.000000</debrisAmount>
+                            <weight>1000.000000</weight>
+                            <wood_1>38.000000</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34140,11 +34140,11 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <debrisAmount>35</debrisAmount>
-                            <weight>1070</weight>
-                            <cloth>91</cloth>
-                            <wood_1>65</wood_1>
-                            <wood_2>24</wood_2>
+                            <debrisAmount>35.000000</debrisAmount>
+                            <weight>1070.000000</weight>
+                            <cloth>91.000000</cloth>
+                            <wood_1>65.000000</wood_1>
+                            <wood_2>24.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34183,14 +34183,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>41</metal_1>
-                            <metal_2>75</metal_2>
-                            <glass>27</glass>
-                            <debrisAmount>65</debrisAmount>
-                            <weight>8105</weight>
-                            <cloth>14</cloth>
-                            <wood_1>17</wood_1>
-                            <wood_2>12</wood_2>
+                            <metal_1>41.000000</metal_1>
+                            <metal_2>75.000000</metal_2>
+                            <glass>27.000000</glass>
+                            <debrisAmount>65.000000</debrisAmount>
+                            <weight>8105.000000</weight>
+                            <cloth>14.000000</cloth>
+                            <wood_1>17.000000</wood_1>
+                            <wood_2>12.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34229,14 +34229,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>41</metal_1>
-                            <metal_2>75</metal_2>
-                            <glass>27</glass>
-                            <debrisAmount>65</debrisAmount>
-                            <weight>8105</weight>
-                            <cloth>14</cloth>
-                            <wood_1>17</wood_1>
-                            <wood_2>12</wood_2>
+                            <metal_1>41.000000</metal_1>
+                            <metal_2>75.000000</metal_2>
+                            <glass>27.000000</glass>
+                            <debrisAmount>65.000000</debrisAmount>
+                            <weight>8105.000000</weight>
+                            <cloth>14.000000</cloth>
+                            <wood_1>17.000000</wood_1>
+                            <wood_2>12.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34257,11 +34257,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>25</debrisAmount>
-                            <weight>1070</weight>
-                            <cloth>91</cloth>
-                            <wood_1>65</wood_1>
-                            <wood_2>24</wood_2>
+                            <debrisAmount>25.000000</debrisAmount>
+                            <weight>1070.000000</weight>
+                            <cloth>91.000000</cloth>
+                            <wood_1>65.000000</wood_1>
+                            <wood_2>24.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34282,13 +34282,13 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <glass>5</glass>
-                            <debrisAmount>100</debrisAmount>
-                            <weight>2000</weight>
-                            <cloth>55</cloth>
-                            <wood_1>80</wood_1>
-                            <wood_2>40</wood_2>
-                            <stone_1>10</stone_1>
+                            <glass>5.000000</glass>
+                            <debrisAmount>100.000000</debrisAmount>
+                            <weight>2000.000000</weight>
+                            <cloth>55.000000</cloth>
+                            <wood_1>80.000000</wood_1>
+                            <wood_2>40.000000</wood_2>
+                            <stone_1>10.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34309,14 +34309,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <metal_1>4</metal_1>
-                            <glass>20</glass>
-                            <debrisAmount>100</debrisAmount>
-                            <weight>3000</weight>
-                            <cloth>50</cloth>
-                            <wood_1>100</wood_1>
-                            <wood_2>20</wood_2>
-                            <stone_2>15</stone_2>
+                            <metal_1>4.000000</metal_1>
+                            <glass>20.000000</glass>
+                            <debrisAmount>100.000000</debrisAmount>
+                            <weight>3000.000000</weight>
+                            <cloth>50.000000</cloth>
+                            <wood_1>100.000000</wood_1>
+                            <wood_2>20.000000</wood_2>
+                            <stone_2>15.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34337,13 +34337,13 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>23</wood_1>
-                            <debrisAmount>44</debrisAmount>
-                            <weight>2291</weight>
-                            <glass>4</glass>
-                            <wood_2>70</wood_2>
-                            <cloth>54</cloth>
-                            <metal_1>6</metal_1>
+                            <wood_1>23.000000</wood_1>
+                            <debrisAmount>44.000000</debrisAmount>
+                            <weight>2291.000000</weight>
+                            <glass>4.000000</glass>
+                            <wood_2>70.000000</wood_2>
+                            <cloth>54.000000</cloth>
+                            <metal_1>6.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34364,10 +34364,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>30</debrisAmount>
-                            <weight>2500</weight>
-                            <wood_1>50</wood_1>
-                            <wood_2>10</wood_2>
+                            <debrisAmount>30.000000</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <wood_1>50.000000</wood_1>
+                            <wood_2>10.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34524,8 +34524,8 @@
                         <wwsound>obj_generative</wwsound>
                         <params>
                             <debrisAmount>30</debrisAmount>
-                            <weight>3000</weight>
-                            <wood_2>20</wood_2>
+                            <weight>3000.000000</weight>
+                            <wood_2>20.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34548,8 +34548,8 @@
                         <params>
                             <debrisAmount>30</debrisAmount>
                             <weight>3000</weight>
-                            <cloth>48</cloth>
-                            <metal_2>12</metal_2>
+                            <cloth>48.000000</cloth>
+                            <metal_2>12.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34621,7 +34621,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -34646,7 +34646,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -34671,7 +34671,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -34696,7 +34696,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -34721,7 +34721,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -34746,7 +34746,7 @@
                             <metal_1>30</metal_1>
                             <metal_2>30</metal_2>
                             <glass>30</glass>
-                            <debrisAmount>62</debrisAmount>
+                            <debrisAmount>62.000000</debrisAmount>
                             <weight>7400</weight>
                         </params>
                     </destructionSound>
@@ -34770,10 +34770,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>57</wood_1>
-                            <debrisAmount>65</debrisAmount>
-                            <weight>6000</weight>
-                            <wood_2>13</wood_2>
+                            <wood_1>57.000000</wood_1>
+                            <debrisAmount>65.000000</debrisAmount>
+                            <weight>6000.000000</weight>
+                            <wood_2>13.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -34882,11 +34882,11 @@
                         <wwsound>obj_generative</wwsound>
                         <startKey>base</startKey>
                         <params>
-                            <debrisAmount>50</debrisAmount>
-                            <weight>2500</weight>
-                            <wood_2>10</wood_2>
-                            <snow>20</snow>
-                            <cloth>80</cloth>
+                            <debrisAmount>50.000000</debrisAmount>
+                            <weight>2500.000000</weight>
+                            <wood_2>10.000000</wood_2>
+                            <snow>20.000000</snow>
+                            <cloth>80.000000</cloth>
                         </params>
                     </destructionSound>
                 </effects>
@@ -35801,12 +35801,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>60</wood_1>
-                            <wood_2>55</wood_2>
-                            <glass>39</glass>
+                            <wood_1>60.000000</wood_1>
+                            <wood_2>55.000000</wood_2>
+                            <glass>39.000000</glass>
                             <debrisAmount>75</debrisAmount>
                             <weight>7703.64</weight>
-                            <stone_2>20</stone_2>
+                            <stone_2>20.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -35853,12 +35853,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>63</wood_1>
+                            <wood_1>63.000000</wood_1>
                             <wood_2>49.62</wood_2>
                             <glass>38.07</glass>
                             <debrisAmount>75</debrisAmount>
                             <weight>7703.64</weight>
-                            <stone_2>37</stone_2>
+                            <stone_2>37.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -35879,12 +35879,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>57</wood_1>
-                            <wood_2>52</wood_2>
-                            <glass>33</glass>
+                            <wood_1>57.000000</wood_1>
+                            <wood_2>52.000000</wood_2>
+                            <glass>33.000000</glass>
                             <debrisAmount>75</debrisAmount>
                             <weight>7703.64</weight>
-                            <stone_2>34</stone_2>
+                            <stone_2>34.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -35905,12 +35905,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>65</wood_1>
-                            <wood_2>46</wood_2>
-                            <glass>35</glass>
+                            <wood_1>65.000000</wood_1>
+                            <wood_2>46.000000</wood_2>
+                            <glass>35.000000</glass>
                             <debrisAmount>75</debrisAmount>
                             <weight>7703.64</weight>
-                            <stone_2>34</stone_2>
+                            <stone_2>34.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -35931,12 +35931,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>56</wood_1>
-                            <wood_2>48</wood_2>
-                            <glass>39</glass>
+                            <wood_1>56.000000</wood_1>
+                            <wood_2>48.000000</wood_2>
+                            <glass>39.000000</glass>
                             <debrisAmount>75</debrisAmount>
                             <weight>7703.64</weight>
-                            <stone_2>40</stone_2>
+                            <stone_2>40.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -35957,7 +35957,7 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>63</wood_1>
+                            <wood_1>63.000000</wood_1>
                             <wood_2>49.62</wood_2>
                             <glass>38.07</glass>
                             <debrisAmount>75</debrisAmount>
@@ -35983,12 +35983,12 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>57</wood_1>
+                            <wood_1>57.000000</wood_1>
                             <wood_2>49.62</wood_2>
-                            <glass>40</glass>
+                            <glass>40.000000</glass>
                             <debrisAmount>75</debrisAmount>
                             <weight>7703.64</weight>
-                            <stone_2>32</stone_2>
+                            <stone_2>32.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37305,10 +37305,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>43.1500015</debrisAmount>
-                            <weight>4833.33008</weight>
-                            <metal_1>33.5200005</metal_1>
-                            <wood_1>64.2600021</wood_1>
+                            <debrisAmount>43.150002</debrisAmount>
+                            <weight>4833.330078</weight>
+                            <metal_1>33.520000</metal_1>
+                            <wood_1>64.260002</wood_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37329,10 +37329,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>4833.33008</weight>
-                            <metal_1>33.5200005</metal_1>
-                            <wood_1>64.2600021</wood_1>
-                            <debrisAmount>43.1500015</debrisAmount>
+                            <weight>4833.330078</weight>
+                            <metal_1>33.520000</metal_1>
+                            <wood_1>64.260002</wood_1>
+                            <debrisAmount>43.150002</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37353,14 +37353,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>9000</weight>
-                            <metal_1>20</metal_1>
-                            <metal_2>10</metal_2>
-                            <stone_1>30</stone_1>
-                            <stone_2>10</stone_2>
-                            <wood_1>5</wood_1>
-                            <glass>30</glass>
-                            <debrisAmount>100</debrisAmount>
+                            <weight>9000.000000</weight>
+                            <metal_1>20.000000</metal_1>
+                            <metal_2>10.000000</metal_2>
+                            <stone_1>30.000000</stone_1>
+                            <stone_2>10.000000</stone_2>
+                            <wood_1>5.000000</wood_1>
+                            <glass>30.000000</glass>
+                            <debrisAmount>100.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37381,14 +37381,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>9000</weight>
-                            <metal_1>20</metal_1>
-                            <metal_2>10</metal_2>
-                            <stone_1>30</stone_1>
-                            <stone_2>10</stone_2>
-                            <wood_1>5</wood_1>
-                            <glass>30</glass>
-                            <debrisAmount>100</debrisAmount>
+                            <weight>9000.000000</weight>
+                            <metal_1>20.000000</metal_1>
+                            <metal_2>10.000000</metal_2>
+                            <stone_1>30.000000</stone_1>
+                            <stone_2>10.000000</stone_2>
+                            <wood_1>5.000000</wood_1>
+                            <glass>30.000000</glass>
+                            <debrisAmount>100.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37409,14 +37409,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>7000</weight>
-                            <metal_1>20</metal_1>
-                            <metal_2>10</metal_2>
-                            <stone_1>30</stone_1>
-                            <stone_2>10</stone_2>
-                            <wood_1>5</wood_1>
-                            <glass>30</glass>
-                            <debrisAmount>100</debrisAmount>
+                            <weight>7000.000000</weight>
+                            <metal_1>20.000000</metal_1>
+                            <metal_2>10.000000</metal_2>
+                            <stone_1>30.000000</stone_1>
+                            <stone_2>10.000000</stone_2>
+                            <wood_1>5.000000</wood_1>
+                            <glass>30.000000</glass>
+                            <debrisAmount>100.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37437,14 +37437,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>7000</weight>
-                            <metal_1>20</metal_1>
-                            <metal_2>10</metal_2>
-                            <stone_1>30</stone_1>
-                            <stone_2>10</stone_2>
-                            <wood_1>5</wood_1>
-                            <glass>30</glass>
-                            <debrisAmount>100</debrisAmount>
+                            <weight>7000.000000</weight>
+                            <metal_1>20.000000</metal_1>
+                            <metal_2>10.000000</metal_2>
+                            <stone_1>30.000000</stone_1>
+                            <stone_2>10.000000</stone_2>
+                            <wood_1>5.000000</wood_1>
+                            <glass>30.000000</glass>
+                            <debrisAmount>100.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37525,10 +37525,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>59</debrisAmount>
-                            <weight>7005</weight>
-                            <metal_2>70</metal_2>
-                            <metal_1>66</metal_1>
+                            <debrisAmount>59.000000</debrisAmount>
+                            <weight>7005.000000</weight>
+                            <metal_2>70.000000</metal_2>
+                            <metal_1>66.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -37922,9 +37922,9 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>7238.81006</weight>
-                            <stone_2>57.8400002</stone_2>
-                            <debrisAmount>49.2599983</debrisAmount>
+                            <weight>7238.810059</weight>
+                            <stone_2>57.840000</stone_2>
+                            <debrisAmount>49.259998</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -38419,10 +38419,10 @@
                         <params>
                             <wood_1>24.25</wood_1>
                             <debrisAmount>58.95</debrisAmount>
-                            <weight>3628</weight>
+                            <weight>3628.000000</weight>
                             <cloth>41.26</cloth>
-                            <metal_2>39</metal_2>
-                            <metal_1>76</metal_1>
+                            <metal_2>39.000000</metal_2>
+                            <metal_1>76.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -38443,11 +38443,11 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>21</wood_1>
+                            <wood_1>21.000000</wood_1>
                             <debrisAmount>58.95</debrisAmount>
-                            <weight>3628</weight>
+                            <weight>3628.000000</weight>
                             <cloth>41.26</cloth>
-                            <metal_2>38</metal_2>
+                            <metal_2>38.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -40316,10 +40316,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <stone_1>9.64999962</stone_1>
-                            <wood_1>50</wood_1>
-                            <debrisAmount>40</debrisAmount>
+                            <weight>5000.000000</weight>
+                            <stone_1>9.650000</stone_1>
+                            <wood_1>50.000000</wood_1>
+                            <debrisAmount>40.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -40340,10 +40340,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <debrisAmount>40</debrisAmount>
-                            <wood_1>50</wood_1>
-                            <stone_1>9.64999962</stone_1>
+                            <weight>5000.000000</weight>
+                            <debrisAmount>40.000000</debrisAmount>
+                            <wood_1>50.000000</wood_1>
+                            <stone_1>9.650000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -40365,10 +40365,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <stone_1>50</stone_1>
-                            <stone_2>40</stone_2>
-                            <debrisAmount>30</debrisAmount>
+                            <weight>5000.000000</weight>
+                            <stone_1>50.000000</stone_1>
+                            <stone_2>40.000000</stone_2>
+                            <debrisAmount>30.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -40416,10 +40416,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <stone_1>40</stone_1>
-                            <stone_2>50</stone_2>
-                            <debrisAmount>35</debrisAmount>
+                            <weight>5000.000000</weight>
+                            <stone_1>40.000000</stone_1>
+                            <stone_2>50.000000</stone_2>
+                            <debrisAmount>35.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -40466,10 +40466,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>5000</weight>
-                            <stone_1>30</stone_1>
-                            <stone_2>40</stone_2>
-                            <debrisAmount>40</debrisAmount>
+                            <weight>5000.000000</weight>
+                            <stone_1>30.000000</stone_1>
+                            <stone_2>40.000000</stone_2>
+                            <debrisAmount>40.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -40685,12 +40685,12 @@
                         <params>
                             <debrisAmount>55.97</debrisAmount>
                             <weight>7339.45</weight>
-                            <wood_2>55</wood_2>
-                            <metal_1>18</metal_1>
-                            <wood_1>45</wood_1>
-                            <metal_2>7</metal_2>
-                            <glass>26</glass>
-                            <stone_2>35</stone_2>
+                            <wood_2>55.000000</wood_2>
+                            <metal_1>18.000000</metal_1>
+                            <wood_1>45.000000</wood_1>
+                            <metal_2>7.000000</metal_2>
+                            <glass>26.000000</glass>
+                            <stone_2>35.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -45675,10 +45675,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>67</wood_1>
+                            <wood_1>67.000000</wood_1>
                             <debrisAmount>49.88</debrisAmount>
-                            <weight>6379</weight>
-                            <wood_2>31</wood_2>
+                            <weight>6379.000000</weight>
+                            <wood_2>31.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -45699,10 +45699,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>61</wood_1>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>6056</weight>
-                            <wood_2>21</wood_2>
+                            <wood_1>61.000000</wood_1>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>6056.000000</weight>
+                            <wood_2>21.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -45723,10 +45723,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>60</wood_1>
-                            <debrisAmount>49</debrisAmount>
-                            <weight>5976</weight>
-                            <wood_2>15</wood_2>
+                            <wood_1>60.000000</wood_1>
+                            <debrisAmount>49.000000</debrisAmount>
+                            <weight>5976.000000</weight>
+                            <wood_2>15.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -45747,10 +45747,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>60</wood_1>
+                            <wood_1>60.000000</wood_1>
                             <debrisAmount>49.88</debrisAmount>
-                            <weight>6380</weight>
-                            <wood_2>30</wood_2>
+                            <weight>6380.000000</weight>
+                            <wood_2>30.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -45773,7 +45773,7 @@
                         <params>
                             <wood_1>68.66</wood_1>
                             <debrisAmount>49.88</debrisAmount>
-                            <weight>5579</weight>
+                            <weight>5579.000000</weight>
                         </params>
                     </destructionSound>
                 </effects>
@@ -46215,7 +46215,7 @@
                             <glass>17.17</glass>
                             <debrisAmount>59.2</debrisAmount>
                             <weight>7052.25</weight>
-                            <wood_2>31.0499992</wood_2>
+                            <wood_2>31.049999</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -46240,7 +46240,7 @@
                             <glass>17.17</glass>
                             <debrisAmount>59.2</debrisAmount>
                             <weight>7052.25</weight>
-                            <wood_2>31.0499992</wood_2>
+                            <wood_2>31.049999</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47053,7 +47053,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>28.3600006</glass>
+                            <glass>28.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47077,7 +47077,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>28.3600006</glass>
+                            <glass>28.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47101,7 +47101,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>20.3600006</glass>
+                            <glass>20.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47125,7 +47125,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>20.3600006</glass>
+                            <glass>20.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47149,7 +47149,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>20.3600006</glass>
+                            <glass>20.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47173,7 +47173,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>20.3600006</glass>
+                            <glass>20.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47197,7 +47197,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>20.3600006</glass>
+                            <glass>20.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47221,7 +47221,7 @@
                             <wood_1>78.73</wood_1>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <glass>20.3600006</glass>
+                            <glass>20.360001</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -47294,7 +47294,7 @@
                             <glass>28.36</glass>
                             <debrisAmount>65.67</debrisAmount>
                             <weight>6696.18</weight>
-                            <metal_1>22</metal_1>
+                            <metal_1>22.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -48036,10 +48036,10 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <weight>9000</weight>
-                            <stone_1>80</stone_1>
-                            <stone_2>24</stone_2>
-                            <debrisAmount>100</debrisAmount>
+                            <weight>9000.000000</weight>
+                            <stone_1>80.000000</stone_1>
+                            <stone_2>24.000000</stone_2>
+                            <debrisAmount>100.000000</debrisAmount>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51515,13 +51515,13 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>25</wood_1>
+                            <wood_1>25.000000</wood_1>
                             <debrisAmount>62.69</debrisAmount>
-                            <weight>7815</weight>
-                            <metal_1>22</metal_1>
-                            <stone_1>51</stone_1>
-                            <stone_2>31</stone_2>
-                            <glass>10</glass>
+                            <weight>7815.000000</weight>
+                            <metal_1>22.000000</metal_1>
+                            <stone_1>51.000000</stone_1>
+                            <stone_2>31.000000</stone_2>
+                            <glass>10.000000</glass>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51835,8 +51835,8 @@
                             <debrisAmount>99.24</debrisAmount>
                             <weight>5605.55</weight>
                             <glass>16.97</glass>
-                            <stone_2>19.6299992</stone_2>
-                            <stone_1>17.3500004</stone_1>
+                            <stone_2>19.629999</stone_2>
+                            <stone_1>17.350000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51862,8 +51862,8 @@
                             <debrisAmount>99.24</debrisAmount>
                             <weight>5605.55</weight>
                             <glass>16.97</glass>
-                            <stone_1>17.3500004</stone_1>
-                            <stone_2>19.6299992</stone_2>
+                            <stone_1>17.350000</stone_1>
+                            <stone_2>19.629999</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51888,8 +51888,8 @@
                             <wood_2>80.16</wood_2>
                             <debrisAmount>99.24</debrisAmount>
                             <weight>5605.55</weight>
-                            <stone_2>19.6299992</stone_2>
-                            <stone_1>17.3500004</stone_1>
+                            <stone_2>19.629999</stone_2>
+                            <stone_1>17.350000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51914,8 +51914,8 @@
                             <wood_2>80.16</wood_2>
                             <debrisAmount>99.24</debrisAmount>
                             <weight>5605.55</weight>
-                            <stone_1>17.3500004</stone_1>
-                            <stone_2>19.6299992</stone_2>
+                            <stone_1>17.350000</stone_1>
+                            <stone_2>19.629999</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51940,8 +51940,8 @@
                             <wood_2>80.16</wood_2>
                             <debrisAmount>99.24</debrisAmount>
                             <weight>5605.55</weight>
-                            <stone_2>19.6299992</stone_2>
-                            <stone_1>17.3500004</stone_1>
+                            <stone_2>19.629999</stone_2>
+                            <stone_1>17.350000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51966,8 +51966,8 @@
                             <wood_2>80.16</wood_2>
                             <debrisAmount>99.24</debrisAmount>
                             <weight>5605.55</weight>
-                            <stone_1>17.3500004</stone_1>
-                            <stone_2>19.6299992</stone_2>
+                            <stone_1>17.350000</stone_1>
+                            <stone_2>19.629999</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -51988,14 +51988,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>24</wood_1>
-                            <wood_2>35</wood_2>
+                            <wood_1>24.000000</wood_1>
+                            <wood_2>35.000000</wood_2>
                             <glass>11.95</glass>
                             <debrisAmount>83.57</debrisAmount>
                             <weight>7508.53</weight>
-                            <stone_1>29</stone_1>
-                            <stone_2>32</stone_2>
-                            <metal_1>35</metal_1>
+                            <stone_1>29.000000</stone_1>
+                            <stone_2>32.000000</stone_2>
+                            <metal_1>35.000000</metal_1>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52016,14 +52016,14 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <wood_1>24</wood_1>
+                            <wood_1>24.000000</wood_1>
                             <glass>11.95</glass>
                             <debrisAmount>83.57</debrisAmount>
                             <weight>7508.53</weight>
-                            <stone_2>32</stone_2>
-                            <metal_1>35</metal_1>
-                            <stone_1>29</stone_1>
-                            <wood_2>35</wood_2>
+                            <stone_2>32.000000</stone_2>
+                            <metal_1>35.000000</metal_1>
+                            <stone_1>29.000000</stone_1>
+                            <wood_2>35.000000</wood_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52049,7 +52049,7 @@
                             <glass>11.95</glass>
                             <debrisAmount>63.42</debrisAmount>
                             <weight>7508.53</weight>
-                            <metal_2>21</metal_2>
+                            <metal_2>21.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52075,7 +52075,7 @@
                             <glass>11.95</glass>
                             <debrisAmount>63.42</debrisAmount>
                             <weight>7508.53</weight>
-                            <metal_2>21</metal_2>
+                            <metal_2>21.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52101,8 +52101,8 @@
                             <glass>11.95</glass>
                             <debrisAmount>63.42</debrisAmount>
                             <weight>7508.53</weight>
-                            <metal_1>37</metal_1>
-                            <metal_2>17</metal_2>
+                            <metal_1>37.000000</metal_1>
+                            <metal_2>17.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52128,8 +52128,8 @@
                             <glass>11.95</glass>
                             <debrisAmount>63.42</debrisAmount>
                             <weight>7508.53</weight>
-                            <metal_1>37</metal_1>
-                            <metal_2>18</metal_2>
+                            <metal_1>37.000000</metal_1>
+                            <metal_2>18.000000</metal_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52339,16 +52339,16 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>100</debrisAmount>
-                            <weight>4000</weight>
-                            <metal_1>42</metal_1>
-                            <wood_1>91</wood_1>
-                            <wood_2>66</wood_2>
-                            <snow>13</snow>
-                            <cloth>72</cloth>
-                            <glass>4</glass>
-                            <stone_1>46</stone_1>
-                            <stone_2>13</stone_2>
+                            <debrisAmount>100.000000</debrisAmount>
+                            <weight>4000.000000</weight>
+                            <metal_1>42.000000</metal_1>
+                            <wood_1>91.000000</wood_1>
+                            <wood_2>66.000000</wood_2>
+                            <snow>13.000000</snow>
+                            <cloth>72.000000</cloth>
+                            <glass>4.000000</glass>
+                            <stone_1>46.000000</stone_1>
+                            <stone_2>13.000000</stone_2>
                         </params>
                     </destructionSound>
                 </effects>
@@ -52370,15 +52370,15 @@
                         <startKey>base</startKey>
                         <wwsound>obj_generative</wwsound>
                         <params>
-                            <debrisAmount>78</debrisAmount>
-                            <weight>2116</weight>
-                            <metal_1>4</metal_1>
-                            <wood_1>91</wood_1>
-                            <wood_2>40</wood_2>
-                            <snow>13</snow>
-                            <cloth>46</cloth>
-                            <glass>4</glass>
-                            <stone_1>13</stone_1>
+                            <debrisAmount>78.000000</debrisAmount>
+                            <weight>2116.000000</weight>
+                            <metal_1>4.000000</metal_1>
+                            <wood_1>91.000000</wood_1>
+                            <wood_2>40.000000</wood_2>
+                            <snow>13.000000</snow>
+                            <cloth>46.000000</cloth>
+                            <glass>4.000000</glass>
+                            <stone_1>13.000000</stone_1>
                         </params>
                     </destructionSound>
                 </effects>

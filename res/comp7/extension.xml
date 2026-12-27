@@ -1,0 +1,25 @@
+<root>
+    <FeatureName>comp7</FeatureName>
+    <IsEnabled>true</IsEnabled>
+    <Personality>Comp7ExtensionPersonality</Personality>
+    <Components>
+        <StaticComponents>
+            <ArenaComp7Component />
+            <AccountComp7Component />
+            <PrebattleComp7Component />
+        </StaticComponents>
+        <DynamicComponents>
+            <VehicleComp7Component />
+            <ArenaInfoComp7Component />
+        </DynamicComponents>
+    </Components>
+    <Entities>
+        <ClientServerEntities>
+            <Comp7Lighting />
+        </ClientServerEntities>
+        <ServerOnlyEntities>
+            <Comp7Mgr />
+            <Comp7UnitMgr />
+        </ServerOnlyEntities>
+    </Entities>
+</root>

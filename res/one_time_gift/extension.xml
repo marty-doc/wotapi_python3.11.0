@@ -1,0 +1,14 @@
+<root>
+    <FeatureName>one_time_gift</FeatureName>
+    <IsEnabled>True</IsEnabled>
+    <Personality>OneTimeGiftPersonality</Personality>
+    <EditorPersonality />
+    <Components>
+        <StaticComponents>
+            <OneTimeGiftAccountComponent />
+        </StaticComponents>
+        <DynamicComponents />
+    </Components>
+    <Entities />
+    <ExternalComponents />
+</root>

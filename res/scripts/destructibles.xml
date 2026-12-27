@@ -4349,7 +4349,7 @@
             <fractureEffect>inf_env403_fracture</fractureEffect>
             <touchdownEffect>inf_env403_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_630_FactoryClock/normal/lod0/hd_env_UNI_630_FactoryLamppost.model</filename>
@@ -4359,7 +4359,7 @@
             <fractureEffect>hd_env_UNI_630_FactoryLamppost_fall</fractureEffect>
             <touchdownEffect>hd_env_UNI_630_FactoryLamppost_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_632_DoraEnv/normal/lod0/hd_env_UNI_632_DoraEnv_01.model</filename>
@@ -4659,7 +4659,7 @@
             <fractureEffect>hd_gaf_EU_004_Handrails_End_Fracture</fractureEffect>
             <touchdownEffect>hd_gaf_EU_004_Handrails_End_Touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_101_RoadPoles_02/normal/lod0/hd_env_101_RoadPoles_02.model</filename>
@@ -4669,7 +4669,7 @@
             <fractureEffect>hd_env_101_RoadPoles_01_fall</fractureEffect>
             <touchdownEffect>hd_env_101_RoadPoles_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_101_RoadPoles_01/normal/lod0/hd_env_101_poles_01.model</filename>
@@ -4679,7 +4679,7 @@
             <fractureEffect>hd_env_101_RoadPoles_01_fall</fractureEffect>
             <touchdownEffect>hd_env_101_RoadPoles_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_092_CityLantern/normal/lod0/hd_env_UNI_092_CityLantern_01.model</filename>
@@ -4689,7 +4689,7 @@
             <fractureEffect>hd_env_UNI_092_CityLantern_fall</fractureEffect>
             <touchdownEffect>hd_env_UNI_092_CityLantern_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_092_CityLantern/normal/lod0/hd_env_UNI_092_CityLantern_02.model</filename>
@@ -4699,7 +4699,7 @@
             <fractureEffect>hd_env_UNI_092_CityLantern_fall</fractureEffect>
             <touchdownEffect>hd_env_UNI_092_CityLantern_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_01.model</filename>
@@ -4709,7 +4709,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_02.model</filename>
@@ -4719,7 +4719,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_04.model</filename>
@@ -4729,7 +4729,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_06.model</filename>
@@ -4739,7 +4739,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_07.model</filename>
@@ -4749,7 +4749,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_08.model</filename>
@@ -4759,7 +4759,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_09.model</filename>
@@ -4769,7 +4769,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_10.model</filename>
@@ -4779,7 +4779,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_12.model</filename>
@@ -4789,7 +4789,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_Destr_01.model</filename>
@@ -4799,7 +4799,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_EU_488_BerlinSigns/normal/lod0/hd_env_EU_488_BerlinSigns_Destr_02.model</filename>
@@ -4809,7 +4809,7 @@
             <fractureEffect>hd_env_EU_488_BerlinSigns_01_fracture</fractureEffect>
             <touchdownEffect>hd_env_EU_488_BerlinSigns_01_touchdown</touchdownEffect>
             <touchdownBreakEffect />
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env403_TownEnv/normal/lod0/hd_env403_TownEnv_StreetLamp7.model</filename>
@@ -4819,7 +4819,7 @@
             <fractureEffect>inf_streetlamp_fracture</fractureEffect>
             <touchdownEffect>inf_streetlamp_touchdown</touchdownEffect>
             <touchdownBreakEffect />
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_109_ElectricPole/normal/lod0/hd_env_UNI_109_ElectricPole_02.model</filename>
@@ -4830,7 +4830,7 @@
             <touchdownEffect>hd_env_101_RoadPoles_01_touchdown</touchdownEffect>
             <effectHP>HP_module0</effectHP>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_109_ElectricPole/normal/lod0/hd_env_UNI_109_ElectricPole_01.model</filename>
@@ -4841,7 +4841,7 @@
             <touchdownEffect>hd_env_101_RoadPoles_01_touchdown</touchdownEffect>
             <effectHP>HP_module0</effectHP>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_109_ElectricPole/normal/lod0/hd_env_UNI_109_ElectricPole_03.model</filename>
@@ -4852,7 +4852,7 @@
             <touchdownEffect>hd_env_101_RoadPoles_01_touchdown</touchdownEffect>
             <effectHP>HP_module0</effectHP>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
         <entry>
             <filename>content/Environment/hd_env_UNI_025_RoadPoles/normal/lod0/hd_env_UNI_025_RoadPoles_03.model</filename>
@@ -4862,7 +4862,7 @@
             <fractureEffect>inf_envJA_011_SmallPoleFracture</fractureEffect>
             <touchdownEffect>hd_env_101_RoadPoles_01_touchdown</touchdownEffect>
             <touchdownBreakEffect>none</touchdownBreakEffect>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
         </entry>
     </fallingAtoms>
     <fragiles>
@@ -5162,7 +5162,7 @@
             <effect>inf_mleSU_83_10_GazMM_2</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_10_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -5173,7 +5173,7 @@
             <effect>inf_mle_101_04_Dodge_WC54_01</effect>
             <hitEffect>inf_mle_101_04_Dodge_WC54_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -5348,7 +5348,7 @@
             <effect>inf_env615_Pier_Crash</effect>
             <hitEffect>inf_env615_Pier_Crash</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -7073,7 +7073,7 @@
             <effect>inf_bld_19_01_Arch_03</effect>
             <hitEffect>inf_bld_19_01_Arch_03</hitEffect>
             <effectHP>HP_module_0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0_1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -8239,7 +8239,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env006_HayStack_1</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -8250,7 +8250,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env006_HayStack_2</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -8261,7 +8261,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env006_HayStack_2_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -9042,7 +9042,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_envAS_007_SheafOfRush_02</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>inf_envAS_007_SheafOfRush_02</hitEffect>
@@ -9053,7 +9053,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_envAS_007_SheafOfRush_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>inf_envAS_007_SheafOfRush_03</hitEffect>
@@ -9550,7 +9550,7 @@
             <effect>hd_bld_AM_035_SmallShed</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -9794,7 +9794,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env_AF_028_Well</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -11902,7 +11902,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env417_Bicycle</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -13553,7 +13553,7 @@
             <effect>inf_env031_TownStatue_01</effect>
             <hitEffect>inf_env031_TownStatue_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14081,7 +14081,7 @@
             <effect>hd_env_AM_065_Signboards_07</effect>
             <hitEffect>hd_env_AM_065_Signboards_07</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14092,7 +14092,7 @@
             <effect>hd_env_AM_065_Signboards_07</effect>
             <hitEffect>hd_env_AM_065_Signboards_07</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14585,7 +14585,7 @@
             <effect>hd_env_SU_028_GasBottle</effect>
             <hitEffect>hd_env_SU_028_GasBottle</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14673,7 +14673,7 @@
             <effect>hd_env_SU_074_RedBricks</effect>
             <hitEffect>hd_env_SU_074_RedBricks</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14684,7 +14684,7 @@
             <effect>hd_env_SU_074_RedBricks</effect>
             <hitEffect>hd_env_SU_074_RedBricks</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14695,7 +14695,7 @@
             <effect>hd_env_SU_074_RedBricks</effect>
             <hitEffect>hd_env_SU_074_RedBricks</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14739,7 +14739,7 @@
             <effect>hd_env_AM_070_TrafficLight_01</effect>
             <hitEffect>hd_env_AM_070_TrafficLight_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14750,7 +14750,7 @@
             <effect>hd_env_AM_070_TrafficLight_01</effect>
             <hitEffect>hd_env_AM_070_TrafficLight_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14761,7 +14761,7 @@
             <effect>hd_env_AM_070_TrafficLight_03</effect>
             <hitEffect>hd_env_AM_070_TrafficLight_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14849,7 +14849,7 @@
             <effect>hd_gaf_EU_004_Handrails_tile</effect>
             <hitEffect>hd_gaf_EU_004_Handrails_tile</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14871,7 +14871,7 @@
             <effect>hd_env_AM_037_Bridge_FenceTile_01</effect>
             <hitEffect>hd_env_AM_037_Bridge_FenceTile_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14882,7 +14882,7 @@
             <effect>hd_bld_EU_038_PortWall_FenceEnd</effect>
             <hitEffect>hd_bld_EU_038_PortWall_FenceEnd_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14893,7 +14893,7 @@
             <effect>hd_gaf_SU_008_ConcreteFence_Tile</effect>
             <hitEffect>hd_gaf_SU_008_ConcreteFence_Tile</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14904,7 +14904,7 @@
             <effect>hd_gaf_SU_008_ConcreteFence_End</effect>
             <hitEffect>hd_gaf_SU_008_ConcreteFence_End</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14926,7 +14926,7 @@
             <effect>inf_envAF_006_BarrelFuel_01</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14937,7 +14937,7 @@
             <effect>inf_envAM_010_Cars_02_01</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_03_hit_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>hd_bld_AF_001_VHouse_Ruins_01_01</lifetimeEffect>
         </entry>
@@ -14948,7 +14948,7 @@
             <effect>inf_envAM_010_Cars_03</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_03_hit_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>hd_bld_AF_001_VHouse_Ruins_01_01</lifetimeEffect>
         </entry>
@@ -14959,7 +14959,7 @@
             <effect>inf_envAM_010_Cars_03</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_03_hit_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>hd_bld_AF_001_VHouse_Ruins_01_01</lifetimeEffect>
         </entry>
@@ -14970,7 +14970,7 @@
             <effect>inf_envAF_006_BarrelFuel_02</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14981,7 +14981,7 @@
             <effect>inf_envAF_006_BarrelFuel_01</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -14992,7 +14992,7 @@
             <effect>inf_envAF_006_BarrelFuel_02</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15003,7 +15003,7 @@
             <effect>hd_env_AM_069_WaterTowerBig</effect>
             <hitEffect>hd_env_AM_069_WaterTowerBig</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15014,7 +15014,7 @@
             <effect>hd_bld_SU_129_TownShed_01</effect>
             <hitEffect>hd_bld_SU_129_TownShed_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15025,7 +15025,7 @@
             <effect>hd_bld_SU_129_TownShed_02</effect>
             <hitEffect>hd_bld_SU_129_TownShed_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15036,7 +15036,7 @@
             <effect>hd_bld_SU_129_TownShed_03</effect>
             <hitEffect>hd_bld_SU_129_TownShed_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15047,7 +15047,7 @@
             <effect>hd_bld_SU_126_BoxHouse</effect>
             <hitEffect>hd_bld_SU_126_BoxHouse</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15058,7 +15058,7 @@
             <effect>hd_env_SU_087_ConcreteBench</effect>
             <hitEffect>hd_env_SU_087_ConcreteBench</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15069,7 +15069,7 @@
             <effect>hd_bld_SU_101_Canopy</effect>
             <hitEffect>hd_bld_SU_101_Canopy</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15080,7 +15080,7 @@
             <effect>hd_env_SU_006_TrashCan_03</effect>
             <hitEffect>hd_env_SU_006_TrashCan_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15091,7 +15091,7 @@
             <effect>hd_env_SU_006_TrashCan_02</effect>
             <hitEffect>hd_env_SU_006_TrashCan_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15102,7 +15102,7 @@
             <effect>hd_env_SU_006_TrashCan_01</effect>
             <hitEffect>hd_env_SU_006_TrashCan_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15113,7 +15113,7 @@
             <effect>hd_bld_UNI_006_KitCrashFactory_Roof_03</effect>
             <hitEffect>hd_bld_UNI_006_KitCrashFactory_Roof_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15124,7 +15124,7 @@
             <effect>hd_env_SU_083_RustedCar</effect>
             <hitEffect>hd_env_SU_083_RustedCar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15135,7 +15135,7 @@
             <effect>hd_bld_SU_103_LostCityConstructor_InProgress_03_Wall</effect>
             <hitEffect>hd_bld_SU_103_LostCityConstructor_InProgress_03_Wall</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15146,7 +15146,7 @@
             <effect>hd_bld_SU_103_LostCityConstructor_InProgress_04_Wall</effect>
             <hitEffect>hd_bld_SU_103_LostCityConstructor_InProgress_04_Wall</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15157,7 +15157,7 @@
             <effect>hd_bld_SU_103_LostCityConstructor_InProgress_06_Corner</effect>
             <hitEffect>hd_bld_SU_103_LostCityConstructor_InProgress_06_Corner</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15168,7 +15168,7 @@
             <effect>inf_env418_OldGMercedes2</effect>
             <hitEffect>hd_env_SU_085_RustedCar_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15179,7 +15179,7 @@
             <effect>hd_env_SU_085_RustedCar</effect>
             <hitEffect>hd_env_SU_085_RustedCar_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15189,7 +15189,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_gaf018_StoneFence_03_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15200,7 +15200,7 @@
             <effect>hd_env_SU_094_Windows_01</effect>
             <hitEffect>hd_env_SU_094_Windows_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15211,7 +15211,7 @@
             <effect>hd_env_SU_094_Windows_02</effect>
             <hitEffect>hd_env_SU_094_Windows_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15222,7 +15222,7 @@
             <effect>hd_env_SU_088_Playground_01</effect>
             <hitEffect>hd_env_SU_088_Playground_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15233,7 +15233,7 @@
             <effect>hd_env_SU_088_Playground_02</effect>
             <hitEffect>hd_env_SU_088_Playground_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15244,7 +15244,7 @@
             <effect>hd_env_SU_088_Playground_03</effect>
             <hitEffect>hd_env_SU_088_Playground_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15255,7 +15255,7 @@
             <effect>hd_env_SU_088_Playground_04</effect>
             <hitEffect>hd_env_SU_088_Playground_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15266,7 +15266,7 @@
             <effect>hd_env_SU_088_Playground_05</effect>
             <hitEffect>hd_env_SU_088_Playground_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15277,7 +15277,7 @@
             <effect>hd_env_SU_088_Playground_06</effect>
             <hitEffect>hd_env_SU_088_Playground_06</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15288,7 +15288,7 @@
             <effect>hd_env_SU_088_Playground_07</effect>
             <hitEffect>hd_env_SU_088_Playground_07</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15299,7 +15299,7 @@
             <effect>hd_env_SU_088_Playground_08</effect>
             <hitEffect>hd_env_SU_088_Playground_08</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15310,7 +15310,7 @@
             <effect>hd_env_SU_088_Playground_09</effect>
             <hitEffect>hd_env_SU_088_Playground_09</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15321,7 +15321,7 @@
             <effect>hd_env_SU_088_Playground_10</effect>
             <hitEffect>hd_env_SU_088_Playground_10</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15332,7 +15332,7 @@
             <effect>hd_env_SU_088_Playground_11</effect>
             <hitEffect>hd_env_SU_088_Playground_11</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15343,7 +15343,7 @@
             <effect>hd_env_SU_088_Playground_12</effect>
             <hitEffect>hd_env_SU_088_Playground_12</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15354,7 +15354,7 @@
             <effect>hd_env_SU_088_Playground_13</effect>
             <hitEffect>hd_env_SU_088_Playground_13</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15365,7 +15365,7 @@
             <effect>hd_env_SU_088_Playground_13</effect>
             <hitEffect>hd_env_SU_088_Playground_13</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15376,7 +15376,7 @@
             <effect>hd_env_SU_088_Playground_14</effect>
             <hitEffect>hd_env_SU_088_Playground_14</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15387,7 +15387,7 @@
             <effect>hd_env_SU_088_Playground_15</effect>
             <hitEffect>hd_env_SU_088_Playground_15</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15398,7 +15398,7 @@
             <effect>hd_env_SU_084_RustedBus</effect>
             <hitEffect>hd_env_SU_084_RustedBus</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15409,7 +15409,7 @@
             <effect>hd_bld_SU_118_Shed</effect>
             <hitEffect>hd_bld_SU_118_Shed</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15420,7 +15420,7 @@
             <effect>hd_bld_SU_129_TownShed_02</effect>
             <hitEffect>hd_bld_SU_129_TownShed_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15431,7 +15431,7 @@
             <effect>hd_env_UNI_076_SnowHeap</effect>
             <hitEffect>hd_env_UNI_076_SnowHeap</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15442,7 +15442,7 @@
             <effect>hd_bld_AM_035_SmallShed_01</effect>
             <hitEffect>hd_bld_AM_035_SmallShed_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15453,7 +15453,7 @@
             <effect>hd_bld_AM_035_SmallShed_01</effect>
             <hitEffect>hd_bld_AM_035_SmallShed_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15464,7 +15464,7 @@
             <effect>hd_bld_AM_035_SmallShed_01</effect>
             <hitEffect>hd_bld_AM_035_SmallShed_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15475,7 +15475,7 @@
             <effect>hd_bld_AM_035_SmallShed_01</effect>
             <hitEffect>hd_bld_AM_035_SmallShed_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15486,7 +15486,7 @@
             <effect>hd_mle_UNI_005_BurningPlane_Wing</effect>
             <hitEffect>hd_mle_UNI_005_BurningPlane_Wing</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15497,7 +15497,7 @@
             <effect>hd_mle_UNI_005_BurningPlane_Tail</effect>
             <hitEffect>hd_mle_UNI_005_BurningPlane_Tail</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15507,7 +15507,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_bld_EU_258_PMill</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15518,7 +15518,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15529,7 +15529,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15540,7 +15540,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_03</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15551,7 +15551,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15562,7 +15562,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_02</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15573,7 +15573,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15584,7 +15584,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15595,7 +15595,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15606,7 +15606,7 @@
             <effect>hd_env_UNI_020_Gold_01</effect>
             <hitEffect>hd_env_UNI_020_Gold_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15617,7 +15617,7 @@
             <effect>hd_env_UNI_020_Gold_02</effect>
             <hitEffect>hd_env_UNI_020_Gold_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15628,7 +15628,7 @@
             <effect>hd_env007_SnagHeap3</effect>
             <hitEffect>hd_env007_SnagHeap3</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15639,7 +15639,7 @@
             <effect>hd_env007_SnagHeap3</effect>
             <hitEffect>hd_env007_SnagHeap3</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15650,7 +15650,7 @@
             <effect>hd_env007_SnagHeap_Burning_03</effect>
             <hitEffect>hd_env007_SnagHeap_Burning_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15661,7 +15661,7 @@
             <effect>hd_env007_SnagHeap_Burning_03</effect>
             <hitEffect>hd_env007_SnagHeap_Burning_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15672,7 +15672,7 @@
             <effect>hd_env007_SnagHeap3</effect>
             <hitEffect>hd_env007_SnagHeap3</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15683,7 +15683,7 @@
             <effect>hd_env007_SnagHeap3</effect>
             <hitEffect>hd_env007_SnagHeap3</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15694,7 +15694,7 @@
             <effect>hd_env_EU_483_MoabitBridge_03</effect>
             <hitEffect>hd_env_EU_483_MoabitBridge_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>inf_gafSU_92_02_BrickFence_tile_01</hitEffect>
@@ -15706,7 +15706,7 @@
             <effect>hd_env_EU_483_MoabitBridge_04</effect>
             <hitEffect>hd_env_EU_483_MoabitBridge_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>inf_gafSU_92_02_BrickFence_tile</hitEffect>
@@ -15718,7 +15718,7 @@
             <effect>hd_env_AS_008_FlowerpotBig_01</effect>
             <hitEffect>hd_env_AS_008_FlowerpotBig_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15729,7 +15729,7 @@
             <effect>hd_env_EU_481_RailwayOverpass_03</effect>
             <hitEffect>hd_env_EU_481_RailwayOverpass_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15739,7 +15739,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_029_SmallStones_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <decayEffect>none</decayEffect>
             <hitEffect>hd_env_UNI_029_SmallStones_01</hitEffect>
@@ -15754,7 +15754,7 @@
             <matName>n_wood0</matName>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
         <entry>
@@ -15775,7 +15775,7 @@
             <effect>hd_env_UNI_032_Loom_01</effect>
             <hitEffect>hd_env_UNI_032_Loom_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15786,7 +15786,7 @@
             <effect>hd_env_UNI_032_Loom_01</effect>
             <hitEffect>hd_env_UNI_032_Loom_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15797,7 +15797,7 @@
             <effect>hd_gaf_UNI_002_ConcreteFence_01</effect>
             <hitEffect>hd_gaf_UNI_002_ConcreteFence_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15808,7 +15808,7 @@
             <effect>hd_gaf_UNI_002_ConcreteFence_02</effect>
             <hitEffect>hd_gaf_UNI_002_ConcreteFence_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15819,7 +15819,7 @@
             <effect>hd_env_AS_022_StoneLantern_01</effect>
             <hitEffect>hd_env_AS_022_StoneLantern_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15830,7 +15830,7 @@
             <effect>hd_env_AS_013_FlowerpotSmall_01</effect>
             <hitEffect>hd_env_AS_013_FlowerpotSmall_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15841,7 +15841,7 @@
             <effect>hd_env_AS_013_FlowerpotSmall_01</effect>
             <hitEffect>hd_env_AS_013_FlowerpotSmall_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15852,7 +15852,7 @@
             <effect>hd_env_AS_013_FlowerpotSmall_01</effect>
             <hitEffect>hd_env_AS_013_FlowerpotSmall_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15863,7 +15863,7 @@
             <effect>hd_env_AS_013_FlowerpotSmall_01</effect>
             <hitEffect>hd_env_AS_013_FlowerpotSmall_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15874,7 +15874,7 @@
             <effect>hd_env_AS_027_DragonRidgePoster_01</effect>
             <hitEffect>hd_env_AS_027_DragonRidgePoster_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15885,7 +15885,7 @@
             <effect>hd_gaf_UNI_002_ConcreteFence_05</effect>
             <hitEffect>hd_gaf_UNI_002_ConcreteFence_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15896,7 +15896,7 @@
             <effect>hd_env_AS_001_Aqueduct_02</effect>
             <hitEffect>hd_env_AS_001_Aqueduct_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15906,7 +15906,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_gaf_UNI_001_SolidRailing_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_gaf_UNI_001_SolidRailing_03</hitEffect>
@@ -15917,7 +15917,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_gaf_UNI_001_SolidRailing_02</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_gaf_UNI_001_SolidRailing_02</hitEffect>
@@ -15928,7 +15928,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_gaf_UNI_001_SolidRailing_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_gaf_UNI_001_SolidRailing_01</hitEffect>
@@ -15940,7 +15940,7 @@
             <effect>hd_env_AS_016_ChineseLion_02</effect>
             <hitEffect>hd_env_AS_016_ChineseLion_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15951,7 +15951,7 @@
             <effect>hd_env_AS_016_ChineseLion_04</effect>
             <hitEffect>hd_env_AS_016_ChineseLion_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15962,7 +15962,7 @@
             <effect>hd_env_UNI_033_RedPepper_01</effect>
             <hitEffect>hd_env_UNI_033_RedPepper_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15973,7 +15973,7 @@
             <effect>hd_env_UNI_033_RedPepper_02</effect>
             <hitEffect>hd_env_UNI_033_RedPepper_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15984,7 +15984,7 @@
             <effect>hd_env_UNI_033_RedPepper_03</effect>
             <hitEffect>hd_env_UNI_033_RedPepper_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -15995,7 +15995,7 @@
             <effect>hd_env_UNI_033_RedPepper_04</effect>
             <hitEffect>hd_env_UNI_033_RedPepper_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16007,7 +16007,7 @@
             <effect>hd_env_AS_020_BambooRaft_05</effect>
             <hitEffect>hd_env_AS_020_BambooRaft_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16018,7 +16018,7 @@
             <effect>hd_env_AS_020_BambooRaft_02</effect>
             <hitEffect>hd_env_AS_020_BambooRaft_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16029,7 +16029,7 @@
             <effect>hd_env_AS_020_BambooRaft_03</effect>
             <hitEffect>hd_env_AS_020_BambooRaft_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16040,7 +16040,7 @@
             <effect>hd_env_AS_020_BambooRaft_04</effect>
             <hitEffect>hd_env_AS_020_BambooRaft_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16051,7 +16051,7 @@
             <effect>hd_env_AS_020_BambooRaft_04</effect>
             <hitEffect>hd_env_AS_020_BambooRaft_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16062,7 +16062,7 @@
             <effect>hd_bld_AS_015_House_09</effect>
             <hitEffect>hd_bld_AS_015_House_09</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16072,7 +16072,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_AS_025_RiceSheaf_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_env_AS_025_RiceSheaf_01</hitEffect>
@@ -16084,7 +16084,7 @@
             <effect>hd_env_AS_025_RiceSheaf_02</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16095,7 +16095,7 @@
             <effect>hd_env_UNI_414_Pole_12</effect>
             <hitEffect>hd_env_UNI_414_Pole_12</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16106,7 +16106,7 @@
             <effect>hd_gaf_UNI_025_BridgeFence_01</effect>
             <hitEffect>hd_gaf_UNI_025_BridgeFence_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <matName>n_stone0</matName>
         </entry>
@@ -16117,7 +16117,7 @@
             <effect>hd_gaf_UNI_025_BridgeFence_02</effect>
             <hitEffect>hd_gaf_UNI_025_BridgeFence_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <matName>n_stone0</matName>
         </entry>
@@ -16128,7 +16128,7 @@
             <effect>hd_gaf_UNI_024_BridgeFence_02</effect>
             <hitEffect>hd_gaf_UNI_024_BridgeFence_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16139,7 +16139,7 @@
             <effect>hd_gaf_UNI_024_BridgeFence_01</effect>
             <hitEffect>hd_gaf_UNI_024_BridgeFence_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16150,7 +16150,7 @@
             <effect>hd_env_SU_099_Stadium_13</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16161,7 +16161,7 @@
             <effect>hd_bld_UNI_010_WorkshopIndoor_FireStairs_02</effect>
             <hitEffect>hd_bld_UNI_010_WorkshopIndoor_FireStairs_02_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16172,7 +16172,7 @@
             <effect>hd_env_UNI_628_VentilationSys_04</effect>
             <hitEffect>hd_env_UNI_628_VentilationSys_04_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16183,7 +16183,7 @@
             <effect>hd_env_ASJP_015_PierMooring</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16194,7 +16194,7 @@
             <effect>hd_env_ASJP_015_PierMooring</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16204,7 +16204,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_SU_045_GAZm20_ram</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_env_SU_045_GAZm20</hitEffect>
@@ -16216,7 +16216,7 @@
             <effect>hd_env_UNI_628_VentilationSys_04</effect>
             <hitEffect>hd_env_UNI_628_VentilationSys_04_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16227,7 +16227,7 @@
             <effect>hd_env_UNI_126_Fountain_01</effect>
             <hitEffect>hd_env_UNI_126_Fountain_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16237,7 +16237,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_128_PortCargo_04</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16248,7 +16248,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_128_PortCargo_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16260,7 +16260,7 @@
             <effect>hd_env_UNI_128_PortCargo_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16271,7 +16271,7 @@
             <effect>hd_env_UNI_128_PortCargo_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16282,7 +16282,7 @@
             <effect>hd_env_UNI_123_IronCabins_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16293,7 +16293,7 @@
             <effect>hd_env_UNI_123_IronCabins_02</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16303,7 +16303,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_124_RustedScrap_long</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16313,7 +16313,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_124_RustedScrap_long</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16323,7 +16323,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_124_RustedScrap_up</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16333,7 +16333,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_124_RustedScrap_long</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16343,7 +16343,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_124_RustedScrap_long</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16353,7 +16353,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_112_PortTrifle_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16363,7 +16363,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_112_PortTrifle_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16374,7 +16374,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_112_PortTrifle_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16385,7 +16385,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_112_PortTrifle_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16396,7 +16396,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_112_PortTrifle_05</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>none</hitEffect>
@@ -16408,7 +16408,7 @@
             <effect>hd_env_UNI_120_CoveredBoxes</effect>
             <hitEffect>hd_env_UNI_120_CoveredBoxes</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16419,7 +16419,7 @@
             <effect>hd_env_UNI_120_CoveredBoxes</effect>
             <hitEffect>hd_env_UNI_120_CoveredBoxes</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16430,7 +16430,7 @@
             <effect>hd_env_SU_045_GAZm20_ram</effect>
             <hitEffect>hd_env_SU_045_GAZm20</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16441,7 +16441,7 @@
             <effect>hd_env_SU_045_GAZm20_ram</effect>
             <hitEffect>hd_env_SU_045_GAZm20</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16453,7 +16453,7 @@
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
             <matName>n_wood0</matName>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
         <entry>
@@ -16463,7 +16463,7 @@
             <effect>inf_env_AM_016_AdvertisingBigBoard_01</effect>
             <hitEffect>inf_env_AM_016_AdvertisingBigBoard_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16474,7 +16474,7 @@
             <effect>inf_env_AM_016_AdvertisingBigBoard_02</effect>
             <hitEffect>inf_env_AM_016_AdvertisingBigBoard_02_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal1</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16485,7 +16485,7 @@
             <effect>inf_mle_SU_003_He111_03</effect>
             <hitEffect>inf_mle_SU_003_He111_03_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16496,7 +16496,7 @@
             <effect>inf_mle_SU_003_He111_02</effect>
             <hitEffect>inf_mle_SU_003_He111_02_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16507,7 +16507,7 @@
             <effect>inf_mleSU_92_02_HE111_1_01</effect>
             <hitEffect>inf_mleSU_92_02_HE111_1_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16518,7 +16518,7 @@
             <effect>hd_env_AM_025_WoodConstructions_Tile_01</effect>
             <hitEffect>hd_env_AM_025_WoodConstructions_Tile_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16529,7 +16529,7 @@
             <effect>inf_env_AM_016_AdvertisingBigBoard_01_01</effect>
             <hitEffect>inf_env_AM_016_AdvertisingBigBoard_01_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16540,7 +16540,7 @@
             <effect>inf_env418_OldGMercedes3_01</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_14_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16551,7 +16551,7 @@
             <effect>inf_env418_OldGMercedes3_01</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_14_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16562,7 +16562,7 @@
             <effect>hd_gaf_uni_005_woodfence_01</effect>
             <hitEffect>hd_gaf_uni_005_woodfence_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16573,7 +16573,7 @@
             <effect>hd_gaf_uni_005_woodfence_02</effect>
             <hitEffect>hd_gaf_uni_005_woodfence_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16584,7 +16584,7 @@
             <effect>hd_gaf_uni_005_woodfence_03</effect>
             <hitEffect>hd_gaf_uni_005_woodfence_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16595,7 +16595,7 @@
             <effect>hd_env_uni_137_table_01</effect>
             <hitEffect>hd_env_uni_137_table_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16606,7 +16606,7 @@
             <effect>hd_env_uni_137_table_03</effect>
             <hitEffect>hd_env_uni_137_table_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>inf_env012_Chairs_01</hitEffect>
@@ -16618,7 +16618,7 @@
             <effect>hd_env_eu_079_advertisingboard_02</effect>
             <hitEffect>hd_env_eu_079_advertisingboard_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>inf_env209_Benches_03</hitEffect>
@@ -16630,7 +16630,7 @@
             <effect>hd_env_eu_074_sign_02</effect>
             <hitEffect>hd_env_eu_074_sign_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16641,7 +16641,7 @@
             <effect>hd_env_eu_078_signboardrich_01</effect>
             <hitEffect>hd_env_eu_078_signboardrich_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16652,7 +16652,7 @@
             <effect>hd_env_eu_074_sign_02</effect>
             <hitEffect>hd_env_eu_074_sign_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16663,7 +16663,7 @@
             <effect>hd_env_eu_078_signboardrich_01</effect>
             <hitEffect>hd_env_eu_078_signboardrich_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16674,7 +16674,7 @@
             <effect>hd_env_eu_074_sign_03</effect>
             <hitEffect>hd_env_eu_074_sign_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16685,7 +16685,7 @@
             <effect>hd_env_eu_078_signboardrich_01</effect>
             <hitEffect>hd_env_eu_078_signboardrich_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16696,7 +16696,7 @@
             <effect>hd_env_eu_078_signboardrich_01</effect>
             <hitEffect>hd_env_eu_078_signboardrich_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16707,7 +16707,7 @@
             <effect>hd_env_eu_078_signboardrich_01</effect>
             <hitEffect>hd_env_eu_078_signboardrich_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16718,7 +16718,7 @@
             <effect>hd_env_UNI_139_RoadBarrier</effect>
             <hitEffect>hd_env_UNI_139_RoadBarrier</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16729,7 +16729,7 @@
             <effect>hd_env_uni_140_bridge_05</effect>
             <hitEffect>hd_env_uni_140_bridge_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16740,7 +16740,7 @@
             <effect>hd_env_uni_140_bridge_05</effect>
             <hitEffect>hd_env_uni_140_bridge_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16751,7 +16751,7 @@
             <effect>hd_env_uni_140_bridge_07</effect>
             <hitEffect>hd_env_uni_140_bridge_07</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16762,7 +16762,7 @@
             <effect>hd_bld_eu_070_castle_crash_11</effect>
             <hitEffect>hd_bld_eu_070_castle_crash_11</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16773,7 +16773,7 @@
             <effect>hd_env_uni_129_boat_01</effect>
             <hitEffect>hd_env_uni_129_boat_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16784,7 +16784,7 @@
             <effect>hd_gaf_eu_006_stonefence_01</effect>
             <hitEffect>hd_gaf_eu_006_stonefence_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16795,7 +16795,7 @@
             <effect>hd_gaf_eu_006_stonefence_02</effect>
             <hitEffect>hd_gaf_eu_006_stonefence_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16806,7 +16806,7 @@
             <effect>hd_gaf_eu_006_stonefence_03</effect>
             <hitEffect>hd_gaf_eu_006_stonefence_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16817,7 +16817,7 @@
             <effect>hd_gaf_eu_006_stonefence_04</effect>
             <hitEffect>hd_gaf_eu_006_stonefence_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16827,7 +16827,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_7_8</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_7_8</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16838,7 +16838,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_3</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_3</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16849,7 +16849,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_1_2</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_1_2</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16860,7 +16860,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_1_2</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_1_2</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16871,7 +16871,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_4_5_6</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_4_5_6</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16882,7 +16882,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_4_5_6</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_4_5_6</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16893,7 +16893,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_4_5_6</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_4_5_6</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16904,7 +16904,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_as_039_oysterfarm_7_8</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <hitEffect>hd_env_as_039_oysterfarm_7_8</hitEffect>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -16916,7 +16916,7 @@
             <effect>hd_mle_asjp_004_mitsubishia6mzero_01</effect>
             <hitEffect>hd_mle_asjp_004_mitsubishia6mzero_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16927,7 +16927,7 @@
             <effect>hd_env_as_038_shed</effect>
             <hitEffect>hd_env_as_038_shed</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
@@ -16939,7 +16939,7 @@
             <effect>hd_mle_ASJP_003_TwinAAGun</effect>
             <hitEffect>hd_mle_ASJP_003_TwinAAGun</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16950,7 +16950,7 @@
             <effect>hd_env_UNI_146_PierWood</effect>
             <hitEffect>hd_env_UNI_146_PierWood</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16961,7 +16961,7 @@
             <effect>hd_env_UNI_146_PierWood</effect>
             <hitEffect>hd_env_UNI_146_PierWood</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16972,7 +16972,7 @@
             <effect>hd_bld_AS_016_HouseOnStilts_fr</effect>
             <hitEffect>hd_bld_AS_016_HouseOnStilts_fr</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16983,7 +16983,7 @@
             <effect>hd_env_AS_040_SmallBoat_01</effect>
             <hitEffect>hd_env_AS_040_SmallBoat_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -16994,7 +16994,7 @@
             <effect>hd_env_AS_040_SmallBoat_02</effect>
             <hitEffect>hd_env_AS_040_SmallBoat_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17005,7 +17005,7 @@
             <effect>hd_mle_ASJP_007_Searchlight</effect>
             <hitEffect>hd_mle_ASJP_007_Searchlight</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17016,7 +17016,7 @@
             <effect>hd_bld_UNI_010_WorkshopIndoor_02</effect>
             <hitEffect>hd_bld_UNI_010_WorkshopIndoor_02_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17027,7 +17027,7 @@
             <effect>hd_mle_uni_026_canopy_03</effect>
             <hitEffect>hd_mle_uni_026_canopy_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17038,7 +17038,7 @@
             <effect>hd_mle_uni_026_canopy_02</effect>
             <hitEffect>hd_mle_uni_026_canopy_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17048,7 +17048,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_gaf010_FenceTile1</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17059,7 +17059,7 @@
             <effect>hd_env_UNI_120_CoveredBoxes</effect>
             <hitEffect>hd_env_UNI_120_CoveredBoxes</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17070,7 +17070,7 @@
             <effect>hd_env_UNI_120_CoveredBoxes</effect>
             <hitEffect>hd_env_UNI_120_CoveredBoxes</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17080,7 +17080,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_bld_EU_210_Canopy</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_bld_EU_210_Canopy</hitEffect>
             <matName>n_metal0</matName>
@@ -17091,7 +17091,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_bld_EU_210_Canopy_02</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_bld_EU_210_Canopy_02</hitEffect>
             <matName>n_metal0</matName>
@@ -17102,7 +17102,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_bld_EU_210_Canopy_02_v2</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_bld_EU_210_Canopy_02_v2</hitEffect>
             <matName>n_metal0</matName>
@@ -17113,7 +17113,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_bld_EU_210_Canopy_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_bld_EU_210_Canopy_03</hitEffect>
             <matName>n_metal0</matName>
@@ -17124,7 +17124,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_bld_EU_210_Canopy_03_v2</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_bld_EU_210_Canopy_03_v2</hitEffect>
             <matName>n_metal0</matName>
@@ -17135,7 +17135,7 @@
             <decayEffect>none</decayEffect>
             <effect>hd_env_UNI_110_KeelBlock_03</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
             <hitEffect>hd_env_UNI_110_KeelBlock_03</hitEffect>
@@ -17147,7 +17147,7 @@
             <effect>inf_mleSU_83_10_GazMM_1</effect>
             <hitEffect>inf_fuel_env418_OldGMercedes2_08_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17158,7 +17158,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_02</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17169,7 +17169,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_01</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17180,7 +17180,7 @@
             <effect>hd_gaf_UNI_016_Rabitz_02</effect>
             <hitEffect>hd_gaf_UNI_016_Rabitz_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17190,7 +17190,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_gaf003_RabitzFence_End_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17201,7 +17201,7 @@
             <effect>hd_env_uni_155_wooddebris_02</effect>
             <hitEffect>hd_env_uni_155_wooddebris_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17212,7 +17212,7 @@
             <effect>hd_env_uni_155_wooddebris_02</effect>
             <hitEffect>hd_env_uni_155_wooddebris_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17223,7 +17223,7 @@
             <effect>hd_env_uni_155_wooddebris_03</effect>
             <hitEffect>hd_env_uni_155_wooddebris_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17234,7 +17234,7 @@
             <effect>hd_env_uni_157_streetlamp_01</effect>
             <hitEffect>hd_env_uni_157_streetlamp_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17245,7 +17245,7 @@
             <effect>hd_env_uni_157_streetlamp_02</effect>
             <hitEffect>hd_env_uni_157_streetlamp_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17256,7 +17256,7 @@
             <effect>hd_env_uni_157_streetlamp_01</effect>
             <hitEffect>hd_env_uni_157_streetlamp_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17267,7 +17267,7 @@
             <effect>hd_env_uni_157_streetlamp_04</effect>
             <hitEffect>hd_env_uni_157_streetlamp_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17278,7 +17278,7 @@
             <effect>hd_env_UNI_158_FurnitureCrush_01</effect>
             <hitEffect>hd_env_UNI_158_FurnitureCrush_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <matName>n_wood0</matName>
         </entry>
@@ -17289,7 +17289,7 @@
             <effect>hd_env_UNI_158_FurnitureCrush_02</effect>
             <hitEffect>hd_env_UNI_158_FurnitureCrush_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <lifetimeEffect>none</lifetimeEffect>
             <matName>n_wood0</matName>
         </entry>
@@ -17300,7 +17300,7 @@
             <effect>hd_env_UNI_158_FurnitureCrush_02</effect>
             <hitEffect>hd_env_UNI_158_FurnitureCrush_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <matName>n_glass1</matName>
             <lifetimeEffect>none</lifetimeEffect>
@@ -17312,7 +17312,7 @@
             <effect>hd_env_UNI_158_FurnitureCrush_04</effect>
             <hitEffect>hd_env_UNI_158_FurnitureCrush_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17323,7 +17323,7 @@
             <effect>hd_env_UNI_158_FurnitureCrush_05</effect>
             <hitEffect>hd_env_UNI_158_FurnitureCrush_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17334,7 +17334,7 @@
             <effect>hd_env_UNI_158_FurnitureCrush_06</effect>
             <hitEffect>hd_env_UNI_158_FurnitureCrush_06</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17345,7 +17345,7 @@
             <effect>hd_env_EU_089_Car_CitroenTractionAvant</effect>
             <hitEffect>hd_env_EU_089_Car_CitroenTractionAvant</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17356,7 +17356,7 @@
             <effect>hd_env_EU_089_Car_CitroenTractionAvant</effect>
             <hitEffect>hd_env_EU_089_Car_CitroenTractionAvant</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17367,7 +17367,7 @@
             <effect>hd_env_eu_085_bike_bmwr75_01</effect>
             <hitEffect>hd_env_eu_085_bike_bmwr75_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17378,7 +17378,7 @@
             <effect>hd_env_eu_085_bike_bmwr75_03</effect>
             <hitEffect>hd_env_eu_085_bike_bmwr75_03_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17389,7 +17389,7 @@
             <effect>hd_env_eu_085_bike_bmwr75_02</effect>
             <hitEffect>hd_env_eu_085_bike_bmwr75_02_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17430,7 +17430,7 @@
             <effect>hd_bld_SU_206_Cellar</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17441,7 +17441,7 @@
             <effect>hd_bld_SU_206_Cellar</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17452,7 +17452,7 @@
             <effect>hd_bld_SU_206_Cellar</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17463,7 +17463,7 @@
             <effect>hd_bld_SU_206_Cellar</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17474,7 +17474,7 @@
             <effect>hd_bld_SU_206_Cellar</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17485,7 +17485,7 @@
             <effect>hd_bld_SU_206_Cellar</effect>
             <hitEffect>hd_bld_SU_206_Cellar</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17496,7 +17496,7 @@
             <effect>hd_mle_SU_015_Plane_P40_01</effect>
             <hitEffect>hd_mle_SU_015_Plane_P40_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17507,7 +17507,7 @@
             <effect>hd_mle_ASJP_003_TwinAAGun</effect>
             <hitEffect>hd_mle_ASJP_003_TwinAAGun</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17518,7 +17518,7 @@
             <effect>none</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17529,7 +17529,7 @@
             <effect>none</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17540,7 +17540,7 @@
             <effect>hd_env_UNI_188_PaperSnowman_01</effect>
             <hitEffect>hd_env_UNI_188_PaperSnowman_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17551,7 +17551,7 @@
             <effect>hd_env_UNI_188_PaperSnowman_02</effect>
             <hitEffect>hd_env_UNI_188_PaperSnowman_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17562,7 +17562,7 @@
             <effect>hd_env_UNI_188_PaperSnowman_03</effect>
             <hitEffect>hd_env_UNI_188_PaperSnowman_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17573,7 +17573,7 @@
             <effect>hd_env_UNI_188_PaperSnowman_04</effect>
             <hitEffect>hd_env_UNI_188_PaperSnowman_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17584,7 +17584,7 @@
             <effect>hd_env_UNI_188_PaperSnowman_05</effect>
             <hitEffect>hd_env_UNI_188_PaperSnowman_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17595,7 +17595,7 @@
             <effect>hd_env_UNI_188_PaperSnowman_06</effect>
             <hitEffect>hd_env_UNI_188_PaperSnowman_06</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17605,7 +17605,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_gaf_112_04_BridgeFence_01_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17615,7 +17615,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_gaf_112_04_BridgeFence_02_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17625,7 +17625,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env_112_21_BridgeStatue_arab_warrior</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17635,7 +17635,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_env_112_21_BridgeStatue_arab_warrior_01</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17646,7 +17646,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17657,7 +17657,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17668,7 +17668,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17679,7 +17679,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17690,7 +17690,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17701,7 +17701,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17712,7 +17712,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17723,7 +17723,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17734,7 +17734,7 @@
             <effect>hd_mle_UNI_811_CamouflageTent_01</effect>
             <hitEffect>hd_mle_UNI_811_CamouflageTent_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17744,7 +17744,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_shells_detonation_medium_06</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17754,7 +17754,7 @@
             <decayEffect>none</decayEffect>
             <effect>inf_shells_detonation_small_16</effect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17765,7 +17765,7 @@
             <effect>inf_mleAF_002_Radiolocator_01</effect>
             <hitEffect>inf_mleAF_002_Radiolocator_01_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17776,7 +17776,7 @@
             <effect>inf_mle009_BoxCamouflage_detonation</effect>
             <hitEffect>inf_mle009_BoxCamouflage1</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17787,7 +17787,7 @@
             <effect>hd_env_UNI_048_Stage</effect>
             <hitEffect>hd_env_UNI_048_Stage_hit</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17798,7 +17798,7 @@
             <effect>hd_env_SU_074_RedBricks</effect>
             <hitEffect>hd_env_SU_074_RedBricks</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17809,7 +17809,7 @@
             <effect>hd_env_SU_074_RedBricks</effect>
             <hitEffect>hd_env_SU_074_RedBricks</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17820,7 +17820,7 @@
             <effect>inf_envAF_006_BarrelFuel_01</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17831,7 +17831,7 @@
             <effect>inf_envAF_006_BarrelFuel_01</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17842,7 +17842,7 @@
             <effect>inf_envAF_006_BarrelFuel_02</effect>
             <hitEffect>inf_fuel_envAF_006_BarellFuel2</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_metal0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17853,7 +17853,7 @@
             <effect>hd_env_UNI_221_PaperTree_01</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17864,7 +17864,7 @@
             <effect>hd_env_UNI_221_PaperTree_02</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17875,7 +17875,7 @@
             <effect>hd_env_UNI_221_PaperTree_03</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17886,7 +17886,7 @@
             <effect>hd_env_UNI_221_PaperTree_04</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17897,7 +17897,7 @@
             <effect>hd_env_UNI_221_PaperTree_05</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_05</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17908,7 +17908,7 @@
             <effect>hd_env_UNI_221_PaperTree_06</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_06</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17919,7 +17919,7 @@
             <effect>hd_env_UNI_221_PaperTree_07</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_07</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17930,7 +17930,7 @@
             <effect>hd_env_UNI_221_PaperTree_08</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_08</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17941,7 +17941,7 @@
             <effect>hd_env_UNI_221_PaperTree_09</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_09</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17952,7 +17952,7 @@
             <effect>hd_env_UNI_221_PaperTree_10</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_10</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17963,7 +17963,7 @@
             <effect>hd_env_UNI_221_PaperTree_11</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_11</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17974,7 +17974,7 @@
             <effect>hd_env_UNI_221_PaperTree_12</effect>
             <hitEffect>hd_env_UNI_221_PaperTree_12</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17985,7 +17985,7 @@
             <effect>hd_env_UNI_179_PaperStone_03</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -17996,7 +17996,7 @@
             <effect>hd_env_UNI_179_PaperStone_01</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18007,7 +18007,7 @@
             <effect>hd_env_UNI_179_PaperStone_02</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18018,7 +18018,7 @@
             <effect>hd_env_UNI_179_PaperStone_03</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18029,7 +18029,7 @@
             <effect>hd_env_UNI_179_PaperStone_01</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18040,7 +18040,7 @@
             <effect>hd_env_UNI_179_PaperStone_02</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_stone0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18051,7 +18051,7 @@
             <effect>hd_env_UNI_186_PaperBush_03</effect>
             <hitEffect>hd_env_UNI_186_PaperBush_03</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18062,7 +18062,7 @@
             <effect>hd_env_UNI_184_PaperFence_01</effect>
             <hitEffect>hd_env_UNI_184_PaperFence_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18073,7 +18073,7 @@
             <effect>hd_env_UNI_186_PaperBush_01</effect>
             <hitEffect>hd_env_UNI_186_PaperBush_01</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18084,7 +18084,7 @@
             <effect>hd_env_UNI_186_PaperBush_02</effect>
             <hitEffect>hd_env_UNI_186_PaperBush_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18095,7 +18095,7 @@
             <effect>hd_env_UNI_186_PaperBush_04</effect>
             <hitEffect>hd_env_UNI_186_PaperBush_04</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18106,7 +18106,7 @@
             <effect>hd_env_UNI_179_PaperStone_02</effect>
             <hitEffect>hd_env_UNI_179_PaperStone_02</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18117,7 +18117,7 @@
             <effect>inf_envNW_002_MarketShelves_01_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18128,7 +18128,7 @@
             <effect>inf_envNW_002_MarketShelves_01_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18139,7 +18139,7 @@
             <effect>inf_envNW_002_MarketShelves_01_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18150,7 +18150,7 @@
             <effect>hd_env_AS_020_BambooRaft_05</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18161,7 +18161,7 @@
             <effect>inf_envNW_002_MarketShelves_01_01</effect>
             <hitEffect>none</hitEffect>
             <effectHP>HP_module0</effectHP>
-            <effectScale>1</effectScale>
+            <effectScale>1.000000</effectScale>
             <matName>n_wood0</matName>
             <lifetimeEffect>none</lifetimeEffect>
         </entry>
@@ -18254,7 +18254,7 @@
                     <ramEffect>inf_bld_101_04_VShed01_01</ramEffect>
                     <hitEffect>inf_bld_101_04_VShed01_01_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -18263,7 +18263,7 @@
                     <ramEffect>inf_bld_101_04_VShed01_01</ramEffect>
                     <hitEffect>inf_bld_101_04_VShed01_01_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -18272,7 +18272,7 @@
                     <ramEffect>inf_bld_101_04_VShed01_01</ramEffect>
                     <hitEffect>inf_bld_101_04_VShed01_01_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -19456,7 +19456,7 @@
                     <ramEffect>hd_bld_AF_005_Barracks_02</ramEffect>
                     <hitEffect>hd_bld_AF_005_Barracks_02_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_2</matName>
@@ -19465,7 +19465,7 @@
                     <ramEffect>hd_bld_AF_005_Barracks_02_01_ram</ramEffect>
                     <hitEffect>hd_bld_AF_005_Barracks_02_01_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_3</matName>
@@ -19474,7 +19474,7 @@
                     <ramEffect>hd_bld_AF_005_Barracks_02_02_ram</ramEffect>
                     <hitEffect>hd_bld_AF_005_Barracks_02_02_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_4</matName>
@@ -19483,7 +19483,7 @@
                     <ramEffect>hd_bld_AF_005_Barracks_02_03_ram</ramEffect>
                     <hitEffect>hd_bld_AF_005_Barracks_02_03_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -20308,7 +20308,7 @@
                     <ramEffect>inf_bld_101_03_Vhouse03_01_02_ram</ramEffect>
                     <hitEffect>inf_bld_101_03_Vhouse03_01_02_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -20317,7 +20317,7 @@
                     <ramEffect>inf_bld_101_03_Vhouse03_01_03_ram</ramEffect>
                     <hitEffect>inf_bld_101_03_Vhouse03_01_03_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -20326,7 +20326,7 @@
                     <ramEffect>inf_bld_101_03_Vhouse03_01_04_ram</ramEffect>
                     <hitEffect>inf_bld_101_03_Vhouse03_01_04_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -20873,7 +20873,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -20882,7 +20882,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_01_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_01_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -20891,7 +20891,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_02_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_02_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -20900,7 +20900,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_03_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_03_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood2_5</matName>
@@ -20909,7 +20909,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_hit</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -20923,7 +20923,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_04_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_04_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -20932,7 +20932,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_05_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_05_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -20941,7 +20941,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_06_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_06_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -20950,7 +20950,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_07_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_07_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_5</matName>
@@ -20959,7 +20959,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_07_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_07_hit</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_6</matName>
@@ -20968,7 +20968,7 @@
                     <ramEffect>inf_bldNW_001_Fisherhouse_07_ram</ramEffect>
                     <hitEffect>inf_bldNW_001_Fisherhouse_07_hit</hitEffect>
                     <effectHP>HP_module5</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -21087,7 +21087,7 @@
                     <ramEffect>inf_bldAM_008_WorkBarrack_01_10_ram</ramEffect>
                     <hitEffect>inf_bldAM_008_WorkBarrack_01_10_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -21096,7 +21096,7 @@
                     <ramEffect>inf_bldAM_008_WorkBarrack_01_10_ram</ramEffect>
                     <hitEffect>inf_bldAM_008_WorkBarrack_01_10_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -21105,7 +21105,7 @@
                     <ramEffect>inf_bldAM_008_WorkBarrack_01_10_ram</ramEffect>
                     <hitEffect>inf_bldAM_008_WorkBarrack_01_10_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -21114,7 +21114,7 @@
                     <ramEffect>inf_bldAM_008_WorkBarrack_01_10_ram</ramEffect>
                     <hitEffect>inf_bldAM_008_WorkBarrack_01_10_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_5</matName>
@@ -21123,7 +21123,7 @@
                     <ramEffect>inf_bldAM_002_SmallShed_05_ram</ramEffect>
                     <hitEffect>none</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -21339,7 +21339,7 @@
                     <ramEffect>inf_bld002_MiddleWoodShed_16_ram</ramEffect>
                     <hitEffect>inf_bld002_MiddleWoodShed_16_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_2</matName>
@@ -21348,7 +21348,7 @@
                     <ramEffect>inf_bld002_MiddleWoodShed_17_ram</ramEffect>
                     <hitEffect>inf_bld002_MiddleWoodShed_17_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -21513,7 +21513,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_3</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_3</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal4_1_2</matName>
@@ -21522,7 +21522,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal4_2</matName>
@@ -21531,7 +21531,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -21854,7 +21854,7 @@
                     <ramEffect>inf_bld205_bathhouse01_wall_01_03_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_wall_01_03_hit</hitEffect>
                     <effectHP>HP_module_1_13</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2_8</matName>
@@ -21863,7 +21863,7 @@
                     <ramEffect>inf_bld205_bathhouse01_wall_01_04_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_wall_01_04_hit</hitEffect>
                     <effectHP>HP_module_2_8</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3_9</matName>
@@ -21872,7 +21872,7 @@
                     <ramEffect>inf_bld205_bathhouse01_wall_01_05_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_wall_01_05_hit</hitEffect>
                     <effectHP>HP_module_3_9</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4_10</matName>
@@ -21881,7 +21881,7 @@
                     <ramEffect>inf_bld205_bathhouse01_wall_01_06_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_wall_01_06_hit</hitEffect>
                     <effectHP>HP_module_4_10</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_5_11</matName>
@@ -21890,7 +21890,7 @@
                     <ramEffect>inf_bld205_bathhouse01_wall_01_07_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_wall_01_07_hit</hitEffect>
                     <effectHP>HP_module_5_11</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_6_12</matName>
@@ -21899,7 +21899,7 @@
                     <ramEffect>inf_bld205_bathhouse01_wall_01_08_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_wall_01_08_hit</hitEffect>
                     <effectHP>HP_module_6_12</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_10</matName>
@@ -21908,7 +21908,7 @@
                     <ramEffect>inf_bld205_bathhouse01_roof_01_05_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_roof_01_05_hit</hitEffect>
                     <effectHP>HP_module_1_10</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_11</matName>
@@ -21917,7 +21917,7 @@
                     <ramEffect>inf_bld205_bathhouse01_roof_01_06_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_roof_01_06_hit</hitEffect>
                     <effectHP>HP_module_1_11</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_12</matName>
@@ -21926,7 +21926,7 @@
                     <ramEffect>inf_bld205_bathhouse01_roof_01_07_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_roof_01_07_hit</hitEffect>
                     <effectHP>HP_module_1_12</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_7</matName>
@@ -21935,7 +21935,7 @@
                     <ramEffect>inf_bld205_bathhouse01_roof_01_08_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_roof_01_08_hit</hitEffect>
                     <effectHP>HP_module_1_7</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_8</matName>
@@ -21944,7 +21944,7 @@
                     <ramEffect>inf_bld205_bathhouse01_roof_01_09_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_roof_01_09_hit</hitEffect>
                     <effectHP>HP_module_1_8</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_9</matName>
@@ -21953,7 +21953,7 @@
                     <ramEffect>inf_bld205_bathhouse01_roof_01_10_ram</ramEffect>
                     <hitEffect>inf_bld205_bathhouse01_roof_01_10_hit</hitEffect>
                     <effectHP>HP_module_1_9</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -22679,7 +22679,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -22688,7 +22688,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -22697,7 +22697,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -22706,7 +22706,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_5</matName>
@@ -22715,7 +22715,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -22870,7 +22870,7 @@
                     <ramEffect>inf_bldAS_003_VHouseStone2Floor02_01</ramEffect>
                     <hitEffect>inf_bldAS_002_VHouseStoneWood02_01</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_2</matName>
@@ -22879,7 +22879,7 @@
                     <ramEffect>inf_bldAS_003_VHouseStone2Floor02_01</ramEffect>
                     <hitEffect>inf_bldAS_002_VHouseStoneWood02_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_3</matName>
@@ -22888,7 +22888,7 @@
                     <ramEffect>inf_bldAS_003_VHouseStone2Floor02_01</ramEffect>
                     <hitEffect>inf_bldAS_002_VHouseStoneWood02_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_4</matName>
@@ -22897,7 +22897,7 @@
                     <ramEffect>inf_bldAS_003_VHouseStone2Floor02_01</ramEffect>
                     <hitEffect>inf_bldAS_002_VHouseStoneWood02_01</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_5</matName>
@@ -22906,7 +22906,7 @@
                     <ramEffect>inf_bldAS_003_VHouseStone2Floor02_01</ramEffect>
                     <hitEffect>inf_bldAS_002_VHouseStoneWood02_01</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood1_6</matName>
@@ -22915,7 +22915,7 @@
                     <ramEffect>inf_bldAS_003_VHouseStone2Floor02_01</ramEffect>
                     <hitEffect>inf_bldAS_002_VHouseStoneWood02_01</hitEffect>
                     <effectHP>HP_module5</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -22970,7 +22970,7 @@
                     <ramEffect>hd_env_AM_067_GasStation_01_h1</ramEffect>
                     <hitEffect>hd_env_AM_067_GasStation_01_h1</hitEffect>
                     <effectHP>HP_module0_1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -22979,7 +22979,7 @@
                     <ramEffect>hd_env_AM_067_GasStation_01_h1</ramEffect>
                     <hitEffect>hd_env_AM_067_GasStation_01_h1</hitEffect>
                     <effectHP>HP_module0_2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_3</matName>
@@ -22988,7 +22988,7 @@
                     <ramEffect>hd_env_AM_067_GasStation_01_h1</ramEffect>
                     <hitEffect>hd_env_AM_067_GasStation_01_h1</hitEffect>
                     <effectHP>HP_module0_3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_4</matName>
@@ -22997,7 +22997,7 @@
                     <ramEffect>hd_env_AM_067_GasStation_01_h1</ramEffect>
                     <hitEffect>hd_env_AM_067_GasStation_01_h1</hitEffect>
                     <effectHP>HP_module0_4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23070,7 +23070,7 @@
                     <ramEffect>hd_bld_SU_128_BoxHouse</ramEffect>
                     <hitEffect>hd_bld_SU_128_BoxHouse</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_2</matName>
@@ -23079,7 +23079,7 @@
                     <ramEffect>hd_bld_SU_128_BoxHouse</ramEffect>
                     <hitEffect>hd_bld_SU_128_BoxHouse</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_3</matName>
@@ -23088,7 +23088,7 @@
                     <ramEffect>hd_bld_SU_128_BoxHouse</ramEffect>
                     <hitEffect>hd_bld_SU_128_BoxHouse</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_4</matName>
@@ -23097,7 +23097,7 @@
                     <ramEffect>hd_bld_SU_128_BoxHouse</ramEffect>
                     <hitEffect>hd_bld_SU_128_BoxHouse</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23111,7 +23111,7 @@
                     <ramEffect>inf_bldAF_module_01_01_hit</ramEffect>
                     <hitEffect>inf_bldAF_module_01_01_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone4_2</matName>
@@ -23120,7 +23120,7 @@
                     <ramEffect>inf_bldAF_module_01_01_hit</ramEffect>
                     <hitEffect>inf_bldAF_module_01_01_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone4_3</matName>
@@ -23129,7 +23129,7 @@
                     <ramEffect>inf_bldAF_module_01_01_hit</ramEffect>
                     <hitEffect>inf_bldAF_module_01_01_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone4_4</matName>
@@ -23138,7 +23138,7 @@
                     <ramEffect>inf_bldAF_module_01_01_hit</ramEffect>
                     <hitEffect>inf_bldAF_module_01_01_hit</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23152,7 +23152,7 @@
                     <ramEffect>hd_bld_SU_100_MetalDepot_h0</ramEffect>
                     <hitEffect>hd_bld_SU_100_MetalDepot_h0</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23161,7 +23161,7 @@
                     <ramEffect>hd_bld_SU_100_MetalDepot_h1</ramEffect>
                     <hitEffect>hd_bld_SU_100_MetalDepot_h1</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23198,7 +23198,7 @@
                     <ramEffect>inf_rw005_locomotive_1</ramEffect>
                     <hitEffect>inf_rw005_locomotive_1_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23207,7 +23207,7 @@
                     <ramEffect>inf_rw005_locomotive_2</ramEffect>
                     <hitEffect>inf_rw005_locomotive_2_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23221,7 +23221,7 @@
                     <ramEffect>hd_mle_UNI_005_BurningPlane_Hull_01</ramEffect>
                     <hitEffect>hd_mle_UNI_005_BurningPlane_Hull_01</hitEffect>
                     <effectHP>HP_module1_2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23230,7 +23230,7 @@
                     <ramEffect>hd_mle_UNI_005_BurningPlane_Hull_02</ramEffect>
                     <hitEffect>hd_mle_UNI_005_BurningPlane_Hull_02</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23244,7 +23244,7 @@
                     <ramEffect>none</ramEffect>
                     <hitEffect>inf_gaf_UNI_011_PersonnelObstacles</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23253,7 +23253,7 @@
                     <ramEffect>none</ramEffect>
                     <hitEffect>inf_gaf_UNI_011_PersonnelObstacles</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23267,7 +23267,7 @@
                     <ramEffect>hd_bld_UNI_015_Watchtower_Square_01</ramEffect>
                     <hitEffect>hd_bld_UNI_015_Watchtower_Square_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone2_2</matName>
@@ -23276,7 +23276,7 @@
                     <ramEffect>hd_bld_UNI_015_Watchtower_Square_02</ramEffect>
                     <hitEffect>hd_bld_UNI_015_Watchtower_Square_02</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23290,7 +23290,7 @@
                     <ramEffect>hd_bld_UNI_015_Watchtower_Circle_01</ramEffect>
                     <hitEffect>hd_bld_UNI_015_Watchtower_Circle_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone2_2</matName>
@@ -23299,7 +23299,7 @@
                     <ramEffect>hd_bld_UNI_015_Watchtower_Circle_02</ramEffect>
                     <hitEffect>hd_bld_UNI_015_Watchtower_Circle_02</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23313,7 +23313,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23322,7 +23322,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -23331,7 +23331,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -23340,7 +23340,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23354,7 +23354,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23363,7 +23363,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -23372,7 +23372,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -23381,7 +23381,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_5</matName>
@@ -23390,7 +23390,7 @@
                     <ramEffect>hd_bld_AS_005_VHouseShop_01</ramEffect>
                     <hitEffect>hd_bld_AS_005_VHouseShop_01</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23404,7 +23404,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23413,7 +23413,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -23422,7 +23422,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -23431,7 +23431,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_5</matName>
@@ -23440,7 +23440,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_6</matName>
@@ -23449,7 +23449,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</hitEffect>
                     <effectHP>HP_module5</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23463,7 +23463,7 @@
                     <ramEffect>hd_env_AS_001_Aqueduct_01</ramEffect>
                     <hitEffect>hd_env_AS_001_Aqueduct_01</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23472,7 +23472,7 @@
                     <ramEffect>hd_env_AS_001_Aqueduct_01</ramEffect>
                     <hitEffect>hd_env_AS_001_Aqueduct_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23486,7 +23486,7 @@
                     <ramEffect>hd_env_AS_012_GreatBrigde_03_01</ramEffect>
                     <hitEffect>hd_env_AS_012_GreatBrigde_03_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_2</matName>
@@ -23495,7 +23495,7 @@
                     <ramEffect>hd_env_AS_012_GreatBrigde_03_01</ramEffect>
                     <hitEffect>hd_env_AS_012_GreatBrigde_03_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_3</matName>
@@ -23504,7 +23504,7 @@
                     <ramEffect>hd_env_AS_012_GreatBrigde_03_03</ramEffect>
                     <hitEffect>hd_env_AS_012_GreatBrigde_03_03</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_4</matName>
@@ -23513,7 +23513,7 @@
                     <ramEffect>hd_env_AS_012_GreatBrigde_03_04</ramEffect>
                     <hitEffect>hd_env_AS_012_GreatBrigde_03_04</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_5</matName>
@@ -23522,7 +23522,7 @@
                     <ramEffect>hd_env_AS_012_GreatBrigde_03_05</ramEffect>
                     <hitEffect>hd_env_AS_012_GreatBrigde_03_05</hitEffect>
                     <effectHP>HP_module5</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood4_6</matName>
@@ -23531,7 +23531,7 @@
                     <ramEffect>hd_env_AS_012_GreatBrigde_03_06</ramEffect>
                     <hitEffect>hd_env_AS_012_GreatBrigde_03_06</hitEffect>
                     <effectHP>HP_module6</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23545,7 +23545,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23554,7 +23554,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_06_firework</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_06_firework</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_3</matName>
@@ -23563,7 +23563,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_4</matName>
@@ -23572,7 +23572,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_5</matName>
@@ -23581,7 +23581,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</hitEffect>
                     <effectHP>HP_module4</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_6</matName>
@@ -23590,7 +23590,7 @@
                     <ramEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</ramEffect>
                     <hitEffect>hd_bld_AS_003_VHouseStone2Floor_03_02</hitEffect>
                     <effectHP>HP_module5</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23604,7 +23604,7 @@
                     <ramEffect>env_105_01_BerlinFountain01_0</ramEffect>
                     <hitEffect>env_105_01_BerlinFountain01_0</hitEffect>
                     <effectHP>HP_module_0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_2</matName>
@@ -23613,7 +23613,7 @@
                     <ramEffect>env_105_01_BerlinFountain01_1</ramEffect>
                     <hitEffect>env_105_01_BerlinFountain01_1</hitEffect>
                     <effectHP>HP_module_1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_3</matName>
@@ -23622,7 +23622,7 @@
                     <ramEffect>env_105_01_BerlinFountain01_2</ramEffect>
                     <hitEffect>env_105_01_BerlinFountain01_2</hitEffect>
                     <effectHP>HP_module_2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_stone0_4</matName>
@@ -23631,7 +23631,7 @@
                     <ramEffect>env_105_01_BerlinFountain01_3</ramEffect>
                     <hitEffect>env_105_01_BerlinFountain01_3</hitEffect>
                     <effectHP>HP_module_3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23645,7 +23645,7 @@
                     <ramEffect>hd_env_UNI_111_Containers_02</ramEffect>
                     <hitEffect>hd_env_UNI_111_Containers_02_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23654,7 +23654,7 @@
                     <ramEffect>hd_env_UNI_111_Containers_02</ramEffect>
                     <hitEffect>hd_env_UNI_111_Containers_02_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_3</matName>
@@ -23663,7 +23663,7 @@
                     <ramEffect>hd_env_UNI_111_Containers_02</ramEffect>
                     <hitEffect>hd_env_UNI_111_Containers_02_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23677,7 +23677,7 @@
                     <ramEffect>hd_env_UNI_115_BunkerVentilation_01</ramEffect>
                     <hitEffect>hd_env_UNI_115_BunkerVentilation_01_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23686,7 +23686,7 @@
                     <ramEffect>hd_env_UNI_115_BunkerVentilation_01</ramEffect>
                     <hitEffect>hd_env_UNI_115_BunkerVentilation_01_hit</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23700,7 +23700,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23709,7 +23709,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23723,7 +23723,7 @@
                     <ramEffect>inf_mle002_KPP_02</ramEffect>
                     <hitEffect>inf_mle002_KPP_02_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23732,7 +23732,7 @@
                     <ramEffect>inf_mle002_KPP_01</ramEffect>
                     <hitEffect>inf_mle002_KPP_01_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23746,7 +23746,7 @@
                     <ramEffect>inf_mleSU_92_02_HE111_2_02_ram</ramEffect>
                     <hitEffect>inf_mleSU_92_02_HE111_3_02_hit</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23755,7 +23755,7 @@
                     <ramEffect>inf_mleSU_92_02_HE111_2_03_ram</ramEffect>
                     <hitEffect>inf_mleSU_92_02_HE111_3_03_hit</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23769,7 +23769,7 @@
                     <ramEffect>hd_bld_AS_016_HouseOnStilts_01</ramEffect>
                     <hitEffect>hd_bld_AS_016_HouseOnStilts_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23778,7 +23778,7 @@
                     <ramEffect>hd_bld_AS_016_HouseOnStilts_01</ramEffect>
                     <hitEffect>hd_bld_AS_016_HouseOnStilts_01</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23792,7 +23792,7 @@
                     <ramEffect>hd_bld_AS_016_HouseOnStilts</ramEffect>
                     <hitEffect>hd_bld_AS_016_HouseOnStilts</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_wood0_2</matName>
@@ -23801,7 +23801,7 @@
                     <ramEffect>hd_bld_AS_016_HouseOnStilts</ramEffect>
                     <hitEffect>hd_bld_AS_016_HouseOnStilts</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23815,7 +23815,7 @@
                     <ramEffect>hd_mle_UNI_026_Canopy_01</ramEffect>
                     <hitEffect>hd_mle_UNI_026_Canopy_01</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal0_2</matName>
@@ -23824,7 +23824,7 @@
                     <ramEffect>hd_mle_UNI_026_Canopy_01_r</ramEffect>
                     <hitEffect>hd_mle_UNI_026_Canopy_01_r</hitEffect>
                     <effectHP>HP_module0</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>
@@ -23838,7 +23838,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_3</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_3</hitEffect>
                     <effectHP>HP_module3</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal4_1_2</matName>
@@ -23847,7 +23847,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</hitEffect>
                     <effectHP>HP_module2</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
                 <module>
                     <matName>n_metal4_2</matName>
@@ -23856,7 +23856,7 @@
                     <ramEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</ramEffect>
                     <hitEffect>hd_bld_UNI_008_WorkshopNew_Doors_Big_01_1</hitEffect>
                     <effectHP>HP_module1</effectHP>
-                    <effectScale>1</effectScale>
+                    <effectScale>1.000000</effectScale>
                 </module>
             </modules>
         </entry>

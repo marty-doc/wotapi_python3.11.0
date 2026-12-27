@@ -1,0 +1,29 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: last_stand/scripts/client/LSNitroAccelerationControl.py
+from __future__ import absolute_import
+import BigWorld, Event, CommandMapping
+
+class LSNitroAccelerationControl(BigWorld.DynamicScriptComponent):
+
+    def __init__(self):
+        super(LSNitroAccelerationControl, self).__init__()
+        self._eManager = Event.EventManager()
+        self.onActivate = Event.Event(self._eManager)
+        return
+
+    def onDestroy(self):
+        self._eManager.clear()
+        return
+
+    def handleKey(self, isDown, key, _):
+        cmdMap = CommandMapping.g_instance
+        keyCaptured = cmdMap.isFired(CommandMapping.CMD_CM_VEHICLE_SWITCH_AUTOROTATION, key) and isDown
+        if not keyCaptured:
+            return False
+        else:
+            vehicle = BigWorld.player().getVehicleAttached()
+            if vehicle is not None and vehicle.isPlayerVehicle and vehicle.isAlive():
+                self.onActivate()
+            return True

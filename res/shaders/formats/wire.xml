@@ -1,0 +1,9 @@
+<root>
+    <elements>
+        <POSITION />
+        <TEXCOORD>
+            <type>FLOAT3</type>
+        </TEXCOORD>
+        <NORMAL />
+    </elements>
+</root>

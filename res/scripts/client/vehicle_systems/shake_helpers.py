@@ -1,0 +1,38 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/vehicle_systems/shake_helpers.py
+from __future__ import absolute_import
+import typing, BigWorld, Math
+from aih_constants import ShakeReason
+from vehicle_systems.tankStructure import TankNodeNames
+if typing.TYPE_CHECKING:
+    from items.components.gun_installation_components import GunInstallationSlot
+    from Vehicle import Vehicle
+
+def shakePlayerDynamicCamera(vehicle, gunInstallationSlot, shakeReason=ShakeReason.OWN_SHOT, gunNodeName=TankNodeNames.GUN_INCLINATION, gunFireNodeName='HP_gunFire'):
+    appearance = vehicle.appearance
+    if appearance is None or appearance.compoundModel is None:
+        return
+    gunNode = appearance.compoundModel.node(gunNodeName)
+    gunFireNode = appearance.compoundModel.node(gunFireNodeName)
+    if gunFireNode is None or gunNode is None:
+        return
+    BigWorld.player().inputHandler.onVehicleShaken(vehicle, shakeReason, Math.Matrix(gunFireNode).translation, Math.Matrix(gunNode).applyVector(Math.Vector3(0, 0, -1)), gunInstallationSlot.gun.effectsCaliber)
+    return
+
+
+def shakeMultiGunPlayerDynamicCamera(vehicle, gunInstallationSlot, gunIndex, shakeReason=ShakeReason.OWN_SHOT):
+    multiGun = gunInstallationSlot.gun.multiGun
+    if multiGun is not None and 0 <= gunIndex < len(multiGun):
+        shakePlayerDynamicCamera(vehicle, gunInstallationSlot, shakeReason, multiGun[gunIndex].node, multiGun[gunIndex].gunFire)
+    else:
+        shakePlayerDynamicCamera(vehicle, gunInstallationSlot, shakeReason)
+    return
+
+
+def shakeMultiGunsPlayerDynamicCamera(vehicle, gunInstallationSlot, gunIndexes, shakeReason=ShakeReason.OWN_SHOT):
+    for gunIndex in gunIndexes:
+        shakeMultiGunPlayerDynamicCamera(vehicle, gunInstallationSlot, gunIndex, shakeReason)
+
+    return

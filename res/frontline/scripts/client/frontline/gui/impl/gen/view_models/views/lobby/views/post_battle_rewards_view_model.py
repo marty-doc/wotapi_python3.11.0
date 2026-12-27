@@ -1,0 +1,93 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: frontline/scripts/client/frontline/gui/impl/gen/view_models/views/lobby/views/post_battle_rewards_view_model.py
+from frameworks.wulf import Array, ViewModel
+from frontline.gui.impl.gen.view_models.views.lobby.views.frontline_reward_model import FrontlineRewardModel
+
+class PostBattleRewardsViewModel(ViewModel):
+    __slots__ = ('onClaimRewards', 'onContinue', 'onClose', 'onIntroStartsPlaying',
+                 'onRibbonStartsPlaying', 'onProgressBarAnimationStart', 'onProgressBarAnimationComplete')
+
+    def __init__(self, properties=8, commands=7):
+        super(PostBattleRewardsViewModel, self).__init__(properties=properties, commands=commands)
+        return
+
+    def getRank(self):
+        return self._getNumber(0)
+
+    def setRank(self, value):
+        self._setNumber(0, value)
+        return
+
+    def getPrevProgress(self):
+        return self._getReal(1)
+
+    def setPrevProgress(self, value):
+        self._setReal(1, value)
+        return
+
+    def getCurrProgress(self):
+        return self._getReal(2)
+
+    def setCurrProgress(self, value):
+        self._setReal(2, value)
+        return
+
+    def getAchievedPoints(self):
+        return self._getNumber(3)
+
+    def setAchievedPoints(self, value):
+        self._setNumber(3, value)
+        return
+
+    def getAmountRewardsToClaim(self):
+        return self._getNumber(4)
+
+    def setAmountRewardsToClaim(self, value):
+        self._setNumber(4, value)
+        return
+
+    def getMaxLevel(self):
+        return self._getNumber(5)
+
+    def setMaxLevel(self, value):
+        self._setNumber(5, value)
+        return
+
+    def getIsMaxLevel(self):
+        return self._getBool(6)
+
+    def setIsMaxLevel(self, value):
+        self._setBool(6, value)
+        return
+
+    def getRewards(self):
+        return self._getArray(7)
+
+    def setRewards(self, value):
+        self._setArray(7, value)
+        return
+
+    @staticmethod
+    def getRewardsType():
+        return FrontlineRewardModel
+
+    def _initialize(self):
+        super(PostBattleRewardsViewModel, self)._initialize()
+        self._addNumberProperty('rank', 0)
+        self._addRealProperty('prevProgress', 0.0)
+        self._addRealProperty('currProgress', 0.0)
+        self._addNumberProperty('achievedPoints', 0)
+        self._addNumberProperty('amountRewardsToClaim', 0)
+        self._addNumberProperty('maxLevel', 0)
+        self._addBoolProperty('isMaxLevel', False)
+        self._addArrayProperty('rewards', Array())
+        self.onClaimRewards = self._addCommand('onClaimRewards')
+        self.onContinue = self._addCommand('onContinue')
+        self.onClose = self._addCommand('onClose')
+        self.onIntroStartsPlaying = self._addCommand('onIntroStartsPlaying')
+        self.onRibbonStartsPlaying = self._addCommand('onRibbonStartsPlaying')
+        self.onProgressBarAnimationStart = self._addCommand('onProgressBarAnimationStart')
+        self.onProgressBarAnimationComplete = self._addCommand('onProgressBarAnimationComplete')
+        return

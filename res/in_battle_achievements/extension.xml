@@ -1,0 +1,14 @@
+<root>
+    <FeatureName>in_battle_achievements</FeatureName>
+    <Components>
+        <StaticComponents>
+            <InBattleAchievementsComponent />
+        </StaticComponents>
+        <DynamicComponents>
+            <ArenaAchievementsComponent />
+            <VehicleAchievementsComponent />
+        </DynamicComponents>
+    </Components>
+    <IsEnabled>True</IsEnabled>
+    <ExternalComponents />
+</root>

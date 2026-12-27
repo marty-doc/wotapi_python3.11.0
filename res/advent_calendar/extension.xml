@@ -1,0 +1,11 @@
+<root>
+    <FeatureName>advent_calendar</FeatureName>
+    <IsEnabled>true</IsEnabled>
+    <Personality>AdventCalendarPersonality</Personality>
+    <Components>
+        <StaticComponents>
+            <AdventCalendarAccountComponent />
+        </StaticComponents>
+        <DynamicComponents />
+    </Components>
+</root>

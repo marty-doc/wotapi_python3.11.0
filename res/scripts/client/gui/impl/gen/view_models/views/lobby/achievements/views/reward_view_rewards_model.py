@@ -1,0 +1,32 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: scripts/client/gui/impl/gen/view_models/views/lobby/achievements/views/reward_view_rewards_model.py
+from gui.impl.gen.view_models.views.lobby.achievements.views.catalog.rewards_model import RewardsModel
+
+class RewardViewRewardsModel(RewardsModel):
+    __slots__ = ()
+
+    def __init__(self, properties=16, commands=0):
+        super(RewardViewRewardsModel, self).__init__(properties=properties, commands=commands)
+        return
+
+    def getCurrentProgress(self):
+        return self._getNumber(14)
+
+    def setCurrentProgress(self, value):
+        self._setNumber(14, value)
+        return
+
+    def getAnimation(self):
+        return self._getString(15)
+
+    def setAnimation(self, value):
+        self._setString(15, value)
+        return
+
+    def _initialize(self):
+        super(RewardViewRewardsModel, self)._initialize()
+        self._addNumberProperty('currentProgress', 0)
+        self._addStringProperty('animation', '')
+        return

@@ -1,0 +1,34 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: battle_royale/scripts/client/VehicleBRStPatrickComponent.py
+from __future__ import absolute_import
+import BigWorld
+from script_component.DynamicScriptComponent import DynamicScriptComponent
+import Event
+from debug_utils import LOG_DEBUG
+
+class VehicleBRStPatrickComponent(DynamicScriptComponent):
+    onCoinsAdded = Event.Event()
+
+    def set_coinsCount(self, prev):
+        LOG_DEBUG('VehicleBRStPatrickComponent.set_coinsCount prev', prev, 'coinsCount', self.coinsCount)
+        if self.__observedVehicleMatches():
+            self.onCoinsAdded(self.coinsCount - prev, self.totalCoins, False)
+        return
+
+    def set_teammateCoinsCount(self, prev):
+        LOG_DEBUG('VehicleBRStPatrickComponent.set_teammateCoinsCount prev', prev, 'teammateCoinsCount', self.teammateCoinsCount)
+        if self.__observedVehicleMatches():
+            self.onCoinsAdded(self.teammateCoinsCount - prev, self.totalCoins, True)
+        return
+
+    @property
+    def totalCoins(self):
+        return self.coinsCount + self.teammateCoinsCount
+
+    def __observedVehicleMatches(self):
+        attachedVehicle = BigWorld.player().getVehicleAttached()
+        if attachedVehicle:
+            return attachedVehicle.id == self.entity.id
+        return False

@@ -1,0 +1,40 @@
+# uncompyle6 version 3.9.3
+# Python bytecode version base 2.7 (62211)
+# Decompiled from: Python 3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+# Embedded file name: comp7_light/scripts/client/comp7_light/gui/impl/lobby/tooltips/leaderboard_reward_tooltip.py
+from __future__ import absolute_import
+from comp7_light.gui.impl.gen.view_models.views.lobby.tooltips.leaderboard_reward_tooltip_model import LeaderboardRewardTooltipModel, State
+from frameworks.wulf import ViewSettings
+from gui.impl.gen import R
+from gui.impl.pub import ViewImpl
+from helpers import dependency
+from helpers.time_utils import getServerUTCTime
+from skeletons.gui.game_control import IComp7LightController
+
+class LeaderboardRewardTooltipView(ViewImpl):
+    __slots__ = ('__state', )
+    __comp7LightController = dependency.descriptor(IComp7LightController)
+
+    def __init__(self, state=State.SIMPLIFIED):
+        settings = ViewSettings(R.views.comp7_light.mono.lobby.leaderboard_reward_tooltip_view())
+        settings.model = LeaderboardRewardTooltipModel()
+        self.__state = state
+        super(LeaderboardRewardTooltipView, self).__init__(settings)
+        return
+
+    @property
+    def viewModel(self):
+        return super(LeaderboardRewardTooltipView, self).getViewModel()
+
+    def _onLoading(self, *args, **kwargs):
+        super(LeaderboardRewardTooltipView, self)._onLoading(*args, **kwargs)
+        self._fillViewModel()
+        return
+
+    def _fillViewModel(self):
+        currentSeason = self.__comp7LightController.getCurrentSeason()
+        seasonEndTimeLeft = int(currentSeason.getEndDate() - getServerUTCTime()) if currentSeason else 0
+        with self.viewModel.transaction() as vm:
+            vm.setState(self.__state)
+            vm.setSeasonEndTimestamp(seasonEndTimeLeft)
+        return

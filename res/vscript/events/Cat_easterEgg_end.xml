@@ -1,0 +1,6 @@
+<root>
+    <name>Cat_easterEgg_end</name>
+    <isDevelopment>false</isDevelopment>
+    <senderAspects>HANGAR</senderAspects>
+    <receiverAspects>HANGAR</receiverAspects>
+</root>

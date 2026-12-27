@@ -1,0 +1,7 @@
+<root>
+    <elements>
+        <TEXCOORD>
+            <type>FLOAT16_4</type>
+        </TEXCOORD>
+    </elements>
+</root>

@@ -1,0 +1,11 @@
+<root>
+    <FeatureName>battle_modifiers</FeatureName>
+    <IsEnabled>true</IsEnabled>
+    <Personality>BattleModifiersPersonality</Personality>
+    <CommonPersonality>BattleModifiersPersonalityCommon</CommonPersonality>
+    <Entities />
+    <Components>
+        <StaticComponents />
+        <DynamicComponents />
+    </Components>
+</root>
