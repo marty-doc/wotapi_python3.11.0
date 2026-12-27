@@ -731,10 +731,17 @@ class WoTScannerManager:
                 module_resume_offset = 0
                 module_resume_page_index = 0
                 module_scan_complete = False
-                if options.get("resume") and self.data is not None:
+                if options.get("resume") and (
+                        self.data_v2 is not None or self.data is not None):
                     try:
-                        saved_class_pages = self.data.read_page_by_type(
-                            level, "ClassMemberPage", 0, 100000)
+                        if self.data_v2 is not None:
+                            saved_checkpoints = (
+                                self.data_v2.v2_read_resume_checkpoints(level))
+                            saved_class_pages = saved_checkpoints.get(
+                                "ClassMemberPage", [])
+                        else:
+                            saved_class_pages = self.data.read_page_by_type(
+                                level, "ClassMemberPage", 0, 100000)
                         for saved_page in saved_class_pages:
                             saved_data = saved_page.get("data") or {}
                             saved_target = saved_data.get("target")
@@ -752,8 +759,11 @@ class WoTScannerManager:
                                     class_resume_offsets[saved_target] = max(
                                         class_resume_offsets.get(saved_target, 0),
                                         int(saved_next))
-                        saved_global_pages = self.data.read_page_by_type(
-                            level, "GlobalContainerPage", 0, 100000)
+                        saved_global_pages = (
+                            saved_checkpoints.get("GlobalContainerPage", [])
+                            if self.data_v2 is not None else
+                            self.data.read_page_by_type(
+                                level, "GlobalContainerPage", 0, 100000))
                         for saved_page in saved_global_pages:
                             saved_data = saved_page.get("data") or {}
                             saved_target = (saved_data.get("module"),
@@ -766,8 +776,11 @@ class WoTScannerManager:
                                     global_resume_offsets[saved_target] = max(
                                         global_resume_offsets.get(saved_target, 0),
                                         int(saved_next))
-                        saved_inventory_pages = self.data.read_page_by_type(
-                            level, "RuntimeComponentInventory", 0, 100000)
+                        saved_inventory_pages = (
+                            saved_checkpoints.get("RuntimeComponentInventory", [])
+                            if self.data_v2 is not None else
+                            self.data.read_page_by_type(
+                                level, "RuntimeComponentInventory", 0, 100000))
                         for saved_page in saved_inventory_pages:
                             saved_data = saved_page.get("data") or {}
                             if not saved_data.get("expansion_complete"):
