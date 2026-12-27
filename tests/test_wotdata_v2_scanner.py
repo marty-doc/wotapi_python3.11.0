@@ -29,6 +29,12 @@ class WriterProxy:
     def v2_store_observation(self, *args, **kwargs):
         return self.writer.store_observation(*args, **kwargs)
 
+    def v2_read_progress(self):
+        return self.writer.read_progress()
+
+    def v2_write_progress(self, value):
+        return self.writer.write_progress(value)
+
 
 class FakeREPL:
     def health(self):
