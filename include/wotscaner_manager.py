@@ -45,6 +45,24 @@ class WoTScannerManager:
             return
         if not isinstance(saved, dict):
             return
+        interrupted_id = saved.get("active_scan_run_id")
+        interrupted_level = saved.get("active_scan_level")
+        interrupted_started = saved.get("active_scan_started_at")
+        if (self.data_v2 is not None and interrupted_id and
+                interrupted_level in LEVELS and interrupted_started):
+            try:
+                self.data_v2.v2_finish_scan_run(
+                    interrupted_id, interrupted_level, interrupted_started,
+                    "interrupted", {"reason": "scanner_process_restarted"})
+            except Exception:
+                self.logger.exception("Could not close interrupted ScanRun")
+            saved.pop("active_scan_run_id", None)
+            saved.pop("active_scan_level", None)
+            saved.pop("active_scan_started_at", None)
+            try:
+                self.data_v2.v2_write_progress(saved)
+            except Exception:
+                self.logger.exception("Could not clear interrupted run checkpoint")
         saved_levels = saved.get("levels", {})
         completed = 0
         restored = {}
@@ -125,6 +143,14 @@ class WoTScannerManager:
             saved["schema_version"] = 1
             saved["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             saved["active_level"] = self.active_level()
+            if self._active_scan_run_id:
+                saved["active_scan_run_id"] = self._active_scan_run_id
+                saved["active_scan_level"] = level
+                saved["active_scan_started_at"] = self._active_scan_started_at
+            else:
+                saved.pop("active_scan_run_id", None)
+                saved.pop("active_scan_level", None)
+                saved.pop("active_scan_started_at", None)
             if self.data_v2 is not None:
                 self.data_v2.v2_write_progress(saved)
             else:
@@ -485,6 +511,12 @@ class WoTScannerManager:
         finally:
             self._active_scan_run_id = None
             self._active_scan_started_at = None
+            # Remove the active-run pointer only after the terminal event was
+            # attempted, so a crash before this checkpoint remains recoverable.
+            self._persist_progress(
+                summary["level"], self.level_states.get(summary["level"]),
+                records=summary.get("records"),
+                error=error)
 
     def scan_level(self, level, options=None):
         """Run one bounded, passive level plan and persist each observation."""
@@ -556,6 +588,7 @@ class WoTScannerManager:
                     level, {"options": options})
                 self._active_scan_run_id = run_info["scan_run_id"]
                 self._active_scan_started_at = run_info["started_at"]
+                self._persist_progress(level, "RUNNING")
 
             if level == LEVELS[0]:
                 plan = (
