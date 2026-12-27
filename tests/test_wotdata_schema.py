@@ -71,7 +71,7 @@ class WOTDataSchemaTests(unittest.TestCase):
 
     def test_relation_store_merges_evidence_ids(self):
         with tempfile.TemporaryDirectory() as root:
-            store = WOTDataTools(root)
+            store = WOTDataManager(root)
             store.initialize()
             relation = make_relation("entity:a", "entity:b", "imports",
                                      "lvl4_modules", ["evidence:1"])
