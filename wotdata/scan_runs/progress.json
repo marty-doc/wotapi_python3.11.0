@@ -24,10 +24,10 @@
     },
     "lvl4_modules": {
       "completed_at": null,
-      "last_error": "One or more probes or persistence operations failed.",
-      "records": 12356,
+      "last_error": "Level is incomplete: 348 module(s) remain in the Level 4 queue. Continue to process the next batch.",
+      "records": 12067,
       "status": "PARTIAL",
-      "updated_at": "2026-12-28T17:06:29"
+      "updated_at": "2026-12-28T18:19:43"
     },
     "lvl5_types": {
       "completed_at": null,
@@ -55,5 +55,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-28T17:06:29"
+  "updated_at": "2026-12-28T18:19:43"
 }
