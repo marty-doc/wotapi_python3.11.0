@@ -236,6 +236,9 @@ class WoTScannerManager:
             "failed_probes": 0, "persistence_errors": 0,
             "operation_counts": {}, "skipped": [], "packed_section": None,
             "complete": False,
+            "timings": {"repl_seconds": 0.0, "persistence_seconds": 0.0,
+                        "repl_calls": 0, "probe_seconds": {},
+                        "persistence_calls": 0},
         }
         scanned = set()
         saved_module_failures = set()
@@ -271,6 +274,18 @@ class WoTScannerManager:
             self.data_v2 is not None and self._active_scan_run_id is None
         )
 
+        def run_probe_timed(label, probe_builder):
+            probe_started = time.perf_counter()
+            try:
+                return self.repl.run_probe(probe_builder())
+            finally:
+                elapsed = time.perf_counter() - probe_started
+                timings = summary["timings"]
+                timings["repl_seconds"] += elapsed
+                timings["repl_calls"] += 1
+                timings["probe_seconds"][label] = (
+                    timings["probe_seconds"].get(label, 0.0) + elapsed)
+
         def emit_progress(name, phase):
             self._emit("module_progress", module=name, phase=phase,
                        completed=completed, total=total,
@@ -281,8 +296,11 @@ class WoTScannerManager:
             if name in scanned:
                 return None
             try:
-                probe = self.repl.run_probe(
-                    self.repl.scan_module_probe(name, import_if_needed))
+                probe = run_probe_timed(
+                    "loaded_module_probe" if phase == "loaded" else
+                    ("dependency_module_probe" if phase == "dependency_loaded"
+                     else "unloaded_module_probe"),
+                    lambda: self.repl.scan_module_probe(name, import_if_needed))
                 item = probe.get("data", {}) if probe.get("ok") else {
                     "name": name, "import_ok": False,
                     "import_error": probe.get("error", "Module probe failed"),
@@ -295,9 +313,15 @@ class WoTScannerManager:
             # complete scan in the worker's memory.
             if self.data is not None or self.data_v2 is not None:
                 try:
-                    self._persist_observation(
-                        LEVELS[3], "Module", name, "scan_module_inventory",
-                        item, status="inspected" if item.get("import_ok") else "failed")
+                    persist_started = time.perf_counter()
+                    try:
+                        self._persist_observation(
+                            LEVELS[3], "Module", name, "scan_module_inventory",
+                            item, status="inspected" if item.get("import_ok") else "failed")
+                    finally:
+                        summary["timings"]["persistence_seconds"] += (
+                            time.perf_counter() - persist_started)
+                        summary["timings"]["persistence_calls"] += 1
                     summary["persisted"] = summary.get("persisted", 0) + 1
                     summary["operation_counts"]["scan_module_inventory"] = (
                         summary["operation_counts"].get("scan_module_inventory", 0) + 1)
@@ -332,7 +356,8 @@ class WoTScannerManager:
                     LEVELS[3], {"operation": "module_inventory"})
                 self._active_scan_run_id = run_info["scan_run_id"]
                 self._active_scan_started_at = run_info["started_at"]
-            inventory = self.repl.run_probe(self.repl.module_inventory_probe())
+            inventory = run_probe_timed(
+                "module_inventory_discovery", self.repl.module_inventory_probe)
             if not inventory.get("ok"):
                 raise ScannerStateError(
                     "Module discovery failed: %s" % inventory.get("error"))
@@ -394,8 +419,9 @@ class WoTScannerManager:
                     # both pkgutil and the BigWorld resource filesystem.
                     if item.get("path"):
                         try:
-                            package_result = self.repl.run_probe(
-                                self.repl.package_probe(name))
+                            package_result = run_probe_timed(
+                                "imported_package_probe",
+                                lambda: self.repl.package_probe(name))
                             if package_result.get("ok"):
                                 for child in package_result.get("data", {}).get("children", []):
                                     child_name = name + "." + child.get("name", "")
@@ -408,7 +434,9 @@ class WoTScannerManager:
                             self.logger.exception(
                                 "Could not enumerate imported package: %s", name)
 
-            packed = self.repl.run_probe(self.repl.packed_section_discovery_probe())
+            packed = run_probe_timed(
+                "packed_section_discovery",
+                self.repl.packed_section_discovery_probe)
             summary["packed_section"] = packed.get("data") if packed.get("ok") else {
                 "error": packed.get("error")}
             if not packed.get("ok"):
