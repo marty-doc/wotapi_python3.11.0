@@ -1165,41 +1165,101 @@ class WoTScannerManager:
                             (operation, offset, total_modules))
 
             elif level == LEVELS[2]:
-                loaded = self.repl.run_probe(self.repl.loaded_modules_probe())
-                if not loaded.get("ok"):
+                # Runtime package discovery is an explicit REPL phase. Keep it
+                # separate from local AST inventory so a local-only run cannot
+                # silently satisfy this level.
+                loaded_result = self.repl.run_probe(
+                    self.repl.loaded_modules_probe())
+                if not loaded_result.get("ok"):
                     raise ScannerStateError(
-                        "Loaded module inventory failed: %s" % loaded.get("error"))
-                packages = [item for item in (loaded.get("data") or [])
-                            if item.get("path") is not None]
-                self._persist_observation(
-                    level, "PackageInventory", "loaded-packages",
-                    "loaded_modules", {"package_count": len(packages)})
-                summary["observations"] += 1
-                summary["operations"].append("loaded_modules")
-                summary["records"] += 1
-                total = len(packages)
-                for index, item in enumerate(packages):
-                    name = item.get("name")
-                    if not name:
+                        "REPL loaded-package inventory failed: %s" %
+                        loaded_result.get("error", "unknown error"))
+                loaded_rows = loaded_result.get("data") or []
+                loaded_packages = {}
+                for item in loaded_rows:
+                    if not isinstance(item, dict) or item.get("path") is None:
                         continue
+                    name = item.get("name")
+                    if name:
+                        loaded_packages[str(name)] = item
+
+                self._persist_observation(
+                    level, "PackageRuntimeInventory", "repl-loaded-packages",
+                    "repl_package_inventory", {
+                        "source": "live_repl",
+                        "loaded_module_count": len(loaded_rows),
+                        "loaded_package_count": len(loaded_packages),
+                        "packages": [{
+                            "name": name,
+                            "file": row.get("file"),
+                            "package": row.get("package"),
+                            "path": row.get("path"),
+                        } for name, row in sorted(loaded_packages.items())],
+                    },
+                    source={"kind": "live_repl", "runtime": "WoT Python 2.7"})
+                summary["observations"] += 1
+                summary["records"] += 1
+                summary["operations"].append("repl_package_inventory")
+
+                total = len(loaded_packages)
+                for index, (name, item) in enumerate(sorted(loaded_packages.items())):
                     result = self.repl.run_probe(self.repl.package_probe(name))
                     if not result.get("ok"):
+                        package_data = {
+                            "name": name, "module_file": item.get("file"),
+                            "loaded": True, "is_package": True,
+                            "error": result.get("error"),
+                            "traceback": result.get("traceback"),
+                        }
                         self._persist_observation(
-                            level, "Package", name, "package_probe",
-                            {"name": name, "error": result.get("error"),
-                             "status": "failed"}, status="failed")
+                            level, "PackageRuntime", name, "repl_package_probe",
+                            package_data, status="failed",
+                            source={"kind": "live_repl", "runtime": "WoT Python 2.7"})
                         summary["failed_probes"] += 1
                     else:
-                        data = result.get("data") or {}
-                        data["module_file"] = item.get("file")
+                        package_data = result.get("data") or {}
+                        package_data.update({
+                            "module_file": item.get("file"),
+                            "loaded": True, "is_package": True,
+                            "runtime_confirmed": True,
+                        })
                         self._persist_observation(
-                            level, "Package", name, "package_probe", data)
-                    summary["operations"].append("package_probe")
+                            level, "PackageRuntime", name, "repl_package_probe",
+                            package_data,
+                            source={"kind": "live_repl", "runtime": "WoT Python 2.7"})
+                    summary["operations"].append("repl_package_probe")
                     summary["observations"] += 1
                     summary["records"] += 1
                     percent = 10 + int((80.0 * (index + 1)) / max(1, total))
                     self._emit("scan_progress", level=level, percent=percent,
-                               message="Package %s" % name)
+                               message="REPL package %s" % name)
+
+                # Include packages visible to the live importer/resource
+                # namespace even when they are not currently imported. Do not
+                # import them here; Level 4 owns controlled module imports.
+                discovery = self.repl.run_probe(self.repl.module_inventory_probe())
+                if not discovery.get("ok"):
+                    raise ScannerStateError(
+                        "REPL package candidate discovery failed: %s" %
+                        discovery.get("error", "unknown error"))
+                discovery_data = discovery.get("data") or {}
+                candidates = [
+                    row for row in discovery_data.get("candidates", [])
+                    if row.get("is_package")
+                ]
+                self._persist_observation(
+                    level, "PackageCandidateInventory", "repl-package-candidates",
+                    "repl_package_candidates", {
+                        "candidate_count": len(candidates),
+                        "candidates": candidates,
+                        "resource_discovery": discovery_data.get(
+                            "resource_discovery", {}),
+                        "sys_path": discovery_data.get("sys_path", []),
+                    },
+                    source={"kind": "live_repl", "runtime": "WoT Python 2.7"})
+                summary["observations"] += 1
+                summary["records"] += 1
+                summary["operations"].append("repl_package_candidates")
 
             elif level == LEVELS[3]:
                 # Passive only: inspect already-loaded modules; never import candidates.
@@ -1229,7 +1289,16 @@ class WoTScannerManager:
                         "inventory_complete", "complete", "persisted",
                         "failed_probes", "persistence_errors")}
                 if not module_summary.get("inventory_complete"):
-                    raise ScannerStateError("Module inventory did not complete")
+                    # A bounded import batch is a resumable checkpoint, not a
+                    # fatal scanner exception. Keep the level PARTIAL so the
+                    # Continue action can process the next batch.
+                    summary["incomplete"] = True
+                    summary["pending_modules"] = int(
+                        module_summary.get("remaining", 0) or 0)
+                    self._emit(
+                        "scan_progress", level=level, percent=98,
+                        message="Module batch saved; %d modules remain. Continue to resume." %
+                                summary["pending_modules"])
 
             elif level == LEVELS[4]:
                 run_probe("engine_types", "TypeInventory", "engine-types",
@@ -1698,7 +1767,8 @@ class WoTScannerManager:
                 for operation in set(summary["operations"]))
             summary["operations"] = sorted(set(summary["operations"]))
             has_failures = bool(
-                summary["failed_probes"] or summary["persistence_errors"])
+                summary["failed_probes"] or summary["persistence_errors"]
+                or summary.get("incomplete"))
             if refreshing_completed:
                 # A refresh never moves the sequential frontier.
                 self.level_states[level] = "COMPLETE"
