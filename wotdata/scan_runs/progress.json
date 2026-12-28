@@ -24,10 +24,10 @@
     },
     "lvl4_modules": {
       "completed_at": null,
-      "last_error": "Level is incomplete: 348 module(s) remain in the Level 4 queue. Continue to process the next batch.",
-      "records": 12067,
+      "last_error": "Level is incomplete: 299 module(s) remain in the Level 4 queue. Continue to process the next batch.",
+      "records": 12098,
       "status": "PARTIAL",
-      "updated_at": "2026-12-28T18:19:43"
+      "updated_at": "2026-12-29T00:19:30"
     },
     "lvl5_types": {
       "completed_at": null,
@@ -55,5 +55,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-28T18:19:43"
+  "updated_at": "2026-12-29T00:19:30"
 }
