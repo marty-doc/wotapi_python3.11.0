@@ -24,10 +24,10 @@
     },
     "lvl4_modules": {
       "completed_at": null,
-      "last_error": "REPLToolsError('REPL output exceeded host safety limit')",
-      "records": 11983,
+      "last_error": "One or more probes or persistence operations failed.",
+      "records": 12356,
       "status": "PARTIAL",
-      "updated_at": "2026-12-28T15:08:49"
+      "updated_at": "2026-12-28T17:06:29"
     },
     "lvl5_types": {
       "completed_at": null,
@@ -55,5 +55,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-28T15:08:49"
+  "updated_at": "2026-12-28T17:06:29"
 }
