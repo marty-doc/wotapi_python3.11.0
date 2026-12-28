@@ -248,9 +248,16 @@ class WoTScannerManager:
                     if saved_name:
                         if saved_data.get("import_ok"):
                             scanned.add(str(saved_name))
-                        elif not retry_failed_imports:
-                            scanned.add(str(saved_name))
-                            saved_module_failures.add(str(saved_name))
+                        else:
+                            saved_error = str(saved_data.get("import_error") or "")
+                            # Retry checkpoints written by the known probe-builder
+                            # formatting bug fixed in v3.1; do not require a manual
+                            # full retry of every previously failed module.
+                            known_probe_builder_failure = (
+                                "not enough arguments for format string" in saved_error)
+                            if not retry_failed_imports and not known_probe_builder_failure:
+                                scanned.add(str(saved_name))
+                                saved_module_failures.add(str(saved_name))
             except Exception:
                 self.logger.exception("Could not restore completed module checkpoints")
         summary["unloaded_failed"] += len(saved_module_failures)
