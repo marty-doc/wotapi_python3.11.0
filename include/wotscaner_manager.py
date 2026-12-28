@@ -234,7 +234,7 @@ class WoTScannerManager:
             "unloaded_total": 0, "unloaded_imported": 0,
             "unloaded_failed": 0, "dependency_loaded_scanned": 0,
             "failed_probes": 0, "persistence_errors": 0,
-            "skipped": [], "packed_section": None,
+            "operation_counts": {}, "skipped": [], "packed_section": None,
             "complete": False,
         }
         scanned = set()
@@ -299,6 +299,8 @@ class WoTScannerManager:
                         LEVELS[3], "Module", name, "scan_module_inventory",
                         item, status="inspected" if item.get("import_ok") else "failed")
                     summary["persisted"] = summary.get("persisted", 0) + 1
+                    summary["operation_counts"]["scan_module_inventory"] = (
+                        summary["operation_counts"].get("scan_module_inventory", 0) + 1)
                 except Exception:
                     self.logger.exception("Could not persist module scan: %s", name)
                     summary["persistence_errors"] = summary.get("persistence_errors", 0) + 1
@@ -335,6 +337,7 @@ class WoTScannerManager:
                 raise ScannerStateError(
                     "Module discovery failed: %s" % inventory.get("error"))
             data = inventory.get("data", {})
+            summary["operation_counts"]["module_inventory_discovery"] = 1
             loaded = [item.get("name") for item in data.get("loaded", [])
                       if item.get("name")]
             loaded_names = set(loaded)
