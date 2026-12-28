@@ -920,6 +920,7 @@ class REPLTools:
             "_wot_result['data'] = result\n"
             % (name, "True" if import_if_needed else "False",
                "True" if import_if_needed else "False",
+               "True" if import_if_needed else "False",
                "True" if import_if_needed else "False")
         )
         return self._probe(body)
