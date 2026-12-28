@@ -1779,7 +1779,19 @@ class WoTScannerManager:
                 terminal_status = "partial" if has_failures else "completed"
             elif has_failures:
                 self.level_states[level] = "PARTIAL"
-                self.last_error = "One or more probes or persistence operations failed."
+                failed_probes = int(summary.get("failed_probes", 0) or 0)
+                persistence_errors = int(summary.get("persistence_errors", 0) or 0)
+                pending_modules = int(summary.get("pending_modules", 0) or 0)
+                if summary.get("incomplete") and not failed_probes and not persistence_errors:
+                    self.last_error = (
+                        "Level is incomplete: %d module(s) remain in the "
+                        "Level 4 queue. Continue to process the next batch."
+                        % pending_modules)
+                else:
+                    self.last_error = (
+                        "Level is partial: %d failed probe(s), %d persistence "
+                        "error(s), %d pending module(s)."
+                        % (failed_probes, persistence_errors, pending_modules))
                 self._persist_progress(
                     level, "PARTIAL", records=summary["records"],
                     error=self.last_error)
