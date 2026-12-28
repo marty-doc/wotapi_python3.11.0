@@ -1,5 +1,5 @@
 {
-  "active_level": "lvl3_packages",
+  "active_level": "lvl4_modules",
   "levels": {
     "lvl1_architecture": {
       "completed_at": "2026-12-27T21:32:52",
@@ -16,16 +16,18 @@
       "updated_at": "2026-12-27T22:54:38"
     },
     "lvl3_packages": {
-      "completed_at": null,
+      "completed_at": "2026-12-28T11:16:16",
       "last_error": null,
-      "records": 0,
-      "status": "LOCKED"
+      "records": 3905,
+      "status": "COMPLETE",
+      "updated_at": "2026-12-28T11:16:16"
     },
     "lvl4_modules": {
       "completed_at": null,
-      "last_error": null,
-      "records": 0,
-      "status": "LOCKED"
+      "last_error": "ScannerStateError('Module inventory did not complete')",
+      "records": 24709,
+      "status": "PARTIAL",
+      "updated_at": "2026-12-28T11:26:14"
     },
     "lvl5_types": {
       "completed_at": null,
@@ -53,5 +55,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-27T22:54:38"
+  "updated_at": "2026-12-28T11:26:14"
 }

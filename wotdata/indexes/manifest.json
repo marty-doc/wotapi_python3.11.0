@@ -1,0 +1,102 @@
+{
+  "entry_count": 177790,
+  "index": "entity_lookup",
+  "parts": [
+    "indexes/entity_lookup_0001.json"
+  ],
+  "schema_version": 1,
+  "source_shards": [
+    {
+      "path": "data/lvl1_architecture/entities/entities_0001.jsonl",
+      "size": 308865
+    },
+    {
+      "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl",
+      "size": 4581717
+    },
+    {
+      "path": "data/lvl1_architecture/evidence/local_static/evidence_0001.jsonl",
+      "size": 5172944
+    },
+    {
+      "path": "data/lvl2_components/entities/entities_0001.jsonl",
+      "size": 36034775
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl",
+      "size": 98979512
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0002.jsonl",
+      "size": 98970747
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl",
+      "size": 98975913
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0004.jsonl",
+      "size": 98991010
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0005.jsonl",
+      "size": 98986279
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0006.jsonl",
+      "size": 98837748
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0007.jsonl",
+      "size": 98977224
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl",
+      "size": 98999061
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl",
+      "size": 98979896
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl",
+      "size": 98988064
+    },
+    {
+      "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl",
+      "size": 66628459
+    },
+    {
+      "path": "data/lvl2_components/evidence/local_static/evidence_0001.jsonl",
+      "size": 1858110
+    },
+    {
+      "path": "data/lvl3_packages/entities/entities_0001.jsonl",
+      "size": 860508
+    },
+    {
+      "path": "data/lvl3_packages/evidence/live_repl/evidence_0001.jsonl",
+      "size": 1362236
+    },
+    {
+      "path": "data/lvl3_packages/evidence/local_static/evidence_0001.jsonl",
+      "size": 1739107
+    },
+    {
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl",
+      "size": 6663880
+    },
+    {
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl",
+      "size": 9417856
+    },
+    {
+      "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl",
+      "size": 22048112
+    },
+    {
+      "path": "scan_runs/history/scan_runs_0001.jsonl",
+      "size": 3583
+    }
+  ]
+}
