@@ -425,8 +425,9 @@ class WoTScannerManager:
             summary["imports_attempted"] = imported_count
             summary["imports_pending"] = (
                 summary["unloaded_total"] if not import_unloaded else len(queue))
-            summary["remaining"] = (
-                max(0, total - completed) + summary["imports_pending"])
+            # total already includes the pending import queue; do not
+            # count that queue twice in the Continue/progress estimate.
+            summary["remaining"] = max(0, total - completed)
             summary["inventory_complete"] = (
                 completed >= total and (not import_unloaded or not queue))
             summary["complete"] = (
@@ -1269,7 +1270,7 @@ class WoTScannerManager:
                     import_unloaded=bool(options.get("import_unloaded", False)),
                     max_imports=options.get("max_imports", 0),
                     resume=bool(options.get("resume", False)),
-                    retry_failed_imports=bool(options.get("retry_failed_imports", False)))
+                    retry_failed_imports=bool(options.get("retry_failed_imports", True)))
                 self.current_task = {"level": level}
                 self._persist_observation(
                     level, "ModuleInventorySummary", "loaded-module-inventory",
