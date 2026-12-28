@@ -1165,6 +1165,7 @@ class WoTScannerManager:
                     level, "PackageInventory", "loaded-packages",
                     "loaded_modules", {"package_count": len(packages)})
                 summary["observations"] += 1
+                summary["operations"].append("loaded_modules")
                 summary["records"] += 1
                 total = len(packages)
                 for index, item in enumerate(packages):
@@ -1183,6 +1184,7 @@ class WoTScannerManager:
                         data["module_file"] = item.get("file")
                         self._persist_observation(
                             level, "Package", name, "package_probe", data)
+                    summary["operations"].append("package_probe")
                     summary["observations"] += 1
                     summary["records"] += 1
                     percent = 10 + int((80.0 * (index + 1)) / max(1, total))
