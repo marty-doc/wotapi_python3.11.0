@@ -576,7 +576,8 @@ class WoTScannerManager:
         changed_paths = None
         removed_paths = []
         try:
-            fingerprint = self.local_source.inventory_fingerprint(force=force_full)
+            # Refresh path/stat inventory on every request so changes made while the GUI is open are visible.
+            fingerprint = self.local_source.inventory_fingerprint(force=True)
             saved_progress = (
                 self.data_v2.v2_read_progress()
                 if self.data_v2 is not None else None
