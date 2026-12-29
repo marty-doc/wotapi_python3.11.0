@@ -576,6 +576,28 @@ class WoTScannerManager:
         if level in self._local_levels_scanned:
             result["skipped"] = "already scanned in this process"
             return result
+        try:
+            fingerprint = self.local_source.inventory_fingerprint()
+            saved_progress = (
+                self.data_v2.v2_read_progress()
+                if self.data_v2 is not None else None
+            ) or {}
+            local_state = saved_progress.get("local_source", {})
+            level_state = local_state.get("levels", {}).get(level, {})
+            if (level_state.get("fingerprint") == fingerprint.get("digest")
+                    and level_state.get("algorithm") == fingerprint.get("algorithm")):
+                result["skipped"] = "unchanged persistent local res/ inventory"
+                result["fingerprint"] = fingerprint["digest"]
+                result["file_count"] = fingerprint["file_count"]
+                self._local_levels_scanned.add(level)
+                self._emit(
+                    "scan_progress", level=level, percent=8,
+                    message="Local res/ unchanged; reused persistent scan checkpoint")
+                return result
+        except Exception as exc:
+            self.logger.exception("Could not check persistent local source checkpoint")
+            result["checkpoint_warning"] = repr(exc)
+            fingerprint = None
         self._emit("scan_progress", level=level, percent=3,
                    message="Scanning prepared local res/ source")
         try:
@@ -607,7 +629,24 @@ class WoTScannerManager:
                         "scan_progress", level=level,
                         percent=min(8, 3 + result["observations"] // 1000),
                         message="Local evidence: %d records" % result["observations"])
-            self._local_levels_scanned.add(level)
+            if result["errors"] == 0 and fingerprint is not None and self.data_v2 is not None:
+                latest_progress = self.data_v2.v2_read_progress() or {
+                    "schema_version": 1, "levels": {}}
+                local_state = latest_progress.setdefault("local_source", {})
+                local_levels = local_state.setdefault("levels", {})
+                local_levels[level] = {
+                    "fingerprint": fingerprint["digest"],
+                    "algorithm": fingerprint["algorithm"],
+                    "file_count": fingerprint["file_count"],
+                    "directory_count": fingerprint["directory_count"],
+                    "observations": result["observations"],
+                    "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                }
+                self.data_v2.v2_write_progress(latest_progress)
+                result["fingerprint"] = fingerprint["digest"]
+                result["file_count"] = fingerprint["file_count"]
+            if result["errors"] == 0:
+                self._local_levels_scanned.add(level)
         except Exception as exc:
             result["error"] = repr(exc)
             result["errors"] += 1
