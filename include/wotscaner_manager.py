@@ -566,14 +566,14 @@ class WoTScannerManager:
             return self.data.upsert_record(level, record)
         raise ScannerStateError("No WOTDATA writer is attached")
 
-    def _scan_local_source(self, level, summary):
+    def _scan_local_source(self, level, summary, force_full=False):
         """Collect prepared local res/ evidence into the same WOTDATA run."""
         result = {"available": False, "observations": 0, "errors": 0}
         if self.local_source is None or not self.local_source.available():
             result["reason"] = "project res/ source is unavailable"
             return result
         result["available"] = True
-        if level in self._local_levels_scanned:
+        if level in self._local_levels_scanned and not force_full:
             result["skipped"] = "already scanned in this process"
             return result
         try:
@@ -584,7 +584,8 @@ class WoTScannerManager:
             ) or {}
             local_state = saved_progress.get("local_source", {})
             level_state = local_state.get("levels", {}).get(level, {})
-            if (level_state.get("fingerprint") == fingerprint.get("digest")
+            if (not force_full and
+                    level_state.get("fingerprint") == fingerprint.get("digest")
                     and level_state.get("algorithm") == fingerprint.get("algorithm")):
                 result["skipped"] = "unchanged persistent local res/ inventory"
                 result["fingerprint"] = fingerprint["digest"]
@@ -772,7 +773,7 @@ class WoTScannerManager:
                 self._active_scan_started_at = run_info["started_at"]
                 self._persist_progress(level, "RUNNING")
 
-            summary["local_source"] = self._scan_local_source(level, summary)
+            summary["local_source"] = self._scan_local_source(level, summary, force_full=bool(options.get("force_full", False)))
 
             if level == LEVELS[0]:
                 plan = (
@@ -1340,7 +1341,7 @@ class WoTScannerManager:
                     max_modules=options.get("max_modules"),
                     import_unloaded=bool(options.get("import_unloaded", False)),
                     max_imports=options.get("max_imports", 0),
-                    resume=bool(options.get("resume", False)),
+                    resume=(bool(options.get("resume", False)) and not bool(options.get("force_full", False))),
                     retry_failed_imports=bool(options.get("retry_failed_imports", True)))
                 self.current_task = {"level": level}
                 self._persist_observation(
