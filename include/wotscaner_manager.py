@@ -573,9 +573,6 @@ class WoTScannerManager:
             result["reason"] = "project res/ source is unavailable"
             return result
         result["available"] = True
-        if level in self._local_levels_scanned and not force_full:
-            result["skipped"] = "already scanned in this process"
-            return result
         changed_paths = None
         removed_paths = []
         try:
@@ -646,12 +643,17 @@ class WoTScannerManager:
                         "scan_progress", level=level,
                         percent=min(8, 3 + result["observations"] // 1000),
                         message="Local evidence: %d records" % result["observations"])
-            if removed_paths and result["errors"] == 0:
+            if ((removed_paths or (changed_paths and not force_full))
+                    and result["errors"] == 0):
+                changed_preview = changed_paths or []
                 self._persist_observation(
                     level, "LocalResourceChangeSet", "local-res-change-set",
                     "local_resource_changes",
-                    {"changed_paths": changed_paths or [],
-                     "removed_paths": removed_paths,
+                    {"changed_count": len(changed_preview),
+                     "changed_paths": changed_preview[:2000],
+                     "changed_paths_truncated": len(changed_preview) > 2000,
+                     "removed_paths": removed_paths[:2000],
+                     "removed_paths_truncated": len(removed_paths) > 2000,
                      "full_rescan": bool(force_full)},
                     status="inspected",
                     source={"kind": "local_static", "root": str(self.local_source.root)})
