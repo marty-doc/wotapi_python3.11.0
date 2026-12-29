@@ -909,6 +909,11 @@ class App:
                     "Continue is available for the first incomplete level.")
                 return
             options["resume"] = True
+            options["force_full"] = False
+        else:
+            # Scan lvl forces a complete refresh, bypassing local and REPL checkpoints.
+            options["resume"] = False
+            options["force_full"] = True
         self._active_scan_level = level
         self.level_progress[level]["value"] = 0
         self.level_state[level].set("Starting")
