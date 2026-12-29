@@ -641,6 +641,10 @@ class WoTScannerManager:
                     "failed_probes": summary.get("failed_probes", 0),
                     "persistence_errors": summary.get("persistence_errors", 0),
                     "operations": summary.get("operation_counts", {}),
+                    # Level 4 timing data is nested under module_summary when
+                    # scan_level owns the ScanRun lifecycle.
+                    "timings": summary.get("timings") or
+                               (summary.get("module_summary") or {}).get("timings"),
                 },
                 error,
             )
