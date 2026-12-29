@@ -1320,7 +1320,7 @@ class WoTScannerManager:
                         "loaded_total", "loaded_scanned", "unloaded_total",
                         "unloaded_imported", "unloaded_failed", "processed",
                         "inventory_complete", "complete", "persisted",
-                        "failed_probes", "persistence_errors")}
+                        "failed_probes", "persistence_errors", "timings")}
                 if not module_summary.get("inventory_complete"):
                     # A bounded import batch is a resumable checkpoint, not a
                     # fatal scanner exception. Keep the level PARTIAL so the
