@@ -565,6 +565,25 @@ class LocalStaticScanner:
                              "magic_hex": (self.root / item["path"]).read_bytes()[:4].hex()},
                     "source_path": item["path"],
                 }
+            for item in entries:
+                if item["extension"] != ".pyc":
+                    continue
+                source_path = Path(item["path"]).with_suffix(".py").as_posix()
+                source_key = str(Path(item["path"]).with_suffix("")).lower()
+                yield {
+                    "record_type": "CompiledModuleArtifact",
+                    "qualified_name": "compiled-artifact:" + item["path"],
+                    "operation": "local_compiled_artifact_inventory",
+                    "status": "discovered",
+                    "data": {
+                        "path": item["path"],
+                        "size": item["size"],
+                        "magic_hex": (self.root / item["path"]).read_bytes()[:4].hex(),
+                        "source_path": source_path if source_key in source_by_stem else None,
+                        "has_source_companion": source_key in source_by_stem,
+                    },
+                    "source_path": item["path"],
+                }
             return
 
         if level in ("lvl5_types", "lvl6_members", "lvl7_objects", "lvl8_implementation"):
