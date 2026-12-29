@@ -576,6 +576,8 @@ class WoTScannerManager:
         if level in self._local_levels_scanned and not force_full:
             result["skipped"] = "already scanned in this process"
             return result
+        changed_paths = None
+        removed_paths = []
         try:
             fingerprint = self.local_source.inventory_fingerprint(force=force_full)
             saved_progress = (
