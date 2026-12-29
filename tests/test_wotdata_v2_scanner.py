@@ -246,3 +246,47 @@ def test_v2_observations_reuse_stable_entity_and_append_run_scoped_evidence(tmp_
     }
     database.close()
 
+
+
+
+def test_refreshing_completed_level_reopens_downstream_frontier():
+    scanner = WoTScannerManager(repl_tools=FakeREPL())
+    scanner.level_index = 8
+    scanner.level_states = {level: "COMPLETE" for level in (
+        "lvl1_architecture", "lvl2_components", "lvl3_packages",
+        "lvl4_modules", "lvl5_types", "lvl6_members",
+        "lvl7_objects", "lvl8_implementation",
+    )}
+
+    next_level = scanner._set_refresh_frontier("lvl3_packages", completed=True)
+
+    assert next_level == "lvl4_modules"
+    assert scanner.level_index == 3
+    assert scanner.level_states["lvl3_packages"] == "COMPLETE"
+    assert scanner.level_states["lvl4_modules"] == "READY"
+    assert scanner.level_states["lvl5_types"] == "LOCKED"
+
+
+def test_progress_persists_downstream_invalidation(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    scanner = WoTScannerManager(
+        repl_tools=FakeREPL(), data_v2_manager=WriterProxy(writer))
+    scanner.level_index = 3
+    scanner.level_states = {
+        "lvl1_architecture": "COMPLETE",
+        "lvl2_components": "COMPLETE",
+        "lvl3_packages": "COMPLETE",
+        "lvl4_modules": "READY",
+        "lvl5_types": "LOCKED",
+        "lvl6_members": "LOCKED",
+        "lvl7_objects": "LOCKED",
+        "lvl8_implementation": "LOCKED",
+    }
+
+    scanner._persist_progress("lvl3_packages", "COMPLETE")
+    saved = writer.read_progress()
+    assert saved["levels"]["lvl3_packages"]["status"] == "COMPLETE"
+    assert saved["levels"]["lvl4_modules"]["status"] == "READY"
+    assert saved["levels"]["lvl5_types"]["status"] == "LOCKED"
+    database.close()
