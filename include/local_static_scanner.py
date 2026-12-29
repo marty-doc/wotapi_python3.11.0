@@ -269,7 +269,8 @@ class LocalStaticScanner:
             "directory_count": self._directory_count,
         }
 
-    def _module_name(self, relative_path):        parts = Path(relative_path).parts
+    def _module_name(self, relative_path):
+        parts = Path(relative_path).parts
         for marker in SOURCE_MARKERS:
             for index in range(len(parts) - 1):
                 if tuple(parts[index:index + 2]) == marker:
