@@ -101,3 +101,17 @@ def test_changed_paths_limits_module_ast_scan_to_changed_source(tmp_path):
         "lvl4_modules", changed_paths=["scripts/client/pkg/new_module.py"]))
 
     assert [row["qualified_name"] for row in rows] == ["pkg.new_module"]
+
+
+
+def test_changed_pyc_is_recorded_even_with_source_companion(tmp_path):
+    root = build_res(tmp_path / "res")
+    scanner = LocalStaticScanner(root)
+
+    rows = list(scanner.scan_level(
+        "lvl4_modules", changed_paths=["scripts/client/pkg/mod.pyc"]))
+
+    artifact = next(row for row in rows
+                    if row["record_type"] == "CompiledModuleArtifact")
+    assert artifact["data"]["has_source_companion"] is True
+    assert artifact["data"]["source_path"] == "scripts/client/pkg/mod.py"
