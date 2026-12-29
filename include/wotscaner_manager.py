@@ -133,6 +133,8 @@ class WoTScannerManager:
                 entries.setdefault(name, {
                     "status": "LOCKED", "records": 0,
                     "completed_at": None, "last_error": None})
+            for name in LEVELS:
+                entries[name]["status"] = self.level_states.get(name, "LOCKED")
             if level is not None:
                 entry = entries[level]
                 entry["status"] = status or self.level_states.get(level, "LOCKED")
@@ -1877,12 +1879,22 @@ class WoTScannerManager:
                 summary["failed_probes"] or summary["persistence_errors"]
                 or summary.get("incomplete"))
             if refreshing_completed:
-                # A refresh never moves the sequential frontier.
-                self.level_states[level] = "COMPLETE"
-                self._persist_progress(level, "COMPLETE",
-                                       records=summary["records"])
-                next_level = self.active_level()
-                terminal_status = "partial" if has_failures else "completed"
+                # Refreshing an earlier level invalidates all downstream work.
+                # Preserve old evidence, but require sequential revalidation.
+                next_level = self._set_refresh_frontier(
+                    level, completed=not has_failures)
+                if has_failures:
+                    self.last_error = (
+                        "Refreshed level is incomplete; downstream levels "
+                        "must wait until this level is completed.")
+                    self._persist_progress(
+                        level, "PARTIAL", records=summary["records"],
+                        error=self.last_error)
+                    terminal_status = "partial"
+                else:
+                    self._persist_progress(
+                        level, "COMPLETE", records=summary["records"])
+                    terminal_status = "completed"
             elif has_failures:
                 self.level_states[level] = "PARTIAL"
                 failed_probes = int(summary.get("failed_probes", 0) or 0)
@@ -1911,9 +1923,7 @@ class WoTScannerManager:
             summary["complete"] = not has_failures
             summary["refreshed"] = bool(refreshing_completed)
             summary["next_level"] = next_level
-            summary["level_status"] = (
-                "COMPLETE" if refreshing_completed else
-                self.level_states[level])
+            summary["level_status"] = self.level_states[level]
             if has_failures and not refreshing_completed:
                 summary["error"] = self.last_error
             self._finish_v2_scan_run(terminal_status, summary)
@@ -2018,6 +2028,18 @@ class WoTScannerManager:
                 source=record.get("source"), data=record.get("data"),
                 relations=record.get("relations"), status=record.get("status", "discovered"))
         return self.data.upsert_record(level, record, shard)
+
+    def _set_refresh_frontier(self, level, completed):
+        """After refreshing a completed level, invalidate downstream progression."""
+        index = LEVELS.index(level)
+        self.level_index = index + 1 if completed else index
+        self.level_states[level] = "COMPLETE" if completed else "PARTIAL"
+        for downstream in LEVELS[index + 1:]:
+            self.level_states[downstream] = "LOCKED"
+        next_level = self.active_level()
+        if completed and next_level is not None:
+            self.level_states[next_level] = "READY"
+        return next_level
 
     def complete_level(self, level, validated):
         if level != self.active_level() or not validated:
