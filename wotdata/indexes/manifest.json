@@ -1,5 +1,5 @@
 {
-  "entry_count": 194962,
+  "entry_count": 195102,
   "index": "entity_lookup",
   "parts": [
     "indexes/entity_lookup_0001.json"
@@ -84,11 +84,11 @@
     },
     {
       "path": "data/lvl4_modules/entities/entities_0001.jsonl",
-      "size": 6750567
+      "size": 6758872
     },
     {
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl",
-      "size": 44980340
+      "size": 45443777
     },
     {
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl",
@@ -96,7 +96,7 @@
     },
     {
       "path": "scan_runs/history/scan_runs_0001.jsonl",
-      "size": 8525
+      "size": 10522
     }
   ]
 }

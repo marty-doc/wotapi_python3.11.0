@@ -579242,6 +579242,22 @@
     },
     {
       "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.frameworks",
+      "kind": "observation_module",
+      "line": 15673,
+      "name": "gui.impl.gen.view_models.views.battle_royale.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.gui",
+      "kind": "observation_module",
+      "line": 15674,
+      "name": "gui.impl.gen.view_models.views.battle_royale.gui",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.respawn_point_view_model",
       "kind": "observation_module",
       "line": 4570,
@@ -579658,6 +579674,22 @@
     },
     {
       "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.frameworks",
+      "kind": "observation_module",
+      "line": 15678,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.common.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.gui",
+      "kind": "observation_module",
+      "line": 15677,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.common.gui",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.confirm_credentials_model",
       "kind": "observation_module",
       "line": 4612,
@@ -579678,6 +579710,46 @@
       "kind": "observation_module",
       "line": 4614,
       "name": "gui.impl.gen.view_models.views.lobby.account_completion.curtain.curtain_view_model",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.enum",
+      "kind": "observation_module",
+      "line": 15681,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.curtain.enum",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.frameworks",
+      "kind": "observation_module",
+      "line": 15680,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.curtain.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.gui",
+      "kind": "observation_module",
+      "line": 15679,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.curtain.gui",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.frameworks",
+      "kind": "observation_module",
+      "line": 15676,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.gui",
+      "kind": "observation_module",
+      "line": 15675,
+      "name": "gui.impl.gen.view_models.views.lobby.account_completion.gui",
       "path": "data/lvl4_modules/entities/entities_0001.jsonl"
     },
     {
@@ -579910,6 +579982,22 @@
       "kind": "observation_module",
       "line": 4638,
       "name": "gui.impl.gen.view_models.views.lobby.achievements.dialogs.edit_confirm_model",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.dialogs.enum",
+      "kind": "observation_module",
+      "line": 15683,
+      "name": "gui.impl.gen.view_models.views.lobby.achievements.dialogs.enum",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.dialogs.frameworks",
+      "kind": "observation_module",
+      "line": 15682,
+      "name": "gui.impl.gen.view_models.views.lobby.achievements.dialogs.frameworks",
       "path": "data/lvl4_modules/entities/entities_0001.jsonl"
     },
     {
@@ -580322,6 +580410,14 @@
     },
     {
       "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.frameworks",
+      "kind": "observation_module",
+      "line": 15684,
+      "name": "gui.impl.gen.view_models.views.lobby.awards.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.gui",
       "kind": "observation_module",
       "line": 13028,
@@ -580358,6 +580454,22 @@
       "kind": "observation_module",
       "line": 4675,
       "name": "gui.impl.gen.view_models.views.lobby.awards.tooltips.awards_vehicle_for_choose_tooltip_view_model",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.tooltips.frameworks",
+      "kind": "observation_module",
+      "line": 15686,
+      "name": "gui.impl.gen.view_models.views.lobby.awards.tooltips.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.tooltips.gui",
+      "kind": "observation_module",
+      "line": 15685,
+      "name": "gui.impl.gen.view_models.views.lobby.awards.tooltips.gui",
       "path": "data/lvl4_modules/entities/entities_0001.jsonl"
     },
     {
@@ -583174,6 +583286,30 @@
       "kind": "observation_module",
       "line": 4964,
       "name": "gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.drop_down_item_view_model",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.enum",
+      "kind": "observation_module",
+      "line": 15689,
+      "name": "gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.enum",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.frameworks",
+      "kind": "observation_module",
+      "line": 15688,
+      "name": "gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.frameworks",
+      "path": "data/lvl4_modules/entities/entities_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.gui",
+      "kind": "observation_module",
+      "line": 15687,
+      "name": "gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.gui",
       "path": "data/lvl4_modules/entities/entities_0001.jsonl"
     },
     {
@@ -684377,6 +684513,14 @@
       "path": "data/lvl3_packages/evidence/local_static/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.vehicle_action_btn_model",
+      "id": "evidence:0119c068d8111618e3522f9d677a79d2",
+      "kind": "Evidence",
+      "line": 26043,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-techtree-techtree_events-IItemsCache-members-0000",
       "id": "evidence:011a29a8c0e0fe9e748e341f8d0e8ebc",
       "kind": "Evidence",
@@ -686853,6 +686997,14 @@
       "id": "evidence:01ccd6725e5e6981ac8de6c8bfc98456",
       "kind": "Evidence",
       "line": 8914,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.crew_post_progression_view_model",
+      "id": "evidence:01cd01f778de6b93e01be227ce8a1f06",
+      "kind": "Evidence",
+      "line": 26118,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -693015,6 +693167,14 @@
       "line": 1707,
       "name": null,
       "path": "data/lvl3_packages/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.common.base_intro_view_model",
+      "id": "evidence:0392312852248224b932715f2ff3b686",
+      "kind": "Evidence",
+      "line": 26112,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.lobby.hangar.battle_royale_tournament_widget",
@@ -720897,6 +721057,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0002.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.enum",
+      "id": "evidence:0bcc40eccbb74009daa65e828145ef7d",
+      "kind": "Evidence",
+      "line": 26065,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:pet_system_common-EventConfig-EventConfig-members-0000",
       "id": "evidence:0bcc7d6e6add7e3b914157840b43c65c",
       "kind": "Evidence",
@@ -722665,6 +722833,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.badge_award_view_model",
+      "id": "evidence:0c44df9aafd1ab3c742abbf919e54cf2",
+      "kind": "Evidence",
+      "line": 26076,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.views.reward_view_rewards_model",
       "id": "evidence:0c44ff4d3131d18263cf8ef665d4fb50",
       "kind": "Evidence",
@@ -723229,6 +723405,14 @@
       "id": "evidence:0c67d98478b8b0312429bc604a182764",
       "kind": "Evidence",
       "line": 16933,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.common.mentoring_license_model",
+      "id": "evidence:0c683187dbae97709f4480b1854fd1a9",
+      "kind": "Evidence",
+      "line": 26115,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -724847,6 +725031,14 @@
       "line": 2204,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.chapter_confirm_view_model",
+      "id": "evidence:0ce4287cdda477b1c8de5cad06f26b38",
+      "kind": "Evidence",
+      "line": 26090,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.tooltips.reward_points_by_place_model",
@@ -730137,6 +730329,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0007.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.role_change_model",
+      "id": "evidence:0e6d10b632953858bcb361eff7f67f0a",
+      "kind": "Evidence",
+      "line": 26144,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.impl.lobby.daily_experience.daily_experience_view",
       "id": "evidence:0e6dab4a9bf587dcf8a7039ceb62d03a",
       "kind": "Evidence",
@@ -732697,6 +732897,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.tooltips.tooltip_constants",
+      "id": "evidence:0f28e280f2680eba535d998368c54ddd",
+      "kind": "Evidence",
+      "line": 26067,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.tankman_container_view_model",
       "id": "evidence:0f299ce5fc4ba7f34523a2946f76349b",
       "kind": "Evidence",
@@ -734649,6 +734857,14 @@
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.common.awards_view_model",
+      "id": "evidence:0fb33fa478e7b03c1e2d7c0d8a27407f",
+      "kind": "Evidence",
+      "line": 26111,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.impl.lobby.tank_setup.interactors.skeletons",
       "id": "evidence:0fb43623b471146e537346f7e16647f2",
       "kind": "Evidence",
@@ -735711,6 +735927,14 @@
       "line": 4009,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.fullscreen_video_view_model",
+      "id": "evidence:0ffcca1461352e5b1b90567eba538b5b",
+      "kind": "Evidence",
+      "line": 26093,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:grinch.gui.prb_control.entities.pre_queue.ctx",
@@ -737215,6 +737439,14 @@
       "line": 2206,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0007.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.battle_royale_conditions_model",
+      "id": "evidence:10636f1a79e67a225f3b7492ef0415bf",
+      "kind": "Evidence",
+      "line": 26089,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.lobby.store.browser.web_handlers",
@@ -748687,6 +748919,14 @@
       "line": 3643,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.clan_supply.rewards_view_model",
+      "id": "evidence:13c4c8a801d7564574003b7a4ed10d1b",
+      "kind": "Evidence",
+      "line": 26107,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-shared-tooltips-efficiency-RES_ICONS-members-0057",
@@ -766887,6 +767127,14 @@
       "line": 2279,
       "name": null,
       "path": "data/lvl3_packages/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.text_model",
+      "id": "evidence:191e5ef17c9abd83141b447e1583756a",
+      "kind": "Evidence",
+      "line": 26042,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-shared-gui_items-processors-plugins-PurchaseProvider-members-0000",
@@ -799657,6 +799905,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_matters.battle_matters_exchange_rewards_model",
+      "id": "evidence:22c2af9709281f77bf7e18a676904718",
+      "kind": "Evidence",
+      "line": 26083,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_package:grinch_progression.gui.impl.gen.view_models.views.lobby.views",
       "id": "evidence:22c43a36f0a54ccf153fffd12ab935f7",
       "kind": "Evidence",
@@ -806417,6 +806673,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.multiple_awards_view_model",
+      "id": "evidence:24d573cfd382ed4c9c02308cc93a6087",
+      "kind": "Evidence",
+      "line": 26078,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-impl-lobby-hangar-presenters-hero_tank_presenter-HangarVehicleEvent-members-0000",
       "id": "evidence:24d70d11a3212df7f4b9ab835e3b1d3b",
       "kind": "Evidence",
@@ -811289,6 +811553,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.add_credentials_model",
+      "id": "evidence:260e9dff3ea6310826335ddae72ab874",
+      "kind": "Evidence",
+      "line": 26050,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-impl-gen-view_models-views-lobby-vehicle_preview-tabs-crew_tab_model-ViewModel-members-0000",
       "id": "evidence:260ec6b061dda9bd2f7199c991f7f049",
       "kind": "Evidence",
@@ -812263,6 +812535,14 @@
       "line": 3240,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.steam_email_confirm_rewards_view_model",
+      "id": "evidence:265989b667389f91f1090c9bc93a1017",
+      "kind": "Evidence",
+      "line": 26066,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-clans-search-ClanSearchWindow-RES_ICONS-members-0024",
@@ -815647,6 +815927,14 @@
       "line": 8742,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.fill_all_perks_dialog_model",
+      "id": "evidence:274d7e6d38369832784ee02e9fdb7772",
+      "kind": "Evidence",
+      "line": 26124,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.veh_mechanics.battle.updaters.mechanics.mechanic_life_cycle_updater",
@@ -820361,6 +820649,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.fill_all_perks_dialog_row",
+      "id": "evidence:28ba21fc88d2055f1085ed1c5096de5f",
+      "kind": "Evidence",
+      "line": 26125,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.trophy_device_confirm_bonus_model",
       "id": "evidence:28babb40b536024af2f475e49ed03bb9",
       "kind": "Evidence",
@@ -822111,6 +822407,14 @@
       "line": 2935,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.select_respawn_view_model",
+      "id": "evidence:293c63ec71b7a3c0cae2b0fd55c89548",
+      "kind": "Evidence",
+      "line": 26047,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-shared-gui_items-processors-vehicle-RES_ICONS-members-0008",
@@ -832081,6 +832385,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0006.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.retrain_premium_vehicle_dialog_model",
+      "id": "evidence:2c4441bee178d298c42b62e8292ac564",
+      "kind": "Evidence",
+      "line": 26141,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-battle-shared-vehicle_mechanics-ComponentSettings-members-0000",
       "id": "evidence:2c45627a3b1ffaf7b80bfd688acfc37d",
       "kind": "Evidence",
@@ -834247,6 +834559,14 @@
       "line": 11404,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.challenges.confirmation_model",
+      "id": "evidence:2ce16eb9d1f76289e43d593ba4d2ddc3",
+      "kind": "Evidence",
+      "line": 26106,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-dialogs-ExchangeDialogMeta-RES_ICONS-members-0143",
@@ -841925,6 +842245,14 @@
       "id": "evidence:2f23a124a3b259ba84467519145c67aa",
       "kind": "Evidence",
       "line": 18628,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.views.reward_view_model",
+      "id": "evidence:2f2515278ffa11e96aa9353f07c10357",
+      "kind": "Evidence",
+      "line": 26075,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -853681,6 +854009,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.field_email_model",
+      "id": "evidence:3296b80a078d42f612ada4c9864cca80",
+      "kind": "Evidence",
+      "line": 26059,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:helpers.platform.steam",
       "id": "evidence:329711d4ae191abbe76f0c18fdde7297",
       "kind": "Evidence",
@@ -861127,6 +861463,14 @@
       "line": 2601,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.tooltips.awards_vehicle_for_choose_tooltip_view_model",
+      "id": "evidence:34ba7f90bfa7f501db652c88c842d824",
+      "kind": "Evidence",
+      "line": 26080,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:comp7.gui.impl.lobby.tooltips.weekly_quest_widget_tooltip",
@@ -873985,6 +874329,14 @@
       "path": "data/lvl3_packages/evidence/local_static/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.enlarge_barracks_dialog_model",
+      "id": "evidence:38511264e516c552ed7db8febf95f13f",
+      "kind": "Evidence",
+      "line": 26123,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.check_box_model",
       "id": "evidence:3852490bba58bfcfa39585470ffb716b",
       "kind": "Evidence",
@@ -879969,6 +880321,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_new_tankman_dialog_model",
+      "id": "evidence:3a1a7238969efcf10b4b5c39796a457a",
+      "kind": "Evidence",
+      "line": 26128,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.battle_pass.state_machine.machine",
       "id": "evidence:3a1b56ee938837b807f85ecbfd28b3bf",
       "kind": "Evidence",
@@ -884941,6 +885301,14 @@
       "id": "evidence:3b7ff8f2b1629b1fccc8af5384c846cc",
       "kind": "Evidence",
       "line": 8417,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.game_mode_rows_model",
+      "id": "evidence:3b8010a29430e4767a88835a3613d8d4",
+      "kind": "Evidence",
+      "line": 26096,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -891135,6 +891503,14 @@
       "line": 10588,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.vehicle_btn_model",
+      "id": "evidence:3d42413ff1de32e6f494573c789c7cdb",
+      "kind": "Evidence",
+      "line": 26044,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.app_loader.weakref",
@@ -898521,6 +898897,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.gui",
+      "id": "evidence:3f5ac5cef6bc53996f2ef2cf26ae60bd",
+      "kind": "Evidence",
+      "line": 26053,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-server_events-cond_formatters-requirements-RES_ICONS-members-0004",
       "id": "evidence:3f5b1c9f50670fbbce91b24991de7fa2",
       "kind": "Evidence",
@@ -900849,6 +901233,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.base_overlay_view_model",
+      "id": "evidence:4001c7a66b95c4086a9f54e8bdd8ec13",
+      "kind": "Evidence",
+      "line": 26057,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:helpers.drr_scale",
       "id": "evidence:400490fd2ff9410afc6817228bd806f4",
       "kind": "Evidence",
@@ -901471,6 +901863,14 @@
       "line": 7788,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.crew_books_purchase_dialog_model",
+      "id": "evidence:40371d913332f1f1e69679aa16c215ed",
+      "kind": "Evidence",
+      "line": 26119,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_package:comp7.gui.prb_control.entities.squad",
@@ -908681,6 +909081,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0004.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:bwobsolete_weather",
+      "id": "evidence:4244e535cc04323dcb322e12057ca0b9",
+      "kind": "Evidence",
+      "line": 26036,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.meta.BaseBattleDAAPIComponentMeta",
       "id": "evidence:42457219c4ceb9c83967c6584b2255e5",
       "kind": "Evidence",
@@ -912389,6 +912797,14 @@
       "id": "evidence:435329bf914608ee7c271bd7c5b535ad",
       "kind": "Evidence",
       "line": 4877,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.base_wgnp_overlay_view_model",
+      "id": "evidence:435332d622984eb3a87991b8afacb8cd",
+      "kind": "Evidence",
+      "line": 26058,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -930055,6 +930471,14 @@
       "line": 2302,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0007.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.recruit_icon_view_model",
+      "id": "evidence:486f49311c7658eb60433c69a4bf6097",
+      "kind": "Evidence",
+      "line": 26137,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:last_stand-gui-ls_gui_constants-FEEDBACK_EVENT_ID-members-0000",
@@ -956225,6 +956649,14 @@
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.image_str_model",
+      "id": "evidence:505f4163b59cb9bcac7d1d132475ed8e",
+      "kind": "Evidence",
+      "line": 26040,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-rally-vo_converters-RES_ICONS-members-0119",
       "id": "evidence:5060b8df2f19b8426c13864b68bf3e6b",
       "kind": "Evidence",
@@ -965311,6 +965743,14 @@
       "line": 3423,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.tooltips.frameworks",
+      "id": "evidence:533fb89a1b26b50357fc82c033a61420",
+      "kind": "Evidence",
+      "line": 26082,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-shared-items_parameters-params-KPI-members-0000",
@@ -1001641,6 +1002081,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.skin_apply_dialog_model",
+      "id": "evidence:5e2b017c9173d339f7eb08c1120c8126",
+      "kind": "Evidence",
+      "line": 26145,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-shared-gui_items-processors-plugins-RES_ICONS-members-0071",
       "id": "evidence:5e2b84576ba7e0a35c5ec1d4b1c4d08e",
       "kind": "Evidence",
@@ -1004039,6 +1004487,14 @@
       "line": 2282,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0004.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.tooltips",
+      "id": "evidence:5ee10cfb5900465492314c57831d8993",
+      "kind": "Evidence",
+      "line": 26079,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.impl.lobby.winback.winback_helpers",
@@ -1029889,6 +1030345,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.common.arena_gui_types_constants",
+      "id": "evidence:663cb3975bfeeaff9f02a1f2af34cbd3",
+      "kind": "Evidence",
+      "line": 26110,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:visual_script-block-Sequence-members-0000",
       "id": "evidence:663dd695c5228b4280deb08350dc2ed4",
       "kind": "Evidence",
@@ -1033865,6 +1034329,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.recruit_content_view_model",
+      "id": "evidence:67563eacd2903e816d43061e06d63d00",
+      "kind": "Evidence",
+      "line": 26134,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:messenger.ext.filters.chain",
       "id": "evidence:67571f12893457ae201dd0e9a6ad54a9",
       "kind": "Evidence",
@@ -1034021,6 +1034493,14 @@
       "id": "evidence:676301d791f0cc5b8796fdfc00d40e6c",
       "kind": "Evidence",
       "line": 25157,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.enum",
+      "id": "evidence:676316e096a6565fc5a75305f2018eef",
+      "kind": "Evidence",
+      "line": 26135,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1041313,6 +1041793,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.battle_pass_vehicle_award_view_model",
+      "id": "evidence:6971a548da562b45217788aa9f890093",
+      "kind": "Evidence",
+      "line": 26088,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.ranked_battles.ranked_helpers.stats_composer",
       "id": "evidence:6971b002ab849530d16f19d92bf14874",
       "kind": "Evidence",
@@ -1044905,6 +1045393,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.retrain_role_model",
+      "id": "evidence:6a801fa90029ec4e6fde4de05a99a439",
+      "kind": "Evidence",
+      "line": 26142,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:open_bundle-gui-impl-lobby-notifications-start_notification-NotificationBase-members-0000",
       "id": "evidence:6a8073c18ae46664556b2bf21c657395",
       "kind": "Evidence",
@@ -1046695,6 +1047191,14 @@
       "line": 3359,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.price_list_model",
+      "id": "evidence:6b11e23cd81d55f7b3234ed910e76a83",
+      "kind": "Evidence",
+      "line": 26127,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.impl.lobby.prestige.shared_utils",
@@ -1049137,6 +1049641,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_moduleinventorysummary:loaded-module-inventory",
+      "id": "evidence:6bd2ded17502776466ae202aa9e34505",
+      "kind": "Evidence",
+      "line": 26154,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.prb_control.storages.tournament_storage",
       "id": "evidence:6bd31e80663ea02596c0ec6078ea6e9b",
       "kind": "Evidence",
@@ -1049327,6 +1049839,14 @@
       "line": 4291,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.confirm_irrelevant_dialog_model",
+      "id": "evidence:6be180b2dabe5e8dcdb70c94bf96b8e1",
+      "kind": "Evidence",
+      "line": 26130,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.wgnc.account_helpers",
@@ -1055501,6 +1056021,14 @@
       "id": "evidence:6db8ed3ced616c99ce97323a7a5a738a",
       "kind": "Evidence",
       "line": 18223,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.image_res_str_model",
+      "id": "evidence:6db8f7569ef9c457e2c43f4cecea131e",
+      "kind": "Evidence",
+      "line": 26039,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1067217,6 +1067745,14 @@
       "path": "data/lvl3_packages/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.device_reward_option_model",
+      "id": "evidence:7133e57fade96d1fad05a1c67988dee4",
+      "kind": "Evidence",
+      "line": 26092,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-locale-MENU-MENU-members-0006",
       "id": "evidence:7133e7e3be08ef6b3f003cb54701c4ad",
       "kind": "Evidence",
@@ -1075479,6 +1076015,14 @@
       "line": 3312,
       "name": null,
       "path": "data/lvl3_packages/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.help_view_model",
+      "id": "evidence:73a32f651135e9cf3d027f0967d23b92",
+      "kind": "Evidence",
+      "line": 26151,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-battle-shared-crosshair-plugins-GRAPHICS-members-0000",
@@ -1087321,6 +1087865,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.per_battle_item_model",
+      "id": "evidence:7749534d9005c849aa131d739d73502f",
+      "kind": "Evidence",
+      "line": 26098,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-manual-manual_chapter_view-AccountSettings-members-0000",
       "id": "evidence:7749618ffeb912708594ab1e284101b9",
       "kind": "Evidence",
@@ -1088489,6 +1089041,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.game_mode_model",
+      "id": "evidence:77a45df68509671da8e67e839b26b734",
+      "kind": "Evidence",
+      "line": 26095,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-locale-VEHICLE_CUSTOMIZATION-VEHICLE_CUSTOMIZATION-members-0012",
       "id": "evidence:77a46bd6f315d4bf2240989d0fd0966d",
       "kind": "Evidence",
@@ -1089137,6 +1089697,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0007.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.crew_book_reward_option_model",
+      "id": "evidence:77cc8356917e24a6a341a121acc0c9c2",
+      "kind": "Evidence",
+      "line": 26091,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-rally-BaseRallyRoomView-REQUEST_TYPE-members-0000",
       "id": "evidence:77ccfc81a8542346060a85d462eb2317",
       "kind": "Evidence",
@@ -1089551,6 +1090119,14 @@
       "line": 8369,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.help_slide_view_model",
+      "id": "evidence:77e57320802a4f49b542116f63d07108",
+      "kind": "Evidence",
+      "line": 26150,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:SoundGroups-GuiGlobalSpaceID-members-0000",
@@ -1099383,6 +1099959,14 @@
       "line": 2089,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.frameworks",
+      "id": "evidence:7a959ff2b5062de0683bb7c682ca4cc7",
+      "kind": "Evidence",
+      "line": 26054,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_globalcontainerpage:gui-game_control-clan_lock_controller-__builtins__-items-0000",
@@ -1113425,6 +1114009,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window",
+      "id": "evidence:7eaaf913980a2b8fb755e9b2aaeeb5b0",
+      "kind": "Evidence",
+      "line": 26129,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-impl-lobby-exchange-currency_tab_view-SubModelPresenter-members-0000",
       "id": "evidence:7eab101c14f731c6bba9417436c6a1a9",
       "kind": "Evidence",
@@ -1118839,6 +1119431,14 @@
       "line": 3752,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.perks_reset_dialog_model",
+      "id": "evidence:8022d09eb7f30b0c02b4d3f0eb2a3ce8",
+      "kind": "Evidence",
+      "line": 26126,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.battle_control.vehicle_getter",
@@ -1124613,6 +1125213,14 @@
       "id": "evidence:81d49e05e62e1071bffd6bcc8df65162",
       "kind": "Evidence",
       "line": 127,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.dialogs.research_confirm_dialog_view_model",
+      "id": "evidence:81d6d56bd4c8d6a942d1605e9dd048da",
+      "kind": "Evidence",
+      "line": 26049,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1137217,6 +1137825,14 @@
       "path": "data/lvl3_packages/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.collection.awards_view_model",
+      "id": "evidence:85815ec30ba7e19d3e85a238fe4ec006",
+      "kind": "Evidence",
+      "line": 26108,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_globalcontainerpage:gui-server_events-bonuses-RECORD_DB_IDS-items-0009",
       "id": "evidence:858188541d1a888c9e7179ad010d5772",
       "kind": "Evidence",
@@ -1141785,6 +1142401,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.dialog_tankman_with_skills_model",
+      "id": "evidence:86e0bff14482e798f15cd2fac81e0cc3",
+      "kind": "Evidence",
+      "line": 26120,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:holiday_ops-gui-impl-lobby-tooltips-ny_widget_bonus_tooltip-HolidayOpsAtmospherePresenter-members-0000",
       "id": "evidence:86e2595657c8e93404e2f31649e8b3e1",
       "kind": "Evidence",
@@ -1143559,6 +1144183,14 @@
       "line": 2838,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.collection.intro_view_model",
+      "id": "evidence:8768f64c052c98dd5245249be32e7392",
+      "kind": "Evidence",
+      "line": 26109,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-shared-tooltips-vehicle-RES_ICONS-members-0005",
@@ -1148769,6 +1149401,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common.base_field_model",
+      "id": "evidence:88e374eb42d1f758b06aa1e263c2f98d",
+      "kind": "Evidence",
+      "line": 26056,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:last_stand-gui-impl-lobby-states-LobbyState-members-0000",
       "id": "evidence:88e3fccecfecd2ea5967974258f28673",
       "kind": "Evidence",
@@ -1150383,6 +1151023,14 @@
       "line": 3041,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.vehicle_item_model",
+      "id": "evidence:8953e416fab8447e427445ed1eefedd3",
+      "kind": "Evidence",
+      "line": 26102,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:messenger-proto-xmpp-extensions-chat-MessageIDExtension-members-0000",
@@ -1155727,6 +1156375,14 @@
       "line": 5391,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.image_res_data_model",
+      "id": "evidence:8ae75487109731cfd8bf33dade572d0e",
+      "kind": "Evidence",
+      "line": 26038,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-server_events-awards_formatters-QUESTS-members-0008",
@@ -1163495,6 +1164151,14 @@
       "line": 1964,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.tankman_skills_change_base_dialog_model",
+      "id": "evidence:8d4225d38d47d5dbe8aedadc4338ce55",
+      "kind": "Evidence",
+      "line": 26147,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:last_stand.gui.impl.gen.view_models.views.lobby.ext_members_window_model",
@@ -1171545,6 +1172209,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.frameworks",
+      "id": "evidence:8f8f10ae2aff64810d0c7106ef640907",
+      "kind": "Evidence",
+      "line": 26052,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-vehicle_preview-items_kit_helper-Money-members-0000",
       "id": "evidence:8f8fc596a43072ff4b3b598659ffd3e4",
       "kind": "Evidence",
@@ -1172879,6 +1173551,14 @@
       "line": 189,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.retrain_massive_dialog_model",
+      "id": "evidence:8fff1e160c5a8b31525d60552240c722",
+      "kind": "Evidence",
+      "line": 26140,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:points_of_interest-registrars-PointsOfInterestModule-members-0000",
@@ -1175815,6 +1176495,14 @@
       "line": 1936,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.gui",
+      "id": "evidence:90e0043a0c1990ac3279d785aa2da815",
+      "kind": "Evidence",
+      "line": 26063,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_runtimecomponentinventory:component-runtime-page-00318",
@@ -1184033,6 +1184721,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.frameworks",
+      "id": "evidence:9330157daab69d5e8384f83392f0603f",
+      "kind": "Evidence",
+      "line": 26064,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.lobby.customization.context.styled_diffs_cache",
       "id": "evidence:93312ca8e9c67095c111225d956988b9",
       "kind": "Evidence",
@@ -1187663,6 +1188359,14 @@
       "line": 29,
       "name": null,
       "path": "data/lvl1_architecture/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_results.win_status_constants",
+      "id": "evidence:943982fd0fa6f1df167581d1ae487e2c",
+      "kind": "Evidence",
+      "line": 26104,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-PromoPremiumIgrWindow-RES_ICONS-members-0025",
@@ -1198095,6 +1198799,14 @@
       "line": 5893,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.drop_down_item_view_model",
+      "id": "evidence:9730eac83c71766533db0641db6ab29f",
+      "kind": "Evidence",
+      "line": 26133,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-battle-shared-ribbons_aggregator-_DamageRibbonClassFactory-members-0000",
@@ -1214073,6 +1214785,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.junk_tankmen_view_model",
+      "id": "evidence:9bc285e6e39eb435efe3e58c1f14fe65",
+      "kind": "Evidence",
+      "line": 26152,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_package:advent_calendar.skeletons",
       "id": "evidence:9bc333ac5ca303a87b9993e730cac223",
       "kind": "Evidence",
@@ -1214551,6 +1215271,14 @@
       "line": 1468,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0005.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.common",
+      "id": "evidence:9bea2f5a1356542c6cc80bc9974b38b7",
+      "kind": "Evidence",
+      "line": 26055,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-boosters-BoostersPanelComponent-REQ_CRITERIA-members-0000",
@@ -1232839,6 +1233567,14 @@
       "line": 5763,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.reward_option_model",
+      "id": "evidence:a1576980f334b188788ef25e60857375",
+      "kind": "Evidence",
+      "line": 26099,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:comp7-gui-impl-lobby-rewards_screen-TOOLTIPS_CONSTANTS-members-0001",
@@ -1258009,6 +1258745,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.respawn_point_view_model",
+      "id": "evidence:a8bf9e9625755c73417a79354714f081",
+      "kind": "Evidence",
+      "line": 26045,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.battle_results.presenters.skeletons",
       "id": "evidence:a8c07fb960c413d84941103e9eaf44f9",
       "kind": "Evidence",
@@ -1263265,6 +1264009,14 @@
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.help_slide_section_view_model",
+      "id": "evidence:aa5298f801e7a69d585fced750a5524c",
+      "kind": "Evidence",
+      "line": 26149,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-manual-manual_main_view-RES_ICONS-members-0139",
       "id": "evidence:aa5487bae58ed218bca0a54e958abf0c",
       "kind": "Evidence",
@@ -1264815,6 +1265567,14 @@
       "line": 1284,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.kpi_description_model",
+      "id": "evidence:aac128397e7dd95cd15ec2e88314bee0",
+      "kind": "Evidence",
+      "line": 26097,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:AvatarInputHandler-commands-siege_mode_control-VEHICLE_SIEGE_STATE-members-0000",
@@ -1269709,6 +1270469,14 @@
       "id": "evidence:ac21a84a72609f41950dbf5caf8d10d7",
       "kind": "Evidence",
       "line": 2352,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.battle_pass_intro_view_model",
+      "id": "evidence:ac21cb4fef50b6b049c4c5caee998d64",
+      "kind": "Evidence",
+      "line": 26086,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1275401,6 +1276169,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.crew_header_model",
+      "id": "evidence:adbdafabc177655c4a6ac1be8cc86979",
+      "kind": "Evidence",
+      "line": 26117,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:notification-listeners-NotificationsListeners-members-0000",
       "id": "evidence:adbf997fecd2ca2bf2dce4cdce9c85c8",
       "kind": "Evidence",
@@ -1276249,6 +1277025,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.conversion_confirm_view_model",
+      "id": "evidence:adf88a02929ce97180af4c60ef449c6f",
+      "kind": "Evidence",
+      "line": 26116,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.lobby.hangar.carousels.epicBattle",
       "id": "evidence:adf92dc0cec8cc4f007f5bece7ec17df",
       "kind": "Evidence",
@@ -1277055,6 +1277839,14 @@
       "line": 5054,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.restore_tankman_dialog_model",
+      "id": "evidence:ae2d0d9a1929877c6b01ae21287963d7",
+      "kind": "Evidence",
+      "line": 26139,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:advent_calendar-gui-impl-lobby-feature-notifications-available_doors_view-State-members-0000",
@@ -1279093,6 +1279885,14 @@
       "id": "evidence:aec1079dd206302f20f1c3b0c229ca55",
       "kind": "Evidence",
       "line": 12704,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.frameworks",
+      "id": "evidence:aec117697ecf6ca0108b80cc3470b8f6",
+      "kind": "Evidence",
+      "line": 26132,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1289169,6 +1289969,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0004.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.document_change_dialog_model",
+      "id": "evidence:b1abe1af015c2324205d96dcbcf76367",
+      "kind": "Evidence",
+      "line": 26122,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:comp7-gui-impl-gen-view_models-views-lobby-meta_view-root_view_model-ShopModel-members-0000",
       "id": "evidence:b1acde850705c990580e10272d55cec4",
       "kind": "Evidence",
@@ -1289391,6 +1290199,14 @@
       "line": 1135,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0006.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.stepper_view_model",
+      "id": "evidence:b1bca5f337a3a1c8fedec6356c2616d2",
+      "kind": "Evidence",
+      "line": 26146,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:holiday_ops-gui-server_events-awards_formatters-RES_ICONS-members-0041",
@@ -1290655,6 +1291471,14 @@
       "line": 2622,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0007.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.challenges.awards_view_model",
+      "id": "evidence:b22565549cf2c291e88a5a0384a68fb2",
+      "kind": "Evidence",
+      "line": 26105,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-impl-lobby-platoon-platoon_helpers-IHangarGuiController-members-0000",
@@ -1299745,6 +1300569,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.gui",
+      "id": "evidence:b4d9ba5ca34b12fd4a412b97766fd686",
+      "kind": "Evidence",
+      "line": 26048,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-prb_control-events_dispatcher-RES_ICONS-members-0003",
       "id": "evidence:b4d9e010c04486d390ae9ec7472cc8ec",
       "kind": "Evidence",
@@ -1305409,6 +1306241,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0004.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.dialogs.enum",
+      "id": "evidence:b6856b06047569bba270029293826dbd",
+      "kind": "Evidence",
+      "line": 26071,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:Lib.idlelib.dynOptionMenuWidget",
       "id": "evidence:b68570bce92ebf6a165113d7c1abebbe",
       "kind": "Evidence",
@@ -1308903,6 +1309743,14 @@
       "line": 2848,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0002.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.gui",
+      "id": "evidence:b791cbcc19777988b7d80cb3121a5c03",
+      "kind": "Evidence",
+      "line": 26131,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-vehicle_compare-cmp_view-SYSTEM_MESSAGES-members-0006",
@@ -1323057,6 +1323905,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0006.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.battle_pass_points_view_model",
+      "id": "evidence:bba88179463eeb9e9a4fbcbfa56abe79",
+      "kind": "Evidence",
+      "line": 26087,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.lobby.vehicle_preview.info",
       "id": "evidence:bba8837c46efcaa14515160f44136d47",
       "kind": "Evidence",
@@ -1327063,6 +1327919,14 @@
       "line": 11332,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.confirm_credentials_model",
+      "id": "evidence:bcc43af38a71c99a45793ec857f81a74",
+      "kind": "Evidence",
+      "line": 26060,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:LSVehicleSoulsContainerComponent",
@@ -1358689,6 +1359553,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.drop_down_menu_item_model",
+      "id": "evidence:c5d195b9f820bd57e505a20c6744bc5e",
+      "kind": "Evidence",
+      "line": 26037,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_package:gui.prb_control",
       "id": "evidence:c5d366fab84e47e8cd11f41542453b9f",
       "kind": "Evidence",
@@ -1380689,6 +1381561,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.tooltips.gui",
+      "id": "evidence:cc5d8935602336db5bbf926a5ab7ed65",
+      "kind": "Evidence",
+      "line": 26081,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.Scaleform.daapi.view.battle.stronghold.timers_panel",
       "id": "evidence:cc5d91c26ccd0cddaa5a22802758fa8d",
       "kind": "Evidence",
@@ -1401025,6 +1401905,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.retrain_single_dialog_model",
+      "id": "evidence:d255eaa695a822b7f769a29aba145124",
+      "kind": "Evidence",
+      "line": 26143,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:frontline-gui-impl-lobby-views-frontline_event_banner-BannerTooltipView-members-0000",
       "id": "evidence:d25688389617fc83fcc97cbc048d244d",
       "kind": "Evidence",
@@ -1402893,6 +1403781,14 @@
       "id": "evidence:d2db02e2e654fd8fef69d2525af71288",
       "kind": "Evidence",
       "line": 8635,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.battle_pass_buy_confirm_any_number_view_model",
+      "id": "evidence:d2dbc09e54d9651d163c09f93240fb9f",
+      "kind": "Evidence",
+      "line": 26084,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1405103,6 +1405999,14 @@
       "line": 2596,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0006.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.dialogs",
+      "id": "evidence:d3773ef966b0ea30aae74a35b2ac223a",
+      "kind": "Evidence",
+      "line": 26068,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.veh_skill_tree.tooltips.gui",
@@ -1410481,6 +1411385,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain.curtain_view_model",
+      "id": "evidence:d4f54f7a34208989104d050c0874b2a5",
+      "kind": "Evidence",
+      "line": 26062,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:battle_royale-gui-prb_control-BattleRoyaleSquadEntity-members-0000",
       "id": "evidence:d4f567a071e35724bb17e7f2c20b2cb9",
       "kind": "Evidence",
@@ -1415145,6 +1416057,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.dialogs.edit_confirm_model",
+      "id": "evidence:d652b1613d6bb802b1f239f8414c0298",
+      "kind": "Evidence",
+      "line": 26069,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-storage-blueprints-blueprints_storage_view-RES_ICONS-members-0137",
       "id": "evidence:d65360caf5f6c47e6f99a89be9c3cd47",
       "kind": "Evidence",
@@ -1415881,6 +1416801,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0004.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.awards.frameworks",
+      "id": "evidence:d68ffcd10202e634cbac70d6b8adc35f",
+      "kind": "Evidence",
+      "line": 26077,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:vehicles-mechanics-mechanic_constants-VehicleMechanic-members-0000",
       "id": "evidence:d69074a0a628487ae7ea3a4ac35fa9d1",
       "kind": "Evidence",
@@ -1415903,6 +1416831,14 @@
       "line": 4028,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.battle_royale.frameworks",
+      "id": "evidence:d691517cbf8d7003315fa0e9e8ace6be",
+      "kind": "Evidence",
+      "line": 26046,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:battleground-location_point_manager-MarkerType-members-0000",
@@ -1417559,6 +1418495,14 @@
       "line": 3911,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.recruit_dialog_template_view_model",
+      "id": "evidence:d708521023512895a71ebaaca87db94a",
+      "kind": "Evidence",
+      "line": 26136,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-impl-gen-view_models-views-lobby-customization-progression_styles-stage_switcher_model-ViewModel-members-0000",
@@ -1420973,6 +1421917,14 @@
       "id": "evidence:d7f7401ce7cff118071c2af5d929da34",
       "kind": "Evidence",
       "line": 6183,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.dismiss_tankman_dialog_model",
+      "id": "evidence:d7f8655727656a5135d48a1f4d80fd24",
+      "kind": "Evidence",
+      "line": 26121,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1446561,6 +1447513,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.dialogs.recruit_window.vehicle_item_view_model",
+      "id": "evidence:df5f4c7b8b43500293814acac6f97698",
+      "kind": "Evidence",
+      "line": 26138,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:gui.mods.mod_target_lock_v2_3",
       "id": "evidence:df5fc46b2a85b7c1a2adf485d29d2bd5",
       "kind": "Evidence",
@@ -1447127,6 +1448087,14 @@
       "line": 11903,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.views.edit_view_model",
+      "id": "evidence:df8cb59684e9ccfda0dea03f0b8d3c59",
+      "kind": "Evidence",
+      "line": 26074,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-locale-RES_ICONS-RES_ICONS-members-0064",
@@ -1449669,6 +1450637,14 @@
       "id": "evidence:e037c982ea83704ecb52cdd590201f1c",
       "kind": "Evidence",
       "line": 10639,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:bwobsolete_weather",
+      "id": "evidence:e037e17df220cc10e264d9c1e3e1d726",
+      "kind": "Evidence",
+      "line": 26101,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1462145,6 +1463121,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.hangar_crew_widget_model",
+      "id": "evidence:e3ba076f74c41804d7218791b99bf907",
+      "kind": "Evidence",
+      "line": 26148,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-storage-storage_helpers-RES_ICONS-members-0114",
       "id": "evidence:e3bbf0f0dd5d874e7a345a6e50315876",
       "kind": "Evidence",
@@ -1472377,6 +1473361,14 @@
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.curtain",
+      "id": "evidence:e6b49d7b79f98ed75458d9451106e40a",
+      "kind": "Evidence",
+      "line": 26061,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:visual_script_client-pve_common-IBattleSessionProvider-members-0000",
       "id": "evidence:e6b4fce12d154a66dc3ef9b9cac534a0",
       "kind": "Evidence",
@@ -1472783,6 +1473775,14 @@
       "line": 529,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0006.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.account_completion.gui",
+      "id": "evidence:e6d08521d6441f27906f156070873244",
+      "kind": "Evidence",
+      "line": 26051,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-server_events-cond_formatters-postbattle-RES_ICONS-members-0149",
@@ -1492361,6 +1493361,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.dialogs.frameworks",
+      "id": "evidence:ecb558f11e72fc6ce3b8021d6d60559c",
+      "kind": "Evidence",
+      "line": 26070,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:grinch_progression.gui.server_events",
       "id": "evidence:ecb5899ee1c2a77edfddb62953cf48cf",
       "kind": "Evidence",
@@ -1498573,6 +1499581,14 @@
       "id": "evidence:ee84871fe917de33e00f4659b785baa4",
       "kind": "Evidence",
       "line": 21983,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_moduleinventorysummary:loaded-module-inventory",
+      "id": "evidence:ee861d805ebf2d83a6b4abf410576576",
+      "kind": "Evidence",
+      "line": 26100,
       "name": null,
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
@@ -1507089,6 +1508105,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.views.catalog.catalog_view_model",
+      "id": "evidence:f0e21f34d26f8438908e10f204457645",
+      "kind": "Evidence",
+      "line": 26073,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-Scaleform-daapi-view-lobby-missions-awards_formatters-RES_ICONS-members-0029",
       "id": "evidence:f0e23ad91c434e27040bde4fd0d57e78",
       "kind": "Evidence",
@@ -1514121,6 +1515145,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0011.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.game_mode_cell_model",
+      "id": "evidence:f2efc30b60a25f8eae28063d1b4f69d9",
+      "kind": "Evidence",
+      "line": 26094,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_module:messenger.gui.Scaleform.channels.xmpp.lobby_controllers",
       "id": "evidence:f2f0251913381890f356b3f977b8626c",
       "kind": "Evidence",
@@ -1518863,6 +1519895,14 @@
       "line": 11196,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.ui_kit.text_button_model",
+      "id": "evidence:f43b2f23c04a753e618cb8cb2b0d646c",
+      "kind": "Evidence",
+      "line": 26041,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:Flock-FlockLike-members-0000",
@@ -1528353,6 +1529393,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0008.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.achievements.tooltips.auto_setting_tooltip_model",
+      "id": "evidence:f708aff96bb7793658562704ec0fe549",
+      "kind": "Evidence",
+      "line": 26072,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-awards-special_achievement_awards-RES_ICONS-members-0052",
       "id": "evidence:f7093e5d6d2dc8de6dfb821aaa8bda4a",
       "kind": "Evidence",
@@ -1534577,6 +1535625,14 @@
       "path": "data/lvl2_components/evidence/live_repl/evidence_0003.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.crew.mentor_assigment_tankman_model",
+      "id": "evidence:f8c19a085dbbf41f0e7a3e456e560b45",
+      "kind": "Evidence",
+      "line": 26153,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:comp7-notification-decorators-IComp7Controller-members-0000",
       "id": "evidence:f8c253a4361b43b16a1eb2b767c32cbb",
       "kind": "Evidence",
@@ -1535743,6 +1536799,14 @@
       "line": 3460,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0009.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.common.buy_sell_items_dialog_model",
+      "id": "evidence:f915db40ab3db136e28f05ca164ed776",
+      "kind": "Evidence",
+      "line": 26113,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-impl-lobby-battle_pass-states-ProgressionBattlePassState-members-0000",
@@ -1538681,6 +1539745,14 @@
       "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_pass.battle_pass_how_to_earn_points_view_model",
+      "id": "evidence:f9e9266ec4329a9f595af6c61ba47d23",
+      "kind": "Evidence",
+      "line": 26085,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
+    },
+    {
       "entity_id": "entity:observation_classmemberpage:gui-prb_control-entities-event-pre_queue-entity-EventBattleQueueCtx-members-0000",
       "id": "evidence:f9ea69f3d943a7141e16f9ec42765729",
       "kind": "Evidence",
@@ -1539407,6 +1540479,14 @@
       "line": 7679,
       "name": null,
       "path": "data/lvl4_modules/evidence/local_static/evidence_0001.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.common.intro_slide_model",
+      "id": "evidence:fa28b598e346d9baa022e390c596c003",
+      "kind": "Evidence",
+      "line": 26114,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:gui-shared-tooltips-formatters-TOOLTIPS-members-0006",
@@ -1544167,6 +1545247,14 @@
       "line": 4931,
       "name": null,
       "path": "data/lvl2_components/evidence/live_repl/evidence_0010.jsonl"
+    },
+    {
+      "entity_id": "entity:observation_module:gui.impl.gen.view_models.views.lobby.battle_results.random.random_reward_item_model",
+      "id": "evidence:fb8aae089a079a7c4e47c2215418a396",
+      "kind": "Evidence",
+      "line": 26103,
+      "name": null,
+      "path": "data/lvl4_modules/evidence/live_repl/evidence_0001.jsonl"
     },
     {
       "entity_id": "entity:observation_classmemberpage:pet_system_common-pet_constants-PetBonusesConsts-members-0000",
@@ -1559554,6 +1560642,22 @@
     },
     {
       "entity_id": null,
+      "id": "scanrun:1c7ce9a7858d4a30a82a7c3088a1e424:finished",
+      "kind": "ScanRun",
+      "line": 22,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:1c7ce9a7858d4a30a82a7c3088a1e424:started",
+      "kind": "ScanRun",
+      "line": 21,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
       "id": "scanrun:2d8fb3452b7b424fbd0d791d07ca2cf1:finished",
       "kind": "ScanRun",
       "line": 16,
@@ -1559565,6 +1560669,22 @@
       "id": "scanrun:2d8fb3452b7b424fbd0d791d07ca2cf1:started",
       "kind": "ScanRun",
       "line": 15,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:2f21b8db3be249e7a92c6481f0430d4e:finished",
+      "kind": "ScanRun",
+      "line": 24,
+      "name": null,
+      "path": "scan_runs/history/scan_runs_0001.jsonl"
+    },
+    {
+      "entity_id": null,
+      "id": "scanrun:2f21b8db3be249e7a92c6481f0430d4e:started",
+      "kind": "ScanRun",
+      "line": 23,
       "name": null,
       "path": "scan_runs/history/scan_runs_0001.jsonl"
     },
