@@ -72,3 +72,32 @@ def test_local_xml_inventory_parses_root_and_duplicate_child_counts(tmp_path):
 
     assert xml["root_tag"] == "layout"
     assert xml["direct_child_tags"] == {"panel": 2}
+
+
+
+def test_inventory_fingerprint_force_refreshes_cached_tree(tmp_path):
+    root = build_res(tmp_path / "res")
+    scanner = LocalStaticScanner(root)
+
+    first = scanner.inventory_fingerprint()
+    new_file = root / "scripts" / "client" / "pkg" / "new_module.py"
+    new_file.write_text("class NewType(object):\n    pass\n", encoding="utf-8")
+
+    cached = scanner.inventory_fingerprint()
+    refreshed = scanner.inventory_fingerprint(force=True)
+
+    assert cached["digest"] == first["digest"]
+    assert refreshed["digest"] != first["digest"]
+    assert "scripts/client/pkg/new_module.py" in refreshed["files"]
+
+
+def test_changed_paths_limits_module_ast_scan_to_changed_source(tmp_path):
+    root = build_res(tmp_path / "res")
+    scanner = LocalStaticScanner(root)
+    new_file = root / "scripts" / "client" / "pkg" / "new_module.py"
+    new_file.write_text("class NewType(object):\n    pass\n", encoding="utf-8")
+
+    rows = list(scanner.scan_level(
+        "lvl4_modules", changed_paths=["scripts/client/pkg/new_module.py"]))
+
+    assert [row["qualified_name"] for row in rows] == ["pkg.new_module"]
