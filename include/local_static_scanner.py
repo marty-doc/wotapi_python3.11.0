@@ -215,7 +215,9 @@ class LocalStaticScanner:
     def available(self):
         return self.root.is_dir()
 
-    def _inventory(self):
+    def _inventory(self, force=False):
+        if force:
+            self._entries = None
         if self._entries is not None:
             return self._entries
         entries = []
@@ -252,13 +254,14 @@ class LocalStaticScanner:
         self._inventory_errors = errors
         return entries
 
-    def inventory_fingerprint(self):
+    def inventory_fingerprint(self, force=False):
         """Fingerprint eligible res/ paths and stat metadata without reading contents.
 
         Excluded .zip/.tmp files never participate in the fingerprint.
         """
         digest = hashlib.sha256()
-        for item in self._inventory():
+        entries = self._inventory(force=force)
+        for item in entries:
             row = "{}\0{}\0{}\n".format(
                 item["path"], item["size"], item["mtime_ns"])
             digest.update(row.encode("utf-8", errors="surrogatepass"))
@@ -267,6 +270,10 @@ class LocalStaticScanner:
             "digest": digest.hexdigest(),
             "file_count": len(self._entries or []),
             "directory_count": self._directory_count,
+            "files": {
+                item["path"]: [item["size"], item["mtime_ns"]]
+                for item in entries
+            },
         }
 
     def _module_name(self, relative_path):
@@ -366,12 +373,16 @@ class LocalStaticScanner:
         for offset in range(0, len(items), size):
             yield offset // size, items[offset:offset + size]
 
-    def scan_level(self, level):
-        entries = self._inventory()
-        by_extension = Counter(item["extension"] or "[none]" for item in entries)
-        by_root = Counter(item["path"].split("/", 1)[0] for item in entries)
+    def scan_level(self, level, changed_paths=None):
+        all_entries = self._inventory()
+        selected = None if changed_paths is None else set(changed_paths)
+        entries = (all_entries if selected is None else
+                   [item for item in all_entries if item["path"] in selected])
+        by_extension = Counter(item["extension"] or "[none]" for item in all_entries)
+        by_root = Counter(item["path"].split("/", 1)[0] for item in all_entries)
         python_files = [item for item in entries if item["extension"] == ".py"]
-        pyc_files = {item["path"] for item in entries if item["extension"] == ".pyc"}
+        all_python_files = [item for item in all_entries if item["extension"] == ".py"]
+        pyc_files = {item["path"] for item in all_entries if item["extension"] == ".pyc"}
 
         if level == "lvl1_architecture":
             yield {
@@ -509,7 +520,7 @@ class LocalStaticScanner:
         if level == "lvl4_modules":
             source_by_stem = {
                 str(Path(item["path"]).with_suffix("")).lower(): item
-                for item in python_files
+                for item in all_python_files
             }
             for item in python_files:
                 module_name = self._module_name(item["path"])
