@@ -252,8 +252,24 @@ class LocalStaticScanner:
         self._inventory_errors = errors
         return entries
 
-    def _module_name(self, relative_path):
-        parts = Path(relative_path).parts
+    def inventory_fingerprint(self):
+        """Fingerprint eligible res/ paths and stat metadata without reading contents.
+
+        Excluded .zip/.tmp files never participate in the fingerprint.
+        """
+        digest = hashlib.sha256()
+        for item in self._inventory():
+            row = "{}\0{}\0{}\n".format(
+                item["path"], item["size"], item["mtime_ns"])
+            digest.update(row.encode("utf-8", errors="surrogatepass"))
+        return {
+            "algorithm": "sha256-path-size-mtime-ns-v1",
+            "digest": digest.hexdigest(),
+            "file_count": len(self._entries or []),
+            "directory_count": self._directory_count,
+        }
+
+    def _module_name(self, relative_path):        parts = Path(relative_path).parts
         for marker in SOURCE_MARKERS:
             for index in range(len(parts) - 1):
                 if tuple(parts[index:index + 2]) == marker:
