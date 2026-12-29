@@ -577,24 +577,38 @@ class WoTScannerManager:
             result["skipped"] = "already scanned in this process"
             return result
         try:
-            fingerprint = self.local_source.inventory_fingerprint()
+            fingerprint = self.local_source.inventory_fingerprint(force=force_full)
             saved_progress = (
                 self.data_v2.v2_read_progress()
                 if self.data_v2 is not None else None
             ) or {}
             local_state = saved_progress.get("local_source", {})
             level_state = local_state.get("levels", {}).get(level, {})
-            if (not force_full and
-                    level_state.get("fingerprint") == fingerprint.get("digest")
+            previous_files = level_state.get("files", {})
+            current_files = fingerprint.get("files", {})
+            changed_paths = sorted(
+                path for path, metadata in current_files.items()
+                if previous_files.get(path) != metadata
+            )
+            removed_paths = sorted(set(previous_files) - set(current_files))
+            if (not force_full and not changed_paths and not removed_paths
                     and level_state.get("algorithm") == fingerprint.get("algorithm")):
                 result["skipped"] = "unchanged persistent local res/ inventory"
                 result["fingerprint"] = fingerprint["digest"]
                 result["file_count"] = fingerprint["file_count"]
+                result["changed_files"] = 0
+                result["removed_files"] = 0
                 self._local_levels_scanned.add(level)
                 self._emit(
                     "scan_progress", level=level, percent=8,
                     message="Local res/ unchanged; reused persistent scan checkpoint")
                 return result
+            if force_full:
+                changed_paths = None
+            result["changed_files"] = (
+                fingerprint["file_count"] if changed_paths is None
+                else len(changed_paths))
+            result["removed_files"] = len(removed_paths)
         except Exception as exc:
             self.logger.exception("Could not check persistent local source checkpoint")
             result["checkpoint_warning"] = repr(exc)
@@ -602,7 +616,7 @@ class WoTScannerManager:
         self._emit("scan_progress", level=level, percent=3,
                    message="Scanning prepared local res/ source")
         try:
-            for item in self.local_source.scan_level(level):
+            for item in self.local_source.scan_level(level, changed_paths=changed_paths):
                 if item.get("record_type") == "ClassMember":
                     self._local_member_names.add(item.get("qualified_name"))
                 try:
@@ -630,6 +644,18 @@ class WoTScannerManager:
                         "scan_progress", level=level,
                         percent=min(8, 3 + result["observations"] // 1000),
                         message="Local evidence: %d records" % result["observations"])
+            if removed_paths and result["errors"] == 0:
+                self._persist_observation(
+                    level, "LocalResourceChangeSet", "local-res-change-set",
+                    "local_resource_changes",
+                    {"changed_paths": changed_paths or [],
+                     "removed_paths": removed_paths,
+                     "full_rescan": bool(force_full)},
+                    status="inspected",
+                    source={"kind": "local_static", "root": str(self.local_source.root)})
+                result["observations"] += 1
+                summary["observations"] += 1
+                summary["records"] += 1
             if result["errors"] == 0 and fingerprint is not None and self.data_v2 is not None:
                 latest_progress = self.data_v2.v2_read_progress() or {
                     "schema_version": 1, "levels": {}}
@@ -640,7 +666,10 @@ class WoTScannerManager:
                     "algorithm": fingerprint["algorithm"],
                     "file_count": fingerprint["file_count"],
                     "directory_count": fingerprint["directory_count"],
+                    "files": fingerprint.get("files", {}),
                     "observations": result["observations"],
+                    "changed_files": result.get("changed_files", 0),
+                    "removed_files": result.get("removed_files", 0),
                     "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 }
                 self.data_v2.v2_write_progress(latest_progress)
