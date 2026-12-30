@@ -119,6 +119,24 @@ class WOTDataV2Manager:
                 for _, record in self.storage.iter_jsonl(shard):
                     yield record
 
+    def iter_level_records(self, level: str,
+                           record_type: str | None = None) -> Iterator[dict[str, Any]]:
+        """Iterate only shards belonging to one research level."""
+        if level not in LEVELS:
+            raise WOTDataValidationError(f"Unknown research level: {level}")
+        for kind, (folder, prefix) in self.COLLECTIONS.items():
+            if kind == "ScanRun" or (record_type and kind != record_type):
+                continue
+            base = self.storage.resolve(f"data/{level}/{folder}")
+            if not base.exists():
+                continue
+            scan_dirs = (sorted(path for path in base.iterdir() if path.is_dir())
+                         if kind == "Evidence" else [base])
+            for scan_dir in scan_dirs:
+                for shard in self.storage.list_shards(scan_dir.relative_to(self.root), prefix):
+                    for _, record in self.storage.iter_jsonl(shard):
+                        yield record
+
     def rebuild_indexes(self) -> int:
         """Rebuild lookup maps from primary shards in one streaming pass."""
         self.index.clear()
