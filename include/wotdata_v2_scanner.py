@@ -57,6 +57,7 @@ class WOTDataV2ScannerWriter:
                 row = {
                     "qualified_name": qualified_name,
                     "data": evidence.get("data") or {},
+                    "status": evidence.get("status", "inspected"),
                     "_observed_at": evidence.get("observed_at", ""),
                 }
                 latest[observation_type][qualified_name] = row
