@@ -1569,17 +1569,31 @@ class WoTScannerManager:
                         str(missing_dependency).split(".", 1)[0]
                         in successful_module_roots)
                     final_data = failed_data
+                    retry_probe_failure_counted = False
                     if retryable_now:
-                        retry_result = run_probe(
-                            "late_import_module_namespace_retry",
-                            "LateImportModuleNamespacePage",
-                            module_name + "::globals::000000",
-                            self.repl.module_namespace_page_probe(
-                                module_name, 0,
-                                options.get("namespace_page_size", 200)),
-                            90)
-                        retry_data = retry_result.get("data") or {}
-                        if retry_result.get("ok") and retry_data.get("found"):
+                        retry_offset = 0
+                        retry_data = {}
+                        retry_found = False
+                        while True:
+                            retry_result = run_probe(
+                                "late_import_module_namespace_retry",
+                                "LateImportModuleNamespacePage",
+                                module_name + "::globals::%06d" % retry_offset,
+                                self.repl.module_namespace_page_probe(
+                                    module_name, retry_offset,
+                                    options.get("namespace_page_size", 200)),
+                                90)
+                            if not retry_result.get("ok"):
+                                retry_probe_failure_counted = True
+                                retry_data = {
+                                    "reason": retry_result.get("error", "dependency retry failed"),
+                                    "probe_result": retry_result,
+                                }
+                                break
+                            retry_data = retry_result.get("data") or {}
+                            if not retry_data.get("found"):
+                                break
+                            retry_found = True
                             for global_row in retry_data.get("members", []):
                                 if not global_row.get("is_class"):
                                     continue
@@ -1609,10 +1623,22 @@ class WoTScannerManager:
                                 summary["observations"] += 1
                                 summary["records"] += 1
                                 summary["operations"].append("late_import_runtime_class")
+                            next_retry_offset = retry_data.get("next_offset")
+                            if next_retry_offset is None:
+                                break
+                            if int(next_retry_offset) <= retry_offset:
+                                retry_data = {
+                                    "reason": "retry namespace pagination did not advance",
+                                    "next_offset": next_retry_offset,
+                                    "failure_category": "pagination_not_advancing",
+                                }
+                                retry_found = False
+                                break
+                            retry_offset = int(next_retry_offset)
+                        if retry_found and retry_data.get("next_offset") is None:
                             continue
                         final_data = retry_data or {
-                            "reason": retry_result.get("error", "dependency retry failed"),
-                            "probe_result": retry_result,
+                            "reason": "dependency retry did not find module",
                         }
                     failure_data = {
                         "operation": "late_import_module_namespace",
@@ -1641,7 +1667,8 @@ class WoTScannerManager:
                         failure_data, status="failed")
                     summary["observations"] += 1
                     summary["records"] += 1
-                    summary["failed_probes"] += 1
+                    if not (retryable_now and retry_probe_failure_counted):
+                        summary["failed_probes"] += 1
                     summary["operations"].append(
                         "late_import_module_namespace_failed")
                 self._emit("scan_progress", level=level, percent=96,
