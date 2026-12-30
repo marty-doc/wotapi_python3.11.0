@@ -18,49 +18,24 @@ class WOTDataV2ScannerWriter:
 
     def __init__(self, manager):
         self.manager = manager
+        self._resume_cache: dict[str, dict[str, dict[str, dict[str, Any]]]] = {}
 
-    def read_resume_checkpoints(self, level: str) -> dict[str, list[dict[str, Any]]]:
-        """Return compact latest evidence pages used by the lvl2 resume planner."""
-        latest: dict[str, dict[str, dict[str, Any]]] = {
-            "ClassMemberPage": {},
-            "GlobalContainerPage": {},
-            "RuntimeComponentInventory": {},
-            "LoadedModulePage": {},
-            "Module": {},
-            "Class": {},
-            "LateImportModuleNamespacePage": {},
-            "LateImportClassMemberPage": {},
-            "TypeInventory": {},
-            "ComponentTypes": {},
-            "RuntimeObjectInventory": {},
-            "ImplementationInventory": {},
-        }
-        relevant_entities = {}
-        for entity in self.manager.iter_level_records(level, "Entity"):
-            metadata = entity.get("metadata") or {}
-            if (entity.get("level") == level
-                    and metadata.get("observation_type") in latest):
-                relevant_entities[entity["id"]] = entity
-        for evidence in self.manager.iter_level_records(level, "Evidence"):
-            if evidence.get("level") != level:
-                continue
-            entity = relevant_entities.get(evidence.get("entity_id", ""))
-            if entity is None:
-                continue
-            observation_type = (entity.get("metadata") or {}).get("observation_type")
-            if observation_type not in latest:
-                continue
-            qualified_name = entity.get("qualified_name", "")
-            previous = latest[observation_type].get(qualified_name)
-            if previous is None or evidence.get("observed_at", "") >= previous.get(
-                    "_observed_at", ""):
-                row = {
-                    "qualified_name": qualified_name,
-                    "data": evidence.get("data") or {},
-                    "status": evidence.get("status", "inspected"),
-                    "_observed_at": evidence.get("observed_at", ""),
-                }
-                latest[observation_type][qualified_name] = row
+    CHECKPOINT_TYPES = (
+        "ClassMemberPage", "GlobalContainerPage", "RuntimeComponentInventory",
+        "LoadedModulePage", "Module", "Class", "LateImportModuleNamespacePage",
+        "LateImportClassMemberPage", "TypeInventory", "ComponentTypes",
+        "RuntimeObjectInventory", "ImplementationInventory",
+    )
+
+    @staticmethod
+    def _checkpoint_path(level: str) -> str:
+        return "scan_runs/resume_checkpoints/%s.json" % level
+
+    @staticmethod
+    def _checkpoint_dirty_path(level: str) -> str:
+        return "scan_runs/resume_checkpoints/%s.dirty" % level
+
+    def _format_resume_rows(self, latest):
         return {
             key: [
                 {"qualified_name": row["qualified_name"], "data": row["data"],
@@ -69,6 +44,90 @@ class WOTDataV2ScannerWriter:
             ]
             for key, rows in latest.items()
         }
+
+    def read_resume_checkpoints(self, level: str) -> dict[str, list[dict[str, Any]]]:
+        """Read a compact persistent checkpoint; rebuild once for legacy databases."""
+        if level in self._resume_cache:
+            return self._format_resume_rows(self._resume_cache[level])
+
+        path = self._checkpoint_path(level)
+        dirty = self.manager.storage.resolve(self._checkpoint_dirty_path(level))
+        cached = self.manager.storage.read_json(path)
+        if (not dirty.exists() and isinstance(cached, dict)
+                and cached.get("schema_version") == 1
+                and cached.get("level") == level
+                and cached.get("complete") is True
+                and isinstance(cached.get("rows"), dict)):
+            rows = cached["rows"]
+            self._resume_cache[level] = rows
+            return self._format_resume_rows(rows)
+
+        latest = {kind: {} for kind in self.CHECKPOINT_TYPES}
+        relevant_entities = {}
+        for entity in self.manager.iter_level_records(level, "Entity"):
+            metadata = entity.get("metadata") or {}
+            if metadata.get("observation_type") in latest:
+                relevant_entities[entity["id"]] = entity
+        for evidence in self.manager.iter_level_records(level, "Evidence"):
+            entity = relevant_entities.get(evidence.get("entity_id", ""))
+            if entity is None:
+                continue
+            observation_type = (entity.get("metadata") or {}).get("observation_type")
+            if observation_type not in latest:
+                continue
+            qualified_name = entity.get("qualified_name", "")
+            previous = latest[observation_type].get(qualified_name)
+            observed_at = evidence.get("observed_at", "")
+            if previous is None or observed_at >= previous.get("_observed_at", ""):
+                latest[observation_type][qualified_name] = {
+                    "qualified_name": qualified_name,
+                    "data": evidence.get("data") or {},
+                    "status": evidence.get("status", "inspected"),
+                    "_observed_at": observed_at,
+                }
+        self._resume_cache[level] = latest
+        self.manager.storage.write_json_atomic(path, {
+            "schema_version": 1, "level": level, "complete": True,
+            "rows": latest,
+        })
+        if dirty.exists():
+            dirty.unlink()
+        return self._format_resume_rows(latest)
+
+    def _update_resume_cache(self, level, record_type, qualified_name, evidence):
+        if record_type not in self.CHECKPOINT_TYPES:
+            return
+        cache_path = self.manager.storage.resolve(self._checkpoint_path(level))
+        if level not in self._resume_cache:
+            # A cache that exists but was not loaded must not be trusted after
+            # an append; force a one-time rebuild on the next read.
+            if cache_path.exists():
+                self.manager.storage.write_json_atomic(
+                    self._checkpoint_dirty_path(level), {"dirty": True})
+            return
+        row = {
+            "qualified_name": str(qualified_name),
+            "data": evidence.get("data") or {},
+            "status": evidence.get("status", "inspected"),
+            "_observed_at": evidence.get("observed_at", ""),
+        }
+        previous = self._resume_cache[level][record_type].get(str(qualified_name))
+        if previous is None or row["_observed_at"] >= previous.get("_observed_at", ""):
+            self._resume_cache[level][record_type][str(qualified_name)] = row
+            self.manager.storage.write_json_atomic(
+                self._checkpoint_dirty_path(level), {"dirty": True})
+
+    def _flush_resume_cache(self, level):
+        rows = self._resume_cache.get(level)
+        if rows is None:
+            return
+        self.manager.storage.write_json_atomic(self._checkpoint_path(level), {
+            "schema_version": 1, "level": level, "complete": True,
+            "rows": rows,
+        })
+        dirty = self.manager.storage.resolve(self._checkpoint_dirty_path(level))
+        if dirty.exists():
+            dirty.unlink()
 
     def group_counts(self, level: str) -> dict[str, int]:
         """Return record-type counts for one level without retaining records."""
@@ -168,6 +227,7 @@ class WOTDataV2ScannerWriter:
                 return record["id"]
             raise ValueError("ScanRun already has an invalid terminal record")
         self.manager.store_scan_run(record)
+        self._flush_resume_cache(level)
         return record["id"]
 
     def store_observation(self, level: str, record_type: str,
@@ -244,4 +304,5 @@ class WOTDataV2ScannerWriter:
                     % evidence["id"]
                 )
             evidence = existing_evidence
+        self._update_resume_cache(level, str(record_type), str(qualified_name), evidence)
         return {"entity_id": entity["id"], "evidence_id": evidence["id"]}
