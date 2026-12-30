@@ -590,6 +590,13 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "import sys\n"
         "_name = %s\n"
         "_module = sys.modules.get(_name)\n"
+        "_import_error = None\n"
+        "if _module is None:\\n"
+        "    try:\\n"
+        "        __import__(_name, fromlist=['*'])\\n"
+        "        _module = sys.modules.get(_name)\\n"
+        "    except Exception as _exc:\\n"
+        "        _import_error = repr(_exc)\\n"
         "_ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
         "_keys = sorted([str(_key) for _key in _ns.keys()])\n"
         "_page = _keys[%d:%d]\n"
@@ -606,7 +613,7 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "        _row['member_count'] = len(getattr(_value, '__dict__', {}))\n"
         "    _rows.append(_row)\n"
         "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
-        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_error is not None or _module is not None, 'import_error': _import_error, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (json.dumps(name), offset, offset + limit, offset, offset,
          offset, limit)
 
