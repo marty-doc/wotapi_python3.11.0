@@ -1,6 +1,7 @@
 """Single-writer bridge from the live REPL scanner into WOTDATA v2."""
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Any
 
@@ -15,6 +16,7 @@ class WOTDataV2ScannerWriter:
     """
 
     SCANNER = {"name": "WoT Unified Scanner", "version": "3.0"}
+    CHECKPOINT_CACHE_CHUNK_BYTES = 4_000_000
 
     def __init__(self, manager):
         self.manager = manager
@@ -45,8 +47,50 @@ class WOTDataV2ScannerWriter:
             for key, rows in latest.items()
         }
 
+    def _write_resume_cache(self, level, rows):
+        """Write a small manifest plus bounded JSON chunks (never one giant file)."""
+        generation = uuid.uuid4().hex
+        folder = "scan_runs/resume_checkpoints"
+        chunk_refs = []
+        limit = self.CHECKPOINT_CACHE_CHUNK_BYTES
+        for kind, values in rows.items():
+            batch = {}
+            batch_bytes = 0
+            chunk_number = 0
+            for key, row in values.items():
+                encoded_size = len(json.dumps(
+                    {key: row}, ensure_ascii=False, separators=(",", ":")
+                ).encode("utf-8"))
+                if batch and batch_bytes + encoded_size > limit:
+                    relative = "%s/%s_%s_%s_%04d.json" % (
+                        folder, level, generation, kind, chunk_number
+                    )
+                    self.manager.storage.write_json_atomic(relative, {
+                        "schema_version": 1, "level": level,
+                        "generation": generation, "kind": kind, "rows": batch,
+                    })
+                    chunk_refs.append({"kind": kind, "path": relative})
+                    chunk_number += 1
+                    batch = {}
+                    batch_bytes = 0
+                batch[key] = row
+                batch_bytes += encoded_size
+            if batch:
+                relative = "%s/%s_%s_%s_%04d.json" % (
+                    folder, level, generation, kind, chunk_number
+                )
+                self.manager.storage.write_json_atomic(relative, {
+                    "schema_version": 1, "level": level,
+                    "generation": generation, "kind": kind, "rows": batch,
+                })
+                chunk_refs.append({"kind": kind, "path": relative})
+        self.manager.storage.write_json_atomic(self._checkpoint_path(level), {
+            "schema_version": 2, "level": level, "complete": True,
+            "generation": generation, "chunks": chunk_refs,
+        })
+
     def read_resume_checkpoints(self, level: str) -> dict[str, list[dict[str, Any]]]:
-        """Read a compact persistent checkpoint; rebuild once for legacy databases."""
+        """Read sharded checkpoints; rebuild once for legacy databases."""
         if level in self._resume_cache:
             return self._format_resume_rows(self._resume_cache[level])
 
@@ -54,13 +98,23 @@ class WOTDataV2ScannerWriter:
         dirty = self.manager.storage.resolve(self._checkpoint_dirty_path(level))
         cached = self.manager.storage.read_json(path)
         if (not dirty.exists() and isinstance(cached, dict)
-                and cached.get("schema_version") == 1
-                and cached.get("level") == level
-                and cached.get("complete") is True
-                and isinstance(cached.get("rows"), dict)):
-            rows = cached["rows"]
-            self._resume_cache[level] = rows
-            return self._format_resume_rows(rows)
+                and cached.get("level") == level and cached.get("complete") is True):
+            if cached.get("schema_version") == 1 and isinstance(cached.get("rows"), dict):
+                rows = cached["rows"]
+                self._resume_cache[level] = rows
+                return self._format_resume_rows(rows)
+            if cached.get("schema_version") == 2 and isinstance(cached.get("chunks"), list):
+                rows = {kind: {} for kind in self.CHECKPOINT_TYPES}
+                for chunk_ref in cached["chunks"]:
+                    chunk = self.manager.storage.read_json(chunk_ref["path"])
+                    if (not isinstance(chunk, dict)
+                            or chunk.get("generation") != cached.get("generation")
+                            or chunk.get("level") != level
+                            or not isinstance(chunk.get("rows"), dict)):
+                        raise RuntimeError("Invalid resume checkpoint chunk: %s" % chunk_ref.get("path"))
+                    rows.setdefault(chunk_ref["kind"], {}).update(chunk["rows"])
+                self._resume_cache[level] = rows
+                return self._format_resume_rows(rows)
 
         latest = {kind: {} for kind in self.CHECKPOINT_TYPES}
         relevant_entities = {}
@@ -86,10 +140,7 @@ class WOTDataV2ScannerWriter:
                     "_observed_at": observed_at,
                 }
         self._resume_cache[level] = latest
-        self.manager.storage.write_json_atomic(path, {
-            "schema_version": 1, "level": level, "complete": True,
-            "rows": latest,
-        })
+        self._write_resume_cache(level, latest)
         if dirty.exists():
             dirty.unlink()
         return self._format_resume_rows(latest)
@@ -121,10 +172,7 @@ class WOTDataV2ScannerWriter:
         rows = self._resume_cache.get(level)
         if rows is None:
             return
-        self.manager.storage.write_json_atomic(self._checkpoint_path(level), {
-            "schema_version": 1, "level": level, "complete": True,
-            "rows": rows,
-        })
+        self._write_resume_cache(level, rows)
         dirty = self.manager.storage.resolve(self._checkpoint_dirty_path(level))
         if dirty.exists():
             dirty.unlink()
