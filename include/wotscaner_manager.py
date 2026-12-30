@@ -1509,10 +1509,14 @@ class WoTScannerManager:
                                 "operation": "late_import_module_namespace",
                                 "module": module_name,
                                 "offset": namespace_offset,
-                                "reason": namespace_data.get("error") or
+                                "reason": namespace_data.get("import_error") or
+                                          namespace_data.get("error") or
                                           namespace_data.get("reason") or
                                           "module namespace was not found",
+                                "import_attempted": namespace_data.get("import_attempted"),
+                                "import_error": namespace_data.get("import_error"),
                                 "probe_result": namespace_data,
+                                "failure_category": "module_import_failed" if namespace_data.get("import_error") else "module_not_found",
                                 "retryable": True,
                             }
                             self._persist_observation(
