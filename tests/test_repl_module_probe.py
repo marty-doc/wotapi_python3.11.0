@@ -20,3 +20,13 @@ def test_scan_module_probe_builds_with_import_disabled():
     assert isinstance(source, str)
     assert "elif False:" in source
     assert "import_attempted" in source
+
+
+def test_module_namespace_probe_imports_exact_module_when_missing():
+    source = REPLTools().module_namespace_page_probe(
+        "example.package.module", offset=0, limit=200)
+
+    assert "__import__(_name, fromlist=['*'])" in source
+    assert "_import_error = repr(_exc)" in source
+    assert "'import_error': _import_error" in source
+    assert "'found': _module is not None" in source
