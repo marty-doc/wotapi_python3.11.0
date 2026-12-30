@@ -31,10 +31,10 @@
     },
     "lvl5_types": {
       "completed_at": null,
-      "last_error": "Level is partial: 387 failed probe(s), 0 persistence error(s), 0 pending module(s).",
-      "records": 34453,
+      "last_error": "TimeoutError('WOTDATA RPC timed out: v2_read_resume_checkpoints')",
+      "records": 1,
       "status": "PARTIAL",
-      "updated_at": "2026-12-30T16:44:40"
+      "updated_at": "2026-12-30T17:20:28"
     },
     "lvl6_members": {
       "completed_at": null,
@@ -237236,5 +237236,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-30T16:44:40"
+  "updated_at": "2026-12-30T17:20:28"
 }
