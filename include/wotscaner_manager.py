@@ -1441,6 +1441,7 @@ class WoTScannerManager:
                     seen_runtime_classes = {
                         row.get("qualified_name")
                         for row in saved_level5.get("Class", [])
+                        if (row.get("data") or {}).get("runtime_confirmed")
                     }
                     for page_row in saved.get("ClassMemberPage", []):
                         page_data = page_row.get("data") or {}
