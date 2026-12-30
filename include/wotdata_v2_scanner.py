@@ -36,12 +36,12 @@ class WOTDataV2ScannerWriter:
             "ImplementationInventory": {},
         }
         relevant_entities = {}
-        for entity in self.manager.iter_records("Entity"):
+        for entity in self.manager.iter_level_records(level, "Entity"):
             metadata = entity.get("metadata") or {}
             if (entity.get("level") == level
                     and metadata.get("observation_type") in latest):
                 relevant_entities[entity["id"]] = entity
-        for evidence in self.manager.iter_records("Evidence"):
+        for evidence in self.manager.iter_level_records(level, "Evidence"):
             if evidence.get("level") != level:
                 continue
             entity = relevant_entities.get(evidence.get("entity_id", ""))
@@ -63,7 +63,8 @@ class WOTDataV2ScannerWriter:
                 latest[observation_type][qualified_name] = row
         return {
             key: [
-                {"qualified_name": row["qualified_name"], "data": row["data"]}
+                {"qualified_name": row["qualified_name"], "data": row["data"],
+                 "status": row["status"]}
                 for row in rows.values()
             ]
             for key, rows in latest.items()
