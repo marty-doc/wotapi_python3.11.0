@@ -30,6 +30,8 @@ class WOTDataV2ScannerWriter:
             "Class": {},
             "LateImportModuleNamespacePage": {},
             "LateImportClassMemberPage": {},
+            "TypeInventory": {},
+            "ComponentTypes": {},
             "RuntimeObjectInventory": {},
             "ImplementationInventory": {},
         }
