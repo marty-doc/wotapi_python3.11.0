@@ -31,10 +31,10 @@
     },
     "lvl5_types": {
       "completed_at": null,
-      "last_error": "RuntimeError(\"WOTDATA v2_read_resume_checkpoints: WOTDataStorageError('JSON document exceeds maximum file size')\")",
-      "records": 1,
+      "last_error": "Level is partial: 384 failed probe(s), 0 persistence error(s), 0 pending module(s).",
+      "records": 782,
       "status": "PARTIAL",
-      "updated_at": "2026-12-30T18:42:27"
+      "updated_at": "2026-12-30T19:32:59"
     },
     "lvl6_members": {
       "completed_at": null,
@@ -237236,5 +237236,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-30T18:42:27"
+  "updated_at": "2026-12-30T19:32:59"
 }
