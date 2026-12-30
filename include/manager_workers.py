@@ -145,7 +145,7 @@ class ScannerDataProxy:
                 "operation": operation, "args": list(args), "kwargs": kwargs
             }, component="wotscaner_manager")
             self.inbox.put(message)
-            deadline = time.time() + self.timeout
+            deadline = time.time() + (max(self.timeout, 600.0) if operation == "v2_read_resume_checkpoints" else self.timeout)
             while True:
                 remaining = deadline - time.time()
                 if remaining <= 0:
