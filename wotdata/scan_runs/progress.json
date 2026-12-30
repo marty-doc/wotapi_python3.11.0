@@ -31,10 +31,10 @@
     },
     "lvl5_types": {
       "completed_at": null,
-      "last_error": "Level is partial: 50 failed probe(s), 0 persistence error(s), 0 pending module(s).",
-      "records": 2048,
+      "last_error": "Level is partial: 48 failed probe(s), 0 persistence error(s), 0 pending module(s).",
+      "records": 96,
       "status": "PARTIAL",
-      "updated_at": "2026-12-30T21:38:45"
+      "updated_at": "2026-12-30T22:14:28"
     },
     "lvl6_members": {
       "completed_at": null,
@@ -237236,5 +237236,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-30T21:38:45"
+  "updated_at": "2026-12-30T22:14:28"
 }
