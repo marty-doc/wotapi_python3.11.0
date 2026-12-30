@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import pytest
 
 from include.wotdata_v2_manager import WOTDataV2Manager
+from include.wotdata_v2_scanner import WOTDataV2ScannerWriter
 from include.wotdata_v2_storage import WOTDataStorage, WOTDataStorageError
 from include.wotdata_v2_validator import WOTDataValidationError
 
@@ -49,6 +50,44 @@ def evidence(record_id="evidence:one", entity_id="entity:module:sample"):
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "data": {"loaded": True},
     }
+
+
+
+def test_iter_level_records_reads_only_requested_level(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    level4 = entity()
+    level5 = entity("entity:module:level5", "level5.module")
+    level5["level"] = "lvl5_types"
+    manager.store_entity(level4)
+    manager.store_entity(level5)
+
+    assert [row["id"] for row in manager.iter_level_records("lvl5_types", "Entity")] == [
+        "entity:module:level5"
+    ]
+    manager.close()
+
+
+def test_resume_checkpoints_keep_evidence_status_and_scope_level(tmp_path):
+    manager = WOTDataV2Manager(make_root(tmp_path))
+    level5 = entity("entity:type:engine", "engine-types")
+    level5["level"] = "lvl5_types"
+    level5["metadata"] = {"observation_type": "TypeInventory"}
+    manager.store_entity(level5)
+
+    failed = evidence("evidence:failed-engine", level5["id"])
+    failed["level"] = "lvl5_types"
+    failed["status"] = "failed"
+    failed["data"] = {"probe_ok": False}
+    manager.store_evidence(failed)
+
+    unrelated = entity("entity:module:other", "other.module")
+    manager.store_entity(unrelated)
+    writer = WOTDataV2ScannerWriter(manager)
+    checkpoints = writer.read_resume_checkpoints("lvl5_types")
+
+    assert checkpoints["TypeInventory"][0]["qualified_name"] == "engine-types"
+    assert checkpoints["TypeInventory"][0]["status"] == "failed"
+    manager.close()
 
 
 def test_store_read_and_duplicate_idempotency(tmp_path):
