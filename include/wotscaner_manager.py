@@ -1574,6 +1574,7 @@ class WoTScannerManager:
                         retry_offset = 0
                         retry_data = {}
                         retry_found = False
+                        retry_complete = False
                         while True:
                             retry_result = run_probe(
                                 "late_import_module_namespace_retry",
@@ -1625,6 +1626,7 @@ class WoTScannerManager:
                                 summary["operations"].append("late_import_runtime_class")
                             next_retry_offset = retry_data.get("next_offset")
                             if next_retry_offset is None:
+                                retry_complete = True
                                 break
                             if int(next_retry_offset) <= retry_offset:
                                 retry_data = {
@@ -1635,7 +1637,7 @@ class WoTScannerManager:
                                 retry_found = False
                                 break
                             retry_offset = int(next_retry_offset)
-                        if retry_found and retry_data.get("next_offset") is None:
+                        if retry_found and retry_complete:
                             continue
                         final_data = retry_data or {
                             "reason": "dependency retry did not find module",
