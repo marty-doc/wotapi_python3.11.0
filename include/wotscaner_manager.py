@@ -1410,21 +1410,38 @@ class WoTScannerManager:
                                 summary["pending_modules"])
 
             elif level == LEVELS[4]:
-                run_probe("engine_types", "TypeInventory", "engine-types",
-                          self.repl.engine_type_probe(
-                              max_classes=options.get("max_classes", 1000),
-                              max_members=options.get("max_members", 1000)), 48)
-                run_probe("wot_components", "ComponentTypes",
-                          "wot-component-types", self.repl.wot_component_probe(
-                              max_classes=options.get("max_classes", 1000),
-                              max_members=options.get("max_members", 1000)), 72)
+                # On Continue, reuse successful Level 5 baseline inventories.
+                # Only failed/missing baseline probes are executed again.
+                saved_level5 = {}
+                if (options.get("resume") and self.data_v2 is not None and
+                        hasattr(self.data_v2, "v2_read_resume_checkpoints")):
+                    saved_level5 = self.data_v2.v2_read_resume_checkpoints(level)
+                completed_baselines = {
+                    row.get("qualified_name")
+                    for kind in ("TypeInventory", "ComponentTypes")
+                    for row in saved_level5.get(kind, [])
+                    if (row.get("data") or {}).get("probe_ok", True)
+                }
+                if "engine-types" not in completed_baselines:
+                    run_probe("engine_types", "TypeInventory", "engine-types",
+                              self.repl.engine_type_probe(
+                                  max_classes=options.get("max_classes", 1000),
+                                  max_members=options.get("max_members", 1000)), 48)
+                if "wot-component-types" not in completed_baselines:
+                    run_probe("wot_components", "ComponentTypes",
+                              "wot-component-types", self.repl.wot_component_probe(
+                                  max_classes=options.get("max_classes", 1000),
+                                  max_members=options.get("max_members", 1000)), 72)
                 # Reuse Level 2's exact live class pages to create stable class
                 # entities at the semantic type level, where local AST classes
                 # are stored under the same qualified names.
                 if (self.data_v2 is not None and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
                     saved = self.data_v2.v2_read_resume_checkpoints(LEVELS[1])
-                    seen_runtime_classes = set()
+                    seen_runtime_classes = {
+                        row.get("qualified_name")
+                        for row in saved_level5.get("Class", [])
+                    }
                     for page_row in saved.get("ClassMemberPage", []):
                         page_data = page_row.get("data") or {}
                         target = page_data.get("target")
@@ -1487,7 +1504,26 @@ class WoTScannerManager:
                             break
                         namespace_data = namespace_result.get("data") or {}
                         if not namespace_data.get("found"):
+                            failure_data = {
+                                "operation": "late_import_module_namespace",
+                                "module": module_name,
+                                "offset": namespace_offset,
+                                "reason": namespace_data.get("error") or
+                                          namespace_data.get("reason") or
+                                          "module namespace was not found",
+                                "probe_result": namespace_data,
+                                "retryable": True,
+                            }
+                            self._persist_observation(
+                                level, "FailedProbe",
+                                "late-import-namespace:" + str(module_name),
+                                "late_import_module_namespace_failed",
+                                failure_data, status="failed")
+                            summary["observations"] += 1
+                            summary["records"] += 1
                             summary["failed_probes"] += 1
+                            summary["operations"].append(
+                                "late_import_module_namespace_failed")
                             break
                         for global_row in namespace_data.get("members", []):
                             if not global_row.get("is_class"):
@@ -1521,7 +1557,24 @@ class WoTScannerManager:
                         if next_offset is None:
                             break
                         if int(next_offset) <= namespace_offset:
+                            failure_data = {
+                                "operation": "late_import_module_namespace",
+                                "module": module_name,
+                                "offset": namespace_offset,
+                                "next_offset": next_offset,
+                                "reason": "namespace pagination did not advance",
+                                "retryable": True,
+                            }
+                            self._persist_observation(
+                                level, "FailedProbe",
+                                "late-import-namespace-pagination:" + str(module_name),
+                                "late_import_namespace_pagination_failed",
+                                failure_data, status="failed")
+                            summary["observations"] += 1
+                            summary["records"] += 1
                             summary["failed_probes"] += 1
+                            summary["operations"].append(
+                                "late_import_namespace_pagination_failed")
                             break
                         namespace_offset = int(next_offset)
                 self._emit("scan_progress", level=level, percent=96,
