@@ -1,7 +1,7 @@
 """Bounded, read-only deep probes for the live WoT Python 2.7 REPL.
 
 The host runs Python 3.11; returned source is intentionally Python 2.7 syntax.
-No probe imports an unloaded game module or invokes target attributes/callables.
+Probes avoid broad imports and target callables. The Level 5 module namespace probe imports only its exact requested module when it is absent from sys.modules.
 """
 import json
 import re
@@ -582,7 +582,7 @@ def wot_runtime_links_probe(module_names=None, max_modules=30,
 
 
 def module_namespace_page_probe(module_name, offset=0, limit=200):
-    """Page a loaded module's globals without evaluating descriptors."""
+    """Page a module's globals, importing that exact module if needed."""
     name = _name(module_name)
     offset = max(0, int(offset))
     limit = max(1, min(int(limit), 300))
