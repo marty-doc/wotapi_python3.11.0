@@ -35,3 +35,4 @@ def test_module_namespace_probe_imports_exact_module_when_missing():
     assert "'parent_import_errors': _parent_import_errors" in source
     assert "'import_error': _import_error" in source
     assert "'found': _module is not None" in source
+    compile(source, "<module_namespace_page_probe>", "exec")
