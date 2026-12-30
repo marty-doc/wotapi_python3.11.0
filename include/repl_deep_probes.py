@@ -594,7 +594,7 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "_import_attempted = _module is None\n"
         "if _import_attempted:\n"
         "    try:\n"
-        "        __import__(_name, fromlist=['*'])\n"
+        "        __import__(_name, fromlist=['__name__'])\n"
         "        _module = sys.modules.get(_name)\n"
         "    except Exception as _exc:\n"
         "        _import_error = repr(_exc)\n"
