@@ -1420,7 +1420,7 @@ class WoTScannerManager:
                     row.get("qualified_name")
                     for kind in ("TypeInventory", "ComponentTypes")
                     for row in saved_level5.get(kind, [])
-                    if (row.get("data") or {}).get("probe_ok", True)
+                    if row.get("status") not in ("failed", "unavailable")
                 }
                 if "engine-types" not in completed_baselines:
                     run_probe("engine_types", "TypeInventory", "engine-types",
