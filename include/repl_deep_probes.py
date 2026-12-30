@@ -591,7 +591,8 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "_name = %s\n"
         "_module = sys.modules.get(_name)\n"
         "_import_error = None\n"
-        "if _module is None:\n"
+        "_import_attempted = _module is None\n"
+        "if _import_attempted:\n"
         "    try:\n"
         "        __import__(_name, fromlist=['*'])\n"
         "        _module = sys.modules.get(_name)\n"
@@ -613,7 +614,7 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "        _row['member_count'] = len(getattr(_value, '__dict__', {}))\n"
         "    _rows.append(_row)\n"
         "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
-        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_error is not None or _module is not None, 'import_error': _import_error, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_attempted, 'import_error': _import_error, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (json.dumps(name), offset, offset + limit, offset, offset,
          offset, limit)
 
