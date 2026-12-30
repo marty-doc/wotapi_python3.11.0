@@ -34,7 +34,7 @@
       "last_error": "TimeoutError('WOTDATA RPC timed out: v2_read_resume_checkpoints')",
       "records": 1,
       "status": "PARTIAL",
-      "updated_at": "2026-12-30T17:20:28"
+      "updated_at": "2026-12-30T17:46:47"
     },
     "lvl6_members": {
       "completed_at": null,
@@ -237236,5 +237236,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-30T17:20:28"
+  "updated_at": "2026-12-30T17:46:47"
 }
