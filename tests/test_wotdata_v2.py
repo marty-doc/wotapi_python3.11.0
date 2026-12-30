@@ -90,23 +90,28 @@ def test_resume_checkpoints_keep_evidence_status_and_scope_level(tmp_path):
     manager.close()
 
 
-def test_resume_checkpoints_use_persistent_cache(tmp_path):
+def test_resume_checkpoints_use_persistent_sharded_cache(tmp_path):
     manager = WOTDataV2Manager(make_root(tmp_path))
-    level5 = entity("entity:type:cached", "cached-type")
-    level5["level"] = "lvl5_types"
-    level5["metadata"] = {"observation_type": "TypeInventory"}
-    manager.store_entity(level5)
+    for number in range(2):
+        level5 = entity("entity:type:cached:%s" % number, "cached-type-%s" % number)
+        level5["level"] = "lvl5_types"
+        level5["metadata"] = {"observation_type": "TypeInventory"}
+        manager.store_entity(level5)
 
-    saved = evidence("evidence:cached", level5["id"])
-    saved["level"] = "lvl5_types"
-    saved["data"] = {"type_name": "CachedType"}
-    manager.store_evidence(saved)
+        saved = evidence("evidence:cached:%s" % number, level5["id"])
+        saved["level"] = "lvl5_types"
+        saved["data"] = {"type_name": "CachedType%s" % number}
+        manager.store_evidence(saved)
 
     first = WOTDataV2ScannerWriter(manager)
+    first.CHECKPOINT_CACHE_CHUNK_BYTES = 1
     result = first.read_resume_checkpoints("lvl5_types")
-    assert result["TypeInventory"][0]["data"]["type_name"] == "CachedType"
+    assert len(result["TypeInventory"]) == 2
     cache_path = tmp_path / "scan_runs/resume_checkpoints/lvl5_types.json"
-    assert cache_path.is_file()
+    manifest = json.loads(cache_path.read_text(encoding="utf-8"))
+    assert manifest["schema_version"] == 2
+    assert len(manifest["chunks"]) == 2
+    assert all((tmp_path / item["path"]).is_file() for item in manifest["chunks"])
 
     def unexpected_scan(*args, **kwargs):
         raise AssertionError("persistent checkpoint cache should avoid shard scans")
@@ -114,7 +119,9 @@ def test_resume_checkpoints_use_persistent_cache(tmp_path):
     manager.iter_level_records = unexpected_scan
     second = WOTDataV2ScannerWriter(manager)
     cached = second.read_resume_checkpoints("lvl5_types")
-    assert cached["TypeInventory"][0]["qualified_name"] == "cached-type"
+    assert {row["qualified_name"] for row in cached["TypeInventory"]} == {
+        "cached-type-0", "cached-type-1"
+    }
     manager.close()
 
 
