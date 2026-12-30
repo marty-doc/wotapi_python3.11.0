@@ -1488,6 +1488,11 @@ class WoTScannerManager:
                         page_data = page_row.get("data") or {}
                         if page_data.get("found") and page_data.get("next_offset") is None:
                             completed_late_modules.add(page_data.get("module"))
+
+                # First pass: inspect each candidate once; defer failures until
+                # the dependency-aware retry decision has been made.
+                late_import_failures = []
+                successful_module_roots = set()
                 for module_name in late_import_modules:
                     if module_name in completed_late_modules:
                         continue
@@ -1502,34 +1507,18 @@ class WoTScannerManager:
                                 options.get("namespace_page_size", 200)),
                             82)
                         if not namespace_result.get("ok"):
+                            late_import_failures.append((module_name, {
+                                "reason": namespace_result.get("error", "REPL probe failed"),
+                                "probe_result": namespace_result,
+                                "failure_category": "repl_probe_failed",
+                                "retryable": False,
+                            }))
                             break
                         namespace_data = namespace_result.get("data") or {}
                         if not namespace_data.get("found"):
-                            failure_data = {
-                                "operation": "late_import_module_namespace",
-                                "module": module_name,
-                                "offset": namespace_offset,
-                                "reason": namespace_data.get("import_error") or
-                                          namespace_data.get("error") or
-                                          namespace_data.get("reason") or
-                                          "module namespace was not found",
-                                "import_attempted": namespace_data.get("import_attempted"),
-                                "import_error": namespace_data.get("import_error"),
-                                "probe_result": namespace_data,
-                                "failure_category": "module_import_failed" if namespace_data.get("import_error") else "module_not_found",
-                                "retryable": True,
-                            }
-                            self._persist_observation(
-                                level, "FailedProbe",
-                                "late-import-namespace:" + str(module_name),
-                                "late_import_module_namespace_failed",
-                                failure_data, status="failed")
-                            summary["observations"] += 1
-                            summary["records"] += 1
-                            summary["failed_probes"] += 1
-                            summary["operations"].append(
-                                "late_import_module_namespace_failed")
+                            late_import_failures.append((module_name, namespace_data))
                             break
+                        successful_module_roots.add(str(module_name).split(".", 1)[0])
                         for global_row in namespace_data.get("members", []):
                             if not global_row.get("is_class"):
                                 continue
@@ -1562,26 +1551,99 @@ class WoTScannerManager:
                         if next_offset is None:
                             break
                         if int(next_offset) <= namespace_offset:
-                            failure_data = {
-                                "operation": "late_import_module_namespace",
-                                "module": module_name,
-                                "offset": namespace_offset,
-                                "next_offset": next_offset,
+                            late_import_failures.append((module_name, {
                                 "reason": "namespace pagination did not advance",
-                                "retryable": True,
-                            }
-                            self._persist_observation(
-                                level, "FailedProbe",
-                                "late-import-namespace-pagination:" + str(module_name),
-                                "late_import_namespace_pagination_failed",
-                                failure_data, status="failed")
-                            summary["observations"] += 1
-                            summary["records"] += 1
-                            summary["failed_probes"] += 1
-                            summary["operations"].append(
-                                "late_import_namespace_pagination_failed")
+                                "next_offset": next_offset,
+                                "failure_category": "pagination_not_advancing",
+                                "retryable": False,
+                            }))
                             break
                         namespace_offset = int(next_offset)
+
+                # Retry only when a dependency named by the failed ImportError
+                # became available during the first pass. No blind retry loop.
+                for module_name, failed_data in late_import_failures:
+                    missing_dependency = failed_data.get("missing_dependency")
+                    retryable_now = bool(
+                        missing_dependency and
+                        str(missing_dependency).split(".", 1)[0]
+                        in successful_module_roots)
+                    final_data = failed_data
+                    if retryable_now:
+                        retry_result = run_probe(
+                            "late_import_module_namespace_retry",
+                            "LateImportModuleNamespacePage",
+                            module_name + "::globals::000000",
+                            self.repl.module_namespace_page_probe(
+                                module_name, 0,
+                                options.get("namespace_page_size", 200)),
+                            90)
+                        retry_data = retry_result.get("data") or {}
+                        if retry_result.get("ok") and retry_data.get("found"):
+                            for global_row in retry_data.get("members", []):
+                                if not global_row.get("is_class"):
+                                    continue
+                                class_module = global_row.get("class_module") or module_name
+                                class_name = global_row.get("class_name") or global_row.get("name")
+                                if not class_name:
+                                    continue
+                                qualified_class = str(class_module) + "." + str(class_name)
+                                self._persist_observation(
+                                    level, "Class", qualified_class,
+                                    "late_import_runtime_class",
+                                    {
+                                        "qualified_name": qualified_class,
+                                        "module": str(class_module),
+                                        "name": str(class_name),
+                                        "lookup_module": module_name,
+                                        "lookup_name": global_row.get("name"),
+                                        "class_type": global_row.get("type"),
+                                        "bases": global_row.get("bases", []),
+                                        "mro": global_row.get("mro", []),
+                                        "total_members": global_row.get("member_count"),
+                                        "runtime_confirmed": True,
+                                        "late_import": True,
+                                        "dependency_retry": True,
+                                        "source_level": LEVELS[3],
+                                    })
+                                summary["observations"] += 1
+                                summary["records"] += 1
+                                summary["operations"].append("late_import_runtime_class")
+                            continue
+                        final_data = retry_data or {
+                            "reason": retry_result.get("error", "dependency retry failed"),
+                            "probe_result": retry_result,
+                        }
+                    failure_data = {
+                        "operation": "late_import_module_namespace",
+                        "module": module_name,
+                        "offset": 0,
+                        "reason": final_data.get("import_error") or
+                                  final_data.get("reason") or
+                                  final_data.get("error") or
+                                  "module namespace was not found",
+                        "import_attempted": final_data.get("import_attempted"),
+                        "import_error": final_data.get("import_error"),
+                        "missing_dependency": final_data.get("missing_dependency"),
+                        "parent_imports": final_data.get("parent_imports", []),
+                        "parent_import_errors": final_data.get("parent_import_errors", []),
+                        "probe_result": final_data,
+                        "failure_category": (
+                            "missing_dependency" if final_data.get("missing_dependency")
+                            else final_data.get("failure_category", "module_not_found")),
+                        "retryable": bool(final_data.get("missing_dependency")),
+                        "retry_attempted": retryable_now,
+                    }
+                    self._persist_observation(
+                        level, "FailedProbe",
+                        "late-import-namespace:" + str(module_name),
+                        "late_import_module_namespace_failed",
+                        failure_data, status="failed")
+                    summary["observations"] += 1
+                    summary["records"] += 1
+                    summary["failed_probes"] += 1
+                    summary["operations"].append(
+                        "late_import_module_namespace_failed")
                 self._emit("scan_progress", level=level, percent=96,
                            message="Runtime class identities reconciled")
 
