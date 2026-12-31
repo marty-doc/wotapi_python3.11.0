@@ -17,6 +17,12 @@ def _unwrap_exec(source):
     return ast.literal_eval(call.args[0])
 
 
+def test_loaded_modules_probe_excludes_none_sentinels():
+    source = REPLTools().loaded_modules_probe()
+
+    assert "if mod is None: continue" in source
+
+
 def test_scan_module_probe_builds_with_import_enabled():
     source = REPLTools().scan_module_probe(
         "example_module", import_if_needed=True)
@@ -28,6 +34,7 @@ def test_scan_module_probe_builds_with_import_enabled():
     assert "sys_modules_entry_present = name in sys.modules" in source
     assert "sys_modules_entry_is_none = sys_modules_entry_present and sys.modules.get(name) is None" in source
     assert "was_loaded = sys_modules_entry_present and not sys_modules_entry_is_none" in source
+    assert "if sys.modules.get(module_name) is not None" in source
 
 
 def test_scan_module_probe_builds_with_import_disabled():
