@@ -613,6 +613,10 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "    except Exception as _exc:\n"
         "        _import_error = repr(_exc)\n"
         "_missing_dependency = None\n"
+        "_dependency_available = False\n"
+        "if _import_error and 'No module named ' in _import_error:\n"
+        "    _dependency_root = _import_error.split('No module named ', 1)[1].split(\"'\", 1)[0].split('\"', 1)[0].split(',', 1)[0].strip().split('.', 1)[0]\n"
+        "    _dependency_available = (_dependency_root in sys.builtin_module_names or any(_key == _dependency_root or _key.startswith(_dependency_root + '.') for _key in sys.modules.keys()))\n"
         "if _import_error and 'No module named ' in _import_error:\n"
         "    _missing_dependency = _import_error.split('No module named ', 1)[1].split(\"'\", 1)[0].split('\"', 1)[0].split(',', 1)[0].strip()\n"
         "_ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
@@ -631,7 +635,7 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "        _row['member_count'] = len(getattr(_value, '__dict__', {}))\n"
         "    _rows.append(_row)\n"
         "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
-        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_attempted, 'import_error': _import_error, 'missing_dependency': _missing_dependency, 'parent_imports': _parent_imports, 'parent_import_errors': _parent_import_errors, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_attempted, 'import_error': _import_error, 'missing_dependency': _missing_dependency, 'dependency_available': _dependency_available, 'parent_imports': _parent_imports, 'parent_import_errors': _parent_import_errors, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (json.dumps(name), offset, offset + limit, offset, offset,
          offset, limit)
 
