@@ -1,5 +1,5 @@
 {
-  "active_level": "lvl5_types",
+  "active_level": "lvl6_members",
   "levels": {
     "lvl1_architecture": {
       "completed_at": "2026-12-27T21:32:52",
@@ -30,17 +30,17 @@
       "updated_at": "2026-12-30T11:44:46"
     },
     "lvl5_types": {
-      "completed_at": null,
-      "last_error": "Level is partial: 48 failed probe(s), 0 persistence error(s), 0 pending module(s).",
+      "completed_at": "2026-12-31T15:02:52",
+      "last_error": null,
       "records": 0,
-      "status": "PARTIAL",
-      "updated_at": "2026-12-31T14:49:19"
+      "status": "COMPLETE",
+      "updated_at": "2026-12-31T15:02:52"
     },
     "lvl6_members": {
       "completed_at": null,
       "last_error": null,
       "records": 0,
-      "status": "LOCKED"
+      "status": "READY"
     },
     "lvl7_objects": {
       "completed_at": null,
@@ -237236,5 +237236,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-31T14:49:19"
+  "updated_at": "2026-12-31T15:02:52"
 }
