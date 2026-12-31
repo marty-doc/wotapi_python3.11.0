@@ -1485,6 +1485,7 @@ class WoTScannerManager:
                             if module_name and module_name not in late_import_modules:
                                 late_import_modules.append(str(module_name))
                 completed_late_modules = set()
+                terminal_late_import_failures = set()
                 if (options.get("resume") and self.data_v2 is not None and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
                     saved_pages = self.data_v2.v2_read_resume_checkpoints(LEVELS[4])
@@ -1492,13 +1493,26 @@ class WoTScannerManager:
                         page_data = page_row.get("data") or {}
                         if page_data.get("found") and page_data.get("next_offset") is None:
                             completed_late_modules.add(page_data.get("module"))
+                    # Continue must not repeat a known terminal failure or an
+                    # already-attempted dependency retry indefinitely. Scan lvl
+                    # is the explicit full refresh that re-evaluates these.
+                    for failure_row in saved_pages.get("FailedProbe", []):
+                        failure_data = failure_row.get("data") or {}
+                        if (failure_data.get("operation") ==
+                                "late_import_module_namespace" and
+                                (failure_data.get("terminal_dependency") or
+                                 failure_data.get("retry_attempted"))):
+                            failed_module = failure_data.get("module")
+                            if failed_module:
+                                terminal_late_import_failures.add(str(failed_module))
 
                 # First pass: inspect each candidate once; defer failures until
                 # the dependency-aware retry decision has been made.
                 late_import_failures = []
                 successful_module_roots = set()
                 for module_name in late_import_modules:
-                    if module_name in completed_late_modules:
+                    if (module_name in completed_late_modules or
+                            module_name in terminal_late_import_failures):
                         continue
                     namespace_offset = 0
                     while True:
