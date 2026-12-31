@@ -8,6 +8,7 @@ import re
 import threading
 import time
 import uuid
+from .repl_deep_probes import module_import_context_probe
 
 
 OUTPUT_MARKER = "WOTSCAN_JSON:"
@@ -536,6 +537,12 @@ class REPLTools:
         return self._probe(wot_runtime_links_probe(
             module_names, max_modules, max_classes, max_members,
             max_globals, max_items))
+
+
+    def module_import_context_probe(self, module_names, max_source_chars=12000):
+        """Inspect source imports for failed modules without importing them."""
+        names = [self.validate_name(name) for name in module_names]
+        return self._probe(module_import_context_probe(names, max_source_chars))
 
     def module_namespace_page_probe(self, module_name, offset=0, limit=200):
         from .repl_deep_probes import module_namespace_page_probe
