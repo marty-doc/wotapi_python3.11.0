@@ -11,10 +11,26 @@ class ScannerStateError(RuntimeError):
     pass
 
 
-def _level5_resume_module_sets(saved_pages):
-    """Return completed and terminally failed module names from Level 5 pages."""
+def _level4_module_record_is_runtime_module(module_data):
+    """Reject sys.modules None-sentinels misreported as loaded modules."""
+    if not isinstance(module_data, dict) or not module_data.get("import_ok"):
+        return False
+    if (module_data.get("was_loaded") and
+            not module_data.get("file") and
+            not module_data.get("path") and
+            module_data.get("loader") in (None, "None", "NoneType")):
+        return False
+    return True
+
+
+def _level5_resume_module_sets(saved_pages, eligible_modules=None):
+    """Return completed and failed Level 5 pages for real Level 4 modules only."""
     completed = set()
     failed = set()
+    eligible = (
+        set(str(name) for name in eligible_modules)
+        if eligible_modules is not None else None
+    )
     if not isinstance(saved_pages, dict):
         return completed, failed
     for row in saved_pages.get("LateImportModuleNamespacePage", []):
@@ -26,12 +42,15 @@ def _level5_resume_module_sets(saved_pages):
         module_name = data.get("module")
         if not module_name:
             continue
+        module_name = str(module_name)
+        if eligible is not None and module_name not in eligible:
+            continue
         status = row.get("status")
         if (status == "inspected" and data.get("found") and
                 data.get("next_offset") is None):
-            completed.add(str(module_name))
+            completed.add(module_name)
         elif status == "failed" or not data.get("found"):
-            failed.add(str(module_name))
+            failed.add(module_name)
     return completed, failed
 
 
@@ -1511,6 +1530,10 @@ class WoTScannerManager:
                                 ("unloaded", "dependency_loaded") and
                                 module_data.get("import_ok")):
                             module_name = module_data.get("name")
+                            if not _level4_module_record_is_runtime_module(module_data):
+                                summary["skipped_non_module_candidates"] = (
+                                    summary.get("skipped_non_module_candidates", 0) + 1)
+                                continue
                             if module_name and module_name not in late_import_modules:
                                 late_import_modules.append(str(module_name))
                 completed_late_modules = set()
@@ -1520,7 +1543,7 @@ class WoTScannerManager:
                     saved_pages = self.data_v2.v2_read_resume_checkpoints(LEVELS[4])
                     (completed_late_modules,
                      terminal_late_import_failures) = _level5_resume_module_sets(
-                         saved_pages)
+                         saved_pages, eligible_modules=late_import_modules)
                 # Continue keeps terminal failures visible and diagnoses their
                 # import context without importing the failed targets again.
                 summary["failed_probes"] += len(terminal_late_import_failures)
