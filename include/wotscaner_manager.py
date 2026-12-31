@@ -1594,7 +1594,14 @@ class WoTScannerManager:
                                 self.repl.module_namespace_page_probe(
                                     module_name, retry_offset,
                                     options.get("namespace_page_size", 200)),
-                                90)
+                                90,
+                                status_override=lambda result: (
+                                    "inspected"
+                                    if result.get("ok") and
+                                    isinstance(result.get("data"), dict) and
+                                    result["data"].get("found") and
+                                    not result["data"].get("import_error")
+                                    else "failed"))
                             if not retry_result.get("ok"):
                                 retry_probe_failure_counted = True
                                 retry_data = {
