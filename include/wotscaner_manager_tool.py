@@ -153,7 +153,8 @@ class REPLTools:
             "items = []\n"
             "for name in sorted(sys.modules.keys()):\n"
             "    mod = sys.modules.get(name)\n"
-            "    namespace = getattr(mod, '__dict__', {}) if mod is not None else {}\n"
+            "    if mod is None: continue\n"
+            "    namespace = getattr(mod, '__dict__', {})\n"
             "    items.append({'name': name, 'file': namespace.get('__file__'), "
             "'package': namespace.get('__package__'), "
             "'path': list(namespace.get('__path__', [])) "
@@ -922,7 +923,7 @@ class REPLTools:
             "    result['import_error'] = repr(exc)\n"
             "    result['traceback'] = traceback.format_exc()\n"
             "    result['import_ok'] = False\n"
-            "result['newly_loaded_modules'] = sorted(list(set(sys.modules.keys()) - before))\n"
+            "result['newly_loaded_modules'] = sorted([module_name for module_name in set(sys.modules.keys()) - before if sys.modules.get(module_name) is not None])\n"
             "_wot_result['data'] = result\n"
             % (name, "True" if import_if_needed else "False",
                "True" if import_if_needed else "False",
