@@ -62,7 +62,7 @@ def test_module_namespace_probe_imports_exact_module_when_missing():
     compile(payload, "<module_namespace_page_probe>", "exec")
 
 
-def test_module_import_context_probe_does_not_import_targets():
+def test_module_import_context_probe_uses_resmgr_without_importing_targets():
     source = REPLTools().module_import_context_probe([
         "gui.customization.processors.CurrentVehicle",
         "gui.impl.gen.view_models.views.lobby.customization.customization_cart.frameworks",
@@ -77,19 +77,12 @@ def test_module_import_context_probe_does_not_import_targets():
     )
     payload = ast.literal_eval(nested_exec.args[0])
 
-    assert "import sys, imp, re" in payload
-    assert "imp.find_module(_parts[-1], _path)" in payload
+    assert "sys.modules.get('ResMgr')" in payload
+    assert "_res.isFile(_candidate)" in payload
+    assert "_res.openSection(_candidate)" in payload
+    assert "_section.asString()" in payload
+    assert "ResMgr.DataSection.asString" in payload
     assert "importlib.import_module" not in payload
-    assert "'source_path': None" in payload
-    assert "_file.read(12000)" in payload
-    assert "_stripped.startswith('import ')" in payload
-    assert "_stripped.startswith('from ')" in payload
-    compile(payload, "<module_import_context_probe>", "exec")
-    assert "import imp" in payload
-    assert "imp.find_module(_parts[-1], _path)" in payload
-    assert "importlib.import_module" not in payload
-    assert "'source_path': None" in payload
-    assert "_file.read(12000)" in payload
-    assert "_stripped.startswith('import ')" in payload
-    assert "_stripped.startswith('from ')" in payload
+    assert "__import__(_name" not in payload
+    assert "source_candidates_checked" in payload
     compile(payload, "<module_import_context_probe>", "exec")
