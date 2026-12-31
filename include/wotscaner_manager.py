@@ -1620,6 +1620,8 @@ class WoTScannerManager:
                         "missing_dependency": failed_data.get("missing_dependency"),
                         "dependency_available": failed_data.get("dependency_available", False),
                         "import_failure_kind": import_failure_kind,
+                        "import_resolution_hint": failed_data.get(
+                            "import_resolution_hint"),
                         "package_context": failed_data.get("package_context"),
                         "parent_imports": failed_data.get("parent_imports", []),
                         "parent_import_errors": failed_data.get("parent_import_errors", []),
