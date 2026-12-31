@@ -77,15 +77,7 @@ def test_module_import_context_probe_uses_resmgr_without_importing_targets():
         "gui.customization.processors.CurrentVehicle",
         "gui.impl.gen.view_models.views.lobby.customization.customization_cart.frameworks",
     ])
-    outer_payload = _unwrap_exec(source)
-    outer_tree = ast.parse(outer_payload)
-    nested_exec = next(
-        node for node in ast.walk(outer_tree)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "exec"
-    )
-    payload = ast.literal_eval(nested_exec.args[0])
+    payload = _unwrap_exec(source)
 
     assert "sys.modules.get('ResMgr')" in payload
     assert "_res.isFile(_candidate)" in payload
