@@ -67,8 +67,24 @@ def test_module_import_context_probe_does_not_import_targets():
         "gui.customization.processors.CurrentVehicle",
         "gui.impl.gen.view_models.views.lobby.customization.customization_cart.frameworks",
     ])
-    payload = _unwrap_exec(source)
+    outer_payload = _unwrap_exec(source)
+    outer_tree = ast.parse(outer_payload)
+    nested_exec = next(
+        node for node in ast.walk(outer_tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "exec"
+    )
+    payload = ast.literal_eval(nested_exec.args[0])
 
+    assert "import sys, imp, re" in payload
+    assert "imp.find_module(_parts[-1], _path)" in payload
+    assert "importlib.import_module" not in payload
+    assert "'source_path': None" in payload
+    assert "_file.read(12000)" in payload
+    assert "_stripped.startswith('import ')" in payload
+    assert "_stripped.startswith('from ')" in payload
+    compile(payload, "<module_import_context_probe>", "exec")
     assert "import imp" in payload
     assert "imp.find_module(_parts[-1], _path)" in payload
     assert "importlib.import_module" not in payload
