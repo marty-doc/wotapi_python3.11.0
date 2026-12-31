@@ -47,6 +47,9 @@ def test_module_namespace_probe_imports_exact_module_when_missing():
     assert "_parent_imports = []" in payload
     assert "__import__(_parent, fromlist=['__name__'])" in payload
     assert "'missing_dependency': _missing_dependency" in payload
+    assert "_dependency_available = False" in payload
+    assert "sys.builtin_module_names" in payload
+    assert "'dependency_available': _dependency_available" in payload
     assert "'parent_import_errors': _parent_import_errors" in payload
     assert "'import_error': _import_error" in payload
     assert "'found': _module is not None" in payload
