@@ -34,7 +34,7 @@
       "last_error": "Level is partial: 48 failed probe(s), 0 persistence error(s), 0 pending module(s).",
       "records": 96,
       "status": "PARTIAL",
-      "updated_at": "2026-12-30T22:14:28"
+      "updated_at": "2026-12-30T22:27:28"
     },
     "lvl6_members": {
       "completed_at": null,
@@ -237236,5 +237236,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-30T22:14:28"
+  "updated_at": "2026-12-30T22:27:28"
 }
