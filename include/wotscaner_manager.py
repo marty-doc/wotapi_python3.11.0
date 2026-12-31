@@ -27,7 +27,8 @@ def _level5_resume_module_sets(saved_pages):
         if not module_name:
             continue
         status = row.get("status")
-        if status == "inspected" and data.get("found") and data.get("next_offset") is None:
+        if (status == "inspected" and data.get("found") and
+                data.get("next_offset") is None):
             completed.add(str(module_name))
         elif status == "failed" or not data.get("found"):
             failed.add(str(module_name))
@@ -1522,7 +1523,6 @@ class WoTScannerManager:
                 # First pass: inspect each candidate once; defer failures until
                 # the dependency-aware retry decision has been made.
                 late_import_failures = []
-                successful_module_roots = set()
                 for module_name in late_import_modules:
                     if (module_name in completed_late_modules or
                             module_name in terminal_late_import_failures):
@@ -1556,7 +1556,6 @@ class WoTScannerManager:
                         if not namespace_data.get("found"):
                             late_import_failures.append((module_name, namespace_data))
                             break
-                        successful_module_roots.add(str(module_name).split(".", 1)[0])
                         for global_row in namespace_data.get("members", []):
                             if not global_row.get("is_class"):
                                 continue
