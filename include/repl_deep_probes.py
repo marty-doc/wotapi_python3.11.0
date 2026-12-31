@@ -654,7 +654,7 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
 
 
 def module_import_context_probe(module_names, max_source_chars=12000):
-    """Inspect failed-module source through BigWorld ResMgr without importing it."""
+    """Inspect failed-module resources and package directories without importing targets."""
     names = [_name(value) for value in module_names]
     max_source_chars = max(1000, min(int(max_source_chars), 30000))
     return (
@@ -668,7 +668,7 @@ def module_import_context_probe(module_names, max_source_chars=12000):
         "    _parent_name = '.'.join(_parts[:-1])\n"
         "    _parent = sys.modules.get(_parent_name)\n"
         "    _paths = getattr(_parent, '__path__', None) if _parent is not None else None\n"
-        "    _row = {'module': _name, 'parent': _parent_name, 'parent_loaded': _parent is not None, 'parent_path': list(_paths) if _paths is not None else None, 'resmgr_available': _res is not None, 'candidates': [], 'located': False, 'source_read': False, 'source_path': None, 'source_reader': None, 'imports': [], 'error': None}\n"
+        "    _row = {'module': _name, 'parent': _parent_name, 'parent_loaded': _parent is not None, 'parent_path': list(_paths) if _paths is not None else None, 'parent_file': getattr(_parent, '__file__', None) if _parent is not None else None, 'parent_loader': type(getattr(_parent, '__loader__', None)).__name__ if _parent is not None else None, 'resmgr_available': _res is not None, 'candidates': [], 'directories': [], 'known_file_checks': [], 'located': False, 'source_read': False, 'source_path': None, 'source_reader': None, 'imports': [], 'error': None}\n"
         "    _search_paths = []\n"
         "    if _paths is not None:\n"
         "        for _path in list(_paths):\n"
@@ -676,10 +676,38 @@ def module_import_context_probe(module_names, max_source_chars=12000):
         "    if not _search_paths:\n"
         "        _row['error'] = 'parent package is not loaded or has no __path__'\n"
         "    else:\n"
+        "        _known = []\n"
+        "        for _loaded_name, _loaded_module in list(sys.modules.items()):\n"
+        "            if _loaded_name == _parent_name or _loaded_name.startswith(_parent_name + '.'):\n"
+        "                _loaded_file = getattr(_loaded_module, '__file__', None)\n"
+        "                if _loaded_file and _loaded_file not in _known: _known.append(_loaded_file)\n"
+        "            if len(_known) >= 5: break\n"
+        "        for _known_file in _known:\n"
+        "            _check = {'path': str(_known_file)}\n"
+        "            if _res is not None:\n"
+        "                try: _check['resmgr_is_file'] = bool(_res.isFile(_known_file))\n"
+        "                except Exception as _exc: _check['error'] = repr(_exc)\n"
+        "            _row['known_file_checks'].append(_check)\n"
         "        for _base in _search_paths:\n"
         "            _base_text = str(_base).replace('\\\\', '/').rstrip('/')\n"
-        "            for _suffix in ('.py', '.pyc', '.pyo'):\n"
-        "                _candidate = _base_text + '/' + _parts[-1] + _suffix\n"
+        "            _dir_row = {'path': _base_text, 'is_dir': None, 'keys': [], 'error': None}\n"
+        "            if _res is not None:\n"
+        "                if hasattr(_res, 'isDir'):\n"
+        "                    try: _dir_row['is_dir'] = bool(_res.isDir(_base_text))\n"
+        "                    except Exception as _exc: _dir_row['error'] = 'ResMgr.isDir: ' + repr(_exc)\n"
+        "                try:\n"
+        "                    _dir_section = _res.openSection(_base_text)\n"
+        "                    if _dir_section is not None and hasattr(_dir_section, 'keys'):\n"
+        "                        _dir_row['keys'] = [str(_key) for _key in _dir_section.keys()][:300]\n"
+        "                except Exception as _exc: _dir_row['error'] = (_dir_row['error'] or '') + ' ResMgr.openSection(dir): ' + repr(_exc)\n"
+        "            _row['directories'].append(_dir_row)\n"
+        "            _module_base = _base_text + '/' + _parts[-1]\n"
+        "            _file_paths = []\n"
+        "            for _root in (_module_base, _module_base.replace('scripts/client/', '', 1) if _module_base.startswith('scripts/client/') else 'scripts/client/' + _module_base):\n"
+        "                for _suffix in ('.py', '.pyc', '.pyo'):\n"
+        "                    _candidate = _root + _suffix\n"
+        "                    if _candidate not in _file_paths: _file_paths.append(_candidate)\n"
+        "            for _candidate in _file_paths:\n"
         "                _exists = None\n"
         "                if _res is not None:\n"
         "                    try: _exists = bool(_res.isFile(_candidate))\n"
@@ -718,9 +746,8 @@ def module_import_context_probe(module_names, max_source_chars=12000):
         "            if _row['source_read']: break\n"
         "    _row['source_candidates_checked'] = len(_row['candidates'])\n"
         "    _rows.append(_row)\n"
-        "_wot_result['data'] = {'modules': _rows, 'count': len(_rows), 'resmgr_available': _res is not None, 'method': 'ResMgr.isFile + DataSection.asString; filesystem fallback only'}\n"
+        "_wot_result['data'] = {'modules': _rows, 'count': len(_rows), 'resmgr_available': _res is not None, 'method': 'ResMgr directory listing + known __file__ calibration + file and package candidates'}\n"
     ) % (json.dumps(names), max_source_chars)
-
 
 def namespace_page_probe(qualified_name, offset=0, limit=200):
     """Read a page of a loaded module/class namespace without evaluating members."""
