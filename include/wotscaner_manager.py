@@ -164,7 +164,12 @@ class WoTScannerManager:
                 entry["status"] = status or self.level_states.get(level, "LOCKED")
                 entry["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
                 if records is not None:
-                    entry["records"] = int(records)
+                    # A resume pass can legitimately emit zero new records
+                    # when all pages are already checkpointed. Keep the
+                    # previously persisted level count in that case.
+                    record_count = int(records)
+                    if record_count > 0 or not entry.get("records"):
+                        entry["records"] = record_count
                 if status == "COMPLETE":
                     entry["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
                     entry["last_error"] = None
