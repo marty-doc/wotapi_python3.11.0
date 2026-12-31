@@ -1521,9 +1521,26 @@ class WoTScannerManager:
                     (completed_late_modules,
                      terminal_late_import_failures) = _level5_resume_module_sets(
                          saved_pages)
-                # Continue keeps terminal failures visible but does not retry them.
-                # Scan lvl 5 is the explicit re-evaluation path after client changes.
+                # Continue keeps terminal failures visible and diagnoses their
+                # import context without importing the failed targets again.
                 summary["failed_probes"] += len(terminal_late_import_failures)
+                if terminal_late_import_failures:
+                    try:
+                        _context_result = self.repl.run_probe(
+                            self.repl.module_import_context_probe(
+                                sorted(terminal_late_import_failures)))
+                        summary["import_context_diagnostics"] = (
+                            _context_result.get("data")
+                            if _context_result.get("ok") else {
+                                "error": _context_result.get("error", "diagnostic probe failed")
+                            })
+                        summary["operations"].append(
+                            "late_import_context_diagnostics")
+                    except Exception as _context_exc:
+                        summary["import_context_diagnostics"] = {
+                            "error": repr(_context_exc)}
+                        self.logger.exception(
+                            "Level 5 import-context diagnostics failed")
 
                 # First pass: inspect each not-yet-classified candidate once.
                 late_import_failures = []
