@@ -764,7 +764,8 @@ class WoTScannerManager:
                    "failed_probes": 0, "persistence_errors": 0,
                    "operations": [], "complete": False}
 
-        def save_result(operation, record_type, name, result):
+        def save_result(operation, record_type, name, result,
+                        status_override=None):
             ok = bool(result.get("ok"))
             data = result.get("data")
             if not isinstance(data, dict):
@@ -775,16 +776,17 @@ class WoTScannerManager:
                     "traceback": result.get("traceback"),
                     "result": data,
                 }
+            status = status_override or ("inspected" if ok else "failed")
             self._persist_observation(
-                level, record_type, name, operation, data,
-                status="inspected" if ok else "failed")
+                level, record_type, name, operation, data, status=status)
             summary["observations"] += 1
             summary["records"] += 1
             if not ok:
                 summary["failed_probes"] += 1
             summary["operations"].append(operation)
 
-        def run_probe(operation, record_type, name, source, percent):
+        def run_probe(operation, record_type, name, source, percent,
+                      status_override=None):
             # REPLTools probe builders are not fully uniform: most return
             # generated Python source, while capabilities_probe() already
             # executes and returns a decoded result dictionary.
@@ -796,7 +798,9 @@ class WoTScannerManager:
                 raise ScannerStateError(
                     "%s returned an invalid probe result: %s" %
                     (operation, type(result).__name__))
-            save_result(operation, record_type, name, result)
+            save_result(operation, record_type, name, result,
+                        status_override=status_override(result)
+                        if callable(status_override) else status_override)
             self._emit("scan_progress", level=level, percent=percent,
                        message=operation)
             return result
@@ -1505,7 +1509,14 @@ class WoTScannerManager:
                             self.repl.module_namespace_page_probe(
                                 module_name, namespace_offset,
                                 options.get("namespace_page_size", 200)),
-                            82)
+                            82,
+                            status_override=lambda result: (
+                                "inspected"
+                                if result.get("ok") and
+                                isinstance(result.get("data"), dict) and
+                                result["data"].get("found") and
+                                not result["data"].get("import_error")
+                                else "failed"))
                         if not namespace_result.get("ok"):
                             late_import_failures.append((module_name, {
                                 "reason": namespace_result.get("error", "REPL probe failed"),
@@ -1639,9 +1650,13 @@ class WoTScannerManager:
                             retry_offset = int(next_retry_offset)
                         if retry_found and retry_complete:
                             continue
-                        final_data = retry_data or {
-                            "reason": "dependency retry did not find module",
-                        }
+                        if retry_data:
+                            final_data = dict(failed_data)
+                            final_data.update(retry_data)
+                        else:
+                            final_data = dict(failed_data)
+                            final_data["reason"] = (
+                                "dependency retry did not find module")
                     failure_data = {
                         "operation": "late_import_module_namespace",
                         "module": module_name,
@@ -1659,7 +1674,10 @@ class WoTScannerManager:
                         "failure_category": (
                             "missing_dependency" if final_data.get("missing_dependency")
                             else final_data.get("failure_category", "module_not_found")),
-                        "retryable": bool(final_data.get("missing_dependency")),
+                        "retryable": bool(retryable_now),
+                        "terminal_dependency": bool(
+                            final_data.get("missing_dependency") and
+                            not retryable_now),
                         "retry_attempted": retryable_now,
                     }
                     self._persist_observation(
