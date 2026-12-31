@@ -290,3 +290,30 @@ def test_progress_persists_downstream_invalidation(tmp_path):
     assert saved["levels"]["lvl4_modules"]["status"] == "READY"
     assert saved["levels"]["lvl5_types"]["status"] == "LOCKED"
     database.close()
+
+
+def test_noop_continue_preserves_existing_level_record_count(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    writer.write_progress({
+        "schema_version": 1,
+        "levels": {
+            "lvl1_architecture": {"status": "COMPLETE", "records": 7},
+            "lvl2_components": {"status": "COMPLETE", "records": 12},
+            "lvl3_packages": {"status": "COMPLETE", "records": 7},
+            "lvl4_modules": {"status": "COMPLETE", "records": 7},
+            "lvl5_types": {"status": "PARTIAL", "records": 144},
+        },
+    })
+    scanner = WoTScannerManager(
+        repl_tools=FakeREPL(),
+        data_v2_manager=WriterProxy(writer),
+    )
+
+    scanner._persist_progress(
+        "lvl5_types", "PARTIAL", records=0,
+        error="Level is partial: 48 failed probes",
+    )
+
+    assert writer.read_progress()["levels"]["lvl5_types"]["records"] == 144
+    database.close()
