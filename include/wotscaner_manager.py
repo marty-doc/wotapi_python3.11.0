@@ -1520,8 +1520,7 @@ class WoTScannerManager:
                 # Scan lvl 5 is the explicit re-evaluation path after client changes.
                 summary["failed_probes"] += len(terminal_late_import_failures)
 
-                # First pass: inspect each candidate once; defer failures until
-                # the dependency-aware retry decision has been made.
+                # First pass: inspect each not-yet-classified candidate once.
                 late_import_failures = []
                 for module_name in late_import_modules:
                     if (module_name in completed_late_modules or
