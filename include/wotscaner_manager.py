@@ -1576,9 +1576,10 @@ class WoTScannerManager:
                 for module_name, failed_data in late_import_failures:
                     missing_dependency = failed_data.get("missing_dependency")
                     retryable_now = bool(
-                        missing_dependency and
-                        str(missing_dependency).split(".", 1)[0]
-                        in successful_module_roots)
+                        missing_dependency and (
+                            failed_data.get("dependency_available") or
+                            str(missing_dependency).split(".", 1)[0]
+                            in successful_module_roots))
                     final_data = failed_data
                     retry_probe_failure_counted = False
                     if retryable_now:
@@ -1675,6 +1676,7 @@ class WoTScannerManager:
                         "import_attempted": final_data.get("import_attempted"),
                         "import_error": final_data.get("import_error"),
                         "missing_dependency": final_data.get("missing_dependency"),
+                        "dependency_available": final_data.get("dependency_available", False),
                         "parent_imports": final_data.get("parent_imports", []),
                         "parent_import_errors": final_data.get("parent_import_errors", []),
                         "probe_result": final_data,
