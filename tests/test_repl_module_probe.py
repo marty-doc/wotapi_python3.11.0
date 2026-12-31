@@ -82,6 +82,11 @@ def test_module_import_context_probe_uses_resmgr_without_importing_targets():
     assert "_res.openSection(_candidate)" in payload
     assert "_section.asString()" in payload
     assert "ResMgr.DataSection.asString" in payload
+    assert "_res.isDir(_base_text)" in payload
+    assert "_dir_section.keys()" in payload
+    assert "known_file_checks" in payload
+    assert "getattr(_parent, '__file__', None)" in payload
+    assert "scripts/client/" in payload
     assert "importlib.import_module" not in payload
     assert "__import__(_name" not in payload
     assert "source_candidates_checked" in payload
