@@ -652,6 +652,53 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
          offset, limit)
 
 
+
+def module_import_context_probe(module_names, max_source_chars=12000):
+    """Inspect import statements for failed modules without importing targets."""
+    names = [_name(value) for value in module_names]
+    max_source_chars = max(1000, min(int(max_source_chars), 30000))
+    return (
+        "import sys, imp, re\n"
+        "_names = %s\n"
+        "_rows = []\n"
+        "for _name in _names:\n"
+        "    _parts = _name.split('.')\n"
+        "    _parent_name = '.'.join(_parts[:-1])\n"
+        "    _parent = sys.modules.get(_parent_name)\n"
+        "    _path = getattr(_parent, '__path__', None) if _parent is not None else None\n"
+        "    _row = {'module': _name, 'parent': _parent_name, 'parent_loaded': _parent is not None, 'parent_path': list(_path) if _path is not None else None, 'located': False, 'source_read': False, 'source_path': None, 'imports': [], 'error': None}\n"
+        "    if _path is not None:\n"
+        "        _file = None\n"
+        "        try:\n"
+        "            _file, _pathname, _description = imp.find_module(_parts[-1], _path)\n"
+        "            _row['located'] = True\n"
+        "            _row['source_path'] = _pathname\n"
+        "            if _file is not None and _description and _description[2] == imp.PY_SOURCE:\n"
+        "                try:\n"
+        "                    _source = _file.read(%d)\n"
+        "                    _row['source_read'] = True\n"
+        "                    _matches = []\n"
+        "                    for _line_no, _line in enumerate(_source.splitlines(), 1):\n"
+        "                        _stripped = _line.strip()\n"
+        "                        if _stripped.startswith('import ') or _stripped.startswith('from '):\n"
+        "                            _matches.append({'line': _line_no, 'text': _stripped[:500]})\n"
+        "                    _row['imports'] = _matches[:250]\n"
+        "                except Exception as _read_exc:\n"
+        "                    _row['error'] = 'source_read: ' + repr(_read_exc)\n"
+        "        except Exception as _find_exc:\n"
+        "            _row['error'] = 'find_module: ' + repr(_find_exc)\n"
+        "        finally:\n"
+        "            if _file is not None:\n"
+        "                try: _file.close()\n"
+        "                except Exception: pass\n"
+        "    else:\n"
+        "        _row['error'] = 'parent package is not loaded or has no __path__'\n"
+        "    _rows.append(_row)\n"
+        "_wot_result['data'] = {'modules': _rows, 'count': len(_rows)}\n"
+    ) % (json.dumps(names), max_source_chars)
+
+
+
 def namespace_page_probe(qualified_name, offset=0, limit=200):
     """Read a page of a loaded module/class namespace without evaluating members."""
     name = _name(qualified_name)
