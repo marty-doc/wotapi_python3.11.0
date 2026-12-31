@@ -1575,11 +1575,11 @@ class WoTScannerManager:
                 # became available during the first pass. No blind retry loop.
                 for module_name, failed_data in late_import_failures:
                     missing_dependency = failed_data.get("missing_dependency")
+                    # sys.modules/builtin presence is only diagnostic. Retry
+                    # only when the exact missing import independently succeeds.
                     retryable_now = bool(
-                        missing_dependency and (
-                            failed_data.get("dependency_available") or
-                            str(missing_dependency).split(".", 1)[0]
-                            in successful_module_roots))
+                        missing_dependency and
+                        failed_data.get("dependency_import_probe_ok"))
                     final_data = failed_data
                     retry_probe_failure_counted = False
                     if retryable_now:
@@ -1677,6 +1677,8 @@ class WoTScannerManager:
                         "import_error": final_data.get("import_error"),
                         "missing_dependency": final_data.get("missing_dependency"),
                         "dependency_available": final_data.get("dependency_available", False),
+                        "dependency_import_probe_ok": final_data.get("dependency_import_probe_ok", False),
+                        "dependency_import_error": final_data.get("dependency_import_error"),
                         "parent_imports": final_data.get("parent_imports", []),
                         "parent_import_errors": final_data.get("parent_import_errors", []),
                         "probe_result": final_data,
