@@ -1,6 +1,20 @@
 """Regression tests for generated WoT REPL module probes."""
 
+import ast
+
 from include.wotscaner_manager_tool import REPLTools
+
+
+def _unwrap_exec(source):
+    """Return the Python payload embedded in the REPL exec wrapper."""
+    tree = ast.parse(source)
+    assert len(tree.body) == 1
+    call = tree.body[0].value
+    assert isinstance(call, ast.Call)
+    assert isinstance(call.func, ast.Name)
+    assert call.func.id == "exec"
+    assert len(call.args) == 1
+    return ast.literal_eval(call.args[0])
 
 
 def test_scan_module_probe_builds_with_import_enabled():
@@ -25,14 +39,15 @@ def test_scan_module_probe_builds_with_import_disabled():
 def test_module_namespace_probe_imports_exact_module_when_missing():
     source = REPLTools().module_namespace_page_probe(
         "example.package.module", offset=0, limit=200)
+    payload = _unwrap_exec(source)
 
-    assert "__import__(_name, fromlist=['__name__'])" in source
-    assert "fromlist=['*']" not in source
-    assert "_import_error = repr(_exc)" in source
-    assert "_parent_imports = []" in source
-    assert "__import__(_parent, fromlist=['__name__'])" in source
-    assert "'missing_dependency': _missing_dependency" in source
-    assert "'parent_import_errors': _parent_import_errors" in source
-    assert "'import_error': _import_error" in source
-    assert "'found': _module is not None" in source
-    compile(source, "<module_namespace_page_probe>", "exec")
+    assert "__import__(_name, fromlist=['__name__'])" in payload
+    assert "fromlist=['*']" not in payload
+    assert "_import_error = repr(_exc)" in payload
+    assert "_parent_imports = []" in payload
+    assert "__import__(_parent, fromlist=['__name__'])" in payload
+    assert "'missing_dependency': _missing_dependency" in payload
+    assert "'parent_import_errors': _parent_import_errors" in payload
+    assert "'import_error': _import_error" in payload
+    assert "'found': _module is not None" in payload
+    compile(payload, "<module_namespace_page_probe>", "exec")
