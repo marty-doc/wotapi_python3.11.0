@@ -25,6 +25,9 @@ def test_scan_module_probe_builds_with_import_enabled():
     assert "import_attempted" in source
     assert "elif True:" in source
     assert "bigworld_pyc_write_possible" in source
+    assert "sys_modules_entry_present = name in sys.modules" in source
+    assert "sys_modules_entry_is_none = sys_modules_entry_present and sys.modules.get(name) is None" in source
+    assert "was_loaded = sys_modules_entry_present and not sys_modules_entry_is_none" in source
 
 
 def test_scan_module_probe_builds_with_import_disabled():
