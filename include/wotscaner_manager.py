@@ -11,6 +11,29 @@ class ScannerStateError(RuntimeError):
     pass
 
 
+def _level5_resume_module_sets(saved_pages):
+    """Return completed and terminally failed module names from Level 5 pages."""
+    completed = set()
+    failed = set()
+    if not isinstance(saved_pages, dict):
+        return completed, failed
+    for row in saved_pages.get("LateImportModuleNamespacePage", []):
+        if not isinstance(row, dict):
+            continue
+        data = row.get("data") or {}
+        if not isinstance(data, dict):
+            continue
+        module_name = data.get("module")
+        if not module_name:
+            continue
+        status = row.get("status")
+        if status == "inspected" and data.get("found") and data.get("next_offset") is None:
+            completed.add(str(module_name))
+        elif status == "failed" or not data.get("found"):
+            failed.add(str(module_name))
+    return completed, failed
+
+
 class WoTScannerManager:
     """Own scan progression, validation, REPL serialization and result handoff."""
 
@@ -1489,23 +1512,12 @@ class WoTScannerManager:
                 if (options.get("resume") and self.data_v2 is not None and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
                     saved_pages = self.data_v2.v2_read_resume_checkpoints(LEVELS[4])
-                    for page_row in saved_pages.get("LateImportModuleNamespacePage", []):
-                        page_data = page_row.get("data") or {}
-                        if page_data.get("found") and page_data.get("next_offset") is None:
-                            completed_late_modules.add(page_data.get("module"))
-                    # Continue must not repeat a known terminal failure or an
-                    # already-attempted dependency retry indefinitely. Scan lvl
-                    # is the explicit full refresh that re-evaluates these.
-                    for failure_row in saved_pages.get("FailedProbe", []):
-                        failure_data = failure_row.get("data") or {}
-                        if (failure_data.get("operation") ==
-                                "late_import_module_namespace" and
-                                "dependency_import_probe_ok" in failure_data and
-                                (failure_data.get("terminal_dependency") or
-                                 failure_data.get("retry_attempted"))):
-                            failed_module = failure_data.get("module")
-                            if failed_module:
-                                terminal_late_import_failures.add(str(failed_module))
+                    (completed_late_modules,
+                     terminal_late_import_failures) = _level5_resume_module_sets(
+                         saved_pages)
+                # Continue keeps terminal failures visible but does not retry them.
+                # Scan lvl 5 is the explicit re-evaluation path after client changes.
+                summary["failed_probes"] += len(terminal_late_import_failures)
 
                 # First pass: inspect each candidate once; defer failures until
                 # the dependency-aware retry decision has been made.
@@ -1586,125 +1598,38 @@ class WoTScannerManager:
                             break
                         namespace_offset = int(next_offset)
 
-                # Retry only when a dependency named by the failed ImportError
-                # became available during the first pass. No blind retry loop.
+                # Failed imports are terminal for this Continue session. A full
+                # Scan lvl 5 explicitly re-evaluates them after client/runtime changes.
                 for module_name, failed_data in late_import_failures:
-                    missing_dependency = failed_data.get("missing_dependency")
-                    # sys.modules/builtin presence is only diagnostic. Retry
-                    # only when the exact missing import independently succeeds.
-                    retryable_now = bool(
-                        missing_dependency and
-                        failed_data.get("dependency_import_probe_ok"))
-                    final_data = failed_data
-                    retry_probe_failure_counted = False
-                    if retryable_now:
-                        retry_offset = 0
-                        retry_data = {}
-                        retry_found = False
-                        retry_complete = False
-                        while True:
-                            retry_result = run_probe(
-                                "late_import_module_namespace_retry",
-                                "LateImportModuleNamespacePage",
-                                module_name + "::globals::%06d" % retry_offset,
-                                self.repl.module_namespace_page_probe(
-                                    module_name, retry_offset,
-                                    options.get("namespace_page_size", 200)),
-                                90,
-                                status_override=lambda result: (
-                                    "inspected"
-                                    if result.get("ok") and
-                                    isinstance(result.get("data"), dict) and
-                                    result["data"].get("found") and
-                                    not result["data"].get("import_error")
-                                    else "failed"))
-                            if not retry_result.get("ok"):
-                                retry_probe_failure_counted = True
-                                retry_data = {
-                                    "reason": retry_result.get("error", "dependency retry failed"),
-                                    "probe_result": retry_result,
-                                }
-                                break
-                            retry_data = retry_result.get("data") or {}
-                            if not retry_data.get("found"):
-                                break
-                            retry_found = True
-                            for global_row in retry_data.get("members", []):
-                                if not global_row.get("is_class"):
-                                    continue
-                                class_module = global_row.get("class_module") or module_name
-                                class_name = global_row.get("class_name") or global_row.get("name")
-                                if not class_name:
-                                    continue
-                                qualified_class = str(class_module) + "." + str(class_name)
-                                self._persist_observation(
-                                    level, "Class", qualified_class,
-                                    "late_import_runtime_class",
-                                    {
-                                        "qualified_name": qualified_class,
-                                        "module": str(class_module),
-                                        "name": str(class_name),
-                                        "lookup_module": module_name,
-                                        "lookup_name": global_row.get("name"),
-                                        "class_type": global_row.get("type"),
-                                        "bases": global_row.get("bases", []),
-                                        "mro": global_row.get("mro", []),
-                                        "total_members": global_row.get("member_count"),
-                                        "runtime_confirmed": True,
-                                        "late_import": True,
-                                        "dependency_retry": True,
-                                        "source_level": LEVELS[3],
-                                    })
-                                summary["observations"] += 1
-                                summary["records"] += 1
-                                summary["operations"].append("late_import_runtime_class")
-                            next_retry_offset = retry_data.get("next_offset")
-                            if next_retry_offset is None:
-                                retry_complete = True
-                                break
-                            if int(next_retry_offset) <= retry_offset:
-                                retry_data = {
-                                    "reason": "retry namespace pagination did not advance",
-                                    "next_offset": next_retry_offset,
-                                    "failure_category": "pagination_not_advancing",
-                                }
-                                retry_found = False
-                                break
-                            retry_offset = int(next_retry_offset)
-                        if retry_found and retry_complete:
-                            continue
-                        if retry_data:
-                            final_data = dict(failed_data)
-                            final_data.update(retry_data)
+                    import_failure_kind = failed_data.get("import_failure_kind")
+                    if not import_failure_kind:
+                        if failed_data.get("missing_dependency"):
+                            import_failure_kind = "unresolved_import_name"
+                        elif failed_data.get("parent_import_errors"):
+                            import_failure_kind = "parent_package_import_error"
                         else:
-                            final_data = dict(failed_data)
-                            final_data["reason"] = (
-                                "dependency retry did not find module")
+                            import_failure_kind = "target_module_import_error"
                     failure_data = {
                         "operation": "late_import_module_namespace",
                         "module": module_name,
                         "offset": 0,
-                        "reason": final_data.get("import_error") or
-                                  final_data.get("reason") or
-                                  final_data.get("error") or
+                        "reason": failed_data.get("import_error") or
+                                  failed_data.get("reason") or
+                                  failed_data.get("error") or
                                   "module namespace was not found",
-                        "import_attempted": final_data.get("import_attempted"),
-                        "import_error": final_data.get("import_error"),
-                        "missing_dependency": final_data.get("missing_dependency"),
-                        "dependency_available": final_data.get("dependency_available", False),
-                        "dependency_import_probe_ok": final_data.get("dependency_import_probe_ok", False),
-                        "dependency_import_error": final_data.get("dependency_import_error"),
-                        "parent_imports": final_data.get("parent_imports", []),
-                        "parent_import_errors": final_data.get("parent_import_errors", []),
-                        "probe_result": final_data,
-                        "failure_category": (
-                            "missing_dependency" if final_data.get("missing_dependency")
-                            else final_data.get("failure_category", "module_not_found")),
-                        "retryable": bool(retryable_now),
-                        "terminal_dependency": bool(
-                            final_data.get("missing_dependency") and
-                            not retryable_now),
-                        "retry_attempted": retryable_now,
+                        "import_attempted": failed_data.get("import_attempted"),
+                        "import_error": failed_data.get("import_error"),
+                        "missing_dependency": failed_data.get("missing_dependency"),
+                        "dependency_available": failed_data.get("dependency_available", False),
+                        "import_failure_kind": import_failure_kind,
+                        "package_context": failed_data.get("package_context"),
+                        "parent_imports": failed_data.get("parent_imports", []),
+                        "parent_import_errors": failed_data.get("parent_import_errors", []),
+                        "probe_result": failed_data,
+                        "failure_category": import_failure_kind,
+                        "retryable": False,
+                        "terminal_dependency": bool(failed_data.get("missing_dependency")),
+                        "retry_attempted": False,
                     }
                     self._persist_observation(
                         level, "FailedProbe",
@@ -1713,8 +1638,7 @@ class WoTScannerManager:
                         failure_data, status="failed")
                     summary["observations"] += 1
                     summary["records"] += 1
-                    if not (retryable_now and retry_probe_failure_counted):
-                        summary["failed_probes"] += 1
+                    summary["failed_probes"] += 1
                     summary["operations"].append(
                         "late_import_module_namespace_failed")
                 self._emit("scan_progress", level=level, percent=96,
