@@ -1500,6 +1500,7 @@ class WoTScannerManager:
                         failure_data = failure_row.get("data") or {}
                         if (failure_data.get("operation") ==
                                 "late_import_module_namespace" and
+                                "dependency_import_probe_ok" in failure_data and
                                 (failure_data.get("terminal_dependency") or
                                  failure_data.get("retry_attempted"))):
                             failed_module = failure_data.get("module")
