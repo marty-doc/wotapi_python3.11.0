@@ -53,6 +53,8 @@ def test_module_namespace_probe_imports_exact_module_when_missing():
     assert "__import__(_missing_dependency, fromlist=['__name__'])" not in payload
     assert "_import_failure_kind = 'unresolved_import_name'" in payload
     assert "'import_failure_kind': _import_failure_kind" in payload
+    assert "_import_resolution_hint = 'possible_python2_implicit_relative_import'" in payload
+    assert "'import_resolution_hint': _import_resolution_hint" in payload
     assert "'package_context': '.'.join(_parts[:-1])" in payload
     assert "'parent_import_errors': _parent_import_errors" in payload
     assert "'import_error': _import_error" in payload
