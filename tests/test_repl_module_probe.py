@@ -60,3 +60,20 @@ def test_module_namespace_probe_imports_exact_module_when_missing():
     assert "'import_error': _import_error" in payload
     assert "'found': _module is not None" in payload
     compile(payload, "<module_namespace_page_probe>", "exec")
+
+
+def test_module_import_context_probe_does_not_import_targets():
+    source = REPLTools().module_import_context_probe([
+        "gui.customization.processors.CurrentVehicle",
+        "gui.impl.gen.view_models.views.lobby.customization.customization_cart.frameworks",
+    ])
+    payload = _unwrap_exec(source)
+
+    assert "import imp" in payload
+    assert "imp.find_module(_parts[-1], _path)" in payload
+    assert "importlib.import_module" not in payload
+    assert "'source_path': None" in payload
+    assert "_file.read(12000)" in payload
+    assert "_stripped.startswith('import ')" in payload
+    assert "_stripped.startswith('from ')" in payload
+    compile(payload, "<module_import_context_probe>", "exec")
