@@ -626,6 +626,11 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "    _import_failure_kind = 'parent_package_import_error'\n"
         "elif _import_error:\n"
         "    _import_failure_kind = 'target_module_import_error'\n"
+        "_import_resolution_hint = None\n"
+        "if _missing_dependency and '.' not in _missing_dependency and len(_parts) > 1:\n"
+        "    _import_resolution_hint = 'possible_python2_implicit_relative_import'\n"
+        "elif _missing_dependency:\n"
+        "    _import_resolution_hint = 'qualified_or_absolute_dependency_missing'\n"
         "_ns = getattr(_module, '__dict__', {}) if _module is not None else {}\n"
         "_keys = sorted([str(_key) for _key in _ns.keys()])\n"
         "_page = _keys[%d:%d]\n"
@@ -642,7 +647,7 @@ def module_namespace_page_probe(module_name, offset=0, limit=200):
         "        _row['member_count'] = len(getattr(_value, '__dict__', {}))\n"
         "    _rows.append(_row)\n"
         "_next = (%d + len(_page)) if (%d + len(_page)) < len(_keys) else None\n"
-        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_attempted, 'import_error': _import_error, 'missing_dependency': _missing_dependency, 'dependency_available': _dependency_available, 'import_failure_kind': _import_failure_kind, 'package_context': '.'.join(_parts[:-1]), 'parent_imports': _parent_imports, 'parent_import_errors': _parent_import_errors, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
+        "_wot_result['data'] = {'module': _name, 'found': _module is not None, 'import_attempted': _import_attempted, 'import_error': _import_error, 'missing_dependency': _missing_dependency, 'dependency_available': _dependency_available, 'import_failure_kind': _import_failure_kind, 'import_resolution_hint': _import_resolution_hint, 'package_context': '.'.join(_parts[:-1]), 'parent_imports': _parent_imports, 'parent_import_errors': _parent_import_errors, 'total_globals': len(_keys), 'offset': %d, 'page_size': %d, 'members': _rows, 'next_offset': _next, 'truncated': _next is not None}\n"
     ) % (json.dumps(name), offset, offset + limit, offset, offset,
          offset, limit)
 
