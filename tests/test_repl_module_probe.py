@@ -50,11 +50,10 @@ def test_module_namespace_probe_imports_exact_module_when_missing():
     assert "_dependency_available = False" in payload
     assert "sys.builtin_module_names" in payload
     assert "'dependency_available': _dependency_available" in payload
-    assert "__import__(_missing_dependency, fromlist=['__name__'])" in payload
-    assert "_dependency_import_probe_ok = True" in payload
-    assert "_dependency_import_error = repr(_dependency_exc)" in payload
-    assert "'dependency_import_probe_ok': _dependency_import_probe_ok" in payload
-    assert "'dependency_import_error': _dependency_import_error" in payload
+    assert "__import__(_missing_dependency, fromlist=['__name__'])" not in payload
+    assert "_import_failure_kind = 'unresolved_import_name'" in payload
+    assert "'import_failure_kind': _import_failure_kind" in payload
+    assert "'package_context': '.'.join(_parts[:-1])" in payload
     assert "'parent_import_errors': _parent_import_errors" in payload
     assert "'import_error': _import_error" in payload
     assert "'found': _module is not None" in payload
