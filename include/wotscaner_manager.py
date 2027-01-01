@@ -1698,9 +1698,18 @@ class WoTScannerManager:
                 # Level 2 live class-member pages into shared member entities.
                 if (self.data_v2 is not None and self._local_member_names and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
-                    saved = self.data_v2.v2_read_resume_checkpoints(LEVELS[1])
+                    self._emit(
+                        "scan_progress", level=level, percent=74,
+                        message="Loading only Level 2 ClassMemberPage checkpoints")
+                    saved_class_pages = self.data_v2.v2_read_resume_checkpoint_type(
+                        LEVELS[1], "ClassMemberPage")
+                    self._emit(
+                        "scan_progress", level=level, percent=78,
+                        message="Loaded %d Level 2 class-member pages; reconciling local names" %
+                                len(saved_class_pages))
                     seen_live_members = set()
-                    for page_row in saved.get("ClassMemberPage", []):
+                    matched_pages = 0
+                    for page_row in saved_class_pages:
                         page_data = page_row.get("data") or {}
                         target = page_data.get("target")
                         if not target:
@@ -1725,6 +1734,15 @@ class WoTScannerManager:
                             summary["observations"] += 1
                             summary["records"] += 1
                             summary["operations"].append("runtime_class_member")
+                        matched_pages += 1
+                        if matched_pages % 250 == 0:
+                            self._emit(
+                                "scan_progress", level=level, percent=min(
+                                    87, 78 + int(9.0 * matched_pages /
+                                                 max(1, len(saved_class_pages)))),
+                                message="Reconciled %d/%d Level 2 class-member pages; %d shared members" %
+                                        (matched_pages, len(saved_class_pages),
+                                         len(seen_live_members)))
                 # Inspect all members of classes first loaded by Level 4.
                 # Four class targets are paged together to keep REPL responses bounded.
                 late_classes = []
