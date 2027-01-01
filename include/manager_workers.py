@@ -176,9 +176,35 @@ def scanner_manager_worker(inbox, outbox, host="127.0.0.1", port=2222,
     """Own the REPL socket and scanner in a separate process."""
     logger = _logger("wotapi.scanner.worker")
     transport = TCPREPLTransport(host, port, connect_timeout)
-    data_proxy = (ScannerDataProxy(data_inbox, data_reply_queue)
+    data_proxy = (ScannerDataProxy(data_inbox, data_reply_queue, timeout=10.0)
                   if data_inbox is not None and data_reply_queue is not None
                   else None)
+
+    # The data-manager process starts independently and may spend time
+    # rebuilding its index before it can answer RPC requests.  Do not create
+    # the scanner with its default Level 1 state while that startup is in
+    # progress: the first failed read would otherwise be treated as an empty
+    # progression and never retried during this process lifetime.
+    if data_proxy is not None:
+        startup_deadline = time.time() + 300.0
+        last_startup_log = 0.0
+        while True:
+            try:
+                data_proxy.v2_read_progress()
+                logger.info("WOTDATA v2 manager is ready; scanner progression can be restored")
+                break
+            except Exception:
+                now = time.time()
+                if now >= startup_deadline:
+                    logger.exception(
+                        "WOTDATA v2 manager did not become ready; scanner startup aborted")
+                    raise RuntimeError(
+                        "WOTDATA manager did not become ready within 300 seconds")
+                if now - last_startup_log >= 10.0:
+                    logger.warning(
+                        "Waiting for WOTDATA v2 manager startup before restoring scan progression")
+                    last_startup_log = now
+                time.sleep(1.0)
 
     def scanner_event(event):
         outbox.put(make_message(
