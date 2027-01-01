@@ -1748,8 +1748,9 @@ class WoTScannerManager:
                 late_classes = []
                 if (self.data_v2 is not None and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
-                    saved_classes = self.data_v2.v2_read_resume_checkpoints(LEVELS[4])
-                    for class_row in saved_classes.get("Class", []):
+                    saved_classes = self.data_v2.v2_read_resume_checkpoint_type(
+                        LEVELS[4], "Class")
+                    for class_row in saved_classes:
                         class_data = class_row.get("data") or {}
                         if not class_data.get("late_import"):
                             continue
@@ -1765,8 +1766,9 @@ class WoTScannerManager:
                 completed_late_classes = set()
                 if (options.get("resume") and self.data_v2 is not None and
                         hasattr(self.data_v2, "v2_read_resume_checkpoints")):
-                    saved_member_pages = self.data_v2.v2_read_resume_checkpoints(LEVELS[5])
-                    for page_row in saved_member_pages.get("LateImportClassMemberPage", []):
+                    saved_member_pages = self.data_v2.v2_read_resume_checkpoint_type(
+                        LEVELS[5], "LateImportClassMemberPage")
+                    for page_row in saved_member_pages:
                         page_data = page_row.get("data") or {}
                         if page_data.get("found") and page_data.get("next_offset") is None:
                             completed_late_classes.add(page_data.get("target"))
