@@ -1998,15 +1998,29 @@ class WoTScannerManager:
                     batch_counter[0] += 1
                     label = ("loaded-function-code:" + str(module_batch[0]) + ":" +
                              str(module_batch[-1]) + ":" + str(len(module_batch)))
+                    batch_started = time.perf_counter()
+                    batch_percent = min(
+                        94, 72 + int(22.0 * (batch_number + 1) /
+                                     max(1, (len(loaded_names) + 4) // 5)))
+                    self._emit(
+                        "scan_progress", level=level, percent=batch_percent,
+                        message=("Level 8 REPL batch %d: %d modules (%s ... %s); "
+                                 "request started" %
+                                 (batch_number + 1, len(module_batch),
+                                  module_batch[0], module_batch[-1])))
                     result = run_probe(
                         "implementation_inventory",
                         "ImplementationInventory", label,
                         self.repl.implementation_inventory_probe(
                             module_batch, max_modules=max(1, len(module_batch)),
-                            max_functions=options.get("max_functions_per_batch", 1000)),
-                        min(94, 72 + int(22.0 * (batch_number + 1) /
-                                          max(1, (len(loaded_names) + 19) // 20))))
+                            max_functions=options.get("max_functions_per_batch", 300)),
+                        batch_percent)
+                    probe_seconds = time.perf_counter() - batch_started
                     if not result.get("ok"):
+                        self._emit(
+                            "scan_progress", level=level, percent=batch_percent,
+                            message=("Level 8 REPL batch %d failed after %.1f s" %
+                                     (batch_number + 1, probe_seconds)))
                         return
                     data = result.get("data") or {}
                     if data.get("truncated") and len(module_batch) > 1:
@@ -2020,7 +2034,9 @@ class WoTScannerManager:
                     else:
                         completed_function_modules.update(
                             data.get("module_names", module_batch))
-                    for function in data.get("functions", []):
+                    functions = data.get("functions", [])
+                    persist_started = time.perf_counter()
+                    for function_index, function in enumerate(functions, 1):
                         qualified = function.get("name")
                         if not qualified:
                             continue
@@ -2030,11 +2046,19 @@ class WoTScannerManager:
                         summary["observations"] += 1
                         summary["records"] += 1
                         summary["operations"].append("runtime_function_implementation")
+                        if function_index % 25 == 0 or function_index == len(functions):
+                            self._emit(
+                                "scan_progress", level=level, percent=batch_percent,
+                                message=("Level 8 batch %d: saved %d/%d functions; "
+                                         "REPL %.1f s, saving %.1f s" %
+                                         (batch_number + 1, function_index,
+                                          len(functions), probe_seconds,
+                                          time.perf_counter() - persist_started)))
 
                 if loaded_names:
-                    for offset in range(0, len(loaded_names), 20):
+                    for offset in range(0, len(loaded_names), 5):
                         pending = [
-                            name for name in loaded_names[offset:offset + 20]
+                            name for name in loaded_names[offset:offset + 5]
                             if name not in completed_function_modules
                         ]
                         if pending:
