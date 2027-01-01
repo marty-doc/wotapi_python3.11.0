@@ -184,6 +184,50 @@ def test_lvl2_resume_checkpoints_are_rebuilt_from_latest_v2_evidence(tmp_path):
     database.close()
 
 
+
+def test_filtered_resume_checkpoint_read_loads_only_requested_chunks(tmp_path):
+    database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
+    writer = WOTDataV2ScannerWriter(database)
+    writer.store_observation(
+        "lvl2_components", "ClassMemberPage", "BigWorld.Vehicle-members-0000",
+        "class_member_page", {"target": "BigWorld.Vehicle", "members": []},
+        scan_run_id="scanrun:filtered")
+    writer.store_observation(
+        "lvl2_components", "GlobalContainerPage", "gui-registry-items-0000",
+        "global_container_page", {"module": "gui", "name": "registry"},
+        scan_run_id="scanrun:filtered")
+    # Build the sharded cache, then force the filtered reader to use disk.
+    writer.read_resume_checkpoints("lvl2_components")
+    writer._resume_cache.clear()
+
+    manifest = database.storage.read_json(
+        "scan_runs/resume_checkpoints/lvl2_components.json")
+    requested = [
+        row for row in manifest["chunks"]
+        if row["kind"] == "ClassMemberPage"
+    ]
+    unrelated = [
+        row for row in manifest["chunks"]
+        if row["kind"] != "ClassMemberPage"
+    ]
+    original_read_json = database.storage.read_json
+    read_paths = []
+
+    def tracked_read_json(path):
+        read_paths.append(path)
+        return original_read_json(path)
+
+    database.storage.read_json = tracked_read_json
+    pages = writer.read_resume_checkpoint_type(
+        "lvl2_components", "ClassMemberPage")
+
+    assert len(pages) == 1
+    assert pages[0]["qualified_name"] == "BigWorld.Vehicle-members-0000"
+    assert all(item["path"] in read_paths for item in requested)
+    assert all(item["path"] not in read_paths for item in unrelated)
+    database.close()
+
+
 def test_lvl2_can_reuse_loaded_module_inventory_from_level1(tmp_path):
     database = WOTDataV2Manager(make_root(tmp_path / "wotdata_v2"))
     writer = WOTDataV2ScannerWriter(database)
