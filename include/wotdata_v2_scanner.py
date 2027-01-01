@@ -145,6 +145,61 @@ class WOTDataV2ScannerWriter:
             dirty.unlink()
         return self._format_resume_rows(latest)
 
+    def read_resume_checkpoint_type(self, level: str, checkpoint_type: str) -> list[dict[str, Any]]:
+        """Read one checkpoint kind without materializing unrelated checkpoint chunks."""
+        if checkpoint_type not in self.CHECKPOINT_TYPES:
+            raise ValueError("Unsupported resume checkpoint type: %s" % checkpoint_type)
+        cached_rows = self._resume_cache.get(level)
+        if cached_rows is not None:
+            rows = cached_rows.get(checkpoint_type, {})
+            return [
+                {"qualified_name": row["qualified_name"], "data": row["data"],
+                 "status": row["status"]}
+                for row in rows.values()
+            ]
+
+        path = self._checkpoint_path(level)
+        dirty = self.manager.storage.resolve(self._checkpoint_dirty_path(level))
+        manifest = self.manager.storage.read_json(path)
+        if (not dirty.exists() and isinstance(manifest, dict)
+                and manifest.get("level") == level
+                and manifest.get("complete") is True):
+            if manifest.get("schema_version") == 1:
+                rows = (manifest.get("rows") or {}).get(checkpoint_type, {})
+                if not isinstance(rows, dict):
+                    raise RuntimeError("Invalid resume checkpoint rows: %s" % checkpoint_type)
+                return [
+                    {"qualified_name": row["qualified_name"], "data": row["data"],
+                     "status": row["status"]}
+                    for row in rows.values()
+                ]
+            if manifest.get("schema_version") == 2 and isinstance(manifest.get("chunks"), list):
+                result = []
+                generation = manifest.get("generation")
+                for chunk_ref in manifest["chunks"]:
+                    if not isinstance(chunk_ref, dict) or chunk_ref.get("kind") != checkpoint_type:
+                        continue
+                    chunk_path = chunk_ref.get("path")
+                    if not isinstance(chunk_path, str):
+                        raise RuntimeError("Invalid resume checkpoint chunk reference")
+                    chunk = self.manager.storage.read_json(chunk_path)
+                    if (not isinstance(chunk, dict)
+                            or chunk.get("generation") != generation
+                            or chunk.get("level") != level
+                            or chunk.get("kind") != checkpoint_type
+                            or not isinstance(chunk.get("rows"), dict)):
+                        raise RuntimeError("Invalid resume checkpoint chunk: %s" % chunk_path)
+                    for row in chunk["rows"].values():
+                        result.append({
+                            "qualified_name": row["qualified_name"],
+                            "data": row["data"],
+                            "status": row["status"],
+                        })
+                return result
+        # A dirty or legacy cache must be rebuilt from primary records to avoid
+        # returning stale resume state. This is the exceptional slow path.
+        return self.read_resume_checkpoints(level).get(checkpoint_type, [])
+
     def _update_resume_cache(self, level, record_type, qualified_name, evidence):
         if record_type not in self.CHECKPOINT_TYPES:
             return
