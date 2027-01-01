@@ -1,0 +1,12 @@
+{
+  "chunks": [
+    {
+      "kind": "LateImportClassMemberPage",
+      "path": "scan_runs/resume_checkpoints/lvl6_members_e5592bfa74ce4e05a35d25fdd6824da4_LateImportClassMemberPage_0000.json"
+    }
+  ],
+  "complete": true,
+  "generation": "e5592bfa74ce4e05a35d25fdd6824da4",
+  "level": "lvl6_members",
+  "schema_version": 2
+}
