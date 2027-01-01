@@ -1770,7 +1770,9 @@ class WoTScannerManager:
                         LEVELS[5], "LateImportClassMemberPage")
                     for page_row in saved_member_pages:
                         page_data = page_row.get("data") or {}
-                        if page_data.get("found") and page_data.get("next_offset") is None:
+                        if page_data.get("next_offset") is None and (
+                                page_data.get("found") or page_data.get("reason") in (
+                                    "module_not_loaded", "symbol_not_found", "not_class")):
                             completed_late_classes.add(page_data.get("target"))
                 pending_late_classes = [
                     target for target in late_classes
@@ -1805,7 +1807,13 @@ class WoTScannerManager:
                         summary["records"] += 1
                         summary["operations"].append("late_import_class_member_page")
                         if not member_page.get("found"):
-                            summary["failed_probes"] += 1
+                            reason = member_page.get("reason") or "probe_unresolved"
+                            summary.setdefault("unavailable_classes", {})
+                            summary["unavailable_classes"][reason] = (
+                                summary["unavailable_classes"].get(reason, 0) + 1)
+                            if reason not in (
+                                    "module_not_loaded", "symbol_not_found", "not_class"):
+                                summary["failed_probes"] += 1
                             continue
                         for member in member_page.get("members", []):
                             member_name = member.get("name")
